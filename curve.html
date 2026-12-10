@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curve viewer: Cubic PCF COR atlas</title>
+<link rel="stylesheet" href="css/atlas.css">
+<style>
+  main { max-width:1400px; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:4px 0 10px; font-size:14px; }
+  .controls select { font:inherit; font-size:14px; max-width:100%; }
+  .controls button.nav { font:inherit; font-size:13px; padding:2px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
+  .controls button.nav:hover { background:var(--accent-bg); }
+  #members { display:inline-flex; flex-wrap:wrap; gap:4px; }
+  .planes { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; }
+  @media (max-width:800px) { .planes { grid-template-columns:minmax(0, 1fr); } }
+  .plane h3 { margin:0 0 4px; font-size:14px; }
+  .pane-wrap { position:relative; width:100%; line-height:0; background:#111; }
+  .pane-wrap canvas { display:block; }
+  .pane-wrap canvas.ov { position:absolute; left:0; top:0; cursor:crosshair; touch-action:none; }
+  .pane-wrap canvas.gl { image-rendering:pixelated; }
+  .cursor { font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; min-height:1.5em; margin-top:3px; }
+  #tsel { font-size:13.5px; font-variant-numeric:tabular-nums; margin:8px 0; }
+  .lower { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; margin-top:12px; }
+  @media (max-width:800px) { .lower { grid-template-columns:minmax(0, 1fr); } }
+  #info h2 { margin-top:0; }
+  .pic svg { display:block; max-width:100%; height:auto; margin:6px 0; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; background:#fff; border:1px solid var(--faint);
+             border-radius:4px; padding:6px 8px; max-height:9em; overflow:auto; white-space:pre-wrap; word-break:break-all; }
+  code { font-size:12.5px; }
+  .legend-list { list-style:none; padding:0; margin:6px 0; font-size:14px; }
+  .legend-list li { margin:3px 0; }
+  .sw { display:inline-block; width:14px; height:14px; border:1px solid #888; vertical-align:-2px; margin-right:6px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1><a href="index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="https://callieshlb.github.io/per_n-viewer/">rat<sub>2</sub>: Per<sub>n</sub>(0) atlas</a>
+  <a class="tab" href="portraits.html">Portraits</a>
+  <a class="tab current" href="curves.html" aria-current="page">Curves</a>
+  <span class="note">under construction</span>
+</div>
+<main>
+  <div class="warn" id="errbox" hidden></div>
+  <div class="controls">
+    <button type="button" class="nav" id="prevcls" aria-label="previous curve">◀ previous</button>
+    <select id="clsel" aria-label="curve"></select>
+    <button type="button" class="nav" id="nextcls" aria-label="next curve">next ▶</button>
+    <span>maps on this curve:</span> <span id="members"></span>
+    <button type="button" class="nav" id="reset">reset view</button>
+  </div>
+  <div class="planes">
+    <div class="plane">
+      <h3>Parameter plane (t) <span class="small">click to choose t · drag to pan · wheel to zoom · double click to recentre</span></h3>
+      <div class="pane-wrap" id="p-wrap"><canvas class="gl" id="p-gl"></canvas><canvas class="ov" id="p-ov"></canvas></div>
+      <div class="cursor" id="p-cursor">&nbsp;</div>
+    </div>
+    <div class="plane">
+      <h3>Dynamical plane (z) of f<sub>t</sub> <span class="small">drag to pan · wheel to zoom · double click to recentre</span></h3>
+      <div class="pane-wrap" id="d-wrap"><canvas class="gl" id="d-gl"></canvas><canvas class="ov" id="d-ov"></canvas></div>
+      <div class="cursor" id="d-cursor">&nbsp;</div>
+    </div>
+  </div>
+  <div id="tsel"></div>
+  <div class="lower">
+    <div class="box" id="info"></div>
+    <div>
+      <div class="status"><b>Status.</b> <span id="tier-text"></span></div>
+      <p class="small">Left picture: white rings mark the values of t where the degree of the map drops; the cross marks
+      the selected t. Right picture: filled dots are the marked points (names as in the formula's normal form), the
+      open ring is the free critical point w. Points at infinity are not drawn; they are listed under the pictures.</p>
+      <p class="small" id="datainfo"></p>
+      <p class="small"><a href="curves.html">All curves</a> · <a href="portraits.html">Portrait gallery</a></p>
+    </div>
+  </div>
+  <footer><span id="selfcheck">self-check: not run yet.</span> Home: <a href="index.html">Cubic PCF COR atlas</a>.</footer>
+</main>
+<script src="data/curves_data.js"></script>
+<script src="data/portraits_data.js"></script>
+<script src="js/portraits_core.js"></script>
+<script src="js/portraits_layout.js"></script>
+<script src="js/portrait_svg.js"></script>
+<script src="js/cubic_core.js"></script>
+<script src="js/cubic_view.js"></script>
+</body>
+</html>

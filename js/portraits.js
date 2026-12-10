@@ -26,6 +26,13 @@
     (e83ByKey[k] = e83ByKey[k] || []).push(e);
   });
   var keyOf = function (s, L) { return s.id + "|" + L.join(","); };
+  /* curve viewer index (data/curves_data.js may be absent): E83 number -> class id */
+  var curveOfE83 = {};
+  if (window.CUBIC_CURVES && window.CUBIC_CURVES.classes) {
+    window.CUBIC_CURVES.classes.forEach(function (c) {
+      (c.members || []).forEach(function (m) { curveOfE83[m.n] = c.id; });
+    });
+  }
   var famById = {};
   D.families.forEach(function (f) { famById[f.id] = f; });
 
@@ -376,7 +383,11 @@
       });
       html += "<li>M = " + ev.M + "; |P| = " + ev.P + "</li>";
       if (ev.census) html += "<li>census id " + esc(ev.census) + "</li>";
-      if (ev.e83.length) ev.e83.forEach(function (e) { html += "<li>" + esc(e83Long(e)) + "</li>"; });
+      if (ev.e83.length) ev.e83.forEach(function (e) {
+        var cv = Object.prototype.hasOwnProperty.call(curveOfE83, e.n) ? curveOfE83[e.n] : null;
+        html += "<li>" + esc(e83Long(e)) + (cv ? ' · <a href="curve.html#' + encodeURIComponent(cv) + "/" + e.n +
+          '">open the curve viewer</a>' : "") + "</li>";
+      });
       else html += "<li>no curve on file</li>";
       html += "</ul>";
     }

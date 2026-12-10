@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curves: Cubic PCF COR atlas</title>
+<link rel="stylesheet" href="css/atlas.css">
+<style>
+  table.curves { border-collapse:collapse; background:#fff; font-size:14px; width:100%; }
+  table.curves th, table.curves td { border:1px solid var(--faint); padding:4px 8px; text-align:left; vertical-align:middle; }
+  table.curves th { background:var(--panel); font-weight:600; font-size:13px; }
+  table.curves td.pic { width:170px; }
+  table.curves td.pic svg { display:block; width:160px; height:auto; max-height:110px; }
+  table.curves td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .mlinks a { margin-right:8px; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1><a href="index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="https://callieshlb.github.io/per_n-viewer/">rat<sub>2</sub>: Per<sub>n</sub>(0) atlas</a>
+  <a class="tab" href="portraits.html">Portraits</a>
+  <a class="tab current" href="curves.html" aria-current="page">Curves</a>
+  <span class="note">under construction</span>
+</div>
+<main>
+  <div class="prose">
+    <h2 style="margin-top:4px">Curves with a viewer</h2>
+    <p>Each row is one curve: a one-parameter family f<sub>t</sub> of cubic rational maps in which the marked critical
+    points follow a fixed portrait and one critical point is free. The maps listed under “maps” are the portraits on
+    the same curve (they differ by relabelling the marked points); each opens the viewer.</p>
+    <div class="status"><b>Status.</b> <span id="tier-text"></span></div>
+  </div>
+  <div class="warn" id="errbox" hidden></div>
+  <div class="scroll"><table class="curves" id="list"></table></div>
+  <footer id="footer">Home: <a href="index.html">Cubic PCF COR atlas</a>.</footer>
+</main>
+<script src="data/curves_data.js"></script>
+<script src="data/portraits_data.js"></script>
+<script src="js/portraits_core.js"></script>
+<script src="js/portraits_layout.js"></script>
+<script src="js/portrait_svg.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.CUBIC_CURVES, P = window.CUBIC_DATA, S = window.PortraitSVG, Core = window.PortraitCore;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  if (!D || !D.classes) { $("errbox").hidden = false; $("errbox").textContent = "The data file data/curves_data.js did not load."; return; }
+  var FAMILY = { A1: "three simple marked", A2: "double + simple marked" };
+  var shapeById = {};
+  if (P && P.shapes) P.shapes.forEach(function (s) { shapeById[s.id] = s; });
+
+  var tiers = D.meta && D.meta.tiers;
+  $("tier-text").textContent = (tiers && (tiers.formula || tiers.curve)) ?
+    [tiers.formula, tiers.curve].filter(Boolean).map(function (x) { x = String(x).trim(); return x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : "."); }).join(" ") + " Pictures are numerical illustrations in single precision." :
+    "Each map on these pages satisfies its portrait (checked exactly, and numerically by an independent program). " +
+    "That each family is the whole curve, its genus, and its punctures are taken from an earlier computation and are " +
+    "RAW (not independently checked). Pictures are numerical illustrations in single precision.";
+
+  var html = "<tr><th>curve</th><th>family</th><th>|P|</th><th>genus</th><th>maps (E83 number)</th><th>portrait of the representative</th></tr>";
+  var nMembers = 0;
+  D.classes.forEach(function (c) {
+    var rep = c.members.filter(function (m) { return m.rep; })[0] || c.members[0];
+    nMembers += c.members.length;
+    var pic = "", s = shapeById[rep.shape];
+    if (s && S && Core) {
+      try {
+        Core.expand(s, rep.lengths);   // throws on lengths that do not fit the shape
+        pic = S.svgOf(s, rep.lengths, { fixedSize: true, aria: "portrait " + rep.shape });
+      } catch (e) { pic = '<span class="small">(no drawing)</span>'; }
+    } else pic = '<span class="small">' + esc(rep.shape) + "</span>";
+    html += "<tr><td><a href=\"curve.html#" + esc(c.id) + "/" + rep.n + "\">" + esc(c.id) + "</a></td>" +
+      "<td>" + esc(FAMILY[c.stratum] || c.stratum) + "</td>" +
+      '<td class="num">' + esc(c.Psize) + "</td>" +
+      "<td>" + esc(c.genus) + " (RAW)</td>" +
+      '<td class="mlinks">' + c.members.map(function (m) {
+        return '<a href="curve.html#' + esc(c.id) + "/" + m.n + '">#' + m.n + (m.rep ? " (rep)" : "") + "</a>";
+      }).join(" ") + "</td>" +
+      '<td class="pic"><a href="portraits.html#' + esc(rep.shape) + "/" + esc(rep.lengths.join(",")) + '" title="' +
+      esc(rep.shape + " (" + rep.lengths.join(",") + ") in the gallery") + '">' + pic + "</a></td></tr>";
+  });
+  $("list").innerHTML = html;
+  $("footer").innerHTML = esc(D.classes.length + " curves, " + nMembers + " maps" +
+    (D.build && D.build.source === "SAMPLE" ? " (development sample, not the published data)" : "") +
+    (D.meta && D.meta.date ? "; data of " + D.meta.date : "") + ". ") + 'Home: <a href="index.html">Cubic PCF COR atlas</a>.';
+})();
+</script>
+</body>
+</html>

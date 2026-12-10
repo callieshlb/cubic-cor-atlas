@@ -38,7 +38,12 @@
   .legend-list li { margin:3px 0; }
   .sw { display:inline-block; width:12px; height:12px; border:1px solid #888; border-radius:3px; vertical-align:-2px; margin-right:6px; }
   .sw.num { width:auto; height:auto; min-width:12px; padding:0 3px; font-size:10px; line-height:13px; text-align:center; color:#222; margin-right:3px; }
+  /* inside a frame of draw.html (js/embed.js): one map, no site strip, no choice of curve */
+  html.embed #top, html.embed .noembed { display:none !important; }
+  html.embed main { max-width:none; padding:0 0 4px; }
+  html.embed footer { margin-top:14px; }
 </style>
+<script src="js/embed.js"></script>
 </head>
 <body>
 <div id="top">
@@ -52,10 +57,10 @@
 <main>
   <div class="warn" id="errbox" hidden></div>
   <div class="controls">
-    <button type="button" class="nav" id="prevcls" aria-label="previous curve">◀ previous</button>
-    <select id="clsel" aria-label="curve"></select>
-    <button type="button" class="nav" id="nextcls" aria-label="next curve">next ▶</button>
-    <span>maps on this curve:</span> <span id="members"></span>
+    <button type="button" class="nav noembed" id="prevcls" aria-label="previous curve">◀ previous</button>
+    <select class="noembed" id="clsel" aria-label="curve"></select>
+    <button type="button" class="nav noembed" id="nextcls" aria-label="next curve">next ▶</button>
+    <span class="noembed">maps on this curve:</span> <span class="noembed" id="members"></span>
     <button type="button" class="nav" id="reset">reset view</button>
   </div>
   <div class="toggles">
@@ -98,10 +103,10 @@
       orbit (o) draws its first iterates in yellow. Points at infinity are not drawn; they are listed under the pictures.
       The right picture is re-fitted to the marked points, w and 0 whenever t changes (“fit view” does it again).</p>
       <p class="small" id="datainfo"></p>
-      <p class="small"><a href="curves.html">All curves</a> · <a href="portraits.html">Portrait gallery</a></p>
+      <p class="small noembed"><a href="curves.html">All curves</a> · <a href="portraits.html">Portrait gallery</a></p>
     </div>
   </div>
-  <footer><span id="selfcheck">self-check: not run yet.</span> Home: <a href="index.html">Cubic PCF COR atlas</a>.</footer>
+  <footer><span id="selfcheck">self-check: not run yet.</span> <span class="noembed">Home: <a href="index.html">Cubic PCF COR atlas</a>.</span></footer>
 </main>
 <script src="data/curves_data.js"></script>
 <script src="data/portraits_data.js"></script>

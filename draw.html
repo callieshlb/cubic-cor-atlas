@@ -21,8 +21,8 @@
   #len-val { display:inline-block; min-width:1.8em; text-align:center; font-variant-numeric:tabular-nums; font-size:14px; }
   #startfrom { font:inherit; font-size:13px; min-height:30px; max-width:100%; }
   .toolbar label { display:inline-flex; align-items:center; gap:5px; min-height:30px; cursor:pointer; }
-  .tbtn:focus-visible, #startfrom:focus-visible, #showall:focus-visible, a.btn:focus-visible, #pad:focus-visible, #reading a:focus-visible
-    { outline:2px solid var(--accent); outline-offset:2px; }
+  .tbtn:focus-visible, #startfrom:focus-visible, #showall:focus-visible, a.btn:focus-visible, button.btn:focus-visible, #pad:focus-visible,
+  #reading a:focus-visible, #viewer a:focus-visible, #viewer-title:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   #pad { display:block; width:100%; height:min(62vh, 460px); min-height:300px; box-sizing:border-box; background:#fff;
          border:1px solid var(--faint); border-radius:6px; touch-action:none; -webkit-user-select:none; user-select:none;
          -webkit-touch-callout:none; cursor:default; }
@@ -50,14 +50,24 @@
   .fhead .id { font-weight:600; font-size:16px; }
   #reading .pic { margin:6px 0; }
   .actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0 6px; }
-  a.btn { display:inline-block; padding:5px 12px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:4px;
-          text-decoration:none; font-size:14px; }
-  a.btn:hover { background:#173d80; }
+  a.btn, button.btn { display:inline-block; padding:5px 12px; border:1px solid var(--accent); background:var(--accent); color:#fff;
+          border-radius:4px; text-decoration:none; font:inherit; font-size:14px; cursor:pointer; }
+  a.btn:hover, button.btn:hover { background:#173d80; }
   a.btn.second { background:#fff; color:var(--accent); }
   a.btn.second:hover { background:var(--accent-bg); }
   .noview { font-size:14px; color:var(--muted); }
   .others { font-size:13px; margin:4px 0; }
   .others a { margin-right:8px; white-space:nowrap; }
+  /* three bands inside <main>: the drawing (as wide as the other pages), the viewer (wider), the rest */
+  main { max-width:none; padding-left:0; padding-right:0; }
+  .band { max-width:1100px; margin:0 auto; padding:0 16px; }
+  #viewer { max-width:1400px; margin:22px auto 0; padding:0 16px; }
+  #viewer .vhead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; border-top:1px solid var(--faint); padding-top:10px; }
+  #viewer .vhead h2 { margin:0; }
+  #viewer .vhead .sp { margin-left:auto; display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:13px; }
+  #viewer-name { font-weight:600; }
+  #viewer-note { margin:4px 0 10px; }
+  #viewer-frame iframe { display:block; width:100%; height:900px; border:0; }
 </style>
 </head>
 <body>
@@ -70,14 +80,15 @@
   <span class="note">under construction</span>
 </div>
 <main>
+<div class="band">
   <div class="prose">
     <h2 style="margin-top:4px">Draw a portrait</h2>
     <p>The drawing starts with the four critical points of a cubic map. Drag two of them together for a critical
     point of local degree 3. Leave one critical point free and draw the orbit of each of the others: drag its +
     handle forward to a new point, and close the orbit on a point already drawn or on the point itself. The page
-    reads the drawing as you go. It says what is missing, and when the drawing is a portrait it names it and links
-    to its card in the gallery and, where there is one, to its curve viewer. Draw every point, or draw the reduced
-    portrait and give the arrows lengths.</p>
+    reads the drawing as you go. It says what is missing, and when the drawing is a portrait it names it, links to
+    its card in the gallery and, where there is one, opens its curve viewer in this page: the parameter plane and
+    the dynamical plane. Draw every point, or draw the reduced portrait and give the arrows lengths.</p>
     <p id="range-text"></p>
   </div>
   <div class="warn" id="errbox" hidden></div>
@@ -135,12 +146,28 @@
       <p class="small">(the page did not start)</p>
     </section>
   </div>
+</div>
 
+<section id="viewer" aria-labelledby="viewer-title" hidden>
+  <div class="vhead">
+    <h2 id="viewer-title" tabindex="-1">Curve viewer</h2>
+    <span id="viewer-name"></span>
+    <span class="sp">
+      <a id="viewer-page" href="curves.html">open the viewer on its own page</a>
+      <button type="button" class="tbtn" id="viewer-close">Close the viewer</button>
+    </span>
+  </div>
+  <p class="small" id="viewer-note" role="status" aria-live="polite"></p>
+  <div id="viewer-frame"></div>
+</section>
+
+<div class="band">
   <div class="prose">
     <div class="status" id="status"><b>What a match means.</b> <span id="match-text">(the data file did not load)</span></div>
   </div>
 
   <footer id="footer">Home: <a href="index.html">Cubic PCF COR atlas</a>.</footer>
+</div>
 </main>
 <script src="data/portraits_data.js"></script>
 <script src="data/curves_data.js"></script>

@@ -10,7 +10,12 @@
  * handle adds a new point next to it. A tap on a point or an arrow selects it. The critical point
  * left without an arrow is the free critical point. What lies under the pointer is found from the
  * positions (DrawCore.hitTest), not from the DOM. The drawing is kept in the page address
- * (DrawCore.encode); #<reduced id>/<lengths> loads a census portrait. */
+ * (DrawCore.encode); #<reduced id>/<lengths> loads a census portrait.
+ *
+ * The curve viewer of the drawn portrait opens inside this page, under the drawing: curve.html in a
+ * frame, in its embedded mode (js/embed.js). It is opened by the button in the reading panel, then
+ * follows the drawing until it is closed; the frame has its own address, so the address of this page
+ * keeps holding the drawing. */
 (function () {
   "use strict";
   var D = window.CUBIC_DATA, Core = window.PortraitCore, SVG = window.PortraitSVG, DC = window.DrawCore;
@@ -35,7 +40,8 @@
   var EDGE = 14;                 // points stay this far inside the drawing area
 
   var S = { model: DC.startModel(0), sel: null, target: null, undo: [], redo: [], drag: null,
-            view: { x0: 0, y0: 0, w: 600, h: 420 }, G: null, R: null, lastHash: null, note: "" };
+            view: { x0: 0, y0: 0, w: 600, h: 420 }, G: null, R: null, lastHash: null, note: "",
+            viewer: { open: false, key: null, timer: null } };
 
   /* ---------- view: one unit is one pixel unless the drawing does not fit ---------- */
   function padSize() {
@@ -247,12 +253,15 @@
       "portrait; the grouping into classes has not been independently checked.</p>";
 
     h += '<div class="actions"><a class="btn" id="open-gallery" href="' + esc(p.galleryHref) + '">open in the gallery</a>';
-    p.viewers.forEach(function (v, i) {
-      h += '<a class="btn" ' + (i === 0 ? 'id="open-viewer" ' : "") + 'href="' + esc(v.href) + '">open the viewer' +
-        (p.viewers.length > 1 ? " (" + (i + 1) + ")" : "") + "</a>";
-    });
-    if (!p.viewers.length) h += '<span class="noview" id="noviewer">no viewer for this portrait yet</span>';
+    if (p.viewers.length) {
+      h += '<button type="button" class="btn" id="open-viewer" aria-controls="viewer" aria-expanded="' + (S.viewer.open ? "true" : "false") +
+        '">' + (S.viewer.open ? "go to the viewer" : "open the viewer") + "</button>";
+    } else h += '<span class="noview" id="noviewer">no viewer for this portrait yet</span>';
     h += "</div>";
+    if (p.viewers.length) {
+      h += '<p class="small" id="viewer-hint">' + (S.viewer.open ? "The viewer is open under the drawing and follows it." :
+        "The viewer opens in this page, under the drawing: the parameter plane of the portrait’s curve and the dynamical plane of the map at the chosen parameter.") + "</p>";
+    }
     if (!p.galleryExact) h += '<p class="small">The gallery offers lengths up to ' + DC.GALLERY_MAXLEN + ": the link opens the card of the reduced portrait.</p>";
     if (!p.viewers.length && p.otherViewers.length) {
       var others = p.otherViewers.slice().sort(function (a, b) {
@@ -269,6 +278,67 @@
     return h;
   }
   function renderPanel() { $("reading").innerHTML = panelHTML(); }
+
+  /* ---------- the curve viewer inside this page ---------- */
+  function drawnViewers() { return S.R && S.R.ok && S.R.portrait && S.R.portrait.found ? S.R.portrait.viewers : []; }
+  /* the frame; a one-file build of this page may give its own through window.DRAW_VIEWER_FRAME */
+  function frameHTML(v, title) {
+    return '<iframe id="viewer-iframe" title="' + esc(title) + '" src="' + esc(v.href.replace("#", "?embed=1#")) + '"></iframe>';
+  }
+  var makeFrame = typeof window.DRAW_VIEWER_FRAME === "function" ? window.DRAW_VIEWER_FRAME : frameHTML;
+  function frameEl() { var box = $("viewer-frame"); return box.querySelector ? box.querySelector("iframe") : null; }
+  function setText(id, t) { var el = $(id); if (el.textContent !== t) el.textContent = t; }   // unchanged text is not announced again
+  function setFrame(key, html) {
+    var V = S.viewer;
+    if (V.timer !== null) { clearTimeout(V.timer); V.timer = null; }
+    if (V.key === key) return;
+    V.key = key;
+    $("viewer-frame").innerHTML = html || "";
+  }
+  /* now = true: put the frame in at once (the reader asked for it); otherwise a quarter of a second after the
+     last change, so that a run of quick changes of the drawing loads one frame, not one per step */
+  function syncViewer(now) {
+    var V = S.viewer, sec = $("viewer");
+    sec.hidden = !V.open;
+    if (!V.open) { setFrame(null); return; }
+    var vs = drawnViewers(), v = vs[0] || null, link = $("viewer-page");
+    link.hidden = !v;
+    if (!v) {
+      setText("viewer-name", "");
+      setText("viewer-note", !S.R.ok ? "The drawing is not a portrait at the moment. The viewer comes back when the drawing is a portrait that has one." :
+        "There is no viewer for the drawn portrait yet. The viewer comes back when the drawing is a portrait that has one.");
+      setFrame(null);
+      return;
+    }
+    var p = S.R.portrait, key = v.cls + "/" + v.n;
+    link.setAttribute("href", v.href);
+    setText("viewer-name", p.title);
+    setText("viewer-note", "Left: the parameter plane (t) of this portrait’s curve. Right: the dynamical plane of the map at the chosen t. " +
+      "Click in the left picture to choose t." +
+      (vs.length > 1 ? " This portrait has " + vs.length + " maps with a viewer; this is the first." : ""));
+    if (V.key === key) return;
+    var html = makeFrame(v, "curve viewer of the portrait " + p.name);
+    if (now) { setFrame(key, html); return; }
+    setFrame(null);
+    V.timer = setTimeout(function () { V.timer = null; setFrame(key, html); }, 250);
+  }
+  function openViewer() {
+    if (!drawnViewers().length) return;
+    S.viewer.open = true;
+    syncViewer(true);
+    renderPanel();
+    var sec = $("viewer"), head = $("viewer-title"), calm = false;
+    try { calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { calm = true; }
+    if (head.focus) head.focus({ preventScroll: true });
+    if (sec.scrollIntoView) sec.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }
+  function closeViewer() {
+    S.viewer.open = false;
+    syncViewer(true);
+    renderPanel();
+    var b = document.getElementById("open-viewer") || pad;   // the button is part of the panel, drawn anew above
+    if (b.focus) b.focus();
+  }
 
   /* ---------- toolbar ---------- */
   function selectedArrow() {
@@ -298,7 +368,7 @@
   function writeHash() {
     var h = "#" + DC.encode(S.model);
     S.lastHash = h;
-    try { history.replaceState(null, "", h); } catch (e) { location.hash = h; }
+    try { history.replaceState(null, "", h); } catch (e) { try { location.hash = h; } catch (e2) { /* a page without an address of its own */ } }
   }
   function padHasFocus() {
     var a = document.activeElement;
@@ -321,7 +391,7 @@
     S.R = DC.read(S.model, ctx);
     if (!viewFits()) fitView();
     var had = padHasFocus();
-    renderPad(); renderPanel(); renderTools();
+    renderPad(); renderPanel(); renderTools(); syncViewer(false);
     if (had) focusSelection();
     if (write) writeHash();
   }
@@ -709,8 +779,22 @@
     loadAddress(false);
   });
   window.addEventListener("resize", function () { if (!S.drag) { fitView(); refresh(false); } });
+  /* the button "open the viewer" is redrawn with the panel: the click is caught on the panel */
+  var panelEl = $("reading");
+  panelEl.addEventListener("click", function (e) {
+    for (var t = e.target; t && t !== panelEl; t = t.parentNode) {
+      if (t.id === "open-viewer") { e.preventDefault(); openViewer(); return; }
+    }
+  });
+  $("viewer-close").onclick = closeViewer;
+  /* the framed viewer says how tall it is (js/embed.js); the frame is made that tall */
+  window.addEventListener("message", function (e) {
+    var f = frameEl(), h = e.data ? +e.data.atlasEmbedHeight : NaN;
+    if (!f || e.source !== f.contentWindow || !(h >= 100 && h <= 20000)) return;
+    f.style.height = Math.ceil(h) + "px";
+  });
 
   renderStatic();
   loadAddress(true);
-  window.DrawPage = { state: S, refresh: refresh, undo: undo, redo: redo, fitView: fitView };
+  window.DrawPage = { state: S, refresh: refresh, undo: undo, redo: redo, fitView: fitView, openViewer: openViewer, closeViewer: closeViewer };
 })();

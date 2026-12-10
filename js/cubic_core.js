@@ -9,16 +9,31 @@
  * Chordal distance used everywhere (here, in the shader, and to be used by any reimplementation):
  *   chordal(Z, W) = |z1 w2 - z2 w1| / (|Z| |W|),   |Z| = sqrt(|z1|^2 + |z2|^2).
  * It lies in [0, 1]; it is half the usual chordal distance 2|z - w| / sqrt((1+|z|^2)(1+|w|^2)).
+ * The rat2 (Per_n(0)) site's chF(a, b) = |a - b| / sqrt((1+|a|^2)(1+|b|^2)) is the SAME function
+ * (reading/E_rat2_calibrations.md line 58-60), so its capture radius delta needs no rescaling here:
+ * delta = 1e-3 means the same disc on the sphere on both sites.
  *
- * Colouring rule (REGISTRATION section 3), implemented by fate():
- *   marked attracting cycles = cycles of the member's map on marked points that contain a marked
- *   critical point, numbered 0, 1, 2 in the order of their least marked index.
- *   For k = 0, 1, ..., K: if chordal(Z_k, p) < eps1 for a point p of a marked attracting cycle
- *   (tested in cycle order, then in order of marked index), the fate is that cycle, with k.
- *   Otherwise, if k < K, Z_{k+1} = f(Z_k). (So the start point itself is tested, and f is applied
- *   K times.) After that, with Z = Z_K: if chordal(Z, f^p(Z)) < eps2 for some p in {1, 2, 3},
- *   the fate is "other", else "none". If an iterate degenerates (N = D = 0, possible only where the
- *   degree drops) the fate is "none" at once.
+ * Colouring rule (ported 2026-12-09 from the rat2 site's fateColour, E_rat2_calibrations.md 1a-1c, 3):
+ *   Marked attracting cycles = cycles of the member's map on marked points that contain a marked
+ *   critical point, numbered 0, 1, 2 in the order of their least marked index; each is listed in
+ *   cycle order starting from its least marked index (position pos = 0, ..., n - 1).
+ *   The points of all marked cycles are numbered consecutively (global number g): cycle 0's points,
+ *   then cycle 1's, ...; base(c) = global number of cycle c's position 0.
+ *   Relative capture radius: th_g = delta * min(1, min over the OTHER marked-cycle points h of chordal(a_g, a_h)).
+ *   For k = 0, 1, ..., K: if chordal(Z_k, a_g) < th_g for a marked-cycle point (tested in global order),
+ *   the orbit is captured at a_g at time k. (The start point is tested: a start at a_g is captured at
+ *   time 0.) Otherwise, if k < K, Z_{k+1} = f(Z_k).
+ *   Captured: phase = (pos - 1 - k) mod n (the rat2 rule "(j - 1 - t) mod n"; with the start tested at
+ *   time 0 this gives the rat2 colours exactly: a start near a_pos gets phase pos - 1 there and here),
+ *   palette entry = base(c) + phase, colour PALETTE[entry mod 9], shaded by the smooth capture time
+ *   ts = max(0, k - log2(max(1, ln d / ln th_g))), d = chordal(Z_k, a_g).
+ *   Not captured after K steps: with Z = Z_K, the least p in 1..24 with chordal(Z, f^p(Z)) < tolP is the
+ *   period ("other"; p = 1 is an attracting fixed point). No such p: "none" (undecided).
+ *   Degenerate: the start point is 0/0, or an iterate has N = D = 0 (only where the degree drops), or
+ *   the 8 coefficients at t all vanish.
+ *   (The rat2 site compares Z_K with the iterate p steps EARLIER from a ring buffer; here Z_K is compared
+ *   with f^p(Z_K), p steps later: the same test of the same orbit, without a ring buffer, which GLSL ES
+ *   1.00 could not index. It costs at most 24 more steps.)
  * Before iterating, the 8 coefficients at t are divided by the largest modulus among them
  * (projectively nothing changes; the shader does the same).
  */
@@ -29,8 +44,28 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var CPU = { K: 500, eps1: 1e-6, eps2: 1e-6 };     // CPU reference (double precision)
-  var SHADER = { K: 200, eps1: 1e-3, eps2: 1e-3 };  // shader values (single precision)
+  /* ---------- constants ported from the rat2 site (E_rat2_calibrations.md, line numbers there) ---------- */
+  // DEFPAL, l.64-76 (glsl.js:166): capture colours by phase, 0..255
+  var PALETTE = [[42, 120, 214], [235, 104, 52], [27, 175, 122], [237, 161, 0], [232, 123, 164],
+                 [127, 63, 191], [160, 82, 45], [0, 150, 160], [110, 110, 30]];
+  var PALETTE_NAMES = ["blue", "orange", "green", "amber", "pink", "violet", "sienna", "teal", "olive"];
+  // PERPAL, l.81-84 (glsl.js:82, 165): other attracting cycles by period 2..9; period >= 10 grey 163
+  var PERPAL = { 2: [214, 170, 170], 3: [170, 205, 175], 4: [170, 185, 225], 5: [225, 212, 160],
+                 6: [200, 172, 220], 7: [160, 210, 212], 8: [228, 190, 150], 9: [190, 200, 140] };
+  var GREY_FIXED = 85, GREY_OTHER = 163;             // l.50, l.53
+  var UNDECIDED = [18, 18, 18];                       // l.54
+  var DEGENERATE = [85, 20, 20];                      // l.55
+  var SHADE = { grey: 20, floor: 0.3, a: 0.6, logBase: 81 };            // l.90, l.96-98
+  var BANDS = { c0: 0.72, c1: 0.28, w: 0.55, g0: 0.78, g1: 0.22, gw: 0.5, g2: 12, g3: 0.02 };   // l.91, l.93, l.99-104
+  var TCONV = { inside: 1e-3, outside: 1e-2 };        // l.36-37, l.51
+  var PERIOD_MAX = 24;                                // l.39, l.149
+  var ITER = { min: 50, max: 4000, step: 50, key: 100 };                // l.144
+  var DELTA = { def: 1e-3, log10min: -5, log10max: -1, log10step: 0.25 };   // l.146-147
+  var COARSE = { scale: 0.4, K: 150, idleMs: 220 };   // l.113-114, l.145
+  var FIT = { maxAbs: 1e3, minSpan: 1.5, factor: 1.8 };                // l.195-196
+
+  var CPU = { K: 600, delta: 1e-3, tolP: 1e-7 };                         // double precision (l.160: tolP 1e-7)
+  var SHADER = { K: 600, Kparam: 600, Kdyn: 500, delta: 1e-3, tolP: 1e-5 };   // l.143, l.146, l.148
 
   /* ---------- complex arithmetic ---------- */
   function cadd(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
@@ -90,8 +125,15 @@
     return [n, d];
   }
 
-  /* One step (z1 : z2) -> (N : D), normalised to unit norm; null if N = D = 0. */
-  function step(coefs, Z) { return normalize(forms(coefs, Z)); }
+  /* One step (z1 : z2) -> (N : D), normalised to unit norm; null if N = D = 0.
+   * Same arithmetic, operation for operation, as the inner loop of fate (stepScalar), so that
+   * fate(step(Z)) follows the orbit of fate(Z) bit for bit. */
+  function step(coefs, Z) {
+    var a = new Float64Array(16), out = new Float64Array(4);
+    for (var q = 0; q < 8; q++) { a[2 * q] = coefs[q][0]; a[2 * q + 1] = coefs[q][1]; }
+    if (!stepScalar(a, Z[0][0], Z[0][1], Z[1][0], Z[1][1], out)) return null;
+    return [[out[0], out[1]], [out[2], out[3]]];
+  }
 
   function chordal(Z, W) {
     var x = csub(cmul(Z[0], W[1]), cmul(Z[1], W[0]));
@@ -116,7 +158,8 @@
   }
 
   /* Marked attracting cycles of a member: cycles of map containing a marked critical point,
-   * ordered by least marked index. Returns {cycles: [[...]], cycleOf: [index or -1 per marked]}. */
+   * ordered by least marked index, each in cycle order starting from its least marked index.
+   * Returns {cycles: [[...]], cycleOf: [index or -1 per marked]}. */
   function markedCycles(member, cls) {
     var mp = member.map, n = mp.length, seen = {}, out = [];
     for (var s = 0; s < n; s++) {
@@ -126,60 +169,215 @@
       var key = Math.min.apply(null, cyc);
       if (seen[key]) continue;
       seen[key] = true;
+      var r = cyc.indexOf(key);
+      cyc = cyc.slice(r).concat(cyc.slice(0, r));       // start at the least index
       if (cyc.some(function (i) { return cls.marked[i].critical; })) out.push(cyc);
     }
-    out.sort(function (a, b) { return Math.min.apply(null, a) - Math.min.apply(null, b); });
+    out.sort(function (a, b) { return a[0] - b[0]; });
     var cycleOf = [];
     for (var i = 0; i < n; i++) cycleOf.push(-1);
     out.forEach(function (c, j) { c.forEach(function (i) { cycleOf[i] = j; }); });
     return { cycles: out, cycleOf: cycleOf };
   }
 
-  /* Fate of Zstart under the member's map at t. opts {K, eps1, eps2}; defaults: CPU reference.
-   * Optional opts.coefs (8 complex, already normalised) and opts.cyclePts (list of {pt, cyc})
-   * to skip recomputation. Returns {kind: 'cycle'|'other'|'none', index, k}. */
+  /* The structure of the marked-cycle points (no t): list in global order of
+   * {i: marked index, cyc, pos, n: cycle length, base, g: global number, entry: legend palette entry}.
+   * entry = base + ((pos - 1) mod n): the colour of the basin component that contains a_g itself. */
+  function cycleStructure(member, cls) {
+    var mc = markedCycles(member, cls), out = [], base = 0;
+    mc.cycles.forEach(function (cyc, c) {
+      var n = cyc.length;
+      cyc.forEach(function (i, pos) {
+        out.push({ i: i, cyc: c, pos: pos, n: n, base: base, g: out.length, entry: base + ((pos - 1) % n + n) % n });
+      });
+      base += n;
+    });
+    return out;
+  }
+
+  /* Points of the marked attracting cycles at t, in global order: cycleStructure entries plus pt. */
+  function cyclePoints(member, cls, t) {
+    var pts = markedPoints(cls, t);
+    return cycleStructure(member, cls).map(function (s) {
+      return { pt: pts[s.i], cyc: s.cyc, i: s.i, pos: s.pos, n: s.n, base: s.base, g: s.g, entry: s.entry };
+    });
+  }
+
+  /* Relative capture radii th_g = delta * min(1, min_{h != g} chordal(a_g, a_h)) (E l.152-154).
+   * A point that is 0/0 gets th = 0 (never captures) and is not used for the others. */
+  function thresholds(cp, delta) {
+    return cp.map(function (p, g) {
+      if (!p.pt) return 0;
+      var m = 1;
+      for (var h = 0; h < cp.length; h++) if (h !== g && cp[h].pt) m = Math.min(m, chordal(p.pt, cp[h].pt));
+      return delta * m;
+    });
+  }
+
+  /* phase and palette entry of a capture at the cycle point s at time k */
+  function captureEntry(s, k) {
+    var ph = ((s.pos - 1 - k) % s.n + s.n) % s.n;
+    return { phase: ph, entry: s.base + ph };
+  }
+
+  /* ---------- the fate of one point (double precision, scalar inner loop) ---------- */
+  /* Fate of Zstart under the member's map at t. opts {K, delta, tolP} (defaults: CPU), optional
+   * opts.coefs (8 complex, normalised), opts.cyclePts (from cyclePoints at t), opts.th (thresholds).
+   * Returns {kind: 'cycle'|'other'|'none'|'degenerate', index (= cyc, -1 if not captured), cyc,
+   *   i (marked index of the cycle point), g (its global number), pos, n, k (integer time: capture time,
+   *   else the number of steps done), ts (smooth capture time), d, th, phase, entry (palette entry,
+   *   before mod 9), period (other: 1..24), tconv (fixed-point shading time, -1 if none)}. */
   function fate(member, cls, t, Zstart, opts) {
     opts = opts || {};
     var K = opts.K !== undefined ? opts.K : CPU.K;
-    var e1 = opts.eps1 !== undefined ? opts.eps1 : CPU.eps1;
-    var e2 = opts.eps2 !== undefined ? opts.eps2 : CPU.eps2;
+    var delta = opts.delta !== undefined ? opts.delta : CPU.delta;
+    var tolP = opts.tolP !== undefined ? opts.tolP : CPU.tolP;
     var coefs = opts.coefs || normalizeCoefs(coeffsAt(member, t));
     var cp = opts.cyclePts || cyclePoints(member, cls, t);
-    var Z = Zstart ? normalize(Zstart) : null;
-    if (!Z) return { kind: "none", index: -1, k: 0 };
-    for (var k = 0; k <= K; k++) {
-      for (var j = 0; j < cp.length; j++) {
-        if (cp[j].pt && chordal(Z, cp[j].pt) < e1) return { kind: "cycle", index: cp[j].cyc, k: k };
-      }
-      if (k < K) {
-        Z = step(coefs, Z);
-        if (!Z) return { kind: "none", index: -1, k: k + 1 };
-      }
-    }
-    var W = Z;
-    for (var p = 1; p <= 3; p++) {
-      W = step(coefs, W);
-      if (!W) return { kind: "none", index: -1, k: K };
-      if (chordal(Z, W) < e2) return { kind: "other", index: -1, k: K };
-    }
-    return { kind: "none", index: -1, k: K };
+    var th = opts.th || thresholds(cp, delta);
+    return orbitFate(coefs, cp, th, Zstart, K, tolP);
   }
 
-  /* Points of the marked attracting cycles at t, in cycle order then marked order. */
-  function cyclePoints(member, cls, t) {
-    var mc = markedCycles(member, cls), pts = markedPoints(cls, t), out = [];
-    mc.cycles.forEach(function (c, j) {
-      c.slice().sort(function (a, b) { return a - b; }).forEach(function (i) { out.push({ pt: pts[i], cyc: j, i: i }); });
-    });
-    return out;
+  function result(kind, k) {
+    return { kind: kind, index: -1, cyc: -1, i: -1, g: -1, pos: -1, n: 0, k: k, ts: k, d: NaN, th: NaN,
+             phase: -1, entry: -1, period: 0, tconv: -1 };
+  }
+
+  function orbitFate(coefs, cp, th, Zstart, K, tolP) {
+    var a = new Float64Array(16), cm = 0;
+    for (var q = 0; q < 8; q++) { a[2 * q] = coefs[q][0]; a[2 * q + 1] = coefs[q][1]; cm = Math.max(cm, Math.abs(coefs[q][0]), Math.abs(coefs[q][1])); }
+    if (!(cm > 0)) return result("degenerate", 0);
+    var np = cp.length, P = new Float64Array(4 * np);
+    for (var j = 0; j < np; j++) {
+      var pt = cp[j].pt;
+      if (pt) { P[4 * j] = pt[0][0]; P[4 * j + 1] = pt[0][1]; P[4 * j + 2] = pt[1][0]; P[4 * j + 3] = pt[1][1]; }
+    }
+    if (!Zstart) return result("degenerate", 0);
+    var x1 = Zstart[0][0], y1 = Zstart[0][1], x2 = Zstart[1][0], y2 = Zstart[1][1];
+    var nn = Math.sqrt(x1 * x1 + y1 * y1 + x2 * x2 + y2 * y2);
+    if (!(nn > 0) || !isFinite(nn)) return result("degenerate", 0);
+    // a start that is already of unit norm (e.g. an iterate returned by step) is not rescaled, so that
+    // fate(f(Z)) follows exactly the orbit of fate(Z) shifted by one step
+    if (Math.abs(nn - 1) > 1e-12) { x1 /= nn; y1 /= nn; x2 /= nn; y2 /= nn; }
+    var px1 = 0, py1 = 0, px2 = 0, py2 = 0, tconv = -1, st = new Float64Array(4);
+    for (var k = 0; k <= K; k++) {
+      for (j = 0; j < np; j++) {
+        if (!(th[j] > 0)) continue;
+        var b = 4 * j;
+        // chordal distance |z1 w2 - z2 w1| (both of unit norm)
+        var re = (x1 * P[b + 2] - y1 * P[b + 3]) - (x2 * P[b] - y2 * P[b + 1]);
+        var im = (x1 * P[b + 3] + y1 * P[b + 2]) - (x2 * P[b + 1] + y2 * P[b]);
+        var d = Math.sqrt(re * re + im * im);
+        if (d < th[j]) {
+          var s = cp[j], ce = captureEntry(s, k);
+          var ts = k - Math.log2(Math.max(1, Math.log(Math.max(d, 1e-30)) / Math.log(th[j])));
+          var r = result("cycle", k);
+          r.index = r.cyc = s.cyc; r.i = s.i; r.g = j; r.pos = s.pos; r.n = s.n;
+          r.ts = Math.max(ts, 0); r.d = d; r.th = th[j]; r.phase = ce.phase; r.entry = ce.entry;
+          return r;
+        }
+      }
+      if (k >= 2) {
+        var cr = (x1 * px2 - y1 * py2) - (x2 * px1 - y2 * py1), ci = (x1 * py2 + y1 * px2) - (x2 * py1 + y2 * px1);
+        var dc = Math.sqrt(cr * cr + ci * ci);
+        if (tconv < 0 && dc < TCONV.inside) tconv = k - 1;
+        if (tconv >= 0 && dc > TCONV.outside) tconv = -1;
+      }
+      if (k < K) {
+        px1 = x1; py1 = y1; px2 = x2; py2 = y2;
+        if (!stepScalar(a, x1, y1, x2, y2, st)) return result("degenerate", k + 1);
+        x1 = st[0]; y1 = st[1]; x2 = st[2]; y2 = st[3];
+      }
+    }
+    var w1 = x1, v1 = y1, w2 = x2, v2 = y2;
+    for (var p = 1; p <= PERIOD_MAX; p++) {
+      if (!stepScalar(a, w1, v1, w2, v2, st)) return result("degenerate", K);
+      w1 = st[0]; v1 = st[1]; w2 = st[2]; v2 = st[3];
+      var er = (x1 * w2 - y1 * v2) - (x2 * w1 - y2 * v1), ei = (x1 * v2 + y1 * w2) - (x2 * v1 + y2 * w1);
+      if (Math.sqrt(er * er + ei * ei) < tolP) {
+        var o = result("other", K);
+        o.period = p; o.tconv = p === 1 ? tconv : -1;
+        return o;
+      }
+    }
+    return result("none", K);
+  }
+
+  /* (z1 : z2) -> (N : D) normalised, written into out; false if N = D = 0 */
+  function stepScalar(a, x1, y1, x2, y2, out) {
+    var s1r = x1 * x1 - y1 * y1, s1i = 2 * x1 * y1, s2r = x2 * x2 - y2 * y2, s2i = 2 * x2 * y2;
+    var m0r = s2r * x2 - s2i * y2, m0i = s2r * y2 + s2i * x2;    // z2^3
+    var m1r = x1 * s2r - y1 * s2i, m1i = x1 * s2i + y1 * s2r;    // z1 z2^2
+    var m2r = s1r * x2 - s1i * y2, m2i = s1r * y2 + s1i * x2;    // z1^2 z2
+    var m3r = s1r * x1 - s1i * y1, m3i = s1r * y1 + s1i * x1;    // z1^3
+    var nr = a[0] * m0r - a[1] * m0i + a[2] * m1r - a[3] * m1i + a[4] * m2r - a[5] * m2i + a[6] * m3r - a[7] * m3i;
+    var ni = a[0] * m0i + a[1] * m0r + a[2] * m1i + a[3] * m1r + a[4] * m2i + a[5] * m2r + a[6] * m3i + a[7] * m3r;
+    var dr = a[8] * m0r - a[9] * m0i + a[10] * m1r - a[11] * m1i + a[12] * m2r - a[13] * m2i + a[14] * m3r - a[15] * m3i;
+    var di = a[8] * m0i + a[9] * m0r + a[10] * m1i + a[11] * m1r + a[12] * m2i + a[13] * m2r + a[14] * m3i + a[15] * m3r;
+    var n = Math.sqrt(nr * nr + ni * ni + dr * dr + di * di);
+    if (!(n > 0) || !isFinite(n)) return false;
+    out[0] = nr / n; out[1] = ni / n; out[2] = dr / n; out[3] = di / n;
+    return true;
   }
 
   function paramFate(member, cls, t, opts) {
     return fate(member, cls, t, freeCritical(cls, t), opts);
   }
+  /* named aliases of the two pure functions of the rule */
+  var pointFate = fate, criticalFate = paramFate;
 
-  /* Integer code of a fate (used by the GPU self-check): none 0, other 1, cycle j -> 2 + j. */
-  function fateCode(f) { return f.kind === "none" ? 0 : f.kind === "other" ? 1 : 2 + f.index; }
+  /* Integer code of a fate (used by the GPU self-check; the shader writes the same code into red):
+   * none 0, degenerate 1, other of period p -> 1 + p (2..25), capture with palette entry e -> 32 + e. */
+  function fateCode(f) {
+    if (f.kind === "cycle") return 32 + f.entry;
+    if (f.kind === "other") return 1 + f.period;
+    return f.kind === "degenerate" ? 1 : 0;
+  }
+
+  /* ---------- colours (0..255 floats, as the shader's before /255) ---------- */
+  function shadeT(c, t, bands) {      // E l.88-92
+    var s = Math.max(SHADE.floor, Math.min(1, 1 - SHADE.a * Math.log(1 + t) / Math.log(SHADE.logBase)));
+    if (bands) s *= BANDS.c0 + BANDS.c1 * Math.cos(BANDS.w * t);
+    return [c[0] * s + SHADE.grey * (1 - s), c[1] * s + SHADE.grey * (1 - s), c[2] * s + SHADE.grey * (1 - s)];
+  }
+  function greyT(base, t, bands) {    // E l.93
+    var v = base;
+    if (bands) v = base * (BANDS.g0 + BANDS.g1 * Math.cos(BANDS.gw * t)) + BANDS.g2 * (1 - Math.exp(-BANDS.g3 * t));
+    return [v, v, v];
+  }
+  function perColor(p) { return PERPAL[p] ? PERPAL[p].slice() : [GREY_OTHER, GREY_OTHER, GREY_OTHER]; }
+  function paletteColour(entry) { return PALETTE[((entry % 9) + 9) % 9]; }
+  /* colour of a fate; opts {bands (default true), perCol (default false), K (the iterates used)} */
+  function colourOf(f, opts) {
+    opts = opts || {};
+    var bands = opts.bands !== false, K = opts.K !== undefined ? opts.K : f.k;
+    if (f.kind === "cycle") return shadeT(paletteColour(f.entry), f.ts, bands);
+    if (f.kind === "other") {
+      if (f.period === 1) return greyT(GREY_FIXED, Math.max(f.tconv, 0), bands);
+      return opts.perCol ? perColor(f.period) : greyT(GREY_OTHER, K, bands);
+    }
+    return f.kind === "degenerate" ? DEGENERATE.slice() : UNDECIDED.slice();
+  }
+
+  /* ---------- dynamical-plane view fitted to the marked points, w and 0 (E l.194-196) ---------- */
+  function fitDyn(cls, t) {
+    var pts = markedPoints(cls, t).concat([freeCritical(cls, t)]).map(affine);
+    pts.push([0, 0]);
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    pts.forEach(function (z) {
+      if (!z || !(cabs(z) < FIT.maxAbs)) return;
+      x0 = Math.min(x0, z[0]); x1 = Math.max(x1, z[0]); y0 = Math.min(y0, z[1]); y1 = Math.max(y1, z[1]);
+    });
+    var span = Math.max(x1 - x0, y1 - y0, FIT.minSpan) * FIT.factor;
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, r: span / 2 };
+  }
+
+  /* the first N iterates of the free critical point at t (homogeneous; null entries if degenerate) */
+  function criticalOrbit(member, cls, t, N) {
+    var coefs = normalizeCoefs(coeffsAt(member, t)), Z = freeCritical(cls, t), out = [];
+    for (var k = 0; k < N && Z; k++) { out.push(Z); Z = step(coefs, Z); }
+    return out;
+  }
 
   /* Maximum degree in t over a list of classes: {nd, pos, marked}. */
   function maxDegrees(classes) {
@@ -198,11 +396,16 @@
   }
 
   return {
-    CPU: CPU, SHADER: SHADER,
+    CPU: CPU, SHADER: SHADER, PALETTE: PALETTE, PALETTE_NAMES: PALETTE_NAMES, PERPAL: PERPAL,
+    GREY_FIXED: GREY_FIXED, GREY_OTHER: GREY_OTHER, UNDECIDED: UNDECIDED, DEGENERATE: DEGENERATE,
+    SHADE: SHADE, BANDS: BANDS, TCONV: TCONV, PERIOD_MAX: PERIOD_MAX, ITER: ITER, DELTA: DELTA, COARSE: COARSE, FIT: FIT,
     cadd: cadd, csub: csub, cmul: cmul, cdiv: cdiv, cabs: cabs, cscale: cscale,
     evalPoly: evalPoly, coeffsAt: coeffsAt, normalizeCoefs: normalizeCoefs, normalize: normalize,
     forms: forms, step: step, chordal: chordal, ratPoint: ratPoint, markedPoints: markedPoints,
-    freeCritical: freeCritical, affine: affine, markedCycles: markedCycles, cyclePoints: cyclePoints,
-    fate: fate, paramFate: paramFate, fateCode: fateCode, maxDegrees: maxDegrees
+    freeCritical: freeCritical, affine: affine, markedCycles: markedCycles, cycleStructure: cycleStructure,
+    cyclePoints: cyclePoints, thresholds: thresholds, captureEntry: captureEntry,
+    fate: fate, paramFate: paramFate, pointFate: pointFate, criticalFate: criticalFate, fateCode: fateCode,
+    shadeT: shadeT, greyT: greyT, perColor: perColor, paletteColour: paletteColour, colourOf: colourOf,
+    fitDyn: fitDyn, criticalOrbit: criticalOrbit, maxDegrees: maxDegrees
   };
 });

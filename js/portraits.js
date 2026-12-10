@@ -333,6 +333,7 @@
     if (why.length) html += '<ul class="why">' + why.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>";
     html += '<p class="small">Numbers on the arrows: the local degree of the map at the point each step starts from ' +
       "(2 or 3 at a marked critical point, 1 elsewhere). Labels such as (2*,1) at a point: its fibre (see right).</p>";
+    html += '<p class="small"><a class="drawlink" href="draw.html#' + s.id + "/" + L.join(",") + '">edit as a drawing</a></p>';
     html += "</div>";
 
     // facts

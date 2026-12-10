@@ -1,2 +1,3 @@
 Cubic PCF COR atlas
 built 2026-12-09: home page and portrait gallery (combinatorial census, verifier-confirmed 2026-12-09); no curves posted
+added 2026-12-10: draw-a-portrait page (draw.html, js/draw.js, js/draw_core.js): reads a drawing against the rules of the combinatorial census and names the portrait; built on branch atlas-draw-page (commit 4045180), tests in site_build/draw_*.js print FAILURES 0

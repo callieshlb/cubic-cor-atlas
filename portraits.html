@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portraits: Cubic PCF COR atlas</title>
+<link rel="stylesheet" href="css/atlas.css">
+</head>
+<body>
+<div id="top">
+  <h1><a href="index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="https://callieshlb.github.io/per_n-viewer/">rat<sub>2</sub>: Per<sub>n</sub>(0) atlas</a>
+  <a class="tab current" href="portraits.html" aria-current="page">Portraits</a>
+  <span class="note">under construction</span>
+</div>
+<main>
+  <div class="prose">
+    <h2 style="margin-top:4px">Reduced portraits</h2>
+    <p>A portrait records how the marked critical points move: which are periodic, which land on a cycle, and
+    where orbits meet.</p>
+    <p>A reduced portrait keeps the marked critical points and the points where orbits join. Each arrow has a
+    length, the number of steps. The lengths add up to the number of marked points M.</p>
+    <div class="status" id="status"><b>Status.</b> <span id="status-text">(the data file did not load)</span></div>
+    <p class="small">Compare Milnor's reduced mapping schemes (<i>Hyperbolic components</i>, Def. 1.1 and 1.3),
+    which are defined for hyperbolic maps, keep only the critical vertices and forget the lengths.</p>
+  </div>
+
+  <div class="famsel" id="famsel" role="tablist"></div>
+  <div id="famsummary"></div>
+  <div id="kn"></div>
+  <div id="gallery"></div>
+  <section id="detail" hidden></section>
+
+  <div class="legend" id="legend"></div>
+
+  <footer id="footer">Source: enumeration of 2026-12-09.</footer>
+</main>
+<script src="data/portraits_data.js"></script>
+<script src="js/portraits_core.js"></script>
+<script src="js/portraits_layout.js"></script>
+<script src="js/portraits.js"></script>
+</body>
+</html>

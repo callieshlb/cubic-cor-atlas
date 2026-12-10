@@ -1,4 +1,4 @@
-# Cubic COR atlas
+# Cubic PCF COR atlas
 
 Curves of cubic rational maps with prescribed critical orbit relations. Under construction.
 

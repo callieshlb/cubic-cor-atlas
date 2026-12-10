@@ -1,2 +1,2 @@
-Cubic COR atlas
-built 2026-12-09 (placeholder page, no curves posted)
+Cubic PCF COR atlas
+built 2026-12-09: home page and portrait gallery (combinatorial census, verifier-confirmed 2026-12-09); no curves posted

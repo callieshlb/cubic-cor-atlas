@@ -27,8 +27,10 @@
   <div class="prose">
     <h2 style="margin-top:4px">Curves with a viewer</h2>
     <p>Each row is one curve: a one-parameter family f<sub>t</sub> of cubic rational maps in which the marked critical
-    points follow a fixed portrait and one critical point is free. The maps listed under “maps” are the portraits on
-    the same curve (they differ by relabelling the marked points); each opens the viewer.</p>
+    points follow a fixed portrait and one critical point is free. A curve is named by the portrait of its
+    representative map: the family's local degrees, the number of the reduced portrait in the gallery, and the arrow
+    lengths. The maps listed under “maps on this curve” are the portraits on the same curve (they differ by relabelling
+    the marked points), each shown by its reduced-portrait number and lengths; each opens the viewer.</p>
     <div class="status"><b>Status.</b> <span id="tier-text"></span></div>
   </div>
   <div class="warn" id="errbox" hidden></div>
@@ -38,6 +40,7 @@
 <script src="data/curves_data.js"></script>
 <script src="data/portraits_data.js"></script>
 <script src="js/portraits_core.js"></script>
+<script src="js/kn_menu.js"></script>
 <script src="js/portraits_layout.js"></script>
 <script src="js/portrait_svg.js"></script>
 <script>
@@ -51,9 +54,20 @@
     });
   };
   if (!D || !D.classes) { $("errbox").hidden = false; $("errbox").textContent = "The data file data/curves_data.js did not load."; return; }
-  var FAMILY = { A1: "three simple marked", A2: "double + simple marked" };
-  var shapeById = {};
+  var shapeById = {}, famTypes = {};
   if (P && P.shapes) P.shapes.forEach(function (s) { shapeById[s.id] = s; });
+  if (P && P.families) P.families.forEach(function (f) { famTypes[f.id] = f.types; });
+  var familyName = function (st) { return famTypes[st] && Core ? Core.familyName(famTypes[st]) : st; };
+  /* a map is named by its portrait: "no. 5, lengths (1,1,1)"; with the family handle when asked */
+  var mapName = function (m, withHandle) {
+    var s = shapeById[m.shape];
+    if (!s || !Core) return "lengths (" + m.lengths.join(",") + ")";
+    return Core.portraitName(s, m.lengths, withHandle);
+  };
+  var mapShort = function (m) {
+    var s = shapeById[m.shape];
+    return (s && Core ? Core.shapeName(s) : "") + " (" + m.lengths.join(",") + ")";
+  };
 
   var tiers = D.meta && D.meta.tiers;
   $("tier-text").textContent = (tiers && (tiers.formula || tiers.curve)) ?
@@ -62,7 +76,7 @@
     "That each family is the whole curve, its genus, and its punctures are taken from an earlier computation and are " +
     "RAW (not independently checked). Pictures are numerical illustrations in single precision.";
 
-  var html = "<tr><th>curve</th><th>family</th><th>|P|</th><th>genus</th><th>maps (E83 number)</th><th>portrait of the representative</th></tr>";
+  var html = "<tr><th>curve (named by the portrait of its representative)</th><th>family</th><th>|P|</th><th>genus</th><th>maps on this curve</th><th>portrait of the representative</th></tr>";
   var nMembers = 0;
   D.classes.forEach(function (c) {
     var rep = c.members.filter(function (m) { return m.rep; })[0] || c.members[0];
@@ -71,18 +85,22 @@
     if (s && S && Core) {
       try {
         Core.expand(s, rep.lengths);   // throws on lengths that do not fit the shape
-        pic = S.svgOf(s, rep.lengths, { fixedSize: true, aria: "portrait " + rep.shape });
+        pic = S.svgOf(s, rep.lengths, { fixedSize: true, degrees: "crit", aria: "portrait " + mapName(rep, true) });
       } catch (e) { pic = '<span class="small">(no drawing)</span>'; }
     } else pic = '<span class="small">' + esc(rep.shape) + "</span>";
-    html += "<tr><td><a href=\"curve.html#" + esc(c.id) + "/" + rep.n + "\">" + esc(c.id) + "</a></td>" +
-      "<td>" + esc(FAMILY[c.stratum] || c.stratum) + "</td>" +
+    var src = "source ids: curve " + c.id + " · E83 class " + c.cls + " · E83 " +
+      c.members.map(function (m) { return "#" + m.n; }).join(", ");
+    html += "<tr><td><a href=\"curve.html#" + esc(c.id) + "/" + rep.n + "\">" + esc(mapName(rep, true)) + "</a>" +
+      '<div class="srcids">' + esc(src) + "</div></td>" +
+      "<td>" + esc(familyName(c.stratum)) + "</td>" +
       '<td class="num">' + esc(c.Psize) + "</td>" +
       "<td>" + esc(c.genus) + " (RAW)</td>" +
       '<td class="mlinks">' + c.members.map(function (m) {
-        return '<a href="curve.html#' + esc(c.id) + "/" + m.n + '">#' + m.n + (m.rep ? " (rep)" : "") + "</a>";
+        return '<a href="curve.html#' + esc(c.id) + "/" + m.n + '" title="' + esc(mapName(m, true)) + '">' + esc(mapShort(m)) +
+          (m.rep ? " (rep)" : "") + "</a>";
       }).join(" ") + "</td>" +
       '<td class="pic"><a href="portraits.html#' + esc(rep.shape) + "/" + esc(rep.lengths.join(",")) + '" title="' +
-      esc(rep.shape + " (" + rep.lengths.join(",") + ") in the gallery") + '">' + pic + "</a></td></tr>";
+      esc(mapName(rep, true) + " in the gallery") + '">' + pic + "</a></td></tr>";
   });
   $("list").innerHTML = html;
   $("footer").innerHTML = esc(D.classes.length + " curves, " + nMembers + " maps" +

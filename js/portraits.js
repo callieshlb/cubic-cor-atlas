@@ -1,8 +1,14 @@
-/* Portraits page of the cubic COR atlas. Needs window.CUBIC_DATA, PortraitCore, PortraitLayout. */
+/* Portraits page of the cubic COR atlas. Needs window.CUBIC_DATA, PortraitCore, PortraitLayout, PortraitSVG.
+ *
+ * The gallery shows one card per reduced portrait. A click on a card opens it in place (it spans the
+ * row); inside it the reader varies the arrow lengths and sees the portrait, its local degree data,
+ * totals, constraints, curves on file and source ids. One card is open at a time.
+ * URL hash (unchanged format): #A1, #poly3, #B2 (a family or view), #A1-s12/1,1,2,1 (open card with
+ * lengths), #poly3/A2-s02/1,2. Internal ids (A1-s12) appear only in hashes and the source-ids line. */
 (function () {
   "use strict";
-  var D = window.CUBIC_DATA, Core = window.PortraitCore, Lay = window.PortraitLayout;
-  if (!D || !Core || !Lay) return;
+  var D = window.CUBIC_DATA, Core = window.PortraitCore, Lay = window.PortraitLayout, SVG = window.PortraitSVG;
+  if (!D || !Core || !Lay || !SVG) return;
 
   var MAXLEN = 12, TABLE_N = 8;
   var $ = function (id) { return document.getElementById(id); };
@@ -14,6 +20,7 @@
   var subs = function (s) { return esc(s).replace(/(rat|poly|BiCrit|Per)(\d)/g, "$1<sub>$2</sub>"); };
   var letter = Core.arrowLetter;
   var vec = function (L) { return "(" + L.join(",") + ")"; };
+  var svgOf = SVG.svgOf;
 
   /* ---------- indexes ---------- */
   var shapeById = {};
@@ -38,27 +45,36 @@
 
   /* views: the four families plus poly3 (a view of A2) */
   var POLY3_SHAPES = ["A2-s02", "A2-s05"];
+  var EXTRA_DESC = { B2: " These are the bicritical cubics, BiCrit3." };
   var VIEWS = [
     { key: "A1", stratum: "A1" },
     { key: "A2", stratum: "A2" },
     { key: "poly3", stratum: "A2", shapes: POLY3_SHAPES, title: "poly3",
-      desc: "Cubic polynomials; the critical point of local degree 3 is fixed." },
+      desc: "Cubic polynomials: inside the family marked 3,2 · free 2, the critical point of local degree 3 is fixed." },
     { key: "B1", stratum: "B1" },
     { key: "B2", stratum: "B2" }
   ];
   VIEWS.forEach(function (v) {
     var f = famById[v.stratum];
-    if (!v.title) { v.title = f.title; v.desc = f.desc; }
+    if (!v.title) { v.title = Core.familyName(f.types); v.desc = f.desc + (EXTRA_DESC[v.key] || ""); }
     v.shapeList = v.shapes ? v.shapes.map(function (id) { return shapeById[id]; })
                            : D.shapes.filter(function (s) { return s.stratum === v.stratum; });
   });
   var viewByKey = {};
   VIEWS.forEach(function (v) { viewByKey[v.key] = v; });
+  var no = function (s) { return Core.shapeName(s); };          // "no. 12"
+  var handle = function (s) { return Core.shapeHandle(s); };    // "2,2,2 | 2 · no. 12"
 
   /* the arrow pinned to length 1 in the poly3 view: the loop at the vertex of weight 3 */
   function poly3Pin(s) {
     for (var i = 0; i < s.weights.length; i++) if (s.weights[i] === 3 && s.next[i] === i) return i;
     return null;
+  }
+
+  /* where the points mapping to a vertex have local degrees adding to more than 3, in words */
+  function overflowWords(s, v, weight) {
+    return "the points mapping to " + (v < s.weights.length ? Core.vertexLabel(s, v) : "a point on an arrow") +
+      " would have local degrees adding to " + weight + " (at most 3 allowed)";
   }
 
   function evalVec(s, L) {
@@ -67,81 +83,22 @@
     var out = { allowed: a.ok, canon: canon, isCanon: canon.join(",") === L.join(","), M: Core.sum(L) };
     if (!a.ok) {
       out.badVertex = a.vertex; out.badWeight = a.weight;
-      out.badLabel = Core.vertexLabel(s, a.vertex);
+      out.badWords = overflowWords(s, a.vertex, a.weight);
     }
     var od = Core.orbitData(a.portrait);
     out.P = od.P; out.crit = od.crit;
     var k = keyOf(s, canon);
     out.census = a.ok ? censusByKey[k] || null : null;
     out.e83 = a.ok ? e83ByKey[k] || [] : [];
+    out.prof = Core.fibreProfile(s, L);
     return out;
   }
-  function e83Short(list) {
+  /* short tag for tables and chips: a curve is on file, with its genus */
+  function curveTag(list) {
     if (!list || !list.length) return "";
-    return list.map(function (e) { return "E83 #" + e.n + (e.genus === null ? ", g ?" : ", g" + e.genus); }).join("; ");
+    return list.map(function (e) { return "curve g" + (e.genus === null ? " ?" : e.genus); }).join("; ");
   }
-  function e83Long(e) {
-    return "E83 #" + e.n + ", class " + e.cls + ", " +
-      (e.genus === null ? "genus not computed" : "genus " + e.genus + " (RAW)");
-  }
-
-  /* ---------- SVG drawing ---------- */
-  function svgOf(s, lengths, o) {
-    o = o || {};
-    var lay = Lay.layout(s, lengths || null);
-    var bb = { x0: lay.bbox.x0, y0: lay.bbox.y0, x1: lay.bbox.x1, y1: lay.bbox.y1 };
-    var parts = [];
-    var ink = o.grey ? "#9a9a9a" : "#2b2b2b";
-    var accent = "#1f4fa3";
-    lay.curves.forEach(function (cv) {
-      var d = "M" + cv.pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" L");
-      var hl = o.highlightArrow === cv.arrow;
-      parts.push('<path d="' + d + '" fill="none" stroke="' + (hl ? accent : ink) + '" stroke-width="' +
-                 (hl ? 2.2 : 1.4) + '" stroke-linejoin="round" stroke-linecap="round"/>');
-      cv.heads.forEach(function (h) {
-        var c = Math.cos(h.angle), sn = Math.sin(h.angle), L = 7, W = 3.4;
-        var bx = h.x - L * c, by = h.y - L * sn;
-        parts.push('<polygon points="' + h.x.toFixed(1) + "," + h.y.toFixed(1) + " " +
-          (bx - W * sn).toFixed(1) + "," + (by + W * c).toFixed(1) + " " +
-          (bx + W * sn).toFixed(1) + "," + (by - W * c).toFixed(1) + '" fill="' + (hl ? accent : ink) + '"/>');
-      });
-      if (o.arrowLabels) {
-        parts.push('<text x="' + cv.label[0].toFixed(1) + '" y="' + cv.label[1].toFixed(1) +
-          '" font-size="13" font-style="italic" text-anchor="middle" dominant-baseline="central" fill="' +
-          (o.grey ? "#9a9a9a" : "#6b6b6b") + '">' + letter(cv.arrow) + "</text>");
-      }
-    });
-    lay.vertices.forEach(function (q) {
-      var x = q.x.toFixed(1), y = q.y.toFixed(1);
-      var bad = o.badVertex === q.v;
-      var col = bad ? "#b03a2e" : ink;
-      if (q.kind === "plain") {
-        parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + q.rad + '" fill="' + col + '"/>');
-      } else if (q.kind === "join") {
-        parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + q.rad + '" fill="#fff" stroke="' + col + '" stroke-width="1.5"/>');
-      } else {
-        parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + q.rad + '" fill="' + col + '"/>');
-        if (q.kind === "crit3") parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + (q.outer - 0.6) +
-          '" fill="none" stroke="' + col + '" stroke-width="1.3"/>');
-      }
-      if (bad) parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + (q.outer + 4) +
-        '" fill="none" stroke="#b03a2e" stroke-width="1.5" stroke-dasharray="3 2"/>');
-      if (o.vertexLabels && q.kind !== "plain") {
-        var lp = Lay.vertexLabelPos(lay, q);
-        bb.x0 = Math.min(bb.x0, lp[0] - 10); bb.x1 = Math.max(bb.x1, lp[0] + 10);
-        bb.y0 = Math.min(bb.y0, lp[1] - 9); bb.y1 = Math.max(bb.y1, lp[1] + 9);
-        parts.push('<text x="' + lp[0].toFixed(1) + '" y="' + lp[1].toFixed(1) +
-          '" font-size="12" text-anchor="middle" dominant-baseline="central" fill="' + (bad ? "#b03a2e" : ink) + '">' +
-          q.label[0] + "<tspan font-size=\"9\" dy=\"3\">" + q.label.slice(1) + "</tspan></text>");
-      }
-    });
-    var pad = 4, w = bb.x1 - bb.x0 + 2 * pad, h = bb.y1 - bb.y0 + 2 * pad;
-    var scale = o.scale || 1;
-    var size = o.fixedSize ? "" : ' width="' + (w * scale).toFixed(0) + '" height="' + (h * scale).toFixed(0) + '"';
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (bb.x0 - pad).toFixed(1) + " " + (bb.y0 - pad).toFixed(1) +
-      " " + w.toFixed(1) + " " + h.toFixed(1) + '"' + size + ' role="img" aria-label="' + esc(o.aria || "portrait drawing") +
-      '"' + (o.grey ? ' opacity="0.75"' : "") + ">" + parts.join("") + "</svg>";
-  }
+  function e83Source(e) { return "E83 #" + e.n + " (class " + e.cls + ")"; }
 
   /* ---------- constraints in words ---------- */
   function constraintsText(s) {
@@ -223,63 +180,27 @@
         var pin = poly3Pin(s);
         Core.enumerate(s, 10).forEach(function (L) { if (L[pin] === 1) counts[Core.sum(L) - 1]++; });
       });
-      note = '<p class="small">Counted in this page from the shapes ' + POLY3_SHAPES.join(" and ") +
-        " with the loop at c1 of length 1.</p>";
+      note = '<p class="small">Counted in this page from ' + v.shapeList.map(no).join(" and ") + " of the family " +
+        esc(Core.familyName(famById.A2.types)) + ", with the loop at c1 of length 1.</p>";
     } else {
       v.shapeList.forEach(function (s) { for (var M = 1; M <= 10; M++) counts[M - 1] += s.byM[String(M)]; });
     }
-    var html = '<p class="famdesc"><b>' + subs(v.title) + ".</b> " + esc(v.desc) + "</p>";
+    var html = '<p class="famdesc"><b>' + subs(v.title) + ".</b> " + subs(v.desc) + "</p>";
     html += '<div class="scroll"><table class="counts"><caption class="small" style="caption-side:top;text-align:left">' +
       "portraits by number of marked points M</caption><tr><th>M</th>";
     for (M = 1; M <= 10; M++) html += "<th>" + M + "</th>";
     html += "</tr><tr><th>portraits</th>";
     counts.forEach(function (c) { html += "<td>" + c + "</td>"; });
     html += "</tr></table></div>";
-    html += '<p class="small">' + v.shapeList.length + " shape" + (v.shapeList.length === 1 ? "" : "s") + ".</p>" + note;
+    html += '<p class="small">' + v.shapeList.length + " reduced portrait" + (v.shapeList.length === 1 ? "" : "s") + ".</p>" + note;
     $("famsummary").innerHTML = html;
   }
 
-  /* ---------- k/n tables (poly3, BiCrit3) ---------- */
-  var KN = {
-    poly3: { shapes: POLY3_SHAPES, kmax: 6, nmax: 7,
-             target: function (s) { return s.weights.indexOf(2); }, pin: poly3Pin,
-             who: "the simple marked critical point c2",
-             expectEmpty: function () { return false; } },
-    B2: { shapes: ["B2-s01", "B2-s02"], kmax: 6, nmax: 7,
-          target: function () { return 0; }, pin: function () { return null; },
-          who: "the marked critical point c1",
-          expectEmpty: function (k) { return k === 1; } }
-  };
-
-  function knCells(cfg) {
-    var cells = {};
-    cfg.shapes.forEach(function (id) {
-      var s = shapeById[id], r = s.weights.length, pin = cfg.pin(s), t = cfg.target(s), cur = [];
-      (function rec(i) {
-        if (i === r) {
-          var L = cur.slice();
-          if (!Core.isAllowed(s, L).ok) return;
-          if (Core.canonicalLengths(s, L).join(",") !== L.join(",")) return;
-          var od = Core.orbitData(Core.expand(s, L)), kn = od.crit[t];
-          if (kn[0] > cfg.kmax || kn[1] > cfg.nmax) return;
-          var key = kn[0] + "," + kn[1];
-          (cells[key] = cells[key] || []).push({ shape: id, lengths: L, M: Core.sum(L), P: od.P });
-          return;
-        }
-        var hi = i === pin ? 1 : TABLE_N;
-        for (var a = 1; a <= hi; a++) { cur[i] = a; rec(i + 1); }
-      })(0);
-    });
-    Object.keys(cells).forEach(function (k) { cells[k].sort(function (x, y) { return x.M - y.M; }); });
-    return cells;
-  }
-
-  var knCache = {};
+  /* ---------- k/n tables (poly3, BiCrit3): cells from js/kn_menu.js (the same as the top-strip menus) ---------- */
   function renderKN() {
-    var cfg = KN[state.view];
-    if (!cfg) { $("kn").innerHTML = ""; return; }
-    var cells = knCache[state.view] || (knCache[state.view] = knCells(cfg));
-    var unexpected = [];
+    var KM = window.KnMenu;
+    if (!KM || !KM.CONFIG[state.view]) { $("kn").innerHTML = ""; return; }
+    var T = KM.table(state.view), cfg = T.cfg;
     var html = '<h3>Preperiod k and period n of ' + esc(cfg.who) + "</h3>";
     html += '<div class="scroll"><table class="grid"><tr><th>k \\ n</th>';
     for (var n = 1; n <= cfg.nmax; n++) html += "<th>" + n + "</th>";
@@ -287,32 +208,36 @@
     for (var k = 0; k <= cfg.kmax; k++) {
       html += "<tr><th>" + k + "</th>";
       for (n = 1; n <= cfg.nmax; n++) {
-        var list = cells[k + "," + n];
-        var expectEmpty = cfg.expectEmpty(k, n);
-        if ((!list) !== expectEmpty) unexpected.push("k=" + k + ", n=" + n + (list ? " has a portrait" : " has none"));
-        if (!list) { html += '<td class="none">none</td>'; continue; }
-        var c = list[0];
+        var cell = T.cells[k + "," + n];
+        if (!cell) { html += '<td class="none">none</td>'; continue; }
+        var c = cell.viewerItem || cell.first, s = shapeById[c.shape];
         var sel = state.shape === c.shape && state.lengths && state.lengths.join(",") === c.lengths.join(",");
-        var tag = e83Short(e83ByKey[c.shape + "|" + c.lengths.join(",")]);
-        html += '<td class="ok' + (sel ? " sel" : "") + '"><button type="button" data-shape="' + c.shape + '" data-len="' +
-          c.lengths.join(",") + '" title="' + esc(c.shape + " " + vec(c.lengths) + ", M = " + c.M + ", |P| = " + c.P +
-          (tag ? "; " + tag : "")) + '">' + esc(c.shape.slice(3)) + "<br>" + vec(c.lengths) +
-          (list.length > 1 ? " +" + (list.length - 1) : "") + (tag ? '<span class="tag">' + esc(tag.replace("E83 ", "")) + "</span>" : "") +
-          "</button></td>";
+        var more = cell.list.length > 1 ? " +" + (cell.list.length - 1) : "";
+        if (cell.viewer) {
+          html += '<td class="ok viewer' + (sel ? " sel" : "") + '"><a href="' + cell.viewerHref + '" title="' +
+            esc(Core.portraitName(s, c.lengths, true) + ", M = " + c.M + ", |P| = " + c.P + ": open the curve viewer (genus RAW)") +
+            '">' + esc(no(s)) + "<br>" + vec(c.lengths) + more + '<span class="tag">g ' + esc(cell.viewer.genus) + "</span></a></td>";
+        } else {
+          html += '<td class="ok noview' + (sel ? " sel" : "") + '"><button type="button" data-shape="' + c.shape + '" data-len="' +
+            c.lengths.join(",") + '" title="' + esc(Core.portraitName(s, c.lengths, true) + ", M = " + c.M + ", |P| = " + c.P +
+            ": no viewer yet; opens its card below") + '">' + esc(no(s)) + "<br>" + vec(c.lengths) + more +
+            '<span class="tag">no viewer yet</span></button></td>';
+        }
       }
       html += "</tr>";
     }
     html += "</table></div>";
-    html += '<p class="small">Each filled cell opens the portrait with the smallest M (lengths searched up to ' + TABLE_N +
-      " per arrow" + (state.view === "poly3" ? ", loop at c1 of length 1" : "") + ").</p>";
-    if (unexpected.length) {
+    html += '<p class="small">A cell shows the portrait with the smallest M (lengths searched up to ' + KM.TABLE_N +
+      " per arrow" + (state.view === "poly3" ? ", loop at c1 of length 1" : "") + "); a cell with a curve viewer " +
+      "links straight to the viewer (it shows the first portrait of the cell that has one). " + esc(KM.FOOT) + "</p>";
+    if (T.unexpected.length) {
       html = '<div class="warn"><b>Self-check failed.</b> The table differs from the expected pattern at: ' +
-        esc(unexpected.join("; ")) + ".</div>" + html;
+        esc(T.unexpected.join("; ")) + ".</div>" + html;
     }
     $("kn").innerHTML = html;
     Array.prototype.forEach.call($("kn").querySelectorAll("button[data-shape]"), function (b) {
       b.onclick = function () {
-        selectShape(b.getAttribute("data-shape"), b.getAttribute("data-len").split(",").map(Number), true);
+        openCard(b.getAttribute("data-shape"), b.getAttribute("data-len").split(",").map(Number), true);
       };
     });
   }
@@ -322,79 +247,132 @@
     var v = viewByKey[state.view];
     var byR = {};
     v.shapeList.forEach(function (s) { (byR[s.r] = byR[s.r] || []).push(s); });
-    var html = "<h2>Shapes</h2>";
+    var html = "<h2>Reduced portraits</h2>";
+    html += '<p class="small">The number of a reduced portrait (no. 1, no. 2, …) is its position in a list within its family, ' +
+      "ordered by number of arrows; it has no further meaning. Click a card to vary the lengths of its arrows.</p>";
     if (v.key === "poly3") html += '<p class="small">The loop at c1 (the critical point of local degree 3) has length 1 in this view.</p>';
     Object.keys(byR).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
       html += '<div class="rgroup"><h3>' + r + " arrow" + (r === 1 ? "" : "s") + '</h3><div class="cards">';
-      byR[r].forEach(function (s) {
-        html += '<button type="button" class="card' + (state.shape === s.id ? " sel" : "") + '" data-shape="' + s.id + '">' +
-          svgOf(s, null, { fixedSize: true, arrowLabels: true, aria: "reduced portrait " + s.id }) +
-          '<div class="id">' + s.id + "</div>" +
-          '<div class="line">' + esc(constraintsText(s)) + "</div>" +
-          '<div class="line">smallest: M = ' + s.leastM + ", |P| = " + s.leastP + "</div>" +
-          (s.aut > 1 ? '<div class="line">symmetries: ' + s.aut + "</div>" : "") + "</button>";
-      });
+      byR[r].forEach(function (s) { html += '<div class="card" data-shape="' + s.id + '"></div>'; });
       html += "</div></div>";
     });
     $("gallery").innerHTML = html;
-    Array.prototype.forEach.call($("gallery").querySelectorAll(".card"), function (b) {
-      b.onclick = function () { selectShape(b.getAttribute("data-shape"), null, true); };
-    });
+    Array.prototype.forEach.call($("gallery").querySelectorAll(".card"), renderCard);
   }
 
-  /* ---------- detail ---------- */
-  function renderDetail() {
-    var el = $("detail");
-    if (!state.shape) { el.hidden = true; el.innerHTML = ""; return; }
-    el.hidden = false;
-    var s = shapeById[state.shape], L = state.lengths, r = s.weights.length, pin = pinOf();
-    var ev = evalVec(s, L);
-    var html = "<h2>" + s.id + ' <span class="small">' + subs(viewByKey[state.view].title) + "</span></h2>";
-    html += '<div class="dgrid"><div class="box"><div class="small">Reduced portrait</div>' +
-      svgOf(s, null, { arrowLabels: true, vertexLabels: true, scale: 1.25, aria: "reduced portrait " + s.id }) +
-      '<div class="small">' + esc(constraintsText(s)) + (s.aut > 1 ? "; symmetries: " + s.aut : "") + "</div></div>";
+  function cardEl(id) {
+    var list = $("gallery").querySelectorAll(".card");
+    for (var i = 0; i < list.length; i++) if (list[i].getAttribute("data-shape") === id) return list[i];
+    return null;
+  }
 
-    html += '<div class="box"><div class="small">Lengths</div><div class="steppers">';
+  function renderCard(el) {
+    var s = shapeById[el.getAttribute("data-shape")];
+    if (state.shape === s.id) { renderOpenCard(el, s); return; }
+    el.className = "card";
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-expanded", "false");
+    el.setAttribute("aria-label", "reduced portrait " + no(s) + ": open to vary the lengths");
+    el.innerHTML = svgOf(s, null, { fixedSize: true, arrowLabels: true, degrees: "crit", aria: "reduced portrait " + no(s) }) +
+      '<div class="id">' + esc(no(s)) + "</div>" +
+      '<div class="line">' + esc(constraintsText(s)) + "</div>" +
+      '<div class="line">smallest: M = ' + s.leastM + ", |P| = " + s.leastP + "</div>" +
+      (s.aut > 1 ? '<div class="line">symmetries: ' + s.aut + "</div>" : "");
+  }
+
+  /* ---------- the open card ---------- */
+  function renderOpenCard(el, s) {
+    var L = state.lengths, r = s.weights.length, pin = pinOf();
+    var ev = evalVec(s, L), v = viewByKey[state.view];
+    el.className = "card open";
+    el.removeAttribute("role");
+    el.removeAttribute("tabindex");
+    el.setAttribute("aria-expanded", "true");
+    el.removeAttribute("aria-label");
+
+    var html = '<div class="chead" title="click to close">' +
+      '<span class="id">' + esc(Core.portraitName(s, L, false)) + "</span>" +
+      '<span class="small">' + esc(handle(s)) + " · " + subs(v.title) + "</span>" +
+      '<button type="button" class="close" aria-label="close this card">×</button></div>';
+
+    html += '<div class="cgrid"><div class="cpic">';
+    if (!ev.allowed) {
+      html += '<div class="msg bad">Not allowed: ' + esc(ev.badWords) + ".</div>";
+    } else if (!ev.isCanon) {
+      html += '<div class="msg">The same portrait as lengths <button type="button" class="linkbtn" data-tocanon="1">' +
+        vec(ev.canon) + "</button> (by a symmetry).</div>";
+    }
+    html += '<div class="pic">' + svgOf(s, L, { arrowLabels: true, vertexLabels: true, degrees: "all", fibres: true,
+      grey: !ev.allowed, badVertex: ev.allowed ? null : ev.badVertex,
+      aria: "portrait " + Core.portraitName(s, L, true) }) + "</div>";
+
+    // one stepper per arrow, labelled by the arrow's letter
+    html += '<div class="steppers" aria-label="arrow lengths">';
+    var why = [];
     for (var i = 0; i < r; i++) {
-      var pinned = i === pin;
-      html += '<span class="stepper' + (pinned ? " pinned" : "") + '"><b>' + letter(i) + "</b>" +
-        '<button type="button" data-i="' + i + '" data-d="-1" aria-label="decrease ' + letter(i) + '"' +
-        (pinned || L[i] <= 1 ? " disabled" : "") + ">−</button>" +
+      var pinned = i === pin, downOk = !pinned && L[i] > 1, upOk = !pinned && L[i] < MAXLEN, downWhy = "";
+      if (downOk) {
+        var NL = L.slice(); NL[i]--;
+        var a = Core.isAllowed(s, NL);
+        if (!a.ok && ev.allowed) {
+          downOk = false;
+          downWhy = letter(i) + " = " + NL[i] + " not allowed: " + overflowWords(s, a.vertex, a.weight);
+          why.push(downWhy);
+        }
+      }
+      html += '<span class="stepper' + (pinned ? " pinned" : "") + '" data-arrow="' + i + '"><b>' + letter(i) + "</b>" +
+        '<button type="button" data-i="' + i + '" data-d="-1" aria-label="shorten arrow ' + letter(i) + '"' +
+        (downWhy ? ' title="' + esc(downWhy) + '"' : "") + (downOk ? "" : " disabled") + ">−</button>" +
         '<span class="val">' + L[i] + "</span>" +
-        '<button type="button" data-i="' + i + '" data-d="1" aria-label="increase ' + letter(i) + '"' +
-        (pinned || L[i] >= MAXLEN ? " disabled" : "") + ">+</button>" +
-        (pinned ? '<span class="small">pinned</span>' : "") + "</span>";
+        '<button type="button" data-i="' + i + '" data-d="1" aria-label="lengthen arrow ' + letter(i) + '"' +
+        (L[i] >= MAXLEN ? ' title="' + MAXLEN + ' is the largest length offered here"' : "") + (upOk ? "" : " disabled") + ">+</button>" +
+        (pinned ? '<span class="small">fixed at 1 in this view</span>' : "") + "</span>";
     }
     html += "</div>";
-    html += '<div class="readout">M = ' + ev.M + ", |P| = " + (ev.allowed ? ev.P : "–") + "</div>";
-    if (!ev.allowed) {
-      html += '<div class="msg bad">not a portrait: the point ' + esc(ev.badLabel) + " would have incoming weight " +
-        ev.badWeight + " &gt; 3</div>";
-    } else if (!ev.isCanon) {
-      html += '<div class="msg">same portrait as lengths <button type="button" class="linkbtn" id="tocanon">' +
-        vec(ev.canon) + "</button></div>";
-    }
-    html += svgOf(s, L, { arrowLabels: true, vertexLabels: true, grey: !ev.allowed,
-      badVertex: ev.allowed ? null : ev.badVertex, aria: "portrait " + s.id + " at lengths " + vec(L) });
+    if (why.length) html += '<ul class="why">' + why.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>";
+    html += '<p class="small">Numbers on the arrows: the local degree of the map at the point each step starts from ' +
+      "(2 or 3 at a marked critical point, 1 elsewhere). Labels such as (2*,1) at a point: its fibre (see right).</p>";
+    html += "</div>";
+
+    // facts
+    html += '<div class="cinfo"><ul class="facts">';
+    html += "<li>marked points M = " + ev.M + "; postcritical set |P| = " + (ev.allowed ? ev.P : "–") + "</li>";
+    if (ev.allowed) ev.crit.forEach(function (kn, c) {
+      html += "<li>c" + (c + 1) + ": preperiod " + kn[0] + ", period " + kn[1] + "</li>";
+    });
+    html += "</ul>";
     if (ev.allowed) {
-      html += '<ul class="facts">';
-      ev.crit.forEach(function (kn, c) {
-        html += "<li>c" + (c + 1) + ": preperiod " + kn[0] + ", period " + kn[1] + "</li>";
-      });
-      html += "<li>M = " + ev.M + "; |P| = " + ev.P + "</li>";
-      if (ev.census) html += "<li>census id " + esc(ev.census) + "</li>";
+      html += '<div class="fib"><div><b>fibres:</b> ' + esc(ev.prof.fibres) + "</div><div><b>class:</b> " + esc(ev.prof.cls) + "</div></div>" +
+        '<p class="small">A fibre lists the local degrees of the marked points mapping to a point, each starred, then ' +
+        "unstarred 1's up to 3; the free critical value has fibre " + esc(ev.prof.free) + ". The class drops every (1*,1,1) " +
+        "and writes (2*,1*), (2*,1) as (2,1), (3*) as (3), (1*,1*,1*) as (1*,1*,1).<br>Computed in this page from the " +
+        "portrait; the grouping into classes has not been independently checked.</p>";
+    } else {
+      html += '<div class="fib"><div><b>fibres:</b> –</div><div><b>class:</b> –</div></div>';
+    }
+    html += '<ul class="facts"><li>lengths allowed: ' + esc(constraintsText(s)) + "</li>" +
+      (s.aut > 1 ? "<li>symmetries of the reduced portrait: " + s.aut + "</li>" : "");
+    if (ev.allowed) {
       if (ev.e83.length) ev.e83.forEach(function (e) {
         var cv = Object.prototype.hasOwnProperty.call(curveOfE83, e.n) ? curveOfE83[e.n] : null;
-        html += "<li>" + esc(e83Long(e)) + (cv ? ' · <a href="curve.html#' + encodeURIComponent(cv) + "/" + e.n +
-          '">open the curve viewer</a>' : "") + "</li>";
+        html += "<li>curve on file: " + (e.genus === null ? "genus not computed" : "genus " + e.genus + " (RAW)") +
+          (cv ? ' · <a href="curve.html#' + encodeURIComponent(cv) + "/" + e.n + '">open the curve viewer</a>' : "") + "</li>";
       });
       else html += "<li>no curve on file</li>";
-      html += "</ul>";
     }
+    html += "</ul>";
+    var src = ["reduced portrait " + s.id];
+    if (ev.census) src.push("census " + ev.census);
+    ev.e83.forEach(function (e) {
+      var cv = Object.prototype.hasOwnProperty.call(curveOfE83, e.n) ? curveOfE83[e.n] : null;
+      src.push(e83Source(e) + (cv ? ", curve " + cv : ""));
+    });
+    html += '<p class="srcids">source ids: ' + esc(src.join(" · ")) + "</p>";
     html += "</div></div>";
 
-    // list of all portraits of the shape
-    html += '<h3>All portraits of this shape with M ≤ ';
+    // list of all portraits of this reduced portrait
+    html += '<h3>All portraits of ' + esc(no(s)) + ' with M ≤ ';
     [6, 7, 8, 9].forEach(function (M) {
       html += '<button type="button" class="mbtn' + (state.listM === M ? " on" : "") + '" data-m="' + M + '">' + M + "</button> ";
     });
@@ -405,36 +383,19 @@
     html += '<div class="chips">';
     if (!list.length) html += '<span class="small">none</span>';
     list.forEach(function (V) {
-      var od = Core.orbitData(Core.expand(s, V)), tag = e83Short(e83ByKey[keyOf(s, V)]);
+      var od = Core.orbitData(Core.expand(s, V)), tag = curveTag(e83ByKey[keyOf(s, V)]);
       html += '<button type="button" class="chip' + (V.join(",") === canonNow ? " sel" : "") + '" data-len="' + V.join(",") +
         '">' + vec(V) + " <span class=\"small\">M " + Core.sum(V) + ", |P| " + od.P + "</span>" +
         (tag ? ' <span class="tg">' + esc(tag) + "</span>" : "") + "</button>";
     });
     html += "</div>";
+    if (list.length) html += '<p class="small">Tags: a curve is on file, with its genus (RAW; g ? = not computed).</p>';
 
-    if (r <= 2) html += lengthTable(s, pin, ev);
+    if (r <= 2) html += lengthTable(s, pin);
     el.innerHTML = html;
-
-    Array.prototype.forEach.call(el.querySelectorAll(".stepper button"), function (b) {
-      b.onclick = function () {
-        var i = +b.getAttribute("data-i"), d = +b.getAttribute("data-d");
-        var NL = state.lengths.slice();
-        NL[i] = Math.max(1, Math.min(MAXLEN, NL[i] + d));
-        state.lengths = NL;
-        update(false);
-      };
-    });
-    var tc = $("tocanon");
-    if (tc) tc.onclick = function () { state.lengths = ev.canon.slice(); update(false); };
-    Array.prototype.forEach.call(el.querySelectorAll(".mbtn"), function (b) {
-      b.onclick = function () { state.listM = +b.getAttribute("data-m"); renderDetail(); };
-    });
-    Array.prototype.forEach.call(el.querySelectorAll(".chips .chip, table.grid button[data-len]"), function (b) {
-      b.onclick = function () { state.lengths = b.getAttribute("data-len").split(",").map(Number); update(false); };
-    });
   }
 
-  function lengthTable(s, pin, ev) {
+  function lengthTable(s, pin) {
     var r = s.weights.length;
     var cur = state.lengths.join(",");
     var cell = function (V) {
@@ -443,19 +404,19 @@
       var isC = c.join(",") === V.join(",");
       var sel = V.join(",") === cur ? " sel" : "";
       if (off) return '<td class="off' + sel + '" title="outside this view">·</td>';
-      if (!a) return '<td class="na' + sel + '" title="' + vec(V) + ': not a portrait"><button type="button" data-len="' +
+      if (!a) return '<td class="na' + sel + '" title="' + vec(V) + ': not allowed"><button type="button" data-len="' +
         V.join(",") + '">×</button></td>';
-      var tag = e83Short(e83ByKey[keyOf(s, c)]);
+      var tag = curveTag(e83ByKey[keyOf(s, c)]);
       var M = Core.sum(V);
       if (!isC) return '<td class="dup' + sel + '" title="' + vec(V) + ": same portrait as " + vec(c) + '"><button type="button" data-len="' +
         V.join(",") + '">=' + vec(c) + "</button></td>";
-      return '<td class="ok' + sel + '" title="' + esc(vec(V) + ", M = " + M + (tag ? "; " + tag : "")) +
+      return '<td class="ok' + sel + '" title="' + esc(vec(V) + ", M = " + M + (tag ? "; " + tag + " (RAW)" : "")) +
         '"><button type="button" data-len="' + V.join(",") + '">M ' + M +
-        (tag ? '<span class="tag">' + esc(tag.replace("E83 ", "")) + "</span>" : "") + "</button></td>";
+        (tag ? '<span class="tag">' + esc(tag) + "</span>" : "") + "</button></td>";
     };
     var html = "<h3>Lengths table</h3>";
-    var legend = '<p class="small">Hatched ×: not a portrait. Grey “=”: same portrait as another cell by a symmetry. ' +
-      "Tags: E83 number and genus on file (g ? = not computed).</p>";
+    var legend = '<p class="small">Hatched ×: not allowed. Grey “=”: same portrait as another cell by a symmetry. ' +
+      "Tags: a curve is on file, with its genus (RAW; g ? = not computed).</p>";
     if (r === 1) {
       html += '<div class="scroll"><table class="grid"><tr><th>' + letter(0) + "</th>";
       for (var a = 1; a <= TABLE_N; a++) html += "<th>" + a + "</th>";
@@ -476,12 +437,50 @@
     return html + legend;
   }
 
+  /* gallery events (delegated: cards are re-rendered in place) */
+  function onGalleryClick(ev) {
+    var t = ev.target, el = t.closest ? t.closest(".card") : null;
+    if (!el) return;
+    var id = el.getAttribute("data-shape");
+    if (state.shape !== id) { openCard(id, null, false); return; }
+    var btn = t.closest("button");
+    if (t.closest(".chead") && (!btn || btn.classList.contains("close"))) { closeCard(); return; }
+    if (!btn || btn.disabled) return;
+    if (btn.hasAttribute("data-i")) {
+      var i = +btn.getAttribute("data-i"), d = +btn.getAttribute("data-d");
+      var NL = state.lengths.slice();
+      NL[i] = Math.max(1, Math.min(MAXLEN, NL[i] + d));
+      setLengths(NL, '[data-i="' + i + '"][data-d="' + d + '"]');
+    } else if (btn.hasAttribute("data-tocanon")) {
+      setLengths(Core.canonicalLengths(shapeById[id], state.lengths), null);
+    } else if (btn.hasAttribute("data-m")) {
+      state.listM = +btn.getAttribute("data-m");
+      refreshOpen('[data-m="' + state.listM + '"]');
+    } else if (btn.hasAttribute("data-len")) {
+      setLengths(btn.getAttribute("data-len").split(",").map(Number), null);
+    }
+  }
+  function onGalleryKey(ev) {
+    var el = ev.target;
+    if (!el.classList || !el.classList.contains("card") || el.classList.contains("open")) return;
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openCard(el.getAttribute("data-shape"), null, false); }
+  }
+  /* hovering a stepper highlights its arrow (path, heads, letter, degrees) in the drawing */
+  function setHighlight(target) {
+    var st = target && target.closest ? target.closest(".card.open .stepper") : null;
+    var i = st ? st.getAttribute("data-arrow") : null;
+    Array.prototype.forEach.call($("gallery").querySelectorAll(".card.open .pic [data-arrow]"), function (p) {
+      p.classList.toggle("hl", i !== null && p.getAttribute("data-arrow") === i);
+    });
+  }
+
   /* ---------- legend, status, footer ---------- */
   function renderStatic() {
     var m = D.meta, scope = m.scope.charAt(0).toUpperCase() + m.scope.slice(1);
     $("status-text").textContent = "Combinatorial census of " + m.date + ": " + m.status + ". " + scope +
       ". These are abstract portraits: whether a cubic map realises a given portrait, and what its curve looks like, " +
-      "is not decided here. Genus values are taken from earlier computations and are marked RAW (not independently checked).";
+      "is not decided here. Genus values are taken from earlier computations and are marked RAW (not independently checked). " +
+      "The fibres and classes shown in an open card are computed in this page and have not been independently checked.";
     var sym = function (inner) { return '<svg viewBox="-11 -11 22 22">' + inner + "</svg>"; };
     $("legend").innerHTML =
       "<span>" + sym('<circle r="6" fill="#2b2b2b"/>') + "filled: marked critical point</span>" +
@@ -489,6 +488,8 @@
       "ring: local degree 3</span>" +
       "<span>" + sym('<circle r="5.5" fill="#fff" stroke="#2b2b2b" stroke-width="1.5"/>') + "open: point where orbits join</span>" +
       "<span>" + sym('<circle r="2.6" fill="#2b2b2b"/>') + "small dot: other marked point</span>" +
+      "<span>" + sym('<text x="0" y="0" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#1f4fa3">2</text>') +
+      "number on an arrow: local degree where it starts (1's lighter; closed cards show only 2 and 3)</span>" +
       "<span>the free critical point is not drawn</span>";
     // self-check: enumerate counts against byM, M <= 9
     var mism = 0;
@@ -498,12 +499,16 @@
       for (var M = 1; M <= 9; M++) if ((c[M] || 0) !== s.byM[String(M)]) mism++;
     });
     $("footer").innerHTML = "Source: enumeration of " + esc(m.date) + ". Self-check on load: " + D.shapes.length +
-      " shapes; counts for M ≤ 9 recomputed in the browser: " + mism + " mismatches." +
+      " reduced portraits; counts for M ≤ 9 recomputed in the browser: " + mism + " mismatches." +
       (mism ? ' <b style="color:#9b2c1f">Mismatch: the drawings and lists on this page do not agree with the data file.</b>' : "") +
       ' Home: <a href="index.html">Cubic PCF COR atlas</a>.';
   }
 
   /* ---------- actions ---------- */
+  function scrollToCard(id, block) {
+    var el = cardEl(id);
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: block || "start" });
+  }
   function selectView(key) {
     state.view = key;
     if (state.shape) {
@@ -514,35 +519,72 @@
     }
     update(true);
   }
-  function selectShape(id, lengths, scroll) {
-    var s = shapeById[id];
-    if (viewByKey[state.view].shapeList.indexOf(s) < 0) state.view = s.stratum;
+  /* open the card of shape id (lengths null: the smallest allowed lengths); switches family if needed */
+  function openCard(id, lengths, scroll) {
+    var s = shapeById[id], prev = state.shape;
+    var switching = viewByKey[state.view].shapeList.indexOf(s) < 0;
+    if (switching) state.view = s.stratum;
     state.shape = id;
     state.lengths = lengths || defaultLengths(s, pinOf());
-    update(true);
-    if (scroll) {
-      var d = $("detail");
-      if (d && d.scrollIntoView) d.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (switching) update(true);
+    else {
+      writeHash();
+      if (prev && prev !== id) { var old = cardEl(prev); if (old) renderCard(old); }
+      var el = cardEl(id);
+      if (el) renderCard(el);
+      renderKN();
+    }
+    var e2 = cardEl(id);
+    if (scroll) scrollToCard(id, "start");
+    else if (e2 && e2.scrollIntoView) e2.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function closeCard() {
+    var id = state.shape;
+    state.shape = null; state.lengths = null;
+    writeHash();
+    var el = cardEl(id);
+    if (el) { renderCard(el); el.focus(); }
+    renderKN();
+  }
+  function setLengths(L, focusSel) {
+    state.lengths = L;
+    refreshOpen(focusSel);
+    renderKN();
+  }
+  /* re-render the open card, keeping keyboard focus on the control that was used */
+  function refreshOpen(focusSel) {
+    writeHash();
+    var el = cardEl(state.shape);
+    if (!el) return;
+    renderCard(el);
+    if (focusSel) {
+      var b = el.querySelector(focusSel);
+      if (b && !b.disabled) b.focus();
+      else { var c = el.querySelector(".close"); if (c) c.focus(); }
     }
   }
   function update(all) {
     writeHash();
     if (all) { renderSelector(); renderSummary(); renderGallery(); }
-    else {
-      Array.prototype.forEach.call(document.querySelectorAll(".card"), function (c) {
-        c.classList.toggle("sel", c.getAttribute("data-shape") === state.shape);
-      });
-    }
     renderKN();
-    renderDetail();
   }
 
   window.addEventListener("hashchange", function () {
     if (location.hash === lastHash) return;
-    if (readHash()) update(true);
+    if (readHash()) { update(true); if (state.shape) scrollToCard(state.shape, "start"); }
   });
+  $("gallery").addEventListener("click", onGalleryClick);
+  $("gallery").addEventListener("keydown", onGalleryKey);
+  $("gallery").addEventListener("mouseover", function (ev) { setHighlight(ev.target); });
+  $("gallery").addEventListener("mouseout", function (ev) { setHighlight(ev.relatedTarget); });
+  $("gallery").addEventListener("focusin", function (ev) { setHighlight(ev.target); });
 
   renderStatic();
   readHash();
   update(true);
+  if (state.shape) {
+    var go = function () { scrollToCard(state.shape, "start"); };
+    if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+  }
+  window.PortraitsPage = { state: state, openCard: openCard, closeCard: closeCard, setLengths: setLengths };
 })();

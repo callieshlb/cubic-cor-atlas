@@ -213,11 +213,90 @@
 
   function arrowLetter(i) { return String.fromCharCode(97 + i); }
 
+  /* ---------- local degree data (fibres) ----------
+   * A cubic map has 4 = sum (e - 1) over its critical points. The marked critical points have local
+   * degrees `types`; the free critical point has local degree e with e - 1 = 4 - sum (t - 1). */
+  function freeDegree(types) {
+    var s = 0;
+    for (var i = 0; i < types.length; i++) s += types[i] - 1;
+    return 5 - s;
+  }
+
+  /* Fibre of every vertex v of an expanded portrait that has an arrow into it: the local degrees of
+   * the marked points mapping to v, each starred, largest first, then unstarred 1's up to total 3.
+   * byVertex[v] = {text, total, over (total > 3)} or null when nothing maps to v. */
+  function fibres(portrait) {
+    var n = portrait.tau.length, pre = [];
+    for (var v = 0; v < n; v++) pre.push([]);
+    for (var u = 0; u < n; u++) pre[portrait.tau[u]].push(portrait.weights[u]);
+    return pre.map(function (ds) {
+      if (!ds.length) return null;
+      ds.sort(function (a, b) { return b - a; });
+      var tot = 0, tok = ds.map(function (d) { tot += d; return d + "*"; });
+      for (var k = tot; k < 3; k++) tok.push("1");
+      return { text: "(" + tok.join(",") + ")", total: tot, over: tot > 3 };
+    });
+  }
+
+  var FIBRE_ORDER = ["(3*)", "(3)", "(2,1)", "(2*,1*)", "(2*,1)", "(1*,1*,1*)", "(1*,1*,1)", "(1*,1,1)"];
+  var CLASS_OF = { "(2*,1*)": "(2,1)", "(2*,1)": "(2,1)", "(3*)": "(3)", "(1*,1*,1*)": "(1*,1*,1)" };
+
+  /* A multiset of fibre strings written with exponents in a fixed order, e.g. "(2,1)^4 (1*,1*,1)^2". */
+  function formatFibres(list) {
+    var count = {};
+    list.forEach(function (t) { count[t] = (count[t] || 0) + 1; });
+    var keys = Object.keys(count).sort(function (a, b) {
+      var ia = FIBRE_ORDER.indexOf(a), ib = FIBRE_ORDER.indexOf(b);
+      if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+      return ia - ib || (a < b ? -1 : a > b ? 1 : 0);
+    });
+    return keys.map(function (k) { return k + (count[k] > 1 ? "^" + count[k] : ""); }).join(" ");
+  }
+
+  /* Local degree data of the portrait (shape, lengths):
+   *   byVertex  fibre per vertex of expand(shape, lengths) (see fibres)
+   *   free      fibre of the free critical value: "(2,1)" or "(3)"
+   *   fibres    all fibres of points with an arrow into them, plus the free one ("fibres:" line)
+   *   formal    the same without the (1*,1,1) fibres
+   *   cls       the "class:" line: drop (1*,1,1); (2*,1*), (2*,1) -> (2,1); (3*) -> (3);
+   *             (1*,1*,1*) -> (1*,1*,1)
+   *   ok        false when some point gets local degrees adding to more than 3 (not a portrait) */
+  function fibreProfile(shape, lengths) {
+    var p = expand(shape, lengths), f = fibres(p), list = [], ok = true;
+    f.forEach(function (x) { if (x) { list.push(x.text); if (x.over) ok = false; } });
+    var free = freeDegree(p.types) === 3 ? "(3)" : "(2,1)";
+    var all = list.concat([free]);
+    var formal = all.filter(function (t) { return t !== "(1*,1,1)"; });
+    var cls = formal.map(function (t) { return CLASS_OF[t] || t; });
+    return { byVertex: f, free: free, ok: ok, fibres: formatFibres(all), formal: formatFibres(formal),
+             cls: formatFibres(cls), M: p.M };
+  }
+
+  /* ---------- names shown to the reader ----------
+   * Internal ids (A1-s12 etc.) stay in the data and in URL hashes. A family is named by local degrees,
+   * a reduced portrait by its number in the family list (the digits of its id), a portrait by that
+   * number and its lengths. */
+  function shapeTypes(shape) { return shape.weights.slice(0, nCritical(shape)); }
+  function familyName(types) { return "marked " + types.join(",") + " · free " + freeDegree(types); }
+  function familyHandle(types) { return types.join(",") + " | " + freeDegree(types); }
+  function shapeNumber(shape) {
+    var m = /(\d+)$/.exec(shape.id);
+    return m ? parseInt(m[1], 10) : null;
+  }
+  function shapeName(shape) { return "no. " + shapeNumber(shape); }
+  function shapeHandle(shape) { return familyHandle(shapeTypes(shape)) + " · " + shapeName(shape); }
+  function portraitName(shape, lengths, withHandle) {
+    return (withHandle ? shapeHandle(shape) : shapeName(shape)) + ", lengths (" + lengths.join(",") + ")";
+  }
+
   return {
     nCritical: nCritical, expand: expand, inWeights: inWeights, isAllowed: isAllowed,
     symmetries: symmetries, weightPreservingPerms: weightPreservingPerms,
     canonicalLengths: canonicalLengths, transportLengths: transportLengths,
     orbitData: orbitData, orbitOf: orbitOf, enumerate: enumerate, minimalForbidden: minimalForbidden,
-    vertexLabel: vertexLabel, arrowLetter: arrowLetter, lexLess: lexLess, sum: sum
+    vertexLabel: vertexLabel, arrowLetter: arrowLetter, lexLess: lexLess, sum: sum,
+    freeDegree: freeDegree, fibres: fibres, fibreProfile: fibreProfile, formatFibres: formatFibres,
+    shapeTypes: shapeTypes, familyName: familyName, familyHandle: familyHandle, shapeNumber: shapeNumber,
+    shapeName: shapeName, shapeHandle: shapeHandle, portraitName: portraitName
   };
 });

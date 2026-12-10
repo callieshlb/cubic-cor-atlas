@@ -24,7 +24,7 @@
 
   var SH = C.SHADER;                       // shader K, eps1, eps2
   var DEG_CAP = 24, KMAX = 1000, CHECK_N = 48, CPU_RES = 160, MAX_BUF = 1400;
-  var FAMILY = { A1: "three simple marked", A2: "double + simple marked" };
+  var FAMILY = { A1: "three simple marked", A2: "double + simple marked" };   // fallback without the gallery data
   var HUES = [[0.23, 0.42, 0.95], [0.20, 0.68, 0.30], [0.90, 0.24, 0.20]];   // blue, green, red
   var HUE_NAMES = ["blue", "green", "red"];
   var OTHER = [0.84, 0.64, 0.14], NONE = [0.06, 0.06, 0.07];
@@ -35,8 +35,20 @@
   var degError = (degs.nd > DEG_CAP || degs.pos > DEG_CAP) ?
     "A polynomial in the data has degree " + Math.max(degs.nd, degs.pos) + " in t, above the viewer's limit " + DEG_CAP + "." : null;
 
-  var shapeById = {};
+  var shapeById = {}, famTypes = {}, PC = window.PortraitCore;
   if (window.CUBIC_DATA && window.CUBIC_DATA.shapes) window.CUBIC_DATA.shapes.forEach(function (s) { shapeById[s.id] = s; });
+  if (window.CUBIC_DATA && window.CUBIC_DATA.families) window.CUBIC_DATA.families.forEach(function (f) { famTypes[f.id] = f.types; });
+  /* names shown to the reader (internal ids only in the source-ids line and in the URL hash) */
+  function familyName(st) { return famTypes[st] && PC ? PC.familyName(famTypes[st]) : (FAMILY[st] || st); }
+  function mapName(m, withHandle) {     // "2,2,2 | 2 · no. 5, lengths (1,1,1)"
+    var s = shapeById[m.shape];
+    return s && PC ? PC.portraitName(s, m.lengths, withHandle) : "lengths (" + m.lengths.join(",") + ")";
+  }
+  function mapShort(m) {                // "no. 5 (1,1,1)"
+    var s = shapeById[m.shape];
+    return (s && PC ? PC.shapeName(s) + " " : "") + "(" + m.lengths.join(",") + ")";
+  }
+  function repOf(c) { return c.members.filter(function (m) { return m.rep; })[0] || c.members[0]; }
 
   /* ---------- state ---------- */
   var st = { cls: null, mem: null, t: [0, 0], pview: null, dview: null };
@@ -638,12 +650,12 @@
 
   function renderSelectors() {
     $("clsel").innerHTML = DATA.classes.map(function (c) {
-      var rep = c.members.filter(function (m) { return m.rep; })[0] || c.members[0];
-      return '<option value="' + esc(c.id) + '"' + (c === st.cls ? " selected" : "") + ">" + esc(c.id) + ": " +
-        esc(FAMILY[c.stratum] || c.stratum) + ", |P| = " + c.Psize + ", E83 #" + rep.n + "</option>";
+      return '<option value="' + esc(c.id) + '"' + (c === st.cls ? " selected" : "") + ">" + esc(mapName(repOf(c), true)) +
+        " · |P| = " + c.Psize + "</option>";
     }).join("");
     $("members").innerHTML = st.cls.members.map(function (m) {
-      return '<button type="button" class="mbtn' + (m === st.mem ? " on" : "") + '" data-n="' + m.n + '">#' + m.n + (m.rep ? " (rep)" : "") + "</button>";
+      return '<button type="button" class="mbtn' + (m === st.mem ? " on" : "") + '" data-n="' + m.n + '" title="' +
+        esc(mapName(m, true)) + '">' + esc(mapShort(m)) + (m.rep ? " (rep)" : "") + "</button>";
     }).join(" ");
     Array.prototype.forEach.call($("members").querySelectorAll("button"), function (b) {
       b.onclick = function () {
@@ -656,29 +668,31 @@
 
   function renderClassInfo() {
     var c = st.cls, m = st.mem, ci = cycleInfo(m, c);
-    var html = "<h2>" + esc(c.id) + ' <span class="small">E83 class ' + esc(c.cls) + "</span></h2>";
+    var html = '<h2>Curve of ' + esc(mapName(repOf(c), true)) + "</h2>";
     html += '<ul class="facts">';
-    html += "<li>family: " + esc(FAMILY[c.stratum] || c.stratum) + " (rat<sub>3</sub>, " + esc(c.stratum) + ")</li>";
+    html += "<li>family: " + esc(familyName(c.stratum)) + " (cubic rational maps)</li>";
     html += "<li>|P| = " + esc(c.Psize) + "</li>";
     html += "<li>genus " + esc(c.genus) + " (RAW)</li>";
     if (c.normal_form) html += "<li>normal form: " + esc(c.normal_form) + "</li>";
     html += "</ul>";
-    html += '<h3>Member E83 #' + esc(m.n) + (m.rep ? " (representative)" : "") + "</h3>";
+    html += '<h3>Map ' + esc(mapName(m, false)) + (m.rep ? " (representative)" : "") + "</h3>";
     var shape = shapeById[m.shape], pic = "";
     if (shape && window.PortraitSVG && window.PortraitLayout) {
-      try { pic = window.PortraitSVG.svgOf(shape, m.lengths, { vertexLabels: true, aria: "portrait " + m.shape + " at lengths " + m.lengths.join(",") }); }
+      try { pic = window.PortraitSVG.svgOf(shape, m.lengths, { vertexLabels: true, degrees: "all", aria: "portrait " + mapName(m, true) }); }
       catch (e) { pic = '<span class="small">(drawing failed: ' + esc(e.message) + ")</span>"; }
-    } else pic = '<span class="small">(shape ' + esc(m.shape) + " not in the gallery data)</span>";
+    } else pic = '<span class="small">(this portrait is not in the gallery data)</span>';
     html += '<div class="pic">' + pic + "</div>";
     html += '<ul class="facts">';
-    html += '<li>portrait: <a href="portraits.html#' + esc(m.shape) + "/" + esc(m.lengths.join(",")) + '">' + esc(m.shape) +
-      " (" + esc(m.lengths.join(",")) + ")</a> in the gallery" + (m.census ? ", census id " + esc(m.census) : "") + "</li>";
-    html += '<li>E83 line: <code>' + esc(m.desc) + "</code></li>";
+    html += '<li>portrait: <a href="portraits.html#' + esc(m.shape) + "/" + esc(m.lengths.join(",")) + '">' + esc(mapName(m, true)) +
+      "</a> in the gallery; numbers on the arrows: local degree where each step starts</li>";
+    html += '<li>orbits as recorded in the source: <code>' + esc(m.desc) + "</code></li>";
     html += "<li>twist: " + esc(m.twist) + "</li>";
     html += "<li>marked points: " + c.marked.map(function (q, i) {
       return esc(q.name) + " → " + esc(c.marked[m.map[i]].name);
     }).join(", ") + "</li>";
     html += "</ul>";
+    html += '<p class="srcids">source ids: curve ' + esc(c.id) + " · E83 class " + esc(c.cls) + " · E83 #" + esc(m.n) +
+      " · reduced portrait " + esc(m.shape) + (m.census ? " · census " + esc(m.census) : "") + "</p>";
     html += '<div class="small">f<sub>t</sub>(z) =</div><div class="formula">' + esc(m.f_str) + "</div>";
     html += '<ul class="facts">';
     html += "<li>free critical point w(t) = " + esc(frat(c.w, "t")) + "</li>";
@@ -748,7 +762,7 @@
         kinds[code] = (kinds[code] || 0) + 1;
       }
     }
-    el.textContent = "self-check: " + agree + " of " + total + " cells agree between GPU and CPU (member #" + st.mem.n +
+    el.textContent = "self-check: " + agree + " of " + total + " cells agree between GPU and CPU (map " + mapShort(st.mem) +
       ", window [" + w.join(", ") + "], K = " + SH.K + ", eps1 = " + SH.eps1 + ", eps2 = " + SH.eps2 + ", " + left.renderer.prec +
       " float, WebGL" + left.renderer.ver + ").";
     left.request();   // the default framebuffer is redrawn after the off-screen pass

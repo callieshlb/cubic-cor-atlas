@@ -47,6 +47,7 @@
           <span>show</span><span><label><input type="checkbox" id="t-markers"> markers <kbd>k</kbd></label><label><input type="checkbox" id="t-labels"> labels <kbd>l</kbd></label></span>
           <span>colours</span><span><label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label><br><label><input type="checkbox" id="t-percol"> other cycles by period <kbd>p</kbd></label></span>
           <span>sphere</span><span><button type="button" id="rot-reset">reset rotation <kbd>q</kbd></button><button type="button" id="rot-swap">0 ↔ ∞ <kbd>n</kbd></button></span>
+          <span>put at ∞</span><span><select id="p-inf" aria-label="put a labelled point of the parameter curve at infinity"></select></span>
         </div></div>
       </div>
     </div>
@@ -63,6 +64,7 @@
           <span>points</span><span><input type="number" id="orbit-n" min="1" max="2000" step="1" aria-label="number of critical orbit points"></span>
           <span>orbit mode</span><span><label><input type="checkbox" id="t-omode"> from a clicked point</label></span>
           <span>steps</span><span><input type="number" id="orbit-k" min="1" max="200" step="1" aria-label="orbit mode: number of steps"></span>
+          <span>put at ∞</span><span><select id="d-inf" aria-label="put a labelled point of the dynamical plane at infinity"></select></span>
           <span>view</span><span><button type="button" id="fit">fit view</button></span>
         </div></div>
       </div>

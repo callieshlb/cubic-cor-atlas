@@ -38,7 +38,7 @@
 
   var SH = C.SHADER;                       // tolP 1e-5 of the pictures (rat2); SHADER.Kparam etc. are the test settings
   var VIEWDEF = C.VIEW;                    // page defaults: parameter iterates 2000 (owner), dynamical 500, delta 1e-3
-  var DEG_CAP = 24, KMAX = C.ITER.max, CHECK_N = 48, CPU_RES = 160, MAX_BUF = 1400;
+  var DEG_CAP = 24, KMAX = C.ITER.max, CHECK_N = 48, CPU_RES = 160;   // GPU buffer: CSS size x devicePixelRatio, uncapped (2026-12-11, owner; rat2)
   // zoom limits (units per CSS pixel). E l.183-184: upp in [1e-7, 10]. The parameter pane keeps the deeper
   // limit of the earlier cubic viewer (r >= 1e-6 at ~600 px, upp ~ 2e-9) because it re-centres the
   // polynomials about the view centre; the dynamical pane has no re-centring and keeps the rat2 limit.
@@ -81,7 +81,7 @@
 
   /* ---------- state ---------- */
   var st = {
-    cls: null, mem: null, tH: null, R: C.rotIdentity(), pview: null, dview: null,
+    cls: null, mem: null, tH: null, R: C.rotIdentity(), pview: null, dview: null, dinf: null,
     set: { param: { K: VIEWDEF.Kparam, delta: VIEWDEF.delta }, dyn: { K: VIEWDEF.Kdyn, delta: VIEWDEF.delta } },
     show: { markers: true, labels: true, orbit: false, bands: true, perCol: false }, orbitN: 60,
     omode: { on: false, z0: null, k: 20 }, clicked: null, folded: { p: true, d: false }, split: 0.55,
@@ -147,7 +147,19 @@
     var w = c.window;
     return { cx: (w[0] + w[1]) / 2, cy: (w[2] + w[3]) / 2, r: Math.max(w[1] - w[0], w[3] - w[2]) / 2 };
   }
-  function fitView() { var f = dfam(); return C.fitDyn(f.cls, f.t); }
+  function fitView() {
+    var f = dfam();
+    if (!st.dinf) return C.fitDyn(f.cls, f.t);
+    // the same fit as CubicCore.fitDyn, of the marked points and w in the view coordinate v = S^-1(z) (PARITY.md 6.2)
+    var F = C.FIT, pts = C.markedPoints(f.cls, f.t).concat([C.freeCritical(f.cls, f.t)]).map(vOfZ), x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    pts.push([0, 0]);
+    pts.forEach(function (z) {
+      if (!z || !(Math.sqrt(z[0] * z[0] + z[1] * z[1]) < F.maxAbs)) return;
+      x0 = Math.min(x0, z[0]); x1 = Math.max(x1, z[0]); y0 = Math.min(y0, z[1]); y1 = Math.max(y1, z[1]);
+    });
+    var span = Math.max(x1 - x0, y1 - y0, F.minSpan) * F.factor;
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, r: span / 2 };
+  }
   function defaultT(c) {
     var w = c.window;
     return [w[0] + 0.6 * (w[1] - w[0]), w[2] + 0.62 * (w[3] - w[2])];
@@ -286,12 +298,13 @@
         L.push(s + " th" + j + " = uDelta * m; }");
       });
     } else {
-      L.push("uniform vec2 uA[4]; uniform vec2 uB[4];");
+      L.push("uniform vec2 uA[4]; uniform vec2 uB[4]; uniform vec2 uSa; uniform vec2 uSb;");
       L.push("uniform vec4 uP[" + Math.max(nPts, 1) + "]; uniform float uTh[" + Math.max(nPts, 1) + "];");
       L.push("void main() {");
       L.push("  vec2 a0 = uA[0], a1 = uA[1], a2 = uA[2], a3 = uA[3], b0 = uB[0], b1 = uB[1], b2 = uB[2], b3 = uB[3];");
       L.push("  vec2 z = uView.xy + gl_FragCoord.xy * uView.zw; float okZ;");
-      L.push("  vec4 Z = nrm(vec4(z, 1.0, 0.0), okZ);");
+      // the view transform of the dynamical pane (PARITY.md 6.2): z = S(v) = [a v - conj(b) : b v + conj(a)]; S = identity gives [v : 1]
+      L.push("  vec4 Z = nrm(vec4(cm(uSa, z) - vec2(uSb.x, -uSb.y), cm(uSb, z) + vec2(uSa.x, -uSa.y)), okZ);");
       // th_j computed in double in JS (CubicCore.thresholds); 0 for a point that is 0/0
       ci.pts.forEach(function (p, j) { L.push("  vec4 P" + j + " = uP[" + j + "]; float th" + j + " = uTh[" + j + "];"); });
     }
@@ -367,7 +380,7 @@
     { keys: ["w"], what: "escape-time bands on / off", act: function () { toggle("bands"); } },
     { keys: ["p"], what: "colour other attracting cycles by period (parameter pane)", act: function () { toggle("perCol"); } },
     { keys: ["o"], what: "critical orbit on / off; with the cursor over the dynamical pane also orbit mode from the point under the cursor",
-      act: function () { toggle("orbit"); if (st.hoverPane === right && right.cursorPx) setOrbitMode(!st.omode.on, right.toPlane(right.cursorPx[0], right.cursorPx[1])); } },
+      act: function () { toggle("orbit"); if (st.hoverPane === right && right.cursorPx) setOrbitMode(!st.omode.on, C.affine(zOfV(right.toPlane(right.cursorPx[0], right.cursorPx[1])))); } },
     { keys: ["+", "="], what: "iterates +100 in the pane under the cursor (both panes if the cursor is over neither)", act: function () { bumpIter(C.ITER.key); } },
     { keys: ["-"], what: "iterates −100", act: function () { bumpIter(-C.ITER.key); } },
     { keys: ["z"], what: "zoom in ×1.6 at the cursor", act: function () { var p = st.hoverPane; if (p && p.cursorPx) p.zoomBy(p.cursorPx, ZKEY, "key"); } },
@@ -409,6 +422,8 @@
     var hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
     this.prec = hp && hp.precision > 0 ? "highp" : "mediump";
     this.maxVec = gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS);
+    var vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+    this.maxDim = vp && vp[0] > 0 ? Math.min(vp[0], vp[1]) : 4096;   // the device's own limit, not a quality cap
     var vs = this.compile(gl.VERTEX_SHADER, VS);
     if (!vs) return;
     this.vs = vs;
@@ -460,7 +475,7 @@
     this.prog = p; this.mem = mem; this.cls = cls; this.src = src;
     this.loc = {};
     var self = this;
-    ["uView", "uK", "uTolP", "uBands", "uPerCol", "uFlat", "uDelta", "uC", "uA", "uB", "uP", "uTh"].forEach(function (n) {
+    ["uView", "uK", "uTolP", "uBands", "uPerCol", "uFlat", "uDelta", "uC", "uA", "uB", "uP", "uTh", "uSa", "uSb"].forEach(function (n) {
       self.loc[n] = gl.getUniformLocation(p, n) || gl.getUniformLocation(p, n + "[0]");
     });
     if (this.mode === "param") this.layout = paramLayout(mem, cls);
@@ -491,6 +506,8 @@
       if (Z) { P[4 * j] = Z[0][0]; P[4 * j + 1] = Z[0][1]; P[4 * j + 2] = Z[1][0]; P[4 * j + 3] = Z[1][1]; T[j] = th[j]; }
     });
     gl.uniform4fv(this.loc.uP, P); gl.uniform1fv(this.loc.uTh, T);
+    var S = dynS();
+    gl.uniform2f(this.loc.uSa, S.a[0], S.a[1]); gl.uniform2f(this.loc.uSb, S.b[0], S.b[1]);
   };
   /* draw into the current framebuffer of size w x h, plane rectangle [x0, x0 + w dx] x [y0, y0 + h dy].
    * s = {K, delta, tolP, bands, perCol, flat} */
@@ -566,6 +583,98 @@
   function tAff(T) { return T[1][0] === 1 && T[1][1] === 0 ? T[0].slice() : C.affine(C.normalize(T)); }
   function ftH(T, p) { if (!T) return "?"; var t = tAff(T); return t ? fcx(t, p) : "inf"; }   // t at infinity: "inf" (PARITY.md 3.5)
 
+  /* ---------- "Put at ∞" (PARITY.md section 6) ---------- */
+  /* the labelled points of the parameter pane: [{label, tH}], tH null = the original chart */
+  function paramInfList() {
+    var L = [{ label: "original chart", tH: null }], c = st.cls;
+    if (!c) return L;
+    if (c.punctures && c.punctures.length) {
+      c.punctures.forEach(function (p) {
+        var ev = (p.events || []).join(", ");
+        if (p.roots === "inf") { L.push({ label: "t = ∞: " + ev, tH: [[1, 0], [0, 0]] }); return; }
+        (p.roots || []).forEach(function (r, k) {
+          L.push({ label: "t = " + (p.roots.length > 1 ? fcx(r, 6) + " (root " + (k + 1) + " of " + p.factor + ")" : p.value) + ": " + ev, tH: [r.slice(), [1, 0]] });
+        });
+      });
+    } else {
+      dropPoints().forEach(function (d) { L.push({ label: "t = " + fcx(d.tH[0], 6) + ": degree drop", tH: d.tH }); });
+      L.push({ label: "t = ∞ (the chart's own ∞)", tH: [[1, 0], [0, 0]] });
+    }
+    // labelled items of the overlays (the PCF parameters of the cards branch arrive this way)
+    if (left) overlays.forEach(function (o) {
+      if (!o.opts.points) return;
+      try {
+        (o.opts.points(overlayApi(left)) || []).forEach(function (q) { var lb = q && (q.label || q.name); if (lb && q.tH) L.push({ label: String(lb), tH: q.tH, overlay: true }); });
+      } catch (e) { /* an overlay without points */ }
+    });
+    return L;
+  }
+  /* the labelled points of the dynamical pane: the marked points by name and the free critical point w */
+  function dynInfList() {
+    var L = [{ label: "original chart", name: null }];
+    if (!st.cls) return L;
+    st.cls.marked.forEach(function (m) { L.push({ label: m.name + (m.critical ? " (critical)" : " (orbit point)"), name: m.name }); });
+    L.push({ label: "w (free critical point)", name: "w" });
+    return L;
+  }
+  /* homogeneous position at the picked t of a labelled point of the dynamical pane (null if unknown or 0/0) */
+  function dynPointH(name) {
+    var df = dfam();
+    if (name === "w") return C.freeCritical(df.cls, df.t);
+    var i = st.cls.marked.map(function (m) { return m.name; }).indexOf(name);
+    return i >= 0 ? C.markedPoints(df.cls, df.t)[i] : null;
+  }
+  /* the view transform S of the dynamical pane, z = S(v), taking the chosen point to v = infinity (cached per t and choice) */
+  var dSC = { key: null, S: null };
+  function dynS() {
+    if (!st.dinf || !st.cls) return C.rotIdentity();
+    var key = st.dinf + "|" + st.mem.n + "|" + JSON.stringify(st.tH);
+    if (dSC.key !== key) {
+      var Q = dynPointH(st.dinf), n = Q ? C.normalize(Q) : null;
+      dSC = { key: key, S: n ? C.rotNormalize({ a: n[0].slice(), b: n[1].slice() }) : C.rotIdentity() };
+    }
+    return dSC.S;
+  }
+  function zOfV(v) { var S = dynS(); return C.rotIsIdentity(S) ? [v.slice(), [1, 0]] : C.rotApplyH(S, [v, [1, 0]]); }   // homogeneous z
+  function vOfZ(Z) { if (!Z) return null; var S = dynS(); return C.rotIsIdentity(S) ? C.affine(Z) : C.affine(C.rotInvH(S, Z)); }
+  /* parameter pane: R taking the point T to u = infinity (T null: the identity); the zoom goes back to the class window */
+  function putAtInfParam(T) {
+    if (!rotOK()) return;
+    left.pushZoom("inf");
+    st.pview = classView(st.cls);
+    var n = T ? C.normalize(T) : null;
+    setR(n ? C.rotNormalize({ a: n[0].slice(), b: n[1].slice() }) : C.rotIdentity());
+  }
+  /* dynamical pane: the choice by name (null: the original chart); the zoom goes back to a fit of the marked points */
+  function putAtInfDyn(name) {
+    right.pushZoom("inf");
+    st.dinf = name || null;
+    st.dview = fitView();
+    st.clicked = null;
+    writeHash(); right.request(); renderStatus(); syncInf();
+  }
+  /* the controls show the current choice; "rotated by hand" when R puts none of the listed points at infinity */
+  function syncInf() {
+    var ps = $("p-inf"), ds = $("d-inf");
+    if (ps && ps.options) {
+      var L = paramInfList(), cur = -1;
+      var atInf = function (q) { if (!q.tH) return !rotated(); var u = uOfT(q.tH); return !u || Math.sqrt(u[0] * u[0] + u[1] * u[1]) >= 1e12; };
+      // the last choice wins while it still holds (t = infinity and "original chart" both give the identity)
+      L.forEach(function (q, i) { if (cur < 0 && q.label === st.pinfPick && atInf(q)) cur = i; });
+      if (cur < 0 && !rotated()) cur = 0;
+      L.forEach(function (q, i) { if (cur < 0 && q.tH && atInf(q)) cur = i; });
+      ps.innerHTML = L.map(function (q, i) { return '<option value="' + i + '">' + esc(q.label) + "</option>"; }).join("") +
+        (cur < 0 ? '<option value="-1">rotated by hand (⌘/Ctrl-drag, Shift-click)</option>' : "");
+      ps.value = String(cur);
+      ps.disabled = !rotOK();
+    }
+    if (ds && ds.options) {
+      var D = dynInfList();
+      ds.innerHTML = D.map(function (q) { return '<option value="' + esc(q.name || "") + '">' + esc(q.label) + "</option>"; }).join("");
+      ds.value = st.dinf || "";
+    }
+  }
+
   /* ---------- one pane: canvas + overlay + interaction ---------- */
   function Pane(key, mode) {
     this.key = key; this.mode = mode;
@@ -595,13 +704,17 @@
   Pane.prototype.view = function () { return this.mode === "param" ? st.pview : st.dview; };
   Pane.prototype.setView = function (v) { if (this.mode === "param") st.pview = v; else st.dview = v; };
   Pane.prototype.settings = function () { return this.mode === "param" ? st.set.param : st.set.dyn; };
-  /* CSS size of the pane (a rectangle; rat2 E l.270), the shorter side m, the device-pixel buffer (capped at MAX_BUF) */
+  /* CSS size of the pane (a rectangle; rat2 E l.270), the shorter side m, and the device-pixel buffer: round(CSS size x
+   * devicePixelRatio) in each direction, as rat2 renders (2026-12-11, the owner: the earlier 1400-pixel cap is gone);
+   * only a buffer beyond the device's MAX_VIEWPORT_DIMS is scaled down to fit */
   Pane.prototype.size = function () {
     var w = Math.max(50, Math.round(this.wrap.clientWidth || 0)), h = Math.round(this.wrap.clientHeight || 0);
     if (!(h >= 50)) h = w;
-    var dpr = window.devicePixelRatio || 1, sc = Math.min(dpr, MAX_BUF / Math.max(w, h));
+    var dpr = window.devicePixelRatio || 1, lim = this.renderer && this.renderer.maxDim || 4096;
+    var sc = Math.max(w, h) * dpr > lim ? lim / Math.max(w, h) : dpr;
     return { w: w, h: h, m: Math.min(w, h), css: Math.min(w, h), dpr: dpr, bw: Math.max(1, Math.round(w * sc)), bh: Math.max(1, Math.round(h * sc)) };
   };
+
   /* the view {cx, cy, r}: r = half the plane extent along the shorter side, so units per CSS pixel = 2 r / m */
   Pane.prototype.toPlane = function (px, py) {   // CSS pixel offsets -> plane point
     var v = this.view(), s = this.size(), u = 2 * v.r / s.m;
@@ -673,7 +786,7 @@
         for (var col = 0; col < nx; col++) {
           var x = x0 + (col + 0.5) * dx, f;
           try {
-            f = self.mode === "param" ? C.paramFate(pf.mem, pf.cls, [x, y], opts) : C.fate(df.mem, df.cls, df.t, [[x, y], [1, 0]], opts);
+            f = self.mode === "param" ? C.paramFate(pf.mem, pf.cls, [x, y], opts) : C.fate(df.mem, df.cls, df.t, zOfV([x, y]), opts);
           } catch (e) { f = { kind: "degenerate", k: 0 }; }
           var rgb = C.colourOf(f, copt), o = 4 * (row * nx + col);
           img.data[o] = Math.round(rgb[0]); img.data[o + 1] = Math.round(rgb[1]); img.data[o + 2] = Math.round(rgb[2]); img.data[o + 3] = 255;
@@ -771,7 +884,7 @@
     var df = dfam();
     // critical orbit (E l.253-254): polyline rgba(255,230,80,.75) 1 px and 3 x 3 squares #ffe650
     if (st.show.orbit) {
-      var orb = C.criticalOrbit(df.mem, df.cls, df.t, st.orbitN).map(C.affine), prev = null;
+      var orb = C.criticalOrbit(df.mem, df.cls, df.t, st.orbitN).map(vOfZ), prev = null;
       ctx.strokeStyle = "rgba(255,230,80,.75)"; ctx.lineWidth = 1;
       ctx.beginPath();
       orb.forEach(function (z) {
@@ -787,7 +900,7 @@
     // orbit mode (E l.255-256): segments 1.4 px white over 3.2 px rgba(0,0,0,.6); z0 r 4.5 #ff3b6b, others r 2.6 white;
     // labels z_i (600 11px) at the ends, or all if at most 12 points
     if (st.omode.on && st.omode.z0) {
-      var pts = orbitFrom(st.omode.z0, st.omode.k).map(function (Z) { var a = C.affine(Z); return a ? self.toPix(a) : null; });
+      var pts = orbitFrom(st.omode.z0, st.omode.k).map(function (Z) { var a = vOfZ(Z); return a ? self.toPix(a) : null; });
       [["rgba(0,0,0,.6)", 3.2], ["#fff", 1.4]].forEach(function (sty) {
         ctx.strokeStyle = sty[0]; ctx.lineWidth = sty[1]; ctx.beginPath();
         var pv = null;
@@ -809,7 +922,7 @@
     var mpts = C.markedPoints(df.cls, df.t), cyc = C.markedCycles(st.mem, st.cls).cycleOf;
     if (st.show.markers) {
       st.cls.marked.forEach(function (m, i) {
-        var a = C.affine(mpts[i]);
+        var a = vOfZ(mpts[i]);
         if (!a) return;
         var p = self.toPix(a), fill = cyc[i] >= 0 ? MARK.fill : MARK.tail;
         if (!inside(p)) return;
@@ -817,7 +930,7 @@
         if (st.show.labels) label(ctx, m.name, p[0] + MARK.dx, p[1], fill);
       });
     }
-    var w = C.affine(C.freeCritical(df.cls, df.t));     // always drawn, as on the rat2 site (E l.252)
+    var w = vOfZ(C.freeCritical(df.cls, df.t));     // always drawn, as on the rat2 site (E l.252)
     if (w) {
       var pw = this.toPix(w);
       if (inside(pw)) {
@@ -971,16 +1084,17 @@
   Pane.prototype.hover = function (p) {
     var z = this.toPlane(p[0], p[1]), f, s = this.settings(), opts = { K: s.K, delta: s.delta, tolP: C.CPU.tolP }, txt;
     try {
-      if (this.mode === "param") { var pf = pfam(); f = C.paramFate(pf.mem, pf.cls, z, opts); }
-      else f = dynFate(z, s);
+      // the original family at t = R(u) (PARITY.md 6.1), so that the read-out is the core's fate at t itself
+      if (this.mode === "param") { var fa = C.familyAt(st.mem, st.cls, tOfU(z)); f = C.paramFate(fa.mem, fa.cls, fa.t, opts); }
+      else f = dynFate(zOfV(z), s);
     } catch (e) { f = null; }
     if (this.mode === "param") txt = "t = " + ftH(tOfU(z), 5) + (rotated() ? " (u = " + fcx(z, 5) + ")" : "");
-    else txt = "z = " + fcx(z, 5);
+    else txt = "z = " + fcx(C.affine(zOfV(z)), 5) + (st.dinf ? " (v = " + fcx(z, 5) + ")" : "");
     $(this.key + "-cursor").textContent = txt + (f ? "   ·   " + fateWords(f, this.mode) + " (double precision, K = " + s.K + ")" : "");
   };
-  function dynFate(z, s) {
+  function dynFate(Z, s) {   // Z homogeneous
     var df = dfam(), pre = dynPre(s.delta);
-    return C.fate(df.mem, df.cls, df.t, [z, [1, 0]], { K: s.K, delta: s.delta, tolP: C.CPU.tolP, coefs: pre.coefs, cyclePts: pre.cyclePts, th: pre.th });
+    return C.fate(df.mem, df.cls, df.t, Z, { K: s.K, delta: s.delta, tolP: C.CPU.tolP, coefs: pre.coefs, cyclePts: pre.cyclePts, th: pre.th });
   }
   function fateWords(f, mode) {
     if (f.kind === "cycle") {
@@ -1006,10 +1120,10 @@
     }
   }
   function dynClick(pane, p) {
-    var z = pane.toPlane(p[0], p[1]), f = null;
-    try { f = dynFate(z, st.set.dyn); } catch (e) { f = null; }
+    var Z = zOfV(pane.toPlane(p[0], p[1])), z = C.affine(Z), f = null;   // z = S(v) (PARITY.md 6.2)
+    try { f = dynFate(Z, st.set.dyn); } catch (e) { f = null; }
     st.clicked = { z: z, f: f };
-    if (st.omode.on) st.omode.z0 = z;
+    if (st.omode.on && z) st.omode.z0 = z;
     renderStatus(); right.request();
   }
 
@@ -1019,7 +1133,7 @@
     syncParamRenderer();
     if (dragging) left.moved(); else { left.request(); afterRotation(); }
   }
-  function afterRotation() { writeHash(); renderStatus(); selfCheckLater(); }
+  function afterRotation() { writeHash(); renderStatus(); selfCheckLater(); syncInf(); }
   function syncParamRenderer() {
     if (left.cpu) return;
     var pf = pfam();
@@ -1059,7 +1173,7 @@
     if (!st.cls) return;
     var t = tAff(st.tH);
     var h = "#" + st.cls.id + "/" + st.mem.n + "/t=" + (t ? fnum(t[0], 8) + "," + fnum(t[1], 8) : "inf") +
-      "/p=" + fview(st.pview) + "/d=" + fview(st.dview) + (rotated() ? "/R=" + fR(st.R) : "");
+      "/p=" + fview(st.pview) + "/d=" + fview(st.dview) + (rotated() ? "/R=" + fR(st.R) : "") + (st.dinf ? "/dinf=" + st.dinf : "");
     lastHash = h;
     try { history.replaceState(null, "", h); } catch (e) { /* file: URLs in some browsers */ }
   }
@@ -1072,7 +1186,7 @@
     var mem = null;
     if (parts[1] !== undefined) cls.members.forEach(function (m) { if (String(m.n) === parts[1]) mem = m; });
     if (!mem) mem = cls.members.filter(function (m) { return m.rep; })[0] || cls.members[0];
-    var T = null, pv = null, dv = null, R = null, num = "([-+0-9.eE]+)";
+    var T = null, pv = null, dv = null, R = null, dinf = null, num = "([-+0-9.eE]+)";
     var reV = new RegExp("^([pd])=" + num + "," + num + "," + num + "$");
     var reR = new RegExp("^R=" + num + "," + num + "," + num + "," + num + "$");
     parts.slice(2).forEach(function (p) {
@@ -1083,6 +1197,8 @@
       if (v && isFinite(+v[2]) && isFinite(+v[3]) && +v[4] > 0 && isFinite(+v[4])) {
         if (v[1] === "p") pv = { cx: +v[2], cy: +v[3], r: +v[4] }; else dv = { cx: +v[2], cy: +v[3], r: +v[4] };
       }
+      var di = /^dinf=([A-Za-z0-9_]+)$/.exec(p);
+      if (di) dinf = di[1];
       var r = reR.exec(p);
       if (r && [r[1], r[2], r[3], r[4]].every(function (x) { return isFinite(+x); }) && Math.abs(+r[1]) + Math.abs(+r[2]) + Math.abs(+r[3]) + Math.abs(+r[4]) > 0)
         R = C.rotNormalize({ a: [+r[1], +r[2]], b: [+r[3], +r[4]] });
@@ -1091,6 +1207,7 @@
     st.cls = cls; st.mem = mem;
     st.tH = T || (newClass || !st.tH ? [defaultT(cls), [1, 0]] : st.tH);
     st.R = R || C.rotIdentity();
+    st.dinf = dinf && (dinf === "w" || cls.marked.some(function (m) { return m.name === dinf; })) ? dinf : null;
     st.pview = pv || (newClass || !st.pview ? classView(cls) : st.pview);
     var tChanged = !oldT || JSON.stringify(st.tH) !== JSON.stringify(oldT);
     st.dview = dv || (newClass || tChanged || !st.dview ? fitView() : st.dview);
@@ -1113,11 +1230,12 @@
     left.request(); right.request();
     selfCheck();
     writeHash();
+    syncInf();
   }
 
   function setClass(cls, mem) {
     st.cls = cls;
-    st.R = C.rotIdentity();
+    st.R = C.rotIdentity(); st.dinf = null;
     st.pview = classView(cls); st.tH = [defaultT(cls), [1, 0]]; st.dview = fitView(); st.clicked = null;
     left.hist = []; right.hist = [];
     setMember(mem || cls.members.filter(function (m) { return m.rep; })[0] || cls.members[0]);
@@ -1370,7 +1488,7 @@
   function setOrbitMode(on, z0) {
     st.omode.on = !!on;
     if (on && z0) st.omode.z0 = z0;
-    if (on && !st.omode.z0) { var v = st.dview; st.omode.z0 = [v.cx, v.cy]; }
+    if (on && !st.omode.z0) { var v = st.dview; st.omode.z0 = C.affine(zOfV([v.cx, v.cy])); }
     syncControls(); right.request();
   }
   function setFold(which, folded) {
@@ -1422,6 +1540,8 @@
     };
     $("fit").onclick = function () { right.pushZoom("fit"); st.dview = fitView(); right.request(); writeHash(); };
     $("rot-reset").onclick = function () { if (rotOK()) setR(C.rotIdentity()); };
+    if ($("p-inf")) $("p-inf").onchange = function () { var i = +this.value, L = paramInfList(); if (i >= 0 && L[i]) { st.pinfPick = L[i].label; putAtInfParam(L[i].tH); } };
+    if ($("d-inf")) $("d-inf").onchange = function () { putAtInfDyn(this.value || null); };
     $("rot-swap").onclick = function () { swapPoles(); };
     ["p", "d"].forEach(function (w) {
       var b = $(w + "-fold");
@@ -1456,10 +1576,25 @@
   function snapshot() {
     var sz = function (p) { var s = p.size(); return { w: s.w, h: s.h, bw: p.canvas.width, bh: p.canvas.height, coarse: p.coarse, hist: p.hist.length, cpu: !!p.cpu }; };
     return JSON.parse(JSON.stringify({
-      cls: st.cls.id, mem: st.mem.n, tH: st.tH, R: st.R, rotated: rotated(), pview: st.pview, dview: st.dview, set: st.set, show: st.show,
+      cls: st.cls.id, mem: st.mem.n, tH: st.tH, R: st.R, rotated: rotated(), S: dynS(), dinf: st.dinf, pview: st.pview, dview: st.dview, set: st.set, show: st.show,
       omode: st.omode, orbitN: st.orbitN, clicked: st.clicked ? { z: st.clicked.z, kind: st.clicked.f && st.clicked.f.kind } : null,
       folded: st.folded, split: st.split, p: sz(left), d: sz(right), hover: st.hoverPane ? st.hoverPane.mode : null, overlays: overlays.length
     }));
+  }
+
+  /* test hook (site_build/parity_check.js): n full-quality renders of a pane ("p" or "d"), each finished by a one-pixel
+   * read-back so that the GPU work is inside the timing; milliseconds per frame and the buffer size */
+  function frameTime(which, n) {
+    var p = which === "d" ? right : left, gl = p.renderer.gl, px = new Uint8Array(4), ms = [];
+    if (p.cpu || !gl || !p.renderer.prog) return null;
+    p.coarse = false;
+    for (var i = 0; i < (n || 3); i++) {
+      var t0 = performance.now();
+      p.render();
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      ms.push(performance.now() - t0);
+    }
+    return { ms: ms, bw: p.canvas.width, bh: p.canvas.height };
   }
 
   function init() {
@@ -1499,7 +1634,7 @@
       if (st.cls !== oldCls || st.mem !== oldMem) { setMember(st.mem); renderSelectors(); }
       else {
         if (JSON.stringify(st.R) !== JSON.stringify(oldR)) { syncParamRenderer(); selfCheckLater(); }
-        renderStatus(); left.request(); right.request();
+        renderStatus(); left.request(); right.request(); syncInf();
       }
     });
     if (window.ResizeObserver && $("vsplit")) new window.ResizeObserver(function () { left.request(); right.request(); }).observe($("vsplit"));
@@ -1511,6 +1646,8 @@
       " (positions); shader uniforms for this map: " + uniformVectors("param", st.mem, st.cls) + " vectors.";
     window.CubicView.state = snapshot;
     window.CubicView.gpuCodeAt = gpuCodeAt;
+    window.CubicView.frameTime = frameTime;
+    window.CubicView.infList = function (which) { return JSON.parse(JSON.stringify(which === "d" ? dynInfList() : paramInfList())); };
     window.CubicView.ready = true;
   }
 

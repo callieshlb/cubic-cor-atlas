@@ -14,6 +14,15 @@
  * (polynomial coefficients in t, the coefficients at the selected t, K, delta, tolP, the view) are uniforms.
  * Node tests: site_build/port_test_core.js re-does the shader's arithmetic in float32 (Math.fround after
  * every operation, transcribed from fragSource below) and compares it with CubicCore.fate.
+ *
+ * 2026-12-11, parity with the rat2 viewers (site_build/parity/PARITY.md): rectangular panes in a resizable split
+ * (0.55), floating collapsible panels, zoom history with ⌘/Ctrl-click undo, z / x keys, Shift-drag box zoom,
+ * ⌘/Ctrl-Shift-click unzoom, pinch, click in the dynamical pane prints the fate, orbit mode, the rat2 status line,
+ * parameter iterates 2000 by default, colour by period in the parameter pane only, the overlay hook
+ * CubicView.addOverlay, and the rotation of the genus-0 parameter sphere (chart u, t = R(u); ⌘/Ctrl-drag, keys q, n,
+ * Shift-click). Keys: the table KEYS below, which also writes the list on the page. Internally the picked parameter is
+ * homogeneous (st.tH, [t, 1] or [1, 0] = infinity); the parameter pane draws the family rotated into u (pfam), the
+ * dynamical pane the family at the picked t (dfam, via CubicCore.familyAt).
  */
 (function () {
   "use strict";
@@ -27,7 +36,8 @@
   if (!C) { fatal("js/cubic_core.js did not load."); return; }
   if (!DATA || !DATA.classes || !DATA.classes.length) { fatal("The data file data/curves_data.js did not load or has no curves."); return; }
 
-  var SH = C.SHADER;                       // shader defaults: Kparam 600, Kdyn 500, delta 1e-3, tolP 1e-5
+  var SH = C.SHADER;                       // tolP 1e-5 of the pictures (rat2); SHADER.Kparam etc. are the test settings
+  var VIEWDEF = C.VIEW;                    // page defaults: parameter iterates 2000 (owner), dynamical 500, delta 1e-3
   var DEG_CAP = 24, KMAX = C.ITER.max, CHECK_N = 48, CPU_RES = 160, MAX_BUF = 1400;
   // zoom limits (units per CSS pixel). E l.183-184: upp in [1e-7, 10]. The parameter pane keeps the deeper
   // limit of the earlier cubic viewer (r >= 1e-6 at ~600 px, upp ~ 2e-9) because it re-centres the
@@ -71,9 +81,10 @@
 
   /* ---------- state ---------- */
   var st = {
-    cls: null, mem: null, t: [0, 0], pview: null, dview: null,
-    set: { param: { K: SH.Kparam, delta: SH.delta }, dyn: { K: SH.Kdyn, delta: SH.delta } },
+    cls: null, mem: null, tH: null, R: C.rotIdentity(), pview: null, dview: null,
+    set: { param: { K: VIEWDEF.Kparam, delta: VIEWDEF.delta }, dyn: { K: VIEWDEF.Kdyn, delta: VIEWDEF.delta } },
     show: { markers: true, labels: true, orbit: false, bands: true, perCol: false }, orbitN: 60,
+    omode: { on: false, z0: null, k: 20 }, clicked: null, folded: { p: true, d: false }, split: 0.55,
     hoverPane: null
   };
   var notes = [];   // visible warnings (precision, fallback, errors)
@@ -136,7 +147,7 @@
     var w = c.window;
     return { cx: (w[0] + w[1]) / 2, cy: (w[2] + w[3]) / 2, r: Math.max(w[1] - w[0], w[3] - w[2]) / 2 };
   }
-  function fitView() { return C.fitDyn(st.cls, st.t); }
+  function fitView() { var f = dfam(); return C.fitDyn(f.cls, f.t); }
   function defaultT(c) {
     var w = c.window;
     return [w[0] + 0.6 * (w[1] - w[0]), w[2] + 0.62 * (w[3] - w[2])];
@@ -155,16 +166,19 @@
   function vec3c(c) { return "vec3(" + c.map(glslFloat).join(", ") + ")"; }
 
   /* Layout of the parameter-plane uniforms of a member: the polynomials N0..N3, D0..D3, then w (num, den)
-   * unless w is at infinity, then (num, den) of each marked cycle point unless at infinity.
-   * polys[j] = {off, len, coeffs}: off and len in complex coefficients. */
+   * unless w is at infinity, then (num, den) of EVERY marked point unless at infinity (since 2026-12-11: the capture
+   * radius and the puncture test use all marked points). polys[j] = {off, len, coeffs}: off and len in complex
+   * coefficients. marked[i]: the entry of marked point i (null at infinity); pts[j]: that of marked-cycle point j
+   * (the same object as marked[ptIndex[j]]). */
   function paramLayout(mem, cls) {
     var polys = [], total = 0;
     var add = function (c) { var p = { off: total, len: c.length, coeffs: c }; total += c.length; polys.push(p); return p; };
     mem.N.concat(mem.D).forEach(add);
     var rat = function (r) { return (!r || r.inf) ? null : { num: add(r.num), den: add(r.den) }; };
     var w = rat(cls.w);
-    var pts = cycleInfo(mem, cls).pts.map(function (p) { return rat(cls.marked[p.i].pos); });
-    return { polys: polys, total: total, w: w, pts: pts };
+    var marked = cls.marked.map(function (q) { return rat(q.pos); });
+    var ptIndex = cycleInfo(mem, cls).pts.map(function (p) { return p.i; });
+    return { polys: polys, total: total, w: w, marked: marked, ptIndex: ptIndex, pts: ptIndex.map(function (i) { return marked[i]; }) };
   }
   /* Taylor coefficients of a polynomial about the complex point t0 (double precision); coefficients are numbers
    * or [re, im] pairs. */
@@ -250,13 +264,25 @@
       L.push("  if (mx > 0.0) { a0 /= mx; a1 /= mx; a2 /= mx; a3 /= mx; b0 /= mx; b1 /= mx; b2 /= mx; b3 /= mx; }");
       L.push("  vec4 P; float okP;");
       L.push("  " + ratCode(lay.w) + " vec4 Z = P; float okZ = mx > 0.0 ? okP : 0.0;");
-      ci.pts.forEach(function (p, j) {
-        L.push("  " + ratCode(lay.pts[j]) + " vec4 P" + j + " = P; float ok" + j + " = okP;");
+      // every marked point M_i; the marked-cycle points P_j are some of them
+      lay.marked.forEach(function (r, i) {
+        L.push("  " + ratCode(r) + " vec4 M" + i + " = P; float oM" + i + " = okP;");
       });
-      // relative capture radii th_j = delta * min(1, min over the other cycle points of chord)
+      // too close to a puncture: two marked points within PUNCT (chordal) -> degenerate (dark red)
+      if (lay.marked.length > 1) {
+        var g = "  float gap = 1.0;";
+        for (var i1 = 0; i1 < lay.marked.length; i1++) for (var i2 = i1 + 1; i2 < lay.marked.length; i2++)
+          g += " if (oM" + i1 + " > 0.5 && oM" + i2 + " > 0.5) gap = min(gap, chord(M" + i1 + ", M" + i2 + "));";
+        L.push(g);
+        L.push("  if (gap < " + glslFloat(C.PUNCT) + ") okZ = 0.0;");
+      }
+      ci.pts.forEach(function (p, j) {
+        L.push("  vec4 P" + j + " = M" + p.i + "; float ok" + j + " = oM" + p.i + ";");
+      });
+      // relative capture radii th_j = delta * min(1, min over the OTHER MARKED POINTS of chord) (2026-12-11)
       ci.pts.forEach(function (p, j) {
         var s = "  float th" + j + " = 0.0; if (ok" + j + " > 0.5) { float m = 1.0;";
-        ci.pts.forEach(function (q, h) { if (h !== j) s += " if (ok" + h + " > 0.5) m = min(m, chord(P" + j + ", P" + h + "));"; });
+        lay.marked.forEach(function (q, i) { if (i !== p.i) s += " if (oM" + i + " > 0.5) m = min(m, chord(P" + j + ", M" + i + "));"; });
         L.push(s + " th" + j + " = uDelta * m; }");
       });
     } else {
@@ -283,7 +309,8 @@
       var phase = p.n === 1 ? "0.0" : "(" + glslFloat(p.pos - 1) + " - kf) - " + glslFloat(p.n) + " * floor(((" +
         glslFloat(p.pos - 1) + " - kf) + 0.5) / " + glslFloat(p.n) + ")";
       L.push("    if (!done && th" + j + " > 0.0) { float dj = chord(Z, P" + j + "); if (dj < th" + j + ") { done = true; kind = 3.0; kk = kf;" +
-        " ent = " + glslFloat(p.base) + " + " + phase + "; ts = kf - log2(max(1.0, log(max(dj, 1e-30)) / log(th" + j + "))); } }");
+        " ent = " + glslFloat(p.base) + " + " + phase + "; ts = kf - " + (p.e === 3 ? glslFloat(1 / Math.log(3)) + " * log(" : "log2(") +
+        "max(1.0, log(max(dj, 1e-30)) / log(th" + j + "))); } }");   // smooth time in log base e_c (2: log2, as before)
     });
     L.push("    if (done) break;");
     L.push("    if (k >= 2) { float dc = chord(Z, Zp); if (tconv < 0.0 && dc < " + glslFloat(C.TCONV.inside) + ") tconv = kf - 1.0;" +
@@ -313,7 +340,54 @@
     return L.join("\n");
   }
 
-  window.CubicView = { fragSource: fragSource, paramLayout: paramLayout, taylorShift: taylorShift };   // exposed for inspection / tests
+
+  /* ---------- the overlay hook (site_build/parity/PARITY.md section 0) ---------- */
+  var overlays = [], SNAP_PX = 12;
+  /* addOverlay(drawFn, {key, points, hitTest, onClick}): drawFn(ctx, api) draws in the parameter pane after the built-in
+   * layers while its toggle is on (key "markers" = k, the default; "labels" = l; null = always). points(api) returns
+   * [{tH: [[re, im], [re, im]], ...}] in homogeneous t ([[1, 0], [0, 0]] = infinity) for click snapping (12 px);
+   * hitTest(px, py, api) may replace that test (return an item with .tH, or null); onClick(item, api) runs after a click
+   * snapped to the item (the picked parameter is then the item's exact tH). api.toPix(tH) maps through the inverse
+   * rotation R^-1 to CSS pixels (null if not on the chart). Returns {remove(), redraw()}. */
+  function addOverlay(drawFn, opts) {
+    var o = { draw: drawFn, opts: opts || {} };
+    overlays.push(o);
+    if (left) left.request();
+    return {
+      remove: function () { var i = overlays.indexOf(o); if (i >= 0) overlays.splice(i, 1); if (left) left.request(); },
+      redraw: function () { if (left) left.request(); }
+    };
+  }
+  function overlayOn(o) { var k = o.opts.key === undefined ? "markers" : o.opts.key; return k === null || !!st.show[k]; }
+
+  /* ---------- keys: one table, which also writes the key list on the page (E l.202-213; PARITY.md 2f) ---------- */
+  var KEYS = [
+    { keys: ["k"], what: "markers on / off (both panes)", act: function () { toggle("markers"); } },
+    { keys: ["l"], what: "labels on / off", act: function () { toggle("labels"); } },
+    { keys: ["w"], what: "escape-time bands on / off", act: function () { toggle("bands"); } },
+    { keys: ["p"], what: "colour other attracting cycles by period (parameter pane)", act: function () { toggle("perCol"); } },
+    { keys: ["o"], what: "critical orbit on / off; with the cursor over the dynamical pane also orbit mode from the point under the cursor",
+      act: function () { toggle("orbit"); if (st.hoverPane === right && right.cursorPx) setOrbitMode(!st.omode.on, right.toPlane(right.cursorPx[0], right.cursorPx[1])); } },
+    { keys: ["+", "="], what: "iterates +100 in the pane under the cursor (both panes if the cursor is over neither)", act: function () { bumpIter(C.ITER.key); } },
+    { keys: ["-"], what: "iterates −100", act: function () { bumpIter(-C.ITER.key); } },
+    { keys: ["z"], what: "zoom in ×1.6 at the cursor", act: function () { var p = st.hoverPane; if (p && p.cursorPx) p.zoomBy(p.cursorPx, ZKEY, "key"); } },
+    { keys: ["x"], what: "zoom out ×1.6 at the cursor", act: function () { var p = st.hoverPane; if (p && p.cursorPx) p.zoomBy(p.cursorPx, 1 / ZKEY, "key"); } },
+    { keys: ["q"], what: "reset the rotation of the parameter sphere", act: function () { if (rotOK()) setR(C.rotIdentity()); } },
+    { keys: ["n"], what: "swap 0 and ∞ of the parameter sphere (u ↦ 1/u) and centre on the former ∞", act: function () { swapPoles(); } }
+  ];
+  var MOUSE = [
+    ["drag", "pan"], ["wheel, or pinch with two fingers", "zoom about the cursor (fingers)"], ["Shift + drag", "zoom to the rectangle"],
+    ["⌘/Ctrl + click", "undo the last zoom (history of 200 steps)"], ["⌘/Ctrl + Shift + click", "zoom out ×2 about the point"],
+    ["double click", "recentre"], ["click, parameter pane", "choose t (snaps to a marker within 12 px)"],
+    ["click, dynamical pane", "print the fate of z on the status line (orbit mode: start the orbit there)"],
+    ["⌘/Ctrl + drag, parameter pane", "rotate the parameter sphere"], ["Shift + click, parameter pane", "rotate the point (or marker) to the centre"]
+  ];
+  var KEYMAP = {};
+  KEYS.forEach(function (k) { k.keys.forEach(function (c) { KEYMAP[c] = k; }); });
+  var ZKEY = 1.6;
+
+  window.CubicView = { fragSource: fragSource, paramLayout: paramLayout, taylorShift: taylorShift,   // exposed for inspection / tests
+                       addOverlay: addOverlay, KEYS: KEYS, MOUSE: MOUSE };
 
   /* uniform vec4 count of a fragment shader (for the budget check) */
   function uniformVectors(mode, mem, cls) {
@@ -348,23 +422,30 @@
     gl.shaderSource(sh, src); gl.compileShader(sh);
     if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
       this.error = "shader compile error: " + gl.getShaderInfoLog(sh);
-      if (window.console) console.error(this.error, src);
       gl.deleteShader(sh);
       return null;
     }
     return sh;
   };
+  /* (re)build the program for a member; the program is kept when the generated source is the same (a rotation of the
+   * parameter sphere changes only the uniforms once the sphere is rotated) */
   Renderer.prototype.setMember = function (mem, cls) {
     var gl = this.gl;
     if (!this.ok) return false;
-    if (this.prog) { gl.deleteProgram(this.prog); this.prog = null; }
+    var src = fragSource(this.mode, mem, cls, this.prec);
+    if (this.prog && src === this.src) {
+      this.mem = mem; this.cls = cls;
+      if (this.mode === "param") this.layout = paramLayout(mem, cls);
+      return true;
+    }
+    if (this.prog) { gl.deleteProgram(this.prog); this.prog = null; this.src = null; }
     this.error = null;
     var need = uniformVectors(this.mode, mem, cls);
     if (need > this.maxVec) {
       this.error = "this member needs " + need + " fragment uniform vectors; the device allows " + this.maxVec;
       return false;
     }
-    var fs = this.compile(gl.FRAGMENT_SHADER, fragSource(this.mode, mem, cls, this.prec));
+    var fs = this.compile(gl.FRAGMENT_SHADER, src);
     if (!fs) return false;
     var p = gl.createProgram();
     gl.attachShader(p, this.vs); gl.attachShader(p, fs);
@@ -376,7 +457,7 @@
       gl.deleteProgram(p);
       return false;
     }
-    this.prog = p; this.mem = mem; this.cls = cls;
+    this.prog = p; this.mem = mem; this.cls = cls; this.src = src;
     this.loc = {};
     var self = this;
     ["uView", "uK", "uTolP", "uBands", "uPerCol", "uFlat", "uDelta", "uC", "uA", "uB", "uP", "uTh"].forEach(function (n) {
@@ -385,7 +466,7 @@
     if (this.mode === "param") this.layout = paramLayout(mem, cls);
     return true;
   };
-  /* parameter plane: upload all polynomials re-expanded about the centre t0 */
+  /* parameter plane: upload all polynomials re-expanded about the centre t0 (in the chart u when rotated) */
   Renderer.prototype.uploadParam = function (t0) {
     var gl = this.gl, lay = this.layout;
     gl.useProgram(this.prog);
@@ -395,15 +476,15 @@
     });
     gl.uniform4fv(this.loc.uC, buf);
   };
-  /* t (dyn mode): the coefficients at t (double precision, normalised), the cycle points and their radii */
-  Renderer.prototype.uploadDyn = function (t, delta) {
-    var gl = this.gl, mem = this.mem, cls = this.cls;
+  /* dyn mode: the coefficients at the picked parameter (double precision, normalised), the cycle points and their radii */
+  Renderer.prototype.uploadDyn = function (pre) {
+    var gl = this.gl;
     gl.useProgram(this.prog);
-    var c = C.normalizeCoefs(C.coeffsAt(mem, t));
+    var c = pre.coefs;
     var A = new Float32Array(8), B = new Float32Array(8);
     for (var k = 0; k < 4; k++) { A[2 * k] = c[k][0]; A[2 * k + 1] = c[k][1]; B[2 * k] = c[4 + k][0]; B[2 * k + 1] = c[4 + k][1]; }
     gl.uniform2fv(this.loc.uA, A); gl.uniform2fv(this.loc.uB, B);
-    var cp = C.cyclePoints(mem, cls, t), th = C.thresholds(cp, delta);
+    var cp = pre.cyclePts, th = pre.th;
     var n = Math.max(cp.length, 1), P = new Float32Array(4 * n), T = new Float32Array(n);
     cp.forEach(function (p, j) {
       var Z = p.pt;
@@ -427,12 +508,13 @@
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   };
-  /* flat render to an n x n framebuffer; returns {code, k} Uint8Arrays (row 0 = bottom) or null */
-  Renderer.prototype.readFlat = function (n, x0, y0, dx, dy, s) {
+  /* flat render to an n x m framebuffer; returns {code, k} Uint8Arrays (row 0 = bottom) or null */
+  Renderer.prototype.readFlat = function (n, x0, y0, dx, dy, s, m) {
     var gl = this.gl;
+    m = m || n;
     var tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, m, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -442,16 +524,47 @@
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     var out = null;
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
-      this.draw(n, n, x0, y0, dx, dy, { K: s.K, delta: s.delta, tolP: s.tolP, bands: false, perCol: false, flat: true });
-      var px = new Uint8Array(4 * n * n);
-      gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, px);
-      out = { code: new Uint8Array(n * n), k: new Uint8Array(n * n) };
-      for (var i = 0; i < n * n; i++) { out.code[i] = px[4 * i]; out.k[i] = px[4 * i + 1]; }
+      this.draw(n, m, x0, y0, dx, dy, { K: s.K, delta: s.delta, tolP: s.tolP, bands: false, perCol: false, flat: true });
+      var px = new Uint8Array(4 * n * m);
+      gl.readPixels(0, 0, n, m, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      out = { code: new Uint8Array(n * m), k: new Uint8Array(n * m) };
+      for (var i = 0; i < n * m; i++) { out.code[i] = px[4 * i]; out.k[i] = px[4 * i + 1]; }
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.deleteFramebuffer(fb); gl.deleteTexture(tex);
     return out;
   };
+
+  /* ---------- the two families: the parameter pane in the chart u (t = R(u)), the dynamical pane at the picked t ---------- */
+  var pfC = null, dfC = null;
+  function pfam() {
+    if (!pfC || pfC.mem !== st.mem || pfC.cls !== st.cls || pfC.R !== st.R) pfC = { mem: st.mem, cls: st.cls, R: st.R, f: C.rotateFamily(st.mem, st.cls, st.R) };
+    return pfC.f;
+  }
+  function dfam() {
+    if (!dfC || dfC.mem !== st.mem || dfC.cls !== st.cls || dfC.tH !== st.tH) dfC = { mem: st.mem, cls: st.cls, tH: st.tH, f: C.familyAt(st.mem, st.cls, st.tH), pre: {} };
+    return dfC.f;
+  }
+  /* coefficients, cycle points and radii at the picked parameter, for a delta (cached) */
+  function dynPre(delta) {
+    var f = dfam(), key = String(delta);
+    if (!dfC.pre[key]) {
+      var cp = C.cyclePoints(f.mem, f.cls, f.t);
+      dfC.pre[key] = { coefs: C.normalizeCoefs(C.coeffsAt(f.mem, f.t)), cyclePts: cp, th: C.thresholds(cp, delta) };
+    }
+    return dfC.pre[key];
+  }
+  function rotOK() { return !st.cls || st.cls.genus === 0 || st.cls.genus === undefined; }
+  function rotated() { return !C.rotIsIdentity(st.R); }
+  /* homogeneous t of the chart point u, and back (null = not on the chart) */
+  function tOfU(u) { return rotated() ? C.rotApplyH(st.R, [u, [1, 0]]) : [u.slice(), [1, 0]]; }
+  function uOfT(T) {
+    if (!rotated()) return T[1][0] === 1 && T[1][1] === 0 ? T[0].slice() : C.affine(T);
+    return C.affine(C.rotInvH(st.R, T));
+  }
+  /* the affine value of a homogeneous t (exact for [t, 1]); null at infinity */
+  function tAff(T) { return T[1][0] === 1 && T[1][1] === 0 ? T[0].slice() : C.affine(C.normalize(T)); }
+  function ftH(T, p) { if (!T) return "?"; var t = tAff(T); return t ? fcx(t, p) : "inf"; }   // t at infinity: "inf" (PARITY.md 3.5)
 
   /* ---------- one pane: canvas + overlay + interaction ---------- */
   function Pane(key, mode) {
@@ -459,6 +572,7 @@
     this.canvas = $(key + "-gl"); this.over = $(key + "-ov"); this.wrap = $(key + "-wrap");
     this.renderer = new Renderer(this.canvas, mode);
     this.cpu = null; this.cpuGen = 0; this.pending = false; this.coarse = false; this.idleT = null;
+    this.hist = []; this.zoomKind = null; this.zoomAt = 0; this.box = null; this.ptrs = {}; this.pinch = null; this.cursorPx = null;
     var self = this;
     if (!this.renderer.ok) {
       this.useCPU("WebGL is not available in this browser");
@@ -468,7 +582,7 @@
   }
   Pane.prototype.useCPU = function (why) {
     if (this.cpu) return;
-    addNote("Pictures computed on the CPU at " + CPU_RES + " × " + CPU_RES + " (" + why + ").");
+    addNote("Pictures computed on the CPU at " + CPU_RES + " pixels across (" + why + ").");
     this.cpu = true;
     if (this.renderer.ok) {
       // replace the WebGL canvas: a canvas that has a WebGL context cannot give a 2-D one
@@ -481,18 +595,21 @@
   Pane.prototype.view = function () { return this.mode === "param" ? st.pview : st.dview; };
   Pane.prototype.setView = function (v) { if (this.mode === "param") st.pview = v; else st.dview = v; };
   Pane.prototype.settings = function () { return this.mode === "param" ? st.set.param : st.set.dyn; };
+  /* CSS size of the pane (a rectangle; rat2 E l.270), the shorter side m, the device-pixel buffer (capped at MAX_BUF) */
   Pane.prototype.size = function () {
-    var css = Math.max(50, Math.round(this.wrap.clientWidth));
-    var dpr = window.devicePixelRatio || 1;
-    return { css: css, buf: Math.min(MAX_BUF, Math.round(css * dpr)), dpr: dpr };
+    var w = Math.max(50, Math.round(this.wrap.clientWidth || 0)), h = Math.round(this.wrap.clientHeight || 0);
+    if (!(h >= 50)) h = w;
+    var dpr = window.devicePixelRatio || 1, sc = Math.min(dpr, MAX_BUF / Math.max(w, h));
+    return { w: w, h: h, m: Math.min(w, h), css: Math.min(w, h), dpr: dpr, bw: Math.max(1, Math.round(w * sc)), bh: Math.max(1, Math.round(h * sc)) };
   };
+  /* the view {cx, cy, r}: r = half the plane extent along the shorter side, so units per CSS pixel = 2 r / m */
   Pane.prototype.toPlane = function (px, py) {   // CSS pixel offsets -> plane point
-    var v = this.view(), s = this.size().css;
-    return [v.cx - v.r + 2 * v.r * px / s, v.cy + v.r - 2 * v.r * py / s];
+    var v = this.view(), s = this.size(), u = 2 * v.r / s.m;
+    return [v.cx + (px - s.w / 2) * u, v.cy - (py - s.h / 2) * u];
   };
   Pane.prototype.toPix = function (z) {
-    var v = this.view(), s = this.size().css;
-    return [(z[0] - (v.cx - v.r)) / (2 * v.r) * s, (v.cy + v.r - z[1]) / (2 * v.r) * s];
+    var v = this.view(), s = this.size(), u = 2 * v.r / s.m;
+    return [s.w / 2 + (z[0] - v.cx) / u, s.h / 2 - (z[1] - v.cy) / u];
   };
   Pane.prototype.request = function () {
     var self = this;
@@ -511,22 +628,23 @@
   Pane.prototype.drawSettings = function () {
     var s = this.settings();
     return { K: this.coarse ? Math.min(s.K, C.COARSE.K) : s.K, delta: s.delta, tolP: SH.tolP,
-             bands: st.show.bands, perCol: st.show.perCol, flat: false };
+             bands: st.show.bands, perCol: this.mode === "param" && st.show.perCol, flat: false };
   };
   Pane.prototype.render = function () {
     var sz = this.size(), v = this.view();
-    this.canvas.style.width = this.over.style.width = sz.css + "px";
-    this.canvas.style.height = this.over.style.height = sz.css + "px";
+    this.canvas.style.width = this.over.style.width = sz.w + "px";
+    this.canvas.style.height = this.over.style.height = sz.h + "px";
     if (!this.cpu && this.renderer.prog) {
-      var b = this.coarse ? Math.max(16, Math.round(C.COARSE.scale * sz.buf)) : sz.buf;
-      if (this.canvas.width !== b) { this.canvas.width = b; this.canvas.height = b; }
-      var d = 2 * v.r / b, s = this.drawSettings();
+      var sc = this.coarse ? C.COARSE.scale : 1;
+      var bw = Math.max(8, Math.round(sc * sz.bw)), bh = Math.max(8, Math.round(sc * sz.bh));
+      if (this.canvas.width !== bw || this.canvas.height !== bh) { this.canvas.width = bw; this.canvas.height = bh; }
+      var u = 2 * v.r / sz.m, dx = u * sz.w / bw, dy = u * sz.h / bh, s = this.drawSettings();
       if (this.mode === "dyn") {
-        this.renderer.uploadDyn(st.t, s.delta);
-        this.renderer.draw(b, b, v.cx - v.r, v.cy - v.r, d, d, s);
+        this.renderer.uploadDyn(dynPre(s.delta));
+        this.renderer.draw(bw, bh, v.cx - u * sz.w / 2, v.cy - u * sz.h / 2, dx, dy, s);
       } else {
         this.renderer.uploadParam([v.cx, v.cy]);
-        this.renderer.draw(b, b, -v.r, -v.r, d, d, s);
+        this.renderer.draw(bw, bh, -u * sz.w / 2, -u * sz.h / 2, dx, dy, s);
       }
     } else if (this.cpu) {
       this.renderCPU();
@@ -534,40 +652,45 @@
     this.drawOverlay();
   };
   Pane.prototype.renderCPU = function () {
-    var self = this, gen = ++this.cpuGen, n = CPU_RES, v = this.view(), mem = st.mem, cls = st.cls, t = st.t.slice();
-    if (this.canvas.width !== n) { this.canvas.width = n; this.canvas.height = n; }
-    var ctx = this.canvas.getContext("2d"), img = ctx.createImageData(n, n);
+    var self = this, gen = ++this.cpuGen, sz = this.size(), v = this.view();
+    var nx = CPU_RES, ny = Math.max(8, Math.round(CPU_RES * sz.h / sz.w));
+    if (ny > CPU_RES) { ny = CPU_RES; nx = Math.max(8, Math.round(CPU_RES * sz.w / sz.h)); }
+    if (this.canvas.width !== nx || this.canvas.height !== ny) { this.canvas.width = nx; this.canvas.height = ny; }
+    var ctx = this.canvas.getContext("2d"), img = ctx.createImageData(nx, ny);
     var s = this.drawSettings(), opts = { K: s.K, delta: s.delta, tolP: s.tolP };
-    var copt = { bands: s.bands, perCol: s.perCol, K: s.K };
+    var copt = { bands: s.bands, perCol: s.perCol, K: s.K }, pf = null, df = null;
     if (this.mode === "dyn") {
-      opts.coefs = C.normalizeCoefs(C.coeffsAt(mem, t)); opts.cyclePts = C.cyclePoints(mem, cls, t);
-      opts.th = C.thresholds(opts.cyclePts, s.delta);
-    }
-    var d = 2 * v.r / n, row = 0;
+      df = dfam();
+      var pre = dynPre(s.delta);
+      opts.coefs = pre.coefs; opts.cyclePts = pre.cyclePts; opts.th = pre.th;
+    } else pf = pfam();
+    var u = 2 * v.r / sz.m, dx = u * sz.w / nx, dy = u * sz.h / ny, x0 = v.cx - u * sz.w / 2, y1 = v.cy + u * sz.h / 2, row = 0;
     function chunk() {
       if (gen !== self.cpuGen) return;
-      var stop = Math.min(n, row + 8);
+      var stop = Math.min(ny, row + 8);
       for (; row < stop; row++) {
-        var y = v.cy + v.r - (row + 0.5) * d;
-        for (var col = 0; col < n; col++) {
-          var x = v.cx - v.r + (col + 0.5) * d, f;
+        var y = y1 - (row + 0.5) * dy;
+        for (var col = 0; col < nx; col++) {
+          var x = x0 + (col + 0.5) * dx, f;
           try {
-            f = self.mode === "param" ? C.paramFate(mem, cls, [x, y], opts) : C.fate(mem, cls, t, [[x, y], [1, 0]], opts);
+            f = self.mode === "param" ? C.paramFate(pf.mem, pf.cls, [x, y], opts) : C.fate(df.mem, df.cls, df.t, [[x, y], [1, 0]], opts);
           } catch (e) { f = { kind: "degenerate", k: 0 }; }
-          var rgb = C.colourOf(f, copt), o = 4 * (row * n + col);
+          var rgb = C.colourOf(f, copt), o = 4 * (row * nx + col);
           img.data[o] = Math.round(rgb[0]); img.data[o + 1] = Math.round(rgb[1]); img.data[o + 2] = Math.round(rgb[2]); img.data[o + 3] = 255;
         }
       }
       ctx.putImageData(img, 0, 0);
-      if (row < n) setTimeout(chunk, 0);
+      if (row < ny) setTimeout(chunk, 0);
     }
     chunk();
   };
 
-  /* marker and label styles: E l.232-233, l.250-254 */
+  /* marker and label styles: E l.232-233, l.250-254; a 3 px dark halo under each dot (brief, 2026-12-11) */
   var MARK = { r: 5, fill: "#ffffff", tail: "#b0b0b0", outline: "#141414", lw: 1.2, w: "#ffe650",
                font: "600 12px system-ui, -apple-system, sans-serif", halo: "rgba(0,0,0,.85)", haloW: 3, dx: 8 };
   function marker(ctx, p, fill) {
+    ctx.strokeStyle = MARK.halo; ctx.lineWidth = MARK.haloW;
+    ctx.beginPath(); ctx.arc(p[0], p[1], MARK.r + 0.6, 0, 2 * Math.PI); ctx.stroke();
     ctx.fillStyle = fill; ctx.strokeStyle = MARK.outline; ctx.lineWidth = MARK.lw;
     ctx.beginPath(); ctx.arc(p[0], p[1], MARK.r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
   }
@@ -576,18 +699,51 @@
     ctx.lineWidth = MARK.haloW; ctx.strokeStyle = MARK.halo; ctx.lineJoin = "round"; ctx.strokeText(s, x, y);
     ctx.fillStyle = fill; ctx.fillText(s, x, y);
   }
+  function overlayApi(pane) {
+    var sz = pane.size();
+    return {
+      toPix: function (T) { var u = uOfT(T); return u ? pane.toPix(u) : null; },
+      tOf: function (px, py) { return tOfU(pane.toPlane(px, py)); },
+      cls: st.cls, mem: st.mem, show: st.show, style: MARK, marker: marker, label: label, width: sz.w, height: sz.h, R: st.R, tH: st.tH
+    };
+  }
+  /* the degree-drop roots as snap targets (homogeneous t) */
+  function dropPoints() {
+    return ((st.mem && st.mem.drops || st.cls.drops || {}).roots || []).map(function (r) { return { kind: "degree drop", tH: [r.slice(), [1, 0]] }; });
+  }
+  /* the nearest snap target within 12 px of (px, py): built-in rings and every overlay's points / hitTest */
+  function snapParam(pane, px, py) {
+    var api = overlayApi(pane), best = null, bd = SNAP_PX;
+    var consider = function (item, T, o) {
+      if (!T) return;
+      var p = api.toPix(T);
+      if (!p) return;
+      var d = Math.sqrt((p[0] - px) * (p[0] - px) + (p[1] - py) * (p[1] - py));
+      if (d <= bd) { bd = d; best = { item: item, tH: T, overlay: o }; }
+    };
+    if (st.show.markers) dropPoints().forEach(function (d) { consider(d, d.tH, null); });
+    overlays.forEach(function (o) {
+      if (!overlayOn(o)) return;
+      try {
+        if (o.opts.hitTest) { var it = o.opts.hitTest(px, py, api); if (it) consider(it, it.tH, o); }
+        else if (o.opts.points) (o.opts.points(api) || []).forEach(function (q) { consider(q, q.tH, o); });
+      } catch (e) { addNote("An overlay failed its hit test: " + e.message); }
+    });
+    return best;
+  }
   Pane.prototype.drawOverlay = function () {
-    var sz = this.size(), ov = this.over, n = Math.round(sz.css * sz.dpr);
-    if (ov.width !== n) { ov.width = n; ov.height = n; }
+    var sz = this.size(), ov = this.over, nw = Math.round(sz.w * sz.dpr), nh = Math.round(sz.h * sz.dpr);
+    if (ov.width !== nw || ov.height !== nh) { ov.width = nw; ov.height = nh; }
     var ctx = ov.getContext("2d");
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, n, n);
+    ctx.clearRect(0, 0, nw, nh);
     ctx.setTransform(sz.dpr, 0, 0, sz.dpr, 0, 0);
-    var self = this, inside = function (p) { return p[0] > -20 && p[1] > -20 && p[0] < sz.css + 20 && p[1] < sz.css + 20; };
+    var self = this, inside = function (p) { return p && p[0] > -20 && p[1] > -20 && p[0] < sz.w + 20 && p[1] < sz.h + 20; };
     if (this.mode === "param") {
+      var api = overlayApi(this);
       if (st.show.markers) {
-        ((st.mem && st.mem.drops || st.cls.drops || {}).roots || []).forEach(function (r) {
-          var p = self.toPix(r);
+        dropPoints().forEach(function (d) {
+          var p = api.toPix(d.tH);
           if (!inside(p)) return;
           ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, 2 * Math.PI); ctx.stroke();
@@ -595,7 +751,7 @@
           ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, 2 * Math.PI); ctx.stroke();
         });
       }
-      var q = this.toPix(st.t);
+      var q = api.toPix(st.tH);
       if (inside(q)) {
         [["rgba(0,0,0,0.75)", 3.5], ["#fff", 1.5]].forEach(function (s) {
           ctx.strokeStyle = s[0]; ctx.lineWidth = s[1];
@@ -603,11 +759,19 @@
           ctx.moveTo(q[0], q[1] - 8); ctx.lineTo(q[0], q[1] + 8); ctx.stroke();
         });
       }
+      overlays.forEach(function (o) {
+        if (!overlayOn(o)) return;
+        ctx.save();
+        try { o.draw(ctx, api); } catch (e) { addNote("An overlay failed to draw: " + e.message); }
+        ctx.restore();
+      });
+      this.drawBox(ctx);
       return;
     }
+    var df = dfam();
     // critical orbit (E l.253-254): polyline rgba(255,230,80,.75) 1 px and 3 x 3 squares #ffe650
     if (st.show.orbit) {
-      var orb = C.criticalOrbit(st.mem, st.cls, st.t, st.orbitN).map(C.affine), prev = null;
+      var orb = C.criticalOrbit(df.mem, df.cls, df.t, st.orbitN).map(C.affine), prev = null;
       ctx.strokeStyle = "rgba(255,230,80,.75)"; ctx.lineWidth = 1;
       ctx.beginPath();
       orb.forEach(function (z) {
@@ -620,10 +784,32 @@
       ctx.fillStyle = "#ffe650";
       orb.forEach(function (z) { if (z) { var p = self.toPix(z); if (inside(p)) ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); } });
     }
-    var pts = C.markedPoints(st.cls, st.t), cyc = C.markedCycles(st.mem, st.cls).cycleOf;
+    // orbit mode (E l.255-256): segments 1.4 px white over 3.2 px rgba(0,0,0,.6); z0 r 4.5 #ff3b6b, others r 2.6 white;
+    // labels z_i (600 11px) at the ends, or all if at most 12 points
+    if (st.omode.on && st.omode.z0) {
+      var pts = orbitFrom(st.omode.z0, st.omode.k).map(function (Z) { var a = C.affine(Z); return a ? self.toPix(a) : null; });
+      [["rgba(0,0,0,.6)", 3.2], ["#fff", 1.4]].forEach(function (sty) {
+        ctx.strokeStyle = sty[0]; ctx.lineWidth = sty[1]; ctx.beginPath();
+        var pv = null;
+        pts.forEach(function (p) { if (!p) { pv = null; return; } if (pv) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); pv = p; });
+        ctx.stroke();
+      });
+      pts.forEach(function (p, i) {
+        if (!p || !inside(p)) return;
+        ctx.fillStyle = i === 0 ? "#ff3b6b" : "#fff"; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(p[0], p[1], i === 0 ? 4.5 : 2.6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      });
+      ctx.font = "600 11px system-ui, -apple-system, sans-serif"; ctx.textBaseline = "middle";
+      pts.forEach(function (p, i) {
+        if (!p || !inside(p) || !(pts.length <= 12 || i === 0 || i === pts.length - 1)) return;
+        ctx.lineWidth = 3; ctx.strokeStyle = MARK.halo; ctx.strokeText("z" + i, p[0] + 7, p[1]);
+        ctx.fillStyle = "#fff"; ctx.fillText("z" + i, p[0] + 7, p[1]);
+      });
+    }
+    var mpts = C.markedPoints(df.cls, df.t), cyc = C.markedCycles(st.mem, st.cls).cycleOf;
     if (st.show.markers) {
       st.cls.marked.forEach(function (m, i) {
-        var a = C.affine(pts[i]);
+        var a = C.affine(mpts[i]);
         if (!a) return;
         var p = self.toPix(a), fill = cyc[i] >= 0 ? MARK.fill : MARK.tail;
         if (!inside(p)) return;
@@ -631,7 +817,7 @@
         if (st.show.labels) label(ctx, m.name, p[0] + MARK.dx, p[1], fill);
       });
     }
-    var w = C.affine(C.freeCritical(st.cls, st.t));     // always drawn, as on the rat2 site (E l.252)
+    var w = C.affine(C.freeCritical(df.cls, df.t));     // always drawn, as on the rat2 site (E l.252)
     if (w) {
       var pw = this.toPix(w);
       if (inside(pw)) {
@@ -639,65 +825,164 @@
         if (st.show.labels) label(ctx, "w", pw[0] + MARK.dx, pw[1], MARK.w);
       }
     }
+    this.drawBox(ctx);
   };
+  /* the Shift-drag rectangle: dashed white [5, 4] 1.5 px, then dashed black offset 4.5 (E l.186) */
+  Pane.prototype.drawBox = function (ctx) {
+    if (!this.box || !ctx.setLineDash) return;
+    var a = this.box[0], b = this.box[1];
+    ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = "#fff"; ctx.lineDashOffset = 0; ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    ctx.strokeStyle = "#000"; ctx.lineDashOffset = 4.5; ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    ctx.setLineDash([]);
+  };
+  /* the orbit z0, f(z0), ..., f^k(z0) of a point of the dynamical plane (homogeneous) */
+  function orbitFrom(z0, k) {
+    var pre = dynPre(st.set.dyn.delta), Z = C.normalize([z0, [1, 0]]), out = [];
+    for (var i = 0; i <= k && Z; i++) { out.push(Z); Z = C.step(pre.coefs, Z); }
+    return out;
+  }
+
+  /* ---------- zoom (E l.183-196): history, keys, box, unzoom, pinch ---------- */
+  function copyView(v) { return { cx: v.cx, cy: v.cy, r: v.r }; }
+  Pane.prototype.pushZoom = function (kind) {
+    var now = Date.now(), merge = (kind === "wheel" || kind === "pinch") && this.zoomKind === kind && now - this.zoomAt < 600;
+    if (!merge) { this.hist.push(copyView(this.view())); if (this.hist.length > 200) this.hist.shift(); }
+    this.zoomKind = kind; this.zoomAt = now;
+  };
+  Pane.prototype.undoZoom = function () {
+    if (!this.hist.length) return false;
+    this.setView(this.hist.pop()); this.zoomKind = null;
+    this.moved(); writeHash();
+    return true;
+  };
+  /* zoom by the factor f (> 1: in) about the CSS point p; upp clamped */
+  Pane.prototype.zoomBy = function (p, f, kind) {
+    var z = this.toPlane(p[0], p[1]), v = this.view(), sz = this.size(), lim = UPP[this.mode];
+    var upp = 2 * v.r / sz.m, nu = Math.max(lim[0], Math.min(lim[1], upp / f)), s = nu / upp;
+    this.pushZoom(kind);
+    this.setView({ cx: z[0] + (v.cx - z[0]) * s, cy: z[1] + (v.cy - z[1]) * s, r: v.r * s });
+    this.moved(); writeHash();
+  };
+  /* Shift-drag: centre = rectangle centre, upp *= max(rw / W, rh / H) (E l.186) */
+  Pane.prototype.boxZoom = function (a, b) {
+    var sz = this.size(), v = this.view(), lim = UPP[this.mode];
+    var c = this.toPlane((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), upp = 2 * v.r / sz.m;
+    var nu = Math.max(lim[0], Math.min(lim[1], upp * Math.max(Math.abs(b[0] - a[0]) / sz.w, Math.abs(b[1] - a[1]) / sz.h)));
+    this.pushZoom("box");
+    this.setView({ cx: c[0], cy: c[1], r: nu * sz.m / 2 });
+    this.moved(); writeHash();
+  };
+
   Pane.prototype.bind = function () {
     var self = this, el = this.over, drag = null;
     var off = function (e) { var r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    var nPtr = function () { return Object.keys(self.ptrs).length; };
+    var dist = function (a, b) { return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); };
     el.addEventListener("pointerdown", function (e) {
       if (e.button !== 0) return;
-      drag = { start: off(e), last: off(e), moved: false, id: e.pointerId };
+      var p = off(e);
+      self.ptrs[e.pointerId] = p;
       try { el.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
+      if (nPtr() === 2) {     // pinch (E l.191): two pointers
+        var ids = Object.keys(self.ptrs), a = self.ptrs[ids[0]], b = self.ptrs[ids[1]], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        self.pinch = { d0: Math.max(1, dist(a, b)), v0: copyView(self.view()), z0: self.toPlane(mid[0], mid[1]) };
+        self.pushZoom("pinch");
+        drag = null; self.box = null;
+        return;
+      }
+      if (nPtr() > 2) return;
+      var meta = !!(e.metaKey || e.ctrlKey);
+      var mode = e.shiftKey ? "box" : (meta && self.mode === "param" && rotOK() ? "rotate" : "pan");
+      drag = { start: p, last: p, moved: false, id: e.pointerId, mode: mode, meta: meta };
     });
     el.addEventListener("pointermove", function (e) {
       var p = off(e);
-      st.hoverPane = self;
+      st.hoverPane = self; self.cursorPx = p;
+      if (self.ptrs[e.pointerId]) self.ptrs[e.pointerId] = p;
+      if (self.pinch && nPtr() === 2) {
+        var ids = Object.keys(self.ptrs), a = self.ptrs[ids[0]], b = self.ptrs[ids[1]], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        var lim = UPP[self.mode], sz = self.size(), pz = self.pinch;
+        var upp = Math.max(lim[0], Math.min(lim[1], 2 * pz.v0.r / sz.m * pz.d0 / Math.max(1, dist(a, b))));
+        // the plane point under the first midpoint stays under the current midpoint
+        self.setView({ cx: pz.z0[0] - (mid[0] - sz.w / 2) * upp, cy: pz.z0[1] + (mid[1] - sz.h / 2) * upp, r: upp * sz.m / 2 });
+        self.pushZoom("pinch");
+        self.moved(); writeHash();
+        return;
+      }
       self.hover(p);
-      if (!drag) return;
+      if (!drag || e.pointerId !== drag.id) return;
       if (Math.abs(p[0] - drag.start[0]) + Math.abs(p[1] - drag.start[1]) > 4) drag.moved = true;
-      if (drag.moved) {
-        var v = self.view(), s = self.size().css, k = 2 * v.r / s;
+      if (!drag.moved) return;
+      if (drag.mode === "pan") {
+        var v = self.view(), s = self.size(), k = 2 * v.r / s.m;
         self.setView({ cx: v.cx - (p[0] - drag.last[0]) * k, cy: v.cy + (p[1] - drag.last[1]) * k, r: v.r });
         drag.last = p;
         self.moved();
         writeHash();
+      } else if (drag.mode === "rotate") {
+        // trackball (PARITY.md 3.2): the sphere point under the cursor follows it along the great circle
+        var u0 = self.toPlane(drag.last[0], drag.last[1]), u1 = self.toPlane(p[0], p[1]);
+        setR(C.rotCompose(st.R, C.rotTaking(u1, u0)), true);
+        drag.last = p;
+      } else if (drag.mode === "box") {
+        self.box = [drag.start, p];
+        self.drawOverlay();
       }
     });
     var end = function (e) {
-      if (!drag) return;
+      delete self.ptrs[e.pointerId];
+      if (self.pinch) { if (nPtr() < 2) self.pinch = null; drag = null; return; }
+      if (!drag || e.pointerId !== drag.id) return;
       var d = drag; drag = null;
-      if (!d.moved && self.mode === "param" && e.type === "pointerup") selectT(self.toPlane(d.start[0], d.start[1]));
+      if (e.type !== "pointerup") { if (self.box) { self.box = null; self.drawOverlay(); } return; }
+      var p = off(e);
+      if (d.mode === "box") {
+        self.box = null;
+        if (Math.abs(p[0] - d.start[0]) > 8 && Math.abs(p[1] - d.start[1]) > 8) self.boxZoom(d.start, p);
+        else if (d.meta) self.zoomBy(d.start, 0.5, "unzoom");        // ⌘/Ctrl-Shift-click: zoom out by 2 (E l.188)
+        else if (self.mode === "param" && rotOK()) rotateToCentre(self, d.start);   // Shift-click (PARITY.md 3.2)
+        else self.drawOverlay();
+        return;
+      }
+      if (d.moved) { if (d.mode === "rotate") afterRotation(); return; }
+      if (d.meta) { self.undoZoom(); return; }                        // ⌘/Ctrl-click: undo the last zoom (E l.189)
+      if (self.mode === "param") paramClick(self, d.start); else dynClick(self, d.start);
     };
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);
-    el.addEventListener("pointerleave", function () { $(self.key + "-cursor").textContent = " "; if (st.hoverPane === self) st.hoverPane = null; });
+    el.addEventListener("pointerleave", function () { $(self.key + "-cursor").textContent = ""; if (st.hoverPane === self) st.hoverPane = null; });
+    el.addEventListener("contextmenu", function (e) { if (e.ctrlKey || e.metaKey) e.preventDefault(); });   // Ctrl-click on macOS
     el.addEventListener("dblclick", function (e) {
       var p = self.toPlane(off(e)[0], off(e)[1]), v = self.view();
       self.setView({ cx: p[0], cy: p[1], r: v.r });
       self.request(); writeHash();
       e.preventDefault();
     });
-    // wheel zoom about the cursor: upp *= exp(0.0015 dY), dY in pixels (lines x 33, pages x 400), upp clamped (E l.183-184)
+    // wheel zoom about the cursor: upp *= exp(0.0015 dY), dY in pixels (lines x 33, pages x 400), upp clamped (E l.183-184);
+    // a run of wheel events less than 600 ms apart is one step of the zoom history
     el.addEventListener("wheel", function (e) {
       e.preventDefault();
-      var p = off(e), z = self.toPlane(p[0], p[1]), v = self.view(), css = self.size().css;
-      var dY = e.deltaY * (e.deltaMode === 1 ? WHEEL.lines : e.deltaMode === 2 ? WHEEL.pages : 1);
-      var lim = UPP[self.mode], upp = 2 * v.r / css;
-      var nu = Math.max(lim[0], Math.min(lim[1], upp * Math.exp(WHEEL.k * dY)));
-      var s = nu / upp;
-      self.setView({ cx: z[0] + (v.cx - z[0]) * s, cy: z[1] + (v.cy - z[1]) * s, r: v.r * s });
-      self.moved(); writeHash();
+      var p = off(e), dY = e.deltaY * (e.deltaMode === 1 ? WHEEL.lines : e.deltaMode === 2 ? WHEEL.pages : 1);
+      self.zoomBy(p, Math.exp(-WHEEL.k * dY), "wheel");
       self.hover(p);
     }, { passive: false });
   };
   Pane.prototype.hover = function (p) {
-    var z = this.toPlane(p[0], p[1]), f, s = this.settings(), opts = { K: s.K, delta: s.delta, tolP: C.CPU.tolP };
+    var z = this.toPlane(p[0], p[1]), f, s = this.settings(), opts = { K: s.K, delta: s.delta, tolP: C.CPU.tolP }, txt;
     try {
-      f = this.mode === "param" ? C.paramFate(st.mem, st.cls, z, opts) : C.fate(st.mem, st.cls, st.t, [z, [1, 0]], opts);
+      if (this.mode === "param") { var pf = pfam(); f = C.paramFate(pf.mem, pf.cls, z, opts); }
+      else f = dynFate(z, s);
     } catch (e) { f = null; }
-    $(this.key + "-cursor").textContent = (this.mode === "param" ? "t = " : "z = ") + fcx(z, 5) +
-      (f ? "   ·   " + fateWords(f) + " (double precision, K = " + s.K + ")" : "");
+    if (this.mode === "param") txt = "t = " + ftH(tOfU(z), 5) + (rotated() ? " (u = " + fcx(z, 5) + ")" : "");
+    else txt = "z = " + fcx(z, 5);
+    $(this.key + "-cursor").textContent = txt + (f ? "   ·   " + fateWords(f, this.mode) + " (double precision, K = " + s.K + ")" : "");
   };
-  function fateWords(f) {
+  function dynFate(z, s) {
+    var df = dfam(), pre = dynPre(s.delta);
+    return C.fate(df.mem, df.cls, df.t, [z, [1, 0]], { K: s.K, delta: s.delta, tolP: C.CPU.tolP, coefs: pre.coefs, cyclePts: pre.cyclePts, th: pre.th });
+  }
+  function fateWords(f, mode) {
     if (f.kind === "cycle") {
       var cyc = C.markedCycles(st.mem, st.cls).cycles[f.cyc], nm = st.cls.marked[f.i].name;
       return C.PALETTE_NAMES[f.entry % 9] + ": reaches " + nm + " after " + f.k + (f.k === 1 ? " step" : " steps") +
@@ -705,69 +990,126 @@
     }
     if (f.kind === "other") {
       return f.period === 1 ? "dark grey: attracted to a fixed point that is not marked" :
-        (st.show.perCol && C.PERPAL[f.period] ? "pastel" : "grey") + ": another attracting cycle, period " + f.period;
+        (mode !== "dyn" && st.show.perCol && C.PERPAL[f.period] ? "pastel" : "grey") + ": another attracting cycle, period " + f.period;
     }
-    return f.kind === "degenerate" ? "dark red: degenerate (the map has lower degree here)" : "near-black: undecided";
+    if (f.kind === "degenerate") return f.puncture ? "dark red: too close to a puncture (two marked points within " + C.PUNCT + ")" :
+      "dark red: degenerate (the map has lower degree here)";
+    return "near-black: undecided";
+  }
+
+  /* ---------- clicks ---------- */
+  function paramClick(pane, p) {
+    var best = snapParam(pane, p[0], p[1]);
+    selectT(best ? best.tH : tOfU(pane.toPlane(p[0], p[1])));
+    if (best && best.overlay && best.overlay.opts.onClick) {
+      try { best.overlay.opts.onClick(best.item, overlayApi(pane)); } catch (e) { addNote("An overlay failed on a click: " + e.message); }
+    }
+  }
+  function dynClick(pane, p) {
+    var z = pane.toPlane(p[0], p[1]), f = null;
+    try { f = dynFate(z, st.set.dyn); } catch (e) { f = null; }
+    st.clicked = { z: z, f: f };
+    if (st.omode.on) st.omode.z0 = z;
+    renderStatus(); right.request();
+  }
+
+  /* ---------- rotation of the parameter sphere (PARITY.md section 3) ---------- */
+  function setR(R, dragging) {
+    st.R = C.rotIsIdentity(R) ? C.rotIdentity() : R;
+    syncParamRenderer();
+    if (dragging) left.moved(); else { left.request(); afterRotation(); }
+  }
+  function afterRotation() { writeHash(); renderStatus(); selfCheckLater(); }
+  function syncParamRenderer() {
+    if (left.cpu) return;
+    var pf = pfam();
+    if (!left.renderer.setMember(pf.mem, pf.cls)) {
+      addNote("WebGL could not draw this member (" + left.renderer.error + ").");
+      left.useCPU("the shader failed");
+    }
+  }
+  /* Shift-click: the point (or the marker within 12 px) to the view centre */
+  function rotateToCentre(pane, p) {
+    var best = snapParam(pane, p[0], p[1]), u = best ? uOfT(best.tH) : pane.toPlane(p[0], p[1]), v = pane.view();
+    if (!u) return;
+    setR(C.rotCompose(st.R, C.rotTaking([v.cx, v.cy], u)));
+  }
+  /* u -> 1/u (rotation by pi about the real axis), and the view centred on the former infinity (u = 0) */
+  function swapPoles() {
+    if (!rotOK()) return;
+    st.pview = { cx: 0, cy: 0, r: st.pview.r };
+    setR(C.rotCompose(st.R, C.ROT_SWAP));
   }
 
   /* ---------- page ---------- */
   var left, right;
 
-  function selectT(t) {
-    st.t = t;
+  function selectT(T) {
+    st.tH = T;
     st.dview = fitView();      // the dynamical plane is re-fitted on every new parameter (E l.195)
+    st.clicked = null;
     writeHash();
     left.request(); right.request();
-    renderTInfo();
+    renderStatus();
   }
 
   function fview(v) { return fnum(v.cx, 10) + "," + fnum(v.cy, 10) + "," + fnum(v.r, 6); }
+  function fR(R) { return [R.a[0], R.a[1], R.b[0], R.b[1]].map(function (x) { return x === 0 ? "0" : x.toPrecision(17).replace(/\.?0+(e|$)/, "$1"); }).join(","); }
   function writeHash() {
     if (!st.cls) return;
-    var h = "#" + st.cls.id + "/" + st.mem.n + "/t=" + fnum(st.t[0], 8) + "," + fnum(st.t[1], 8) +
-      "/p=" + fview(st.pview) + "/d=" + fview(st.dview);
+    var t = tAff(st.tH);
+    var h = "#" + st.cls.id + "/" + st.mem.n + "/t=" + (t ? fnum(t[0], 8) + "," + fnum(t[1], 8) : "inf") +
+      "/p=" + fview(st.pview) + "/d=" + fview(st.dview) + (rotated() ? "/R=" + fR(st.R) : "");
     lastHash = h;
     try { history.replaceState(null, "", h); } catch (e) { /* file: URLs in some browsers */ }
   }
   var lastHash = null;
 
-  /* #<class>/<member>/t=re,im[/p=cx,cy,r][/d=cx,cy,r]; the older form without p=, d= still works */
+  /* #<class>/<member>/t=re,im|inf[/p=cx,cy,r][/d=cx,cy,r][/R=are,aim,bre,bim]; the older forms still work */
   function readHash() {
     var h = decodeURIComponent((location.hash || "").replace(/^#/, "")), parts = h ? h.split("/") : [];
     var cls = classById[parts[0]] || DATA.classes[0];
     var mem = null;
     if (parts[1] !== undefined) cls.members.forEach(function (m) { if (String(m.n) === parts[1]) mem = m; });
     if (!mem) mem = cls.members.filter(function (m) { return m.rep; })[0] || cls.members[0];
-    var t = null, pv = null, dv = null, num = "([-+0-9.eE]+)";
+    var T = null, pv = null, dv = null, R = null, num = "([-+0-9.eE]+)";
     var reV = new RegExp("^([pd])=" + num + "," + num + "," + num + "$");
+    var reR = new RegExp("^R=" + num + "," + num + "," + num + "," + num + "$");
     parts.slice(2).forEach(function (p) {
       var m = new RegExp("^t=" + num + "," + num + "$").exec(p);
-      if (m && isFinite(+m[1]) && isFinite(+m[2])) t = [+m[1], +m[2]];
+      if (m && isFinite(+m[1]) && isFinite(+m[2])) T = [[+m[1], +m[2]], [1, 0]];
+      if (p === "t=inf") T = [[1, 0], [0, 0]];
       var v = reV.exec(p);
       if (v && isFinite(+v[2]) && isFinite(+v[3]) && +v[4] > 0 && isFinite(+v[4])) {
         if (v[1] === "p") pv = { cx: +v[2], cy: +v[3], r: +v[4] }; else dv = { cx: +v[2], cy: +v[3], r: +v[4] };
       }
+      var r = reR.exec(p);
+      if (r && [r[1], r[2], r[3], r[4]].every(function (x) { return isFinite(+x); }) && Math.abs(+r[1]) + Math.abs(+r[2]) + Math.abs(+r[3]) + Math.abs(+r[4]) > 0)
+        R = C.rotNormalize({ a: [+r[1], +r[2]], b: [+r[3], +r[4]] });
     });
-    var newClass = st.cls !== cls, oldT = st.t;
+    var newClass = st.cls !== cls, oldT = st.tH;
     st.cls = cls; st.mem = mem;
-    st.t = t || (newClass ? defaultT(cls) : st.t);
+    st.tH = T || (newClass || !st.tH ? [defaultT(cls), [1, 0]] : st.tH);
+    st.R = R || C.rotIdentity();
     st.pview = pv || (newClass || !st.pview ? classView(cls) : st.pview);
-    var tChanged = !oldT || st.t[0] !== oldT[0] || st.t[1] !== oldT[1];
+    var tChanged = !oldT || JSON.stringify(st.tH) !== JSON.stringify(oldT);
     st.dview = dv || (newClass || tChanged || !st.dview ? fitView() : st.dview);
+    if (tChanged) st.clicked = null;
   }
 
   function setMember(mem) {
     st.mem = mem;
     [left, right].forEach(function (p) {
       if (p.cpu) return;
-      if (!p.renderer.setMember(mem, st.cls)) {
+      var f = p === left ? pfam() : { mem: mem, cls: st.cls };
+      if (!p.renderer.setMember(f.mem, f.cls)) {
         addNote("WebGL could not draw this member (" + p.renderer.error + ").");
         p.useCPU("the shader failed");
       }
     });
     renderClassInfo();
     renderTier();
-    renderTInfo();
+    renderStatus();
     left.request(); right.request();
     selfCheck();
     writeHash();
@@ -775,7 +1117,9 @@
 
   function setClass(cls, mem) {
     st.cls = cls;
-    st.pview = classView(cls); st.t = defaultT(cls); st.dview = fitView();
+    st.R = C.rotIdentity();
+    st.pview = classView(cls); st.tH = [defaultT(cls), [1, 0]]; st.dview = fitView(); st.clicked = null;
+    left.hist = []; right.hist = [];
     setMember(mem || cls.members.filter(function (m) { return m.rep; })[0] || cls.members[0]);
   }
 
@@ -871,6 +1215,17 @@
     $("info").innerHTML = html;
     renderLegend();
   }
+  function renderTier() {
+    var tiers = (st.cls && st.cls.tiers) || (DATA.meta && DATA.meta.tiers), txt;
+    if (tiers && (tiers.formula || tiers.curve)) {
+      txt = [tiers.formula, tiers.curve].filter(Boolean).map(function (x) { x = String(x).trim(); return x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : "."); }).join(" ") + " Pictures are numerical illustrations in single precision.";
+    } else {
+      txt = "Each map on this page satisfies its portrait (checked exactly, and numerically by an independent program). " +
+        "That this family is the whole curve, its genus, and its punctures are taken from an earlier computation and are " +
+        "RAW (not independently checked). Pictures are numerical illustrations in single precision.";
+    }
+    $("tier-text").textContent = txt;
+  }
 
   /* legend: every marked-cycle point with its colour, then the other colours (E l.244-247) */
   function renderLegend() {
@@ -888,60 +1243,63 @@
     });
     html += "<li>" + sw([C.GREY_FIXED, C.GREY_FIXED, C.GREY_FIXED]) + "attracted to a fixed point that is not marked</li>";
     if (st.show.perCol) {
-      html += "<li>another attracting cycle, by period: ";
+      html += "<li>another attracting cycle, by period (parameter pane): ";
       for (var q = 2; q <= 9; q++) html += '<span class="sw num" style="background:' + rgbCss(C.PERPAL[q]) + '">' + q + "</span>";
       html += sw([C.GREY_OTHER, C.GREY_OTHER, C.GREY_OTHER]) + "period 10 to " + C.PERIOD_MAX + "</li>";
     } else {
       html += "<li>" + sw([C.GREY_OTHER, C.GREY_OTHER, C.GREY_OTHER]) + "another attracting cycle (period 2 to " + C.PERIOD_MAX + ")</li>";
     }
     html += "<li>" + sw(C.UNDECIDED) + "undecided within the iterates (Julia set, or beyond the iteration count)</li>";
-    html += "<li>" + sw(C.DEGENERATE) + "degenerate (the degree of the map drops)</li>";
+    html += "<li>" + sw(C.DEGENERATE) + "degenerate (the degree of the map drops), or, in the parameter pane, too close to a puncture " +
+      "(two marked points within chordal distance " + C.PUNCT + ")</li>";
     html += '</ul><p class="small">Left: the orbit of the free critical point w(t). Right: the orbit of z. ' +
       "An orbit is captured by a marked-cycle point a when it comes within chordal distance δ·min(1, distance from a to the nearest " +
-      "other marked-cycle point) of a (δ is the slider, default " + SH.delta + "). The colour is the phase: a capture at a at time k " +
+      "other marked point) of a (δ is the slider, default " + VIEWDEF.delta + "). The colour is the phase: a capture at a at time k " +
       "takes the colour of the point k steps before a on its cycle, so each basin component and its images have consistent colours. " +
-      "Colours darken with the (smooth) capture time; escape-time bands (w) are on by default. A non-captured orbit is tested after the " +
-      "last iterate for a return within " + SH.tolP + " (" + C.CPU.tolP + " in the double-precision read-out) after 1 to " + C.PERIOD_MAX +
-      " steps. Where capture takes many (~100+) steps, single precision cannot follow the orbit and the colour there is noise; the read-out " +
-      "under the pictures is computed in double precision.</p>";
+      "Colours darken with the smooth capture time (counted in steps of the local degree 2 or 3 of the cycle's critical point); " +
+      "escape-time bands (w) are on by default. A non-captured orbit is tested after the " +
+      "last iterate for a return within " + SH.tolP + " (" + C.CPU.tolP + " in the double-precision read-outs) after 1 to " + C.PERIOD_MAX +
+      " steps. Where capture takes many (~100+) steps, single precision cannot follow the orbit and the colour there is noise; the read-outs " +
+      "under the cursor and on the status line are computed in double precision.</p>";
     el.innerHTML = html;
   }
 
-  function renderTInfo() {
-    var c = st.cls, t = st.t, pts = C.markedPoints(c, t), atInf = [];
-    c.marked.forEach(function (q, i) { if (pts[i] && !C.affine(pts[i])) atInf.push(q.name); });
-    var w = C.freeCritical(c, t);
-    if (w && !C.affine(w)) atInf.push("w");
-    var f = null, s = st.set.param;
-    try { f = C.paramFate(st.mem, c, t, { K: s.K, delta: s.delta, tolP: C.CPU.tolP }); } catch (e) { f = null; }
-    $("tsel").innerHTML = "selected t = " + esc(fcx(t, 8)) + " · w(t) = " + esc(fcx(C.affine(w), 6)) +
-      (atInf.length ? " · at infinity: " + esc(atInf.join(", ")) : "") +
-      (f ? " · w(t): " + esc(fateWords(f)) : "") +
-      " · iterates " + st.set.param.K + " / " + st.set.dyn.K + ", δ " + st.set.param.delta.toExponential(0) + " / " + st.set.dyn.delta.toExponential(0);
-  }
-
-  function renderTier() {
-    var tiers = (st.cls && st.cls.tiers) || (DATA.meta && DATA.meta.tiers), txt;
-    if (tiers && (tiers.formula || tiers.curve)) {
-      txt = [tiers.formula, tiers.curve].filter(Boolean).map(function (x) { x = String(x).trim(); return x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : "."); }).join(" ") + " Pictures are numerical illustrations in single precision.";
-    } else {
-      txt = "Each map on this page satisfies its portrait (checked exactly, and numerically by an independent program). " +
-        "That this family is the whole curve, its genus, and its punctures are taken from an earlier computation and are " +
-        "RAW (not independently checked). Pictures are numerical illustrations in single precision.";
-    }
-    $("tier-text").textContent = txt;
+  /* status line in the rat2 form (E l.215-220): parameter, map, marked points with the closing residual, the fate of w,
+   * the settings; after a click in the dynamical pane, that point's fate */
+  function renderStatus() {
+    var c = st.cls, df = dfam(), pre = dynPre(st.set.param.delta), lines = [];
+    var t = tAff(st.tH), sp = st.set.param, sd = st.set.dyn;
+    lines.push("selected t = " + (t ? fcx(t, 8) : "inf") + (rotated() ? " (u = " + fcx(uOfT(st.tH), 8) + " in the rotated chart)" : "") +
+      " · " + mapName(repOf(c), true) + (c.e ? ", " + compWords(c) : "") + " · map " + mapShort(st.mem));
+    var cf = pre.coefs, term = function (a, k) { return "(" + fcx(a, 5) + ")" + (k === 0 ? "" : k === 1 ? " z" : " z" + (k === 2 ? "²" : "³")); };
+    lines.push("f(z) = (" + [3, 2, 1, 0].map(function (k) { return term(cf[k], k); }).join(" + ") + ") / (" +
+      [3, 2, 1, 0].map(function (k) { return term(cf[4 + k], k); }).join(" + ") + ")   (coefficients at t, the largest scaled to 1)");
+    var pts = C.markedPoints(df.cls, df.t), res = 0;
+    c.marked.forEach(function (q, i) {
+      var a = pts[i], b = pts[st.mem.map[i]], fa = a ? C.step(cf, a) : null;
+      if (fa && b) res = Math.max(res, C.chordal(fa, b));
+    });
+    lines.push("marked: " + c.marked.map(function (q, i) { return q.name + " = " + (pts[i] ? fcx(C.affine(pts[i]), 6) : "0/0"); }).join(", ") +
+      "   (portrait closes to " + res.toExponential(1) + ": largest chordal distance from f(a) to its marked image)");
+    var w = C.freeCritical(df.cls, df.t), f = null;
+    try { f = C.paramFate(df.mem, df.cls, df.t, { K: sp.K, delta: sp.delta, tolP: C.CPU.tolP }); } catch (e) { f = null; }
+    lines.push("free critical point w(t) = " + (w ? fcx(C.affine(w), 6) : "0/0") + " · w(t): " + (f ? fateWords(f, "param") : "?") +
+      " · iterates " + sp.K + " / " + sd.K + ", δ " + sp.delta.toExponential(0) + " / " + sd.delta.toExponential(0));
+    if (st.clicked) lines.push("clicked z = " + fcx(st.clicked.z, 8) + ": " + (st.clicked.f ? fateWords(st.clicked.f, "dyn") : "?") +
+      " (double precision, iterates " + sd.K + ", δ " + sd.delta.toExponential(0) + ")");
+    $("tsel").innerHTML = esc(lines.join("\n"));
   }
 
   /* GPU flat render of the class window at 48 x 48 against CubicCore.paramFate with the shader's settings
-   * (the parameter pane's iterates and delta, tolP = SHADER.tolP): compares the code of the new rule
-   * (kind, palette entry, period) and, where both capture, the capture time. */
+   * (the parameter pane's iterates and delta, tolP = SHADER.tolP): compares the code of the rule (kind, palette entry,
+   * period) and, where both capture, the capture time. With the sphere rotated, the same window of the chart u. */
   function selfCheck() {
     var el = $("selfcheck"), n = CHECK_N, total = n * n;
     if (left.cpu || !left.renderer.prog) {
       el.textContent = "self-check: not run (no WebGL picture to check; the pictures are computed by the CPU reference code).";
       return;
     }
-    var w = st.cls.window, dx = (w[1] - w[0]) / n, dy = (w[3] - w[2]) / n;
+    var pf = pfam(), w = st.cls.window, dx = (w[1] - w[0]) / n, dy = (w[3] - w[2]) / n;
     var s = { K: st.set.param.K, delta: st.set.param.delta, tolP: SH.tolP };
     left.renderer.uploadParam([(w[0] + w[1]) / 2, (w[2] + w[3]) / 2]);
     var gpu = left.renderer.readFlat(n, -(w[1] - w[0]) / 2, -(w[3] - w[2]) / 2, dx, dy, s);
@@ -950,19 +1308,29 @@
     for (var j = 0; j < n; j++) {
       for (var i = 0; i < n; i++) {
         var t = [w[0] + (i + 0.5) * dx, w[2] + (j + 0.5) * dy], f = null, code;
-        try { f = C.paramFate(st.mem, st.cls, t, s); code = C.fateCode(f); } catch (e) { code = -1; }
+        try { f = C.paramFate(pf.mem, pf.cls, t, s); code = C.fateCode(f); } catch (e) { code = -1; }
         var g = gpu.code[j * n + i];
         if (code === g) agree++;
         if (f && f.kind === "cycle" && g >= 32) { bothCap++; if (Math.min(f.k, 255) === gpu.k[j * n + i]) sameK++; }
       }
     }
     el.textContent = "self-check: " + agree + " of " + total + " cells agree between GPU and CPU (kind, colour, period; map " + mapShort(st.mem) +
-      ", window [" + w.join(", ") + "], iterates " + s.K + ", δ " + s.delta + ", period tolerance " + s.tolP + "; capture time equal in " +
-      sameK + " of " + bothCap + " cells captured on both; " + left.renderer.prec + " float, WebGL" + left.renderer.ver + ").";
+      ", window [" + w.join(", ") + "]" + (rotated() ? " of the rotated chart u" : "") + ", iterates " + s.K + ", δ " + s.delta +
+      ", period tolerance " + s.tolP + "; capture time equal in " + sameK + " of " + bothCap + " cells captured on both; " +
+      left.renderer.prec + " float, WebGL" + left.renderer.ver + ").";
     left.request();   // the default framebuffer is redrawn after the off-screen pass
   }
   var selfCheckT = null;
   function selfCheckLater() { if (selfCheckT) clearTimeout(selfCheckT); selfCheckT = setTimeout(function () { selfCheckT = null; selfCheck(); }, 400); }
+  /* test hook: the GPU's flat code at one point u of the parameter chart (1 x 1 render centred there) */
+  function gpuCodeAt(u) {
+    if (left.cpu || !left.renderer.prog) return null;
+    var s = { K: st.set.param.K, delta: st.set.param.delta, tolP: SH.tolP }, e = 1e-9;
+    left.renderer.uploadParam(u);
+    var g = left.renderer.readFlat(1, -e / 2, -e / 2, e, e, s);
+    left.request();
+    return g ? { code: g.code[0], k: g.k[0] } : null;
+  }
 
   /* ---------- controls: iterates and delta sliders, toggles, keys (E l.141-147, l.202-213) ---------- */
   function syncControls() {
@@ -973,24 +1341,62 @@
     });
     $("t-markers").checked = st.show.markers; $("t-labels").checked = st.show.labels; $("t-orbit").checked = st.show.orbit;
     $("t-bands").checked = st.show.bands; $("t-percol").checked = st.show.perCol; $("orbit-n").value = st.orbitN;
+    $("t-omode").checked = st.omode.on; $("orbit-k").value = st.omode.k;
   }
   function paneOf(m) { return m === "param" ? left : right; }
   function setIter(m, K) {
     K = Math.max(C.ITER.min, Math.min(C.ITER.max, Math.round(K / C.ITER.step) * C.ITER.step));
     if (st.set[m].K === K) return;
-    st.set[m].K = K; syncControls(); paneOf(m).request(); renderTInfo();
+    st.set[m].K = K; syncControls(); paneOf(m).request(); renderStatus();
     if (m === "param") selfCheckLater();
   }
   function setDelta(m, lg) {
     var D = C.DELTA;
     lg = Math.max(D.log10min, Math.min(D.log10max, Math.round(lg / D.log10step) * D.log10step));
-    st.set[m].delta = Math.pow(10, lg); syncControls(); paneOf(m).request(); renderTInfo();
+    st.set[m].delta = Math.pow(10, lg); syncControls(); paneOf(m).request(); renderStatus();
     if (m === "param") selfCheckLater();
+  }
+  function bumpIter(d) {
+    // the pane under the cursor; both panes if the cursor is over neither
+    var ms = st.hoverPane ? [st.hoverPane.mode] : ["param", "dyn"];
+    ms.forEach(function (m) { setIter(m, st.set[m].K + d); });
   }
   function toggle(name) {
     st.show[name] = !st.show[name]; syncControls();
     if (name === "perCol") renderLegend();
+    if (name === "perCol") renderStatus();
     left.request(); right.request();
+  }
+  function setOrbitMode(on, z0) {
+    st.omode.on = !!on;
+    if (on && z0) st.omode.z0 = z0;
+    if (on && !st.omode.z0) { var v = st.dview; st.omode.z0 = [v.cx, v.cy]; }
+    syncControls(); right.request();
+  }
+  function setFold(which, folded) {
+    var p = $(which + "-panel"), b = $(which + "-fold");
+    if (!p || !b) return;
+    st.folded[which] = folded;
+    p.className = String(p.className || "").replace(/\s*\bfolded\b/g, "") + (folded ? " folded" : "");
+    b.textContent = folded ? "+" : "–";
+    if (b.setAttribute) b.setAttribute("aria-expanded", folded ? "false" : "true");
+  }
+  /* the split between the panes: fraction of the width given to the parameter pane, clamped to [0.15, 0.85] (E l.270) */
+  function setSplit(f) {
+    st.split = Math.max(0.15, Math.min(0.85, f));
+    var el = $("vsplit");
+    if (el && el.style) el.style.gridTemplateColumns = "minmax(0, " + st.split + "fr) 7px minmax(0, " + (1 - st.split) + "fr)";
+    if (left) { left.request(); right.request(); }
+  }
+  function renderKeys() {
+    var el = $("keys");
+    if (!el) return;
+    el.innerHTML = '<table class="keys"><tbody>' + KEYS.map(function (k) {
+      return "<tr><td>" + k.keys.map(function (c) { return "<kbd>" + esc(c) + "</kbd>"; }).join(" ") + "</td><td>" + esc(k.what) + "</td></tr>";
+    }).join("") + MOUSE.map(function (m) { return "<tr><td>" + esc(m[0]) + "</td><td>" + esc(m[1]) + "</td></tr>"; }).join("") +
+      '</tbody></table><p class="small">Keys act while the cursor is anywhere on the page, not while typing in a box, and not with ⌘, Ctrl or Alt held. ' +
+      "z and x act on the pane under the cursor. The rotation keys and ⌘/Ctrl-drag act on the parameter pane (the parameter curve has genus 0, " +
+      "so t runs over a sphere).</p>";
   }
   function bindControls() {
     ["param", "dyn"].forEach(function (m) {
@@ -1005,25 +1411,55 @@
     $("t-orbit").onchange = function () { toggle("orbit"); };
     $("t-bands").onchange = function () { toggle("bands"); };
     $("t-percol").onchange = function () { toggle("perCol"); };
+    $("t-omode").onchange = function () { setOrbitMode(this.checked); };
     $("orbit-n").onchange = function () {
       var v = Math.round(+this.value);
       st.orbitN = isFinite(v) ? Math.max(1, Math.min(2000, v)) : 60; syncControls(); right.request();
     };
-    $("fit").onclick = function () { st.dview = fitView(); right.request(); writeHash(); };
+    $("orbit-k").onchange = function () {
+      var v = Math.round(+this.value);
+      st.omode.k = isFinite(v) ? Math.max(1, Math.min(200, v)) : 20; syncControls(); right.request();
+    };
+    $("fit").onclick = function () { right.pushZoom("fit"); st.dview = fitView(); right.request(); writeHash(); };
+    $("rot-reset").onclick = function () { if (rotOK()) setR(C.rotIdentity()); };
+    $("rot-swap").onclick = function () { swapPoles(); };
+    ["p", "d"].forEach(function (w) {
+      var b = $(w + "-fold");
+      if (b) b.onclick = function () { setFold(w, !st.folded[w]); };
+    });
+    var sp = $("splitter");
+    if (sp && sp.addEventListener) {
+      var on = false;
+      sp.addEventListener("pointerdown", function (e) { on = true; try { sp.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } e.preventDefault(); });
+      sp.addEventListener("pointermove", function (e) {
+        if (!on) return;
+        var r = $("vsplit").getBoundingClientRect();
+        if (r.width > 0) setSplit((e.clientX - r.left) / r.width);
+      });
+      var stop = function () { on = false; };
+      sp.addEventListener("pointerup", stop); sp.addEventListener("pointercancel", stop);
+    }
     document.addEventListener("keydown", function (e) {
       var tg = e.target && e.target.tagName;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (tg === "INPUT" && e.target.type !== "checkbox" && e.target.type !== "range" || tg === "SELECT" || tg === "TEXTAREA") return;
-      var keys = { k: "markers", l: "labels", o: "orbit", w: "bands", p: "perCol" };
-      if (keys[e.key]) { toggle(keys[e.key]); e.preventDefault(); return; }
-      if (e.key === "+" || e.key === "=" || e.key === "-") {
-        // the pane under the cursor; both panes if the cursor is over neither
-        var d = e.key === "-" ? -C.ITER.key : C.ITER.key, ms = st.hoverPane ? [st.hoverPane.mode] : ["param", "dyn"];
-        ms.forEach(function (m) { setIter(m, st.set[m].K + d); });
-        e.preventDefault();
-      }
+      var k = KEYMAP[e.key];
+      if (!k) return;
+      k.act(e);
+      e.preventDefault();
     });
     syncControls();
+    renderKeys();
+  }
+
+  /* a snapshot of the state, for the headless checks (site_build/parity_check.js) */
+  function snapshot() {
+    var sz = function (p) { var s = p.size(); return { w: s.w, h: s.h, bw: p.canvas.width, bh: p.canvas.height, coarse: p.coarse, hist: p.hist.length, cpu: !!p.cpu }; };
+    return JSON.parse(JSON.stringify({
+      cls: st.cls.id, mem: st.mem.n, tH: st.tH, R: st.R, rotated: rotated(), pview: st.pview, dview: st.dview, set: st.set, show: st.show,
+      omode: st.omode, orbitN: st.orbitN, clicked: st.clicked ? { z: st.clicked.z, kind: st.clicked.f && st.clicked.f.kind } : null,
+      folded: st.folded, split: st.split, p: sz(left), d: sz(right), hover: st.hoverPane ? st.hoverPane.mode : null, overlays: overlays.length
+    }));
   }
 
   function init() {
@@ -1035,6 +1471,10 @@
     [left, right].forEach(function (p) {
       if (!p.cpu && p.renderer.prec !== "highp") addNote("This device has no high-precision floats in fragment shaders; the pictures are rougher than usual.");
     });
+    var narrow = (window.innerWidth || 1000) <= 700;
+    setFold("p", true);            // the parameter panel starts collapsed (rat2 plane.js:472, E l.274)
+    setFold("d", narrow);          // the dynamical panel: open, collapsed on narrow windows (E96 A.12)
+    setSplit(0.55);
     renderTier();
     bindControls();
     setMember(st.mem);
@@ -1042,24 +1482,36 @@
     $("clsel").onchange = function () { setClass(classById[this.value]); renderSelectors(); };
     $("prevcls").onclick = function () { step(-1); };
     $("nextcls").onclick = function () { step(1); };
-    $("reset").onclick = function () { st.pview = classView(st.cls); st.dview = fitView(); left.request(); right.request(); writeHash(); };
+    $("reset").onclick = function () {
+      left.pushZoom("reset"); right.pushZoom("reset");
+      st.pview = classView(st.cls); st.dview = fitView();
+      if (rotated()) setR(C.rotIdentity());
+      left.request(); right.request(); writeHash();
+    };
     function step(d) {
       var i = DATA.classes.indexOf(st.cls), n = DATA.classes.length;
       setClass(DATA.classes[(i + d + n) % n]); renderSelectors();
     }
     window.addEventListener("hashchange", function () {
       if (location.hash === lastHash) return;
-      var oldCls = st.cls, oldMem = st.mem;
+      var oldCls = st.cls, oldMem = st.mem, oldR = st.R;
       readHash();
       if (st.cls !== oldCls || st.mem !== oldMem) { setMember(st.mem); renderSelectors(); }
-      else { renderTInfo(); left.request(); right.request(); }
+      else {
+        if (JSON.stringify(st.R) !== JSON.stringify(oldR)) { syncParamRenderer(); selfCheckLater(); }
+        renderStatus(); left.request(); right.request();
+      }
     });
+    if (window.ResizeObserver && $("vsplit")) new window.ResizeObserver(function () { left.request(); right.request(); }).observe($("vsplit"));
     var b = DATA.build || {};
     $("datainfo").textContent = "Data: " + DATA.classes.length + " curves, " +
       DATA.classes.reduce(function (s, c) { return s + c.members.length; }, 0) + " maps" +
       (b.source === "SAMPLE" ? " (development sample, not the published data)" : "") +
       (DATA.meta && DATA.meta.date ? ", " + DATA.meta.date : "") + ". Degree in t at most " + degs.nd + " (map) and " + degs.pos +
       " (positions); shader uniforms for this map: " + uniformVectors("param", st.mem, st.cls) + " vectors.";
+    window.CubicView.state = snapshot;
+    window.CubicView.gpuCodeAt = gpuCodeAt;
+    window.CubicView.ready = true;
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

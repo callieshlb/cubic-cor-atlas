@@ -19,18 +19,25 @@
  *   cycle order starting from its least marked index (position pos = 0, ..., n - 1).
  *   The points of all marked cycles are numbered consecutively (global number g): cycle 0's points,
  *   then cycle 1's, ...; base(c) = global number of cycle c's position 0.
- *   Relative capture radius: th_g = delta * min(1, min over the OTHER marked-cycle points h of chordal(a_g, a_h)).
+ *   Relative capture radius: th_g = delta * min(1, min over ALL OTHER marked points b of chordal(a_g, b))
+ *   (changed 2026-12-11 from "the other marked-cycle points", site_build/parity/PARITY.md section 1).
  *   For k = 0, 1, ..., K: if chordal(Z_k, a_g) < th_g for a marked-cycle point (tested in global order),
  *   the orbit is captured at a_g at time k. (The start point is tested: a start at a_g is captured at
  *   time 0.) Otherwise, if k < K, Z_{k+1} = f(Z_k).
  *   Captured: phase = (pos - 1 - k) mod n (the rat2 rule "(j - 1 - t) mod n"; with the start tested at
  *   time 0 this gives the rat2 colours exactly: a start near a_pos gets phase pos - 1 there and here),
  *   palette entry = base(c) + phase, colour PALETTE[entry mod 9], shaded by the smooth capture time
- *   ts = max(0, k - log2(max(1, ln d / ln th_g))), d = chordal(Z_k, a_g).
+ *   ts = max(0, k - log(max(1, ln d / ln th_g)) / log(e_c)), d = chordal(Z_k, a_g), e_c = the largest local degree
+ *   (the data's weight, 2 or 3) of the marked critical points on cycle c (2026-12-11; before: log2, i.e. e_c = 2).
  *   Not captured after K steps: with Z = Z_K, the least p in 1..24 with chordal(Z, f^p(Z)) < tolP is the
  *   period ("other"; p = 1 is an attracting fixed point). No such p: "none" (undecided).
  *   Degenerate: the start point is 0/0, or an iterate has N = D = 0 (only where the degree drops), or
- *   the 8 coefficients at t all vanish.
+ *   the 8 coefficients at t all vanish; in the parameter plane (paramFate) also "too close to a puncture": two
+ *   marked points within chordal distance PUNCT = 1e-7 of each other at t (2026-12-11).
+ * Rotation of the parameter sphere (2026-12-11, PARITY.md section 3): rotateFamily(member, cls, R) returns the
+ *   member and class re-written in the chart u, t = R(u) = (a u - conj b) / (b u + conj a), by
+ *   P_u(u) = P(R(u)) (b u + conj a)^m (m = the largest degree of the eight map polynomials, resp. of num and den of
+ *   one position); the common factor cancels projectively, so every function below works unchanged in u.
  *   (The rat2 site compares Z_K with the iterate p steps EARLIER from a ring buffer; here Z_K is compared
  *   with f^p(Z_K), p steps later: the same test of the same orbit, without a ring buffer, which GLSL ES
  *   1.00 could not index. It costs at most 24 more steps.)
@@ -65,7 +72,11 @@
   var FIT = { maxAbs: 1e3, minSpan: 1.5, factor: 1.8 };                // l.195-196
 
   var CPU = { K: 600, delta: 1e-3, tolP: 1e-7 };                         // double precision (l.160: tolP 1e-7)
+  // SHADER: the rat2 defaults; since 2026-12-11 the fixed reference settings of the float32 emulation test
+  // (site_build/port_test_core.js). The page's own defaults are VIEW (parameter iterates 2000, the owner's choice).
   var SHADER = { K: 600, Kparam: 600, Kdyn: 500, delta: 1e-3, tolP: 1e-5 };   // l.143, l.146, l.148
+  var VIEW = { Kparam: 2000, Kdyn: 500, delta: 1e-3, tolP: 1e-5 };    // E96 A.5 (2000); rat2 l.143 (500)
+  var PUNCT = 1e-7;                                   // "too close to a puncture": two marked points this close (chordal)
 
   /* ---------- complex arithmetic ---------- */
   function cadd(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
@@ -197,32 +208,47 @@
   function cycleStructure(member, cls) {
     var mc = markedCycles(member, cls), out = [], base = 0;
     mc.cycles.forEach(function (cyc, c) {
-      var n = cyc.length;
+      var n = cyc.length, e = 2;
+      cyc.forEach(function (i) { var m = cls.marked[i]; if (m.critical) e = Math.max(e, m.weight >= 2 ? m.weight : 2); });
       cyc.forEach(function (i, pos) {
-        out.push({ i: i, cyc: c, pos: pos, n: n, base: base, g: out.length, entry: base + ((pos - 1) % n + n) % n });
+        out.push({ i: i, cyc: c, pos: pos, n: n, base: base, g: out.length, entry: base + ((pos - 1) % n + n) % n, e: e });
       });
       base += n;
     });
     return out;
   }
 
-  /* Points of the marked attracting cycles at t, in global order: cycleStructure entries plus pt. */
-  function cyclePoints(member, cls, t) {
-    var pts = markedPoints(cls, t);
-    return cycleStructure(member, cls).map(function (s) {
-      return { pt: pts[s.i], cyc: s.cyc, i: s.i, pos: s.pos, n: s.n, base: s.base, g: s.g, entry: s.entry };
+  /* Points of the marked attracting cycles at t, in global order: cycleStructure entries plus pt.
+   * The list carries .all = every marked point at t (by marked index), used by thresholds. Optional pts: the
+   * marked points at t, already computed. */
+  function cyclePoints(member, cls, t, pts) {
+    pts = pts || markedPoints(cls, t);
+    var out = cycleStructure(member, cls).map(function (s) {
+      return { pt: pts[s.i], cyc: s.cyc, i: s.i, pos: s.pos, n: s.n, base: s.base, g: s.g, entry: s.entry, e: s.e };
     });
+    out.all = pts;
+    return out;
   }
 
-  /* Relative capture radii th_g = delta * min(1, min_{h != g} chordal(a_g, a_h)) (E l.152-154).
+  /* Relative capture radii th_g = delta * min(1, min over the other marked points b of chordal(a_g, b)) (E l.152-154;
+   * "the other marked points" since 2026-12-11). all: every marked point by marked index (default cp.all); without
+   * it (a list made by hand) the other marked-cycle points are used, the rule before 2026-12-11.
    * A point that is 0/0 gets th = 0 (never captures) and is not used for the others. */
-  function thresholds(cp, delta) {
+  function thresholds(cp, delta, all) {
+    all = all || cp.all;
     return cp.map(function (p, g) {
       if (!p.pt) return 0;
       var m = 1;
-      for (var h = 0; h < cp.length; h++) if (h !== g && cp[h].pt) m = Math.min(m, chordal(p.pt, cp[h].pt));
+      if (all) { for (var i = 0; i < all.length; i++) if (i !== p.i && all[i]) m = Math.min(m, chordal(p.pt, all[i])); }
+      else { for (var h = 0; h < cp.length; h++) if (h !== g && cp[h].pt) m = Math.min(m, chordal(p.pt, cp[h].pt)); }
       return delta * m;
     });
+  }
+  /* least chordal distance between two marked points (0/0 points skipped); Infinity if fewer than two */
+  function minMarkedGap(pts) {
+    var m = Infinity;
+    for (var i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) if (pts[i] && pts[j]) m = Math.min(m, chordal(pts[i], pts[j]));
+    return m;
   }
 
   /* phase and palette entry of a capture at the cycle point s at time k */
@@ -281,7 +307,8 @@
         var d = Math.sqrt(re * re + im * im);
         if (d < th[j]) {
           var s = cp[j], ce = captureEntry(s, k);
-          var ts = k - Math.log2(Math.max(1, Math.log(Math.max(d, 1e-30)) / Math.log(th[j])));
+          var q = Math.max(1, Math.log(Math.max(d, 1e-30)) / Math.log(th[j]));
+          var ts = k - (s.e === 3 ? Math.log(q) / LN3 : Math.log2(q));   // log base e_c (2: log2 exactly as before)
           var r = result("cycle", k);
           r.index = r.cyc = s.cyc; r.i = s.i; r.g = j; r.pos = s.pos; r.n = s.n;
           r.ts = Math.max(ts, 0); r.d = d; r.th = th[j]; r.phase = ce.phase; r.entry = ce.entry;
@@ -331,8 +358,16 @@
     return true;
   }
 
+  /* the fate of the free critical point at t; "degenerate" with .puncture = true where two marked points are within
+   * PUNCT (chordal) of each other (too close to a puncture of the curve) */
   function paramFate(member, cls, t, opts) {
-    return fate(member, cls, t, freeCritical(cls, t), opts);
+    opts = opts || {};
+    var pts = markedPoints(cls, t);
+    if (minMarkedGap(pts) < PUNCT) { var r = result("degenerate", 0); r.puncture = true; return r; }
+    var o = {};
+    for (var key in opts) o[key] = opts[key];
+    if (!o.cyclePts) o.cyclePts = cyclePoints(member, cls, t, pts);
+    return fate(member, cls, t, freeCritical(cls, t), o);
   }
   /* named aliases of the two pure functions of the rule */
   var pointFate = fate, criticalFate = paramFate;
@@ -390,6 +425,115 @@
     return out;
   }
 
+  /* ---------- rotations of the parameter sphere (PARITY.md section 3) ---------- */
+  var LN3 = Math.log(3);
+  function conj(a) { return [a[0], -a[1]]; }
+  function rotIdentity() { return { a: [1, 0], b: [0, 0] }; }
+  function rotIsIdentity(R) { return !R || (R.b[0] === 0 && R.b[1] === 0 && R.a[0] === 1 && R.a[1] === 0); }
+  function rotNormalize(R) {
+    var n = Math.sqrt(R.a[0] * R.a[0] + R.a[1] * R.a[1] + R.b[0] * R.b[0] + R.b[1] * R.b[1]);
+    return { a: [R.a[0] / n, R.a[1] / n], b: [R.b[0] / n, R.b[1] / n] };
+  }
+  /* t = R(u), homogeneous: [a u1 - conj(b) u2 : b u1 + conj(a) u2] */
+  function rotApplyH(R, U) {
+    return [csub(cmul(R.a, U[0]), cmul(conj(R.b), U[1])), cadd(cmul(R.b, U[0]), cmul(conj(R.a), U[1]))];
+  }
+  /* u = R^-1(t), homogeneous: [conj(a) t1 + conj(b) t2 : -b t1 + a t2] */
+  function rotInvH(R, T) {
+    return [cadd(cmul(conj(R.a), T[0]), cmul(conj(R.b), T[1])), csub(cmul(R.a, T[1]), cmul(R.b, T[0]))];
+  }
+  /* (R1 o R2)(u) = R1(R2(u)) */
+  function rotCompose(R1, R2) {
+    var a = csub(cmul(R1.a, R2.a), cmul(conj(R1.b), R2.b)), b = cadd(cmul(R1.b, R2.a), cmul(conj(R1.a), R2.b));
+    return rotNormalize({ a: a, b: b });
+  }
+  function rotInverse(R) { return { a: conj(R.a), b: [-R.b[0], -R.b[1]] }; }
+  /* u -> 1/u (rotation by pi about the real axis): a = 0, b = i */
+  var ROT_SWAP = { a: [0, 0], b: [0, 1] };
+  /* stereographic image on the unit sphere of the affine point u (null = infinity, the north pole) */
+  function sphereOf(u) {
+    if (!u) return [0, 0, 1];
+    var r2 = u[0] * u[0] + u[1] * u[1];
+    return [2 * u[0] / (r2 + 1), 2 * u[1] / (r2 + 1), (r2 - 1) / (r2 + 1)];
+  }
+  /* the rotation of the sphere (right hand, angle th) about the unit axis n, as an R (stereographic projection from
+   * the north pole (0, 0, 1) = infinity): a = cos(th/2) + i n_z sin(th/2), b = (n_y + i n_x) sin(th/2).
+   * Checked against Rodrigues' formula on the sphere (relative error 1.6e-15 over 50 random axes and angles, 2026-12-11). */
+  function rotAxisAngle(n, th) {
+    var c = Math.cos(th / 2), s = Math.sin(th / 2);
+    return rotNormalize({ a: [c, n[2] * s], b: [n[1] * s, n[0] * s] });
+  }
+  /* the rotation along the great circle that takes the affine point p to q (null = infinity) */
+  function rotTaking(p, q) {
+    var P = sphereOf(p), Q = sphereOf(q);
+    var ax = [P[1] * Q[2] - P[2] * Q[1], P[2] * Q[0] - P[0] * Q[2], P[0] * Q[1] - P[1] * Q[0]];
+    var sn = Math.sqrt(ax[0] * ax[0] + ax[1] * ax[1] + ax[2] * ax[2]), cs = P[0] * Q[0] + P[1] * Q[1] + P[2] * Q[2];
+    if (!(sn > 1e-300)) {
+      if (cs > 0) return rotIdentity();
+      // antipodal: any axis orthogonal to P
+      var o = Math.abs(P[2]) < 0.9 ? [P[1], -P[0], 0] : [0, P[2], -P[1]], on = Math.sqrt(o[0] * o[0] + o[1] * o[1] + o[2] * o[2]);
+      return rotAxisAngle([o[0] / on, o[1] / on, o[2] / on], Math.PI);
+    }
+    return rotAxisAngle([ax[0] / sn, ax[1] / sn, ax[2] / sn], Math.atan2(sn, cs));
+  }
+  /* polynomial products (coefficient lists of complex numbers, increasing powers) */
+  function pmul(p, q) {
+    var out = [];
+    for (var i = 0; i < p.length + q.length - 1; i++) out.push([0, 0]);
+    for (i = 0; i < p.length; i++) for (var j = 0; j < q.length; j++) out[i + j] = cadd(out[i + j], cmul(p[i], q[j]));
+    return out;
+  }
+  function polyDeg(p) { var d = p.length - 1; while (d > 0 && coefIsZero(p[d])) d--; return d; }
+  /* P_u(u) = sum_i c_i (a u - conj b)^i (b u + conj a)^(m - i); a zero polynomial stays [0] */
+  function rotatePoly(c, m, R) {
+    if (c.every(coefIsZero)) return [0];
+    var A = [[-R.b[0], R.b[1]], R.a.slice()], B = [conj(R.a), R.b.slice()];
+    var Ap = [[[1, 0]]], Bp = [[[1, 0]]];
+    for (var k = 1; k <= m; k++) { Ap.push(pmul(Ap[k - 1], A)); Bp.push(pmul(Bp[k - 1], B)); }
+    var out = [];
+    for (k = 0; k <= m; k++) out.push([0, 0]);
+    for (var i = 0; i < c.length; i++) {
+      if (coefIsZero(c[i])) continue;
+      var term = pmul(Ap[i], Bp[m - i]), ci = coefPair(c[i]);
+      for (k = 0; k < term.length; k++) out[k] = cadd(out[k], cmul(ci, term[k]));
+    }
+    return out;
+  }
+  function rotateRat(r, R) {
+    if (!r || r.inf) return r;
+    var m = Math.max(polyDeg(r.num), polyDeg(r.den));
+    return { num: rotatePoly(r.num, m, R), den: rotatePoly(r.den, m, R) };
+  }
+  /* the member and class in the chart u (t = R(u)); with R the identity the originals are returned */
+  function rotateFamily(member, cls, R) {
+    if (rotIsIdentity(R)) return { mem: member, cls: cls };
+    var m = 0;
+    member.N.concat(member.D).forEach(function (p) { m = Math.max(m, polyDeg(p)); });
+    var mem = {}, c = {}, k;
+    for (k in member) mem[k] = member[k];
+    for (k in cls) c[k] = cls[k];
+    mem.N = member.N.map(function (p) { return rotatePoly(p, m, R); });
+    mem.D = member.D.map(function (p) { return rotatePoly(p, m, R); });
+    mem.rotatedFrom = member;
+    c.marked = cls.marked.map(function (q) { var o = {}; for (var kk in q) o[kk] = q[kk]; o.pos = rotateRat(q.pos, R); return o; });
+    c.w = rotateRat(cls.w, R);
+    c.rotatedFrom = cls;
+    return { mem: mem, cls: c };
+  }
+  /* Where to evaluate the family at the homogeneous parameter T = [t1, t2]: {mem, cls, t}. For |t| <= 1e6 the
+   * originals at the affine t (exactly as before 2026-12-11); beyond, and at t = infinity, the family in the chart
+   * s = 1/t (the reversed polynomials, rotateFamily with u -> 1/u), at s. */
+  function familyAt(member, cls, T) {
+    var t = affine(normalize(T));
+    if (t && cabs(t) <= 1e6) {
+      var a = cabs(T[1]) > 0 && T[1][0] === 1 && T[1][1] === 0 ? T[0].slice() : t;   // [t, 1] exactly as given
+      return { mem: member, cls: cls, t: a };
+    }
+    var f = rotateFamily(member, cls, ROT_SWAP), s = t ? cdiv([1, 0], t) : [0, 0];
+    // u -> 1/u is t = R(u) with R = ROT_SWAP: t = -conj(b) / (b u) = 1/u, so u = s
+    return { mem: f.mem, cls: f.cls, t: s };
+  }
+
   /* Maximum degree in t over a list of classes: {nd, pos, marked}. */
   function maxDegrees(classes) {
     var deg = function (p) { var d = p.length - 1; while (d > 0 && coefIsZero(p[d])) d--; return d; };
@@ -407,7 +551,7 @@
   }
 
   return {
-    CPU: CPU, SHADER: SHADER, PALETTE: PALETTE, PALETTE_NAMES: PALETTE_NAMES, PERPAL: PERPAL,
+    CPU: CPU, SHADER: SHADER, VIEW: VIEW, PUNCT: PUNCT, PALETTE: PALETTE, PALETTE_NAMES: PALETTE_NAMES, PERPAL: PERPAL,
     GREY_FIXED: GREY_FIXED, GREY_OTHER: GREY_OTHER, UNDECIDED: UNDECIDED, DEGENERATE: DEGENERATE,
     SHADE: SHADE, BANDS: BANDS, TCONV: TCONV, PERIOD_MAX: PERIOD_MAX, ITER: ITER, DELTA: DELTA, COARSE: COARSE, FIT: FIT,
     cadd: cadd, csub: csub, cmul: cmul, cdiv: cdiv, cabs: cabs, cscale: cscale,
@@ -417,6 +561,9 @@
     cyclePoints: cyclePoints, thresholds: thresholds, captureEntry: captureEntry,
     fate: fate, paramFate: paramFate, pointFate: pointFate, criticalFate: criticalFate, fateCode: fateCode,
     shadeT: shadeT, greyT: greyT, perColor: perColor, paletteColour: paletteColour, colourOf: colourOf,
-    fitDyn: fitDyn, criticalOrbit: criticalOrbit, maxDegrees: maxDegrees
+    fitDyn: fitDyn, criticalOrbit: criticalOrbit, maxDegrees: maxDegrees, minMarkedGap: minMarkedGap,
+    rotIdentity: rotIdentity, rotIsIdentity: rotIsIdentity, rotNormalize: rotNormalize, rotApplyH: rotApplyH, rotInvH: rotInvH,
+    rotCompose: rotCompose, rotInverse: rotInverse, ROT_SWAP: ROT_SWAP, sphereOf: sphereOf, rotAxisAngle: rotAxisAngle,
+    rotTaking: rotTaking, rotatePoly: rotatePoly, rotateRat: rotateRat, rotateFamily: rotateFamily, familyAt: familyAt, polyDeg: polyDeg
   };
 });

@@ -1,0 +1,70 @@
+/* The two-pane curve viewer (js/cubic_view.js), used by curve.html and the viewer mode of poly3.html.
+ * Layout after the rat_2 viewers (reading/E_rat2_calibrations.md section 6; site_build/parity/PARITY.md 2e):
+ * a resizable split (parameter pane 0.55 of the width, splitter 7 px #cfcdc6), panes that fill their rectangles on
+ * a #111 background, floating collapsible panels top-right (8 px inset), a monospace status strip under the panes. */
+.controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:4px 0 8px; font-size:14px; }
+.controls select { font:inherit; font-size:14px; max-width:100%; }
+.controls button.nav { font:inherit; font-size:13px; padding:2px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
+.controls button.nav:hover { background:var(--accent-bg); }
+#members { display:inline-flex; flex-wrap:wrap; gap:4px; }
+
+.vsplit { display:grid; grid-template-columns:minmax(0, .55fr) 7px minmax(0, .45fr); height:calc(100vh - 150px); min-height:360px; }
+.vpane { position:relative; min-width:0; min-height:0; }
+.pane-wrap { position:absolute; left:0; top:0; right:0; bottom:0; overflow:hidden; line-height:0; background:#111; }
+.pane-wrap canvas { display:block; position:absolute; left:0; top:0; }
+.pane-wrap canvas.ov { cursor:crosshair; touch-action:none; }
+.splitter { background:#cfcdc6; cursor:col-resize; touch-action:none; }
+.splitter:hover { background:#b9b6ad; }
+.pane-title { position:absolute; left:8px; top:6px; z-index:2; font-size:12px; line-height:1.3; color:#eee; background:rgba(0,0,0,.45);
+              padding:2px 6px; border-radius:4px; pointer-events:none; }
+.cursor { position:absolute; left:0; right:0; bottom:0; z-index:2; font-size:11.5px; line-height:1.35; color:#f2f2f2; background:rgba(0,0,0,.55);
+          padding:2px 6px; font-variant-numeric:tabular-nums; pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cursor:empty { display:none; }
+
+/* floating panels (E l.273-275): parameter 300 px, dynamical 240 px */
+.fpanel { position:absolute; top:8px; right:8px; z-index:3; width:300px; max-width:calc(100% - 16px); max-height:calc(100% - 16px); overflow:auto;
+          box-sizing:border-box; background:rgba(250,250,248,.96); border:1px solid var(--faint); border-radius:6px; font-size:12.5px; line-height:1.35; }
+.fpanel.dyn { width:240px; background:rgba(250,250,248,.95); font-size:12px; }
+.fhead { display:flex; align-items:center; gap:6px; padding:4px 6px 4px 9px; font-weight:600; }
+.fhead span { flex:1; }
+.fold { font:inherit; font-size:15px; line-height:1; width:24px; height:22px; padding:0; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
+.fpanel.folded { width:auto; }
+.fpanel.folded .fbody { display:none; }
+.fbody { padding:2px 9px 8px; }
+.fgrid { display:grid; grid-template-columns:auto 1fr; gap:3px 8px; align-items:center; }
+.fgrid > span:nth-child(odd) { color:var(--muted); }
+.fgrid input[type=range] { width:110px; vertical-align:middle; }
+.fgrid input[type=number] { width:4.5em; font:inherit; }
+.fgrid label { white-space:nowrap; margin-right:6px; }
+.fgrid button { font:inherit; padding:1px 7px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; margin:1px 2px 1px 0; }
+.fgrid .v { display:inline-block; min-width:3.2em; color:var(--ink); font-variant-numeric:tabular-nums; }
+kbd { font:11px ui-monospace, Menlo, monospace; border:1px solid #bbb; border-radius:3px; padding:0 3px; background:#fff; }
+
+/* status strip (E l.215, l.278): monospace, white-space pre, scrolls sideways */
+#tsel { font:12px/1.5 ui-monospace, Menlo, monospace; white-space:pre; overflow-x:auto; min-height:64px; box-sizing:border-box;
+        background:var(--panel); border:1px solid var(--faint); border-top:0; padding:4px 8px; margin:0 0 10px; }
+
+.lower { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; margin-top:12px; }
+#info h2 { margin-top:0; }
+.pic svg { display:block; max-width:100%; height:auto; margin:6px 0; }
+.formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; background:#fff; border:1px solid var(--faint);
+           border-radius:4px; padding:6px 8px; max-height:9em; overflow:auto; white-space:pre-wrap; word-break:break-all; }
+.legend-list { list-style:none; padding:0; margin:6px 0; font-size:14px; }
+.legend-list li { margin:3px 0; }
+.sw { display:inline-block; width:12px; height:12px; border:1px solid #888; border-radius:3px; vertical-align:-2px; margin-right:6px; }
+.sw.num { width:auto; height:auto; min-width:12px; padding:0 3px; font-size:10px; line-height:13px; text-align:center; color:#222; margin-right:3px; }
+table.keys { border-collapse:collapse; font-size:13px; }
+table.keys td { border-top:1px solid var(--faint); padding:2px 8px 2px 0; vertical-align:top; }
+table.keys td:first-child { white-space:nowrap; }
+
+/* narrow windows: the panes stack (each 0.9 x the width high), no splitter */
+@media (max-width:700px) {
+  .vsplit { display:block; height:auto; min-height:0; }
+  .vpane { height:90vw; max-height:640px; margin-bottom:8px; }
+  .splitter { display:none; }
+  .lower { grid-template-columns:minmax(0, 1fr); }
+  .fpanel { width:260px; }
+}
+/* inside a frame of draw.html: a fixed height (a height in vh would grow with the frame) */
+html.embed .vsplit { height:560px; min-height:0; }
+@media (max-width:700px) { html.embed .vsplit { height:auto; } }

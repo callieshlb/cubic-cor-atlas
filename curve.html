@@ -5,39 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Curve viewer: Cubic PCF COR atlas</title>
 <link rel="stylesheet" href="css/atlas.css">
+<link rel="stylesheet" href="css/viewer.css">
 <style>
-  main { max-width:1400px; }
-  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:4px 0 10px; font-size:14px; }
-  .controls select { font:inherit; font-size:14px; max-width:100%; }
-  .controls button.nav { font:inherit; font-size:13px; padding:2px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
-  .controls button.nav:hover { background:var(--accent-bg); }
-  #members { display:inline-flex; flex-wrap:wrap; gap:4px; }
-  .planes { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; }
-  @media (max-width:800px) { .planes { grid-template-columns:minmax(0, 1fr); } }
-  .plane h3 { margin:0 0 4px; font-size:14px; }
-  .pane-wrap { position:relative; width:100%; line-height:0; background:#111; }
-  .pane-wrap canvas { display:block; }
-  .pane-wrap canvas.ov { position:absolute; left:0; top:0; cursor:crosshair; touch-action:none; }
-  .paneset { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; font-size:12.5px; color:var(--muted); margin-top:3px; }
-  .paneset input[type=range] { width:110px; vertical-align:middle; }
-  .paneset .v { display:inline-block; min-width:3.2em; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .paneset button { font:inherit; font-size:12px; padding:1px 8px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
-  .toggles { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:13px; margin:2px 0 8px; }
-  .toggles kbd { font:11px ui-monospace, Menlo, monospace; border:1px solid #bbb; border-radius:3px; padding:0 3px; background:#fff; }
-  .toggles input[type=number] { width:4.5em; font:inherit; font-size:12.5px; }
-  .cursor { font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; min-height:1.5em; margin-top:3px; }
-  #tsel { font-size:13.5px; font-variant-numeric:tabular-nums; margin:8px 0; }
-  .lower { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; margin-top:12px; }
-  @media (max-width:800px) { .lower { grid-template-columns:minmax(0, 1fr); } }
-  #info h2 { margin-top:0; }
-  .pic svg { display:block; max-width:100%; height:auto; margin:6px 0; }
-  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; background:#fff; border:1px solid var(--faint);
-             border-radius:4px; padding:6px 8px; max-height:9em; overflow:auto; white-space:pre-wrap; word-break:break-all; }
-  code { font-size:12.5px; }
-  .legend-list { list-style:none; padding:0; margin:6px 0; font-size:14px; }
-  .legend-list li { margin:3px 0; }
-  .sw { display:inline-block; width:12px; height:12px; border:1px solid #888; border-radius:3px; vertical-align:-2px; margin-right:6px; }
-  .sw.num { width:auto; height:auto; min-width:12px; padding:0 3px; font-size:10px; line-height:13px; text-align:center; color:#222; margin-right:3px; }
+  main { max-width:none; padding:8px 12px 40px; }
+  .help { font-size:13px; color:var(--muted); }
   /* inside a frame of draw.html (js/embed.js): one map, no site strip, no choice of curve */
   html.embed #top, html.embed .noembed { display:none !important; }
   html.embed main { max-width:none; padding:0 0 4px; }
@@ -64,33 +35,37 @@
     <span class="noembed">maps on this curve:</span> <span class="noembed" id="members"></span>
     <button type="button" class="nav" id="reset">reset view</button>
   </div>
-  <div class="toggles">
-    <label><input type="checkbox" id="t-markers"> markers <kbd>k</kbd></label>
-    <label><input type="checkbox" id="t-labels"> labels <kbd>l</kbd></label>
-    <label><input type="checkbox" id="t-orbit"> critical orbit <kbd>o</kbd>, points <input type="number" id="orbit-n" min="1" max="2000" step="1" aria-label="number of critical orbit points"></label>
-    <label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label>
-    <label><input type="checkbox" id="t-percol"> colour other cycles by period <kbd>p</kbd></label>
-    <span class="small">iterates ±100: <kbd>+</kbd> <kbd>−</kbd> (pane under the cursor)</span>
-  </div>
-  <div class="planes">
-    <div class="plane">
-      <h3>Parameter plane (t) <span class="small">click to choose t · drag to pan · wheel to zoom · double click to recentre</span></h3>
-      <div class="pane-wrap" id="p-wrap"><canvas class="gl" id="p-gl"></canvas><canvas class="ov" id="p-ov"></canvas></div>
-      <div class="paneset">
-        <label>iterates <input type="range" id="p-iter" aria-label="iterates, parameter plane"> <span class="v" id="p-iter-v"></span></label>
-        <label>δ (rel.) <input type="range" id="p-delta" aria-label="capture radius delta, parameter plane"> <span class="v" id="p-delta-v"></span></label>
+  <div class="vsplit" id="vsplit">
+    <div class="vpane" id="p-pane">
+      <div class="pane-wrap" id="p-wrap"><canvas class="gl" id="p-gl"></canvas><canvas class="ov" id="p-ov"></canvas>
+        <div class="pane-title">Parameter plane (t)</div><div class="cursor" id="p-cursor"></div></div>
+      <div class="fpanel folded" id="p-panel">
+        <div class="fhead"><span>Parameter plane</span><button type="button" class="fold" id="p-fold" aria-label="show or hide the parameter panel" aria-expanded="false">+</button></div>
+        <div class="fbody"><div class="fgrid">
+          <span>iterates</span><span><input type="range" id="p-iter" aria-label="iterates, parameter plane"> <span class="v" id="p-iter-v"></span></span>
+          <span>δ (rel.)</span><span><input type="range" id="p-delta" aria-label="capture radius delta, parameter plane"> <span class="v" id="p-delta-v"></span></span>
+          <span>show</span><span><label><input type="checkbox" id="t-markers"> markers <kbd>k</kbd></label><label><input type="checkbox" id="t-labels"> labels <kbd>l</kbd></label></span>
+          <span>colours</span><span><label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label><br><label><input type="checkbox" id="t-percol"> other cycles by period <kbd>p</kbd></label></span>
+          <span>sphere</span><span><button type="button" id="rot-reset">reset rotation <kbd>q</kbd></button><button type="button" id="rot-swap">0 ↔ ∞ <kbd>n</kbd></button></span>
+        </div></div>
       </div>
-      <div class="cursor" id="p-cursor">&nbsp;</div>
     </div>
-    <div class="plane">
-      <h3>Dynamical plane (z) of f<sub>t</sub> <span class="small">drag to pan · wheel to zoom · double click to recentre</span></h3>
-      <div class="pane-wrap" id="d-wrap"><canvas class="gl" id="d-gl"></canvas><canvas class="ov" id="d-ov"></canvas></div>
-      <div class="paneset">
-        <label>iterates <input type="range" id="d-iter" aria-label="iterates, dynamical plane"> <span class="v" id="d-iter-v"></span></label>
-        <label>δ (rel.) <input type="range" id="d-delta" aria-label="capture radius delta, dynamical plane"> <span class="v" id="d-delta-v"></span></label>
-        <button type="button" id="fit">fit view</button>
+    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="drag to resize the panes"></div>
+    <div class="vpane" id="d-pane">
+      <div class="pane-wrap" id="d-wrap"><canvas class="gl" id="d-gl"></canvas><canvas class="ov" id="d-ov"></canvas>
+        <div class="pane-title">Dynamical plane (z) of f<sub>t</sub></div><div class="cursor" id="d-cursor"></div></div>
+      <div class="fpanel dyn" id="d-panel">
+        <div class="fhead"><span>Dynamical plane</span><button type="button" class="fold" id="d-fold" aria-label="show or hide the dynamical panel" aria-expanded="true">–</button></div>
+        <div class="fbody"><div class="fgrid">
+          <span>iterates</span><span><input type="range" id="d-iter" aria-label="iterates, dynamical plane"> <span class="v" id="d-iter-v"></span></span>
+          <span>δ (rel.)</span><span><input type="range" id="d-delta" aria-label="capture radius delta, dynamical plane"> <span class="v" id="d-delta-v"></span></span>
+          <span>orbit of w</span><span><label><input type="checkbox" id="t-orbit"> critical orbit <kbd>o</kbd></label></span>
+          <span>points</span><span><input type="number" id="orbit-n" min="1" max="2000" step="1" aria-label="number of critical orbit points"></span>
+          <span>orbit mode</span><span><label><input type="checkbox" id="t-omode"> from a clicked point</label></span>
+          <span>steps</span><span><input type="number" id="orbit-k" min="1" max="200" step="1" aria-label="orbit mode: number of steps"></span>
+          <span>view</span><span><button type="button" id="fit">fit view</button></span>
+        </div></div>
       </div>
-      <div class="cursor" id="d-cursor">&nbsp;</div>
     </div>
   </div>
   <div id="tsel"></div>
@@ -98,11 +73,15 @@
     <div class="box" id="info"></div>
     <div>
       <div class="status"><b>Status.</b> <span id="tier-text"></span></div>
-      <p class="small">Left picture: white rings mark the values of t where the degree of the map drops; the cross marks
-      the selected t. Right picture: white dots are the marked points on the marked attracting cycles, light grey dots the
-      other marked points (names as in the formula's normal form), the yellow dot is the free critical point w; the critical
-      orbit (o) draws its first iterates in yellow. Points at infinity are not drawn; they are listed under the pictures.
-      The right picture is re-fitted to the marked points, w and 0 whenever t changes (“fit view” does it again).</p>
+      <p class="help">Left picture: the parameter t, coloured by the fate of the free critical point w(t); white rings mark the
+      values of t where the degree of the map drops; the cross marks the selected t. Right picture: the dynamical plane of the selected
+      map; white dots are the marked points on the marked attracting cycles, light grey dots the other marked points (names as in the
+      formula's normal form), the yellow dot is the free critical point w; the critical orbit (o) draws its first iterates in yellow.
+      Points at infinity are not drawn; the status line under the pictures lists them. The right picture is re-fitted to the marked
+      points, w and 0 whenever t changes (“fit view” does it again). The parameter curve has genus 0, so t runs over a sphere: ⌘/Ctrl-drag
+      rotates it, and q, n and Shift-click turn it (t = ∞ becomes visible). The panels in the corners of the pictures fold with their
+      + / – buttons; the grey bar between the pictures resizes them.</p>
+      <div class="box"><b>Keys and mouse</b><div id="keys"></div></div>
       <p class="small" id="datainfo"></p>
       <p class="small noembed"><a href="curves.html">All curves</a> · <a href="portraits.html">Portrait gallery</a></p>
     </div>

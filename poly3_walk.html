@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>poly3 curves in the canonical coordinate: Cubic PCF COR atlas</title>
+<link rel="stylesheet" href="css/atlas.css">
+<style>
+  main { max-width:1400px; }
+  .m { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; white-space:nowrap; }
+  .m.wrap { white-space:normal; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:4px 0 10px; font-size:14px; }
+  .controls select { font:inherit; font-size:14px; max-width:100%; }
+  button.nav { font:inherit; font-size:13px; padding:2px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; color:var(--ink); }
+  button.nav:hover { background:var(--accent-bg); }
+  .planes, .lower { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; }
+  .lower { margin-top:12px; }
+  @media (max-width:800px) { .planes, .lower { grid-template-columns:minmax(0, 1fr); } }
+  .plane h3 { margin:0 0 4px; font-size:14px; }
+  .pane-wrap { position:relative; width:100%; line-height:0; background:#111; }
+  .pane-wrap canvas { display:block; }
+  .pane-wrap canvas.ov { position:absolute; left:0; top:0; cursor:crosshair; touch-action:none; }
+  .paneset { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .paneset input[type=range] { width:110px; vertical-align:middle; }
+  .paneset .v { display:inline-block; min-width:3.2em; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .toggles { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:13px; margin:2px 0 8px; }
+  .toggles kbd { font:11px ui-monospace, Menlo, monospace; border:1px solid #bbb; border-radius:3px; padding:0 3px; background:#fff; }
+  .cursor { font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; min-height:1.5em; margin-top:3px; }
+  .box h3 { margin-top:0; }
+  table.kv { border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }
+  table.kv th { text-align:left; font-weight:600; padding:2px 12px 2px 0; vertical-align:top; white-space:nowrap; }
+  table.kv td { overflow-wrap:anywhere; }
+  .keys { list-style:none; padding:0; margin:6px 0; font-size:13.5px; }
+  .keys li { margin:3px 0; }
+  .sw { display:inline-block; width:12px; height:12px; border:1px solid #888; border-radius:3px; vertical-align:-2px; margin-right:6px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1><a href="index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="https://callieshlb.github.io/per_n-viewer/">rat<sub>2</sub>: Per<sub>n</sub>(0) atlas</a>
+  <a class="tab" href="portraits.html">Portraits</a>
+  <a class="tab" href="curves.html">Curves</a>
+  <a class="tab" href="draw.html">Draw</a>
+  <a class="tab current" href="poly3.html">poly<sub>3</sub> curves</a>
+  <span class="note">under construction</span>
+</div>
+<main>
+  <noscript><div class="warn">This page needs JavaScript.</div></noscript>
+  <div class="warn" id="errbox" hidden></div>
+  <p class="small" style="margin-top:0"><a href="poly3.html">◀ poly<sub>3</sub> grid</a> · All 21 curves with k + n ≤ 6, of any genus, in the canonical coordinate t.</p>
+  <div class="controls">
+    <button type="button" class="nav" id="prevcls" aria-label="previous curve">◀</button>
+    <label>curve <select id="clsel"></select></label>
+    <button type="button" class="nav" id="nextcls" aria-label="next curve">▶</button>
+    <label>start at <select id="startsel"></select></label>
+    <button type="button" class="nav" id="reset">back to the start</button>
+    <button type="button" class="nav" id="centre">centre on the selected map</button>
+    <button type="button" class="nav" id="swap" title="(a, v) and (-a, -v) are the same cubic map">(a, v) → (−a, −v)</button>
+  </div>
+  <div class="toggles">
+    <label><input type="checkbox" id="t-markers"> orbit of a <kbd>k</kbd></label>
+    <label><input type="checkbox" id="t-labels"> labels <kbd>l</kbd></label>
+    <label><input type="checkbox" id="t-orbit"> orbit of −a <kbd>o</kbd></label>
+    <label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label>
+    <label><input type="checkbox" id="t-percol"> colour other cycles by period <kbd>p</kbd></label>
+  </div>
+  <div class="planes">
+    <div class="plane">
+      <h3>The curve, coordinate t <span class="small">click to choose a map · drag to walk · wheel to zoom · double click to recentre</span></h3>
+      <div class="pane-wrap" id="p-wrap"><canvas class="gl" id="p-gl"></canvas><canvas class="ov" id="p-ov"></canvas></div>
+      <div class="paneset">
+        <label>iterates <input type="range" id="p-iter" aria-label="iterates, left picture"> <span class="v" id="p-iter-v"></span></label>
+        <button type="button" class="nav" id="zin" aria-label="zoom in, left picture">+</button><button type="button" class="nav" id="zout" aria-label="zoom out, left picture">−</button>
+        <span id="p-limit" hidden>zoom limit of single precision</span>
+      </div>
+      <div class="cursor" id="p-cursor">&nbsp;</div>
+    </div>
+    <div class="plane">
+      <h3>Dynamical plane of the selected map <span class="small">drag to pan · wheel to zoom · double click to recentre</span></h3>
+      <div class="pane-wrap" id="d-wrap"><canvas class="gl" id="d-gl"></canvas><canvas class="ov" id="d-ov"></canvas></div>
+      <div class="paneset">
+        <label>iterates <input type="range" id="d-iter" aria-label="iterates, right picture"> <span class="v" id="d-iter-v"></span></label>
+        <button type="button" class="nav" id="dzin" aria-label="zoom in, right picture">+</button><button type="button" class="nav" id="dzout" aria-label="zoom out, right picture">−</button>
+        <button type="button" class="nav" id="fit">fit view</button>
+      </div>
+      <div class="cursor" id="d-cursor">&nbsp;</div>
+    </div>
+  </div>
+  <div class="lower">
+    <div class="box" id="info"></div>
+    <div>
+      <div class="box" id="facts"></div>
+      <ul class="keys">
+        <li><span class="sw" style="background:rgb(42,120,214)"></span>the free critical point −a (left) or the point z (right) escapes to ∞</li>
+        <li><span class="sw" style="background:rgb(235,104,52)"></span><span class="sw" style="background:rgb(27,175,122)"></span><span class="sw" style="background:rgb(237,161,0)"></span>it falls into the cycle of a (period curves only); the colour is the phase</li>
+        <li><span class="sw" style="background:rgb(170,205,175)"></span><span class="sw" style="background:rgb(163,163,163)"></span>it is attracted to another cycle; dark grey for a fixed point</li>
+        <li><span class="sw" style="background:rgb(85,20,20)"></span>left picture: not computed. The segment from the centre passes so close to a puncture that single precision
+          cannot follow it. Move the centre to see what is there.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box prose" style="margin-top:14px">
+    <h3>What the left picture shows</h3>
+    <p>The curve S(k,n) is the set of maps <span class="m">f(z) = z³ − 3a²z + 2a³ + v</span> whose critical point a has exact
+      preperiod k and exact period n. The maps (a, v) and (−a, −v) are conjugate by z → −z, so S(k,n) covers the curve X(k,n) of the
+      <a href="poly3.html">grid</a> twice.</p>
+    <p>t is the canonical coordinate of Bonifant, Kiwi and Milnor
+      (<a href="https://arxiv.org/abs/0910.1866">arXiv:0910.1866</a>): <span class="m">da/dt = ∂P/∂v</span>, <span class="m">dv/dt = −∂P/∂a</span>,
+      with <span class="m">P = fⁿ(a) − a</span>. For k ≥ 1 the page uses the same formula with
+      the equation of S(k,n) in place of P; that version is this atlas's own, not from the paper. t has no branch points on the curve.</p>
+    <p>Each point of the picture is the map reached from the map at the centre along a straight segment in t. A picture of a
+      curve of higher genus cannot be one flat sheet: when a segment runs into a puncture at finite distance, the picture has a
+      cut behind that puncture, pointing away from the centre. Dragging moves the centre along the curve and the cuts move with it,
+      so walking round a puncture can lead to a different part of the curve.</p>
+    <p class="status" style="margin-bottom:0"><b>Status.</b> Computed, one session, not verified. The checks and their raw results are in the run folder of the atlas:
+      on the period-3 curve the picture agrees with the parametrised viewer at 999 of 1000 test points.</p>
+  </div>
+  <footer><span id="selfcheck">self-check: not run yet.</span> Home: <a href="index.html">Cubic PCF COR atlas</a>.</footer>
+</main>
+<script src="js/cubic_core.js"></script>
+<script src="js/walk_core.js"></script>
+<script src="data/walk_starts.js"></script>
+<script src="data/poly3_data.js"></script>
+<script src="js/walk_view.js"></script>
+</body>
+</html>

@@ -42,7 +42,7 @@
         var s = byId[m.shape];
         if (!s || !m.lengths || m.lengths.length !== s.weights.length) return;
         var k = s.id + "|" + Core.canonicalLengths(s, m.lengths).join(",");
-        if (!idx[k]) idx[k] = { cls: c.id, n: m.n, genus: c.genus };
+        if (!idx[k]) idx[k] = { cls: c.id, n: m.n, genus: c.genus, tier: c.tier_short || null };   // tier: curves added 2026-12-11
       });
     });
     return idx;
@@ -173,7 +173,8 @@
       'The number is the genus of X(k,n); not all of them are verified (point at a cell to see). <a href="poly3.html">Table with equations, ends and sources</a>.</p>';
   }
 
-  var FOOT = "grey: no viewer yet. Genus is RAW (taken from an earlier computation, not independently checked).";
+  var FOOT = "grey: no viewer yet. Genus is RAW (taken from an earlier computation, not independently checked), except for the " +
+    "curves with at most 4 marked points added 2026-12-11: checked by one independent verifier (point at a cell).";
 
   /* ---------- browser: menus in the top strip ---------- */
   var esc = function (x) {
@@ -196,7 +197,8 @@
         if (c.viewer) {
           var it = c.viewerItem;
           h += '<td class="viewer"><a href="' + c.viewerHref + '" title="' +
-            esc(Core.portraitName(byId[it.shape], it.lengths, true) + ": open the curve viewer") + '">g ' + esc(c.viewer.genus) + "</a></td>";
+            esc(Core.portraitName(byId[it.shape], it.lengths, true) + ": open the curve viewer" +
+              (c.viewer.tier ? ". Genus " + c.viewer.genus + ", " + c.viewer.tier : "")) + '">g ' + esc(c.viewer.genus) + "</a></td>";
         } else {
           h += '<td class="noview"><a href="' + c.galleryHref + '" title="' +
             esc(Core.portraitName(byId[c.first.shape], c.first.lengths, true) + ": no viewer yet; open in the gallery") + '">no viewer yet</a></td>';

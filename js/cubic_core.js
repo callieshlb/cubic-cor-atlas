@@ -78,16 +78,27 @@
     return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
   }
 
-  /* Horner, real coefficients in increasing powers of t, complex t. */
+  /* Horner, coefficients in increasing powers of t, complex t. A coefficient is a number (real) or, in the
+   * classes over Q(omega) added 2026-12-11, a pair [re, im]; a list of numbers is evaluated exactly as before. */
   function evalPoly(coeffs, t) {
     var re = 0, im = 0;
     for (var i = coeffs.length - 1; i >= 0; i--) {
-      var nr = re * t[0] - im * t[1] + coeffs[i];
-      im = re * t[1] + im * t[0];
-      re = nr;
+      var c = coeffs[i];
+      if (typeof c === "number") {
+        var nr = re * t[0] - im * t[1] + c;
+        im = re * t[1] + im * t[0];
+        re = nr;
+      } else {
+        var nr2 = re * t[0] - im * t[1] + c[0];
+        im = re * t[1] + im * t[0] + c[1];
+        re = nr2;
+      }
     }
     return [re, im];
   }
+  /* a coefficient as [re, im] (numbers or pairs) */
+  function coefPair(c) { return typeof c === "number" ? [c, 0] : [c[0], c[1]]; }
+  function coefIsZero(c) { return typeof c === "number" ? c === 0 : (c[0] === 0 && c[1] === 0); }
 
   /* The 8 coefficients [a0, a1, a2, a3, b0, b1, b2, b3] at t (not normalised). */
   function coeffsAt(member, t) {
@@ -381,7 +392,7 @@
 
   /* Maximum degree in t over a list of classes: {nd, pos, marked}. */
   function maxDegrees(classes) {
-    var deg = function (p) { var d = p.length - 1; while (d > 0 && p[d] === 0) d--; return d; };
+    var deg = function (p) { var d = p.length - 1; while (d > 0 && coefIsZero(p[d])) d--; return d; };
     var r = { nd: 0, pos: 0, marked: 0 };
     var rat = function (q) { if (q && !q.inf) r.pos = Math.max(r.pos, deg(q.num), deg(q.den)); };
     classes.forEach(function (c) {
@@ -400,7 +411,7 @@
     GREY_FIXED: GREY_FIXED, GREY_OTHER: GREY_OTHER, UNDECIDED: UNDECIDED, DEGENERATE: DEGENERATE,
     SHADE: SHADE, BANDS: BANDS, TCONV: TCONV, PERIOD_MAX: PERIOD_MAX, ITER: ITER, DELTA: DELTA, COARSE: COARSE, FIT: FIT,
     cadd: cadd, csub: csub, cmul: cmul, cdiv: cdiv, cabs: cabs, cscale: cscale,
-    evalPoly: evalPoly, coeffsAt: coeffsAt, normalizeCoefs: normalizeCoefs, normalize: normalize,
+    evalPoly: evalPoly, coefPair: coefPair, coefIsZero: coefIsZero, coeffsAt: coeffsAt, normalizeCoefs: normalizeCoefs, normalize: normalize,
     forms: forms, step: step, chordal: chordal, ratPoint: ratPoint, markedPoints: markedPoints,
     freeCritical: freeCritical, affine: affine, markedCycles: markedCycles, cycleStructure: cycleStructure,
     cyclePoints: cyclePoints, thresholds: thresholds, captureEntry: captureEntry,

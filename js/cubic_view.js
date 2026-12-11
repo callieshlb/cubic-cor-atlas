@@ -34,7 +34,8 @@
   // polynomials about the view centre; the dynamical pane has no re-centring and keeps the rat2 limit.
   var UPP = { param: [1e-9, 10], dyn: [1e-7, 10] };
   var WHEEL = { k: 0.0015, lines: 33, pages: 400 };   // E l.183
-  var FAMILY = { A1: "three simple marked", A2: "double + simple marked" };   // fallback without the gallery data
+  var FAMILY = { A1: "three simple marked", A2: "double + simple marked", B1: "two simple marked, free of local degree 3",
+                 B2: "BiCrit3" };   // fallback without the gallery data
 
   var classById = {};
   DATA.classes.forEach(function (c) { classById[c.id] = c; });
@@ -56,6 +57,17 @@
     return (s && PC ? PC.shapeName(s) + " " : "") + "(" + m.lengths.join(",") + ")";
   }
   function repOf(c) { return c.members.filter(function (m) { return m.rep; })[0] || c.members[0]; }
+  /* classes added 2026-12-11 (batch "m4", site_m4/): their own tier; a portrait with two components over Q(omega)
+   * has one class per component (key e), named "component e of 2" */
+  function isM4(c) { return c.batch === "m4"; }
+  function compWords(c) { return c.e ? "component " + c.e + " of 2" : ""; }
+  function partnerOf(c) {
+    if (!c.e) return null;
+    var cen = repOf(c).census, p = null;
+    DATA.classes.forEach(function (d) { if (d !== c && d.e && repOf(d).census === cen) p = d; });
+    return p;
+  }
+  function genusWords(c) { return isM4(c) ? "genus " + c.genus + " (checked by one independent verifier)" : "genus " + c.genus + " (RAW)"; }
 
   /* ---------- state ---------- */
   var st = {
@@ -96,6 +108,13 @@
     var terms = [];
     for (var i = c.length - 1; i >= 0; i--) {
       var a = c[i];
+      if (typeof a !== "number") {     // a pair [re, im] (classes over Q(omega))
+        if (a[1] === 0) a = a[0];
+        else {
+          terms.push({ neg: false, s: "(" + fcx(a, 8) + ")" + (i === 0 ? "" : " " + (i === 1 ? v : v + "^" + i)) });
+          continue;
+        }
+      }
       if (a === 0) continue;
       var mag = Math.abs(a), mono = i === 0 ? "" : i === 1 ? v : v + "^" + i;
       var coef = (mag === 1 && i > 0) ? "" : fnum(mag, 8);
@@ -147,9 +166,10 @@
     var pts = cycleInfo(mem, cls).pts.map(function (p) { return rat(cls.marked[p.i].pos); });
     return { polys: polys, total: total, w: w, pts: pts };
   }
-  /* Taylor coefficients of a real polynomial about the complex point t0 (double precision). */
+  /* Taylor coefficients of a polynomial about the complex point t0 (double precision); coefficients are numbers
+   * or [re, im] pairs. */
   function taylorShift(c, t0) {
-    var q = c.map(function (x) { return [x, 0]; }), n = q.length, out = [];
+    var q = c.map(C.coefPair), n = q.length, out = [];
     for (var k = 0; k < n; k++) {
       for (var i = n - 2; i >= k; i--) q[i] = C.cadd(q[i], C.cmul(q[i + 1], t0));
       out.push(q[k]);
@@ -746,6 +766,7 @@
       }
     });
     renderClassInfo();
+    renderTier();
     renderTInfo();
     left.request(); right.request();
     selfCheck();
@@ -759,10 +780,14 @@
   }
 
   function renderSelectors() {
-    $("clsel").innerHTML = DATA.classes.map(function (c) {
+    var opt = function (c) {
       return '<option value="' + esc(c.id) + '"' + (c === st.cls ? " selected" : "") + ">" + esc(mapName(repOf(c), true)) +
-        " · |P| = " + c.Psize + "</option>";
-    }).join("");
+        " · |P| = " + c.Psize + (c.e ? " · " + esc(compWords(c)) : "") + "</option>";
+    };
+    var m4 = DATA.classes.filter(isM4);
+    $("clsel").innerHTML = DATA.classes.filter(function (c) { return !isM4(c); }).map(opt).join("") +
+      (m4.length ? '<optgroup label="at most 4 marked points, added 2026-12-11 (' + esc(m4[0].tier_short) + ')">' +
+        m4.map(opt).join("") + "</optgroup>" : "");
     $("members").innerHTML = st.cls.members.map(function (m) {
       return '<button type="button" class="mbtn' + (m === st.mem ? " on" : "") + '" data-n="' + m.n + '" title="' +
         esc(mapName(m, true)) + '">' + esc(mapShort(m)) + (m.rep ? " (rep)" : "") + "</button>";
@@ -778,12 +803,25 @@
 
   function renderClassInfo() {
     var c = st.cls, m = st.mem;
-    var html = '<h2>Curve of ' + esc(mapName(repOf(c), true)) + "</h2>";
+    var html = '<h2>Curve of ' + esc(mapName(repOf(c), true)) + (c.e ? ", " + esc(compWords(c)) : "") + "</h2>";
+    if (isM4(c)) html += '<p class="small"><b>Tier:</b> ' + esc(c.tier_short) + ".</p>";
     html += '<ul class="facts">';
     html += "<li>family: " + esc(familyName(c.stratum)) + " (cubic rational maps)</li>";
     html += "<li>|P| = " + esc(c.Psize) + "</li>";
-    html += "<li>genus " + esc(c.genus) + " (RAW)</li>";
+    html += "<li>" + esc(genusWords(c)) + "</li>";
     if (c.normal_form) html += "<li>normal form: " + esc(c.normal_form) + "</li>";
+    if (isM4(c)) {
+      if (c.param_meaning) html += "<li>parameter: " + esc(c.param_meaning) + "</li>";
+      if (c.field && c.field !== "Q") {
+        var pc = partnerOf(c);
+        html += "<li>coefficients in Q(ω), ω = (−1 + √−3)/2, written w3 in the formula. The curve of this portrait has two " +
+          "components, complex conjugate to each other; this is " + esc(compWords(c)) +
+          (pc ? ' (the other: <a href="curve.html#' + esc(pc.id) + "/" + repOf(pc).n + '">' + esc(compWords(pc)) + "</a>)" : "") + "</li>";
+      }
+      if (c.chart_note) html += "<li>chart: " + esc(c.chart_note) + "</li>";
+      if (c.aut_order > 1) html += "<li>the portrait has " + esc(c.aut_order) + " symmetries, so each map appears " + esc(c.aut_order) +
+        " times on this curve (from the computing session; not verified)</li>";
+    }
     html += "</ul>";
     html += '<h3>Map ' + esc(mapName(m, false)) + (m.rep ? " (representative)" : "") + "</h3>";
     var shape = shapeById[m.shape], pic = "";
@@ -801,16 +839,34 @@
       return esc(q.name) + " → " + esc(c.marked[m.map[i]].name);
     }).join(", ") + "</li>";
     html += "</ul>";
-    html += '<p class="srcids">source ids: curve ' + esc(c.id) + " · E83 class " + esc(c.cls) + " · E83 #" + esc(m.n) +
-      " · reduced portrait " + esc(m.shape) + (m.census ? " · census " + esc(m.census) : "") + "</p>";
+    if (isM4(c)) {
+      html += '<p class="srcids">source ids: curve ' + esc(c.id) + " · number " + esc(m.n) + " · reduced portrait " + esc(m.shape) +
+        (m.census ? " · census " + esc(m.census) : "") + (c.E83 !== null && c.E83 !== undefined ? " · E83 #" + esc(c.E83) : "") +
+        " · family file viewers_m4 (2026-12-11)</p>";
+    } else {
+      html += '<p class="srcids">source ids: curve ' + esc(c.id) + " · E83 class " + esc(c.cls) + " · E83 #" + esc(m.n) +
+        " · reduced portrait " + esc(m.shape) + (m.census ? " · census " + esc(m.census) : "") + "</p>";
+    }
     html += '<div class="small">f<sub>t</sub>(z) =</div><div class="formula">' + esc(m.f_str) + "</div>";
     html += '<ul class="facts">';
     html += "<li>free critical point w(t) = " + esc(frat(c.w, "t")) + "</li>";
     html += "<li>marked positions: " + c.marked.map(function (q) { return esc(q.name) + " = " + esc(frat(q.pos, "t")); }).join(", ") + "</li>";
     var dr = m.drops || c.drops;
     html += "<li>degree drops where " + esc(dr.poly) + " = 0" +
-      (dr.roots.length ? ": t = " + dr.roots.map(function (r) { return esc(fcx(r, 6)); }).join(", ") + " (white rings)" : "") + "</li>";
+      (dr.roots.length ? ": t = " + dr.roots.map(function (r) { return esc(fcx(r, 6)); }).join(", ") + " (white rings)" : "") +
+      (isM4(c) ? " (from the computing session; not verified)" : "") + "</li>";
     html += "</ul>";
+    if (isM4(c) && c.punctures && c.punctures.length) {
+      html += '<details class="small"><summary>punctures and special parameters listed by the computing session (not verified)</summary><ul class="facts">';
+      c.punctures.forEach(function (p) {
+        var where = p.value === "inf" ? "t = ∞" : p.value !== null ? "t = " + p.value :
+          "roots of " + p.factor + (Array.isArray(p.roots) ? " (t ≈ " + p.roots.map(function (r) { return fcx(r, 5); }).join(", ") + ")" : "");
+        html += "<li>" + esc(where.replace(/\*\*/g, "^").replace(/\*/g, "")) + ": " +
+          esc(p.events.length ? p.events.join("; ") : "no event (the family extends over this point)") + "</li>";
+      });
+      html += "</ul><p>“w = c1”: the free critical point w meets the marked point c1; “c1 = p1”: two marked points meet; " +
+        "“degree drops to k”: the limit map has degree k. Names as in the normal form above.</p></details>";
+    }
     html += '<h3>Colours</h3><div id="legend"></div>';
     $("info").innerHTML = html;
     renderLegend();
@@ -865,7 +921,7 @@
   }
 
   function renderTier() {
-    var tiers = DATA.meta && DATA.meta.tiers, txt;
+    var tiers = (st.cls && st.cls.tiers) || (DATA.meta && DATA.meta.tiers), txt;
     if (tiers && (tiers.formula || tiers.curve)) {
       txt = [tiers.formula, tiers.curve].filter(Boolean).map(function (x) { x = String(x).trim(); return x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : "."); }).join(" ") + " Pictures are numerical illustrations in single precision.";
     } else {

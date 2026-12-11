@@ -37,6 +37,19 @@
   </div>
   <div class="warn" id="errbox" hidden></div>
   <div class="scroll"><table class="curves" id="list"></table></div>
+  <div id="m4" hidden>
+    <div class="prose">
+      <h2 id="m4-head">Curves with at most 4 marked points, added 2026-12-11</h2>
+      <p>The portraits with at most four marked points that had no viewer before. One row per curve; where the curve of
+      a portrait has two components (complex conjugate to each other, with coefficients in Q(ω)), one row per component.</p>
+      <div class="status"><b>Status.</b> <span id="m4-tier"></span></div>
+    </div>
+    <div class="scroll"><table class="curves" id="list-m4"></table></div>
+    <div class="prose" id="pending-box" hidden>
+      <h3 style="margin-top:14px">Same range, positive genus: no viewer yet</h3>
+      <ul id="pending"></ul>
+    </div>
+  </div>
   <footer id="footer">Home: <a href="index.html">Cubic PCF COR atlas</a>.</footer>
 </main>
 <script src="data/curves_data.js"></script>
@@ -78,9 +91,13 @@
     "That each family is the whole curve, its genus, and its punctures are taken from an earlier computation and are " +
     "RAW (not independently checked). Pictures are numerical illustrations in single precision.";
 
-  var html = "<tr><th>curve (named by the portrait of its representative)</th><th>family</th><th>|P|</th><th>genus</th><th>maps on this curve</th><th>portrait of the representative</th></tr>";
+  var head = "<tr><th>curve (named by the portrait of its representative)</th><th>family</th><th>|P|</th><th>genus</th><th>maps on this curve</th><th>portrait of the representative</th></tr>";
+  var html = head;
   var nMembers = 0;
-  D.classes.forEach(function (c) {
+  /* the classes added 2026-12-11 (batch "m4") are listed in their own table below, with their own tier */
+  var isM4 = function (c) { return c.batch === "m4"; };
+  D.classes.forEach(function (c) { if (isM4(c)) nMembers += c.members.length; });
+  D.classes.filter(function (c) { return !isM4(c); }).forEach(function (c) {
     var rep = c.members.filter(function (m) { return m.rep; })[0] || c.members[0];
     nMembers += c.members.length;
     var pic = "", s = shapeById[rep.shape];
@@ -105,9 +122,56 @@
       esc(mapName(rep, true) + " in the gallery") + '">' + pic + "</a></td></tr>";
   });
   $("list").innerHTML = html;
+
+  var m4 = D.classes.filter(isM4);
+  if (m4.length) {
+    var b = D.batches && D.batches.m4, t4 = (b && b.tiers) || m4[0].tiers || {};
+    $("m4-tier").textContent = "Tier: " + m4[0].tier_short + ". " + [t4.formula, t4.curve].filter(Boolean).map(function (x) {
+      x = String(x).trim(); return x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : "."); }).join(" ") +
+      " Pictures are numerical illustrations in single precision.";
+    var h4 = head;
+    m4.forEach(function (c) {
+      var rep = c.members.filter(function (m) { return m.rep; })[0] || c.members[0];
+      var comp = c.e ? ", component " + c.e + " of 2" : "";
+      var pic = "", s = shapeById[rep.shape];
+      if (s && S && Core) {
+        try {
+          Core.expand(s, rep.lengths);
+          pic = S.svgOf(s, rep.lengths, { fixedSize: true, degrees: "crit", aria: "portrait " + mapName(rep, true) });
+        } catch (e) { pic = '<span class="small">(no drawing)</span>'; }
+      } else pic = '<span class="small">(no drawing)</span>';
+      var src = "source ids: curve " + c.id + " · census " + rep.census + " · number " + rep.n +
+        (c.E83 !== null && c.E83 !== undefined ? " · E83 #" + c.E83 : "");
+      h4 += "<tr><td><a href=\"curve.html#" + esc(c.id) + "/" + rep.n + "\">" + esc(mapName(rep, true) + comp) + "</a>" +
+        (c.field && c.field !== "Q" ? '<div class="small">coefficients in Q(ω)</div>' : "") +
+        '<div class="srcids">' + esc(src) + "</div></td>" +
+        "<td>" + esc(familyName(c.stratum)) + "</td>" +
+        '<td class="num">' + esc(c.Psize) + "</td>" +
+        "<td>" + esc(c.genus) + " (checked by one independent verifier)</td>" +
+        '<td class="mlinks">' + c.members.map(function (m) {
+          return '<a href="curve.html#' + esc(c.id) + "/" + m.n + '" title="' + esc(mapName(m, true)) + '">' + esc(mapShort(m)) +
+            (m.rep ? " (rep)" : "") + "</a>";
+        }).join(" ") + "</td>" +
+        '<td class="pic"><a href="portraits.html#' + esc(rep.shape) + "/" + esc(rep.lengths.join(",")) + '" title="' +
+        esc(mapName(rep, true) + " in the gallery") + '">' + pic + "</a></td></tr>";
+    });
+    $("list-m4").innerHTML = h4;
+    var pend = D.pending || [];
+    if (pend.length) {
+      $("pending").innerHTML = pend.map(function (p) {
+        var s = shapeById[p.shape], nm = s && Core ? Core.portraitName(s, p.lengths, true) : "lengths (" + p.lengths.join(",") + ")";
+        return '<li><a href="portraits.html#' + esc(p.shape) + "/" + esc(p.lengths.join(",")) + '">' + esc(nm) + "</a> · " +
+          esc(familyName(p.stratum)) + " · |P| = " + esc(p.Psize) + " · genus " + esc(p.genus) + " (" + esc(p.tier_short) + ") · " +
+          esc(p.note) + '<div class="srcids">source ids: census ' + esc(p.census) + "</div></li>";
+      }).join("");
+      $("pending-box").hidden = false;
+    }
+    $("m4").hidden = false;
+  }
   $("footer").innerHTML = esc(D.classes.length + " curves, " + nMembers + " maps" +
     (D.build && D.build.source === "SAMPLE" ? " (development sample, not the published data)" : "") +
-    (D.meta && D.meta.date ? "; data of " + D.meta.date : "") + ". ") + 'Home: <a href="index.html">Cubic PCF COR atlas</a>.';
+    (D.meta && D.meta.date ? "; data of " + D.meta.date : "") +
+    (D.batches && D.batches.m4 && D.batches.m4.date ? " and " + D.batches.m4.date : "") + ". ") + 'Home: <a href="index.html">Cubic PCF COR atlas</a>.';
 })();
 </script>
 </body>

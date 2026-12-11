@@ -40,6 +40,23 @@
       (c.members || []).forEach(function (m) { curveOfE83[m.n] = c.id; });
     });
   }
+  /* curves added 2026-12-11 (batch "m4"; site_m4/): census id -> viewers, and the portraits of positive genus
+   * of that range without a viewer (CUBIC_CURVES.pending); also by reduced portrait|lengths for the tags */
+  var m4OfCensus = {}, m4ByKey = {}, pendingOfCensus = {};
+  if (window.CUBIC_CURVES && window.CUBIC_CURVES.classes) {
+    window.CUBIC_CURVES.classes.forEach(function (c) {
+      if (c.batch !== "m4") return;
+      (c.members || []).forEach(function (m) {
+        var v = { cls: c.id, n: m.n, genus: c.genus, e: c.e || null, tier: c.tier_short };
+        (m4OfCensus[m.census] = m4OfCensus[m.census] || []).push(v);
+        (m4ByKey[m.shape + "|" + m.lengths.join(",")] = m4ByKey[m.shape + "|" + m.lengths.join(",")] || []).push(v);
+      });
+    });
+    (window.CUBIC_CURVES.pending || []).forEach(function (p) {
+      pendingOfCensus[p.census] = p;
+      (m4ByKey[p.shape + "|" + p.lengths.join(",")] = m4ByKey[p.shape + "|" + p.lengths.join(",")] || []).push({ genus: p.genus, pending: true });
+    });
+  }
   var famById = {};
   D.families.forEach(function (f) { famById[f.id] = f; });
 
@@ -97,6 +114,14 @@
   function curveTag(list) {
     if (!list || !list.length) return "";
     return list.map(function (e) { return "curve g" + (e.genus === null ? " ?" : e.genus); }).join("; ");
+  }
+  /* the tag of a portrait: the curves added 2026-12-11 where there are any (one tag per genus), else the E83 list */
+  function curveTagOf(key) {
+    var L = m4ByKey[key];
+    if (!L || !L.length) return curveTag(e83ByKey[key]);
+    var seen = {};
+    return L.filter(function (v) { if (seen[v.genus]) return false; seen[v.genus] = true; return true; })
+      .map(function (v) { return "curve g" + v.genus; }).join("; ");
   }
   function e83Source(e) { return "E83 #" + e.n + " (class " + e.cls + ")"; }
 
@@ -215,7 +240,8 @@
         var more = cell.list.length > 1 ? " +" + (cell.list.length - 1) : "";
         if (cell.viewer) {
           html += '<td class="ok viewer' + (sel ? " sel" : "") + '"><a href="' + cell.viewerHref + '" title="' +
-            esc(Core.portraitName(s, c.lengths, true) + ", M = " + c.M + ", |P| = " + c.P + ": open the curve viewer (genus RAW)") +
+            esc(Core.portraitName(s, c.lengths, true) + ", M = " + c.M + ", |P| = " + c.P + ": open the curve viewer (genus " +
+              (cell.viewer.tier || "RAW") + ")") +
             '">' + esc(no(s)) + "<br>" + vec(c.lengths) + more + '<span class="tag">g ' + esc(cell.viewer.genus) + "</span></a></td>";
         } else {
           var pc = state.view === "poly3" ? KM.poly3Cell(k, n) : null;   // the curve has a viewer, though none that starts from this portrait
@@ -357,16 +383,23 @@
     html += '<ul class="facts"><li>lengths allowed: ' + esc(constraintsText(s)) + "</li>" +
       (s.aut > 1 ? "<li>symmetries of the reduced portrait: " + s.aut + "</li>" : "");
     if (ev.allowed) {
+      var m4c = ev.census ? (m4OfCensus[ev.census] || []) : [], pend = ev.census ? (pendingOfCensus[ev.census] || null) : null;
       if (ev.e83.length) ev.e83.forEach(function (e) {
         var cv = Object.prototype.hasOwnProperty.call(curveOfE83, e.n) ? curveOfE83[e.n] : null;
         html += "<li>curve on file: " + (e.genus === null ? "genus not computed" : "genus " + e.genus + " (RAW)") +
           (cv ? ' · <a href="curve.html#' + encodeURIComponent(cv) + "/" + e.n + '">open the curve viewer</a>' : "") + "</li>";
       });
-      else html += "<li>no curve on file</li>";
+      m4c.forEach(function (v) {
+        html += "<li>curve" + (v.e ? ", component " + v.e + " of 2" : "") + " (added 2026-12-11): genus " + v.genus + " (" + esc(v.tier) + ")" +
+          ' · <a href="curve.html#' + encodeURIComponent(v.cls) + "/" + v.n + '">open the curve viewer</a></li>';
+      });
+      if (pend) html += "<li>curve: genus " + pend.genus + " (" + esc(pend.tier_short) + ") · " + esc(pend.note) + "</li>";
+      if (!ev.e83.length && !m4c.length && !pend) html += "<li>no curve on file</li>";
     }
     html += "</ul>";
     var src = ["reduced portrait " + s.id];
     if (ev.census) src.push("census " + ev.census);
+    if (ev.census && m4OfCensus[ev.census]) m4OfCensus[ev.census].forEach(function (v) { src.push("curve " + v.cls); });
     ev.e83.forEach(function (e) {
       var cv = Object.prototype.hasOwnProperty.call(curveOfE83, e.n) ? curveOfE83[e.n] : null;
       src.push(e83Source(e) + (cv ? ", curve " + cv : ""));
@@ -386,13 +419,14 @@
     html += '<div class="chips">';
     if (!list.length) html += '<span class="small">none</span>';
     list.forEach(function (V) {
-      var od = Core.orbitData(Core.expand(s, V)), tag = curveTag(e83ByKey[keyOf(s, V)]);
+      var od = Core.orbitData(Core.expand(s, V)), tag = curveTagOf(keyOf(s, V));
       html += '<button type="button" class="chip' + (V.join(",") === canonNow ? " sel" : "") + '" data-len="' + V.join(",") +
         '">' + vec(V) + " <span class=\"small\">M " + Core.sum(V) + ", |P| " + od.P + "</span>" +
         (tag ? ' <span class="tg">' + esc(tag) + "</span>" : "") + "</button>";
     });
     html += "</div>";
-    if (list.length) html += '<p class="small">Tags: a curve is on file, with its genus (RAW; g ? = not computed).</p>';
+    if (list.length) html += '<p class="small">Tags: a curve is on file, with its genus (RAW; g ? = not computed; for the curves ' +
+      "added 2026-12-11, at most 4 marked points: checked by one independent verifier).</p>";
 
     if (r <= 2) html += lengthTable(s, pin);
     el.innerHTML = html;
@@ -409,11 +443,11 @@
       if (off) return '<td class="off' + sel + '" title="outside this view">·</td>';
       if (!a) return '<td class="na' + sel + '" title="' + vec(V) + ': not allowed"><button type="button" data-len="' +
         V.join(",") + '">×</button></td>';
-      var tag = curveTag(e83ByKey[keyOf(s, c)]);
+      var tag = curveTagOf(keyOf(s, c));
       var M = Core.sum(V);
       if (!isC) return '<td class="dup' + sel + '" title="' + vec(V) + ": same portrait as " + vec(c) + '"><button type="button" data-len="' +
         V.join(",") + '">=' + vec(c) + "</button></td>";
-      return '<td class="ok' + sel + '" title="' + esc(vec(V) + ", M = " + M + (tag ? "; " + tag + " (RAW)" : "")) +
+      return '<td class="ok' + sel + '" title="' + esc(vec(V) + ", M = " + M + (tag ? "; " + tag + (m4ByKey[keyOf(s, c)] ? " (checked by one independent verifier)" : " (RAW)") : "")) +
         '"><button type="button" data-len="' + V.join(",") + '">M ' + M +
         (tag ? '<span class="tag">' + esc(tag) + "</span>" : "") + "</button></td>";
     };

@@ -218,10 +218,12 @@
             esc(Core.portraitName(s, c.lengths, true) + ", M = " + c.M + ", |P| = " + c.P + ": open the curve viewer (genus RAW)") +
             '">' + esc(no(s)) + "<br>" + vec(c.lengths) + more + '<span class="tag">g ' + esc(cell.viewer.genus) + "</span></a></td>";
         } else {
-          html += '<td class="ok noview' + (sel ? " sel" : "") + '"><button type="button" data-shape="' + c.shape + '" data-len="' +
+          var pc = state.view === "poly3" ? KM.poly3Cell(k, n) : null;   // the curve has a viewer, though none that starts from this portrait
+          html += '<td class="ok noview' + (pc ? " walk" : "") + (sel ? " sel" : "") + '"><button type="button" data-shape="' + c.shape + '" data-len="' +
             c.lengths.join(",") + '" title="' + esc(Core.portraitName(s, c.lengths, true) + ", M = " + c.M + ", |P| = " + c.P +
-            ": no viewer yet; opens its card below") + '">' + esc(no(s)) + "<br>" + vec(c.lengths) + more +
-            '<span class="tag">no viewer yet</span></button></td>';
+            (pc ? "" : ": no viewer yet") + "; opens its card below") + '">' + esc(no(s)) + "<br>" + vec(c.lengths) + more +
+            (pc ? "" : '<span class="tag">no viewer yet</span>') + "</button>" +
+            (pc ? '<a href="' + pc.href + '" title="' + esc(pc.name) + ': open the viewer">viewer, g ' + pc.genus + "</a>" : "") + "</td>";
         }
       }
       html += "</tr>";

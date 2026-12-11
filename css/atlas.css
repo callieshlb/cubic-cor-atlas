@@ -105,3 +105,8 @@ table.grid td.viewer a { display:block; min-height:38px; box-sizing:border-box; 
 table.grid td.viewer a:hover { background:#c9daff; }
 table.grid td.noview { background:#f1f0ec; color:#8a8a8a; }
 table.grid td.noview .tag { color:#9a9a9a; }
+/* a cell with the portrait button and, under it, a link to the viewer of the curve */
+table.grid td.noview.walk { background:#e3ecff; }
+table.grid td.noview.walk button { height:auto; min-height:0; }
+table.grid td.noview.walk a { display:block; padding:1px 3px 3px; color:#1f4fa3; font-weight:600; text-decoration:none; }
+table.grid td.noview.walk a:hover { background:#c9daff; }

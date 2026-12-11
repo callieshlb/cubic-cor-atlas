@@ -4,6 +4,7 @@
  * Needs window.CUBIC_DATA (data/portraits_data.js) and PortraitCore; window.CUBIC_CURVES
  * (data/curves_data.js) for the viewer links (without it no cell has a viewer).
  * Browser: window.KnMenu (and the menus are added to #top). Node: module.exports (pure part only).
+ * The strip's poly3 menu is a fixed table of its own (POLY3 below): all 21 curves with k + n <= 6 have a viewer.
  * The strip's link to the rat2 site (the Per_n(0) atlas) becomes a third menu: that site's own k/n grid,
  * each cell a link to its page there (RAT2 below).
  *
@@ -136,6 +137,42 @@
     return h;
   }
 
+  /* ---------- poly3: every curve X(k,n) with k + n <= 6 has a viewer (poly3_walk.html) ----------
+   * genus of X(k,n) and its tier, copied from data/poly3_data.js (site_build/draft_test_kn.js compares them):
+   * V verifier-confirmed, P in print, T two sessions agree, O one session. */
+  var POLY3 = {
+    base: "poly3_walk.html#", kmax: 5, nmax: 6,
+    genus: {
+      "0,1": [0, "V"], "0,2": [0, "V"], "0,3": [0, "V"], "0,4": [6, "P"], "0,5": [42, "T"], "0,6": [188, "O"],
+      "1,1": [0, "V"], "1,2": [0, "V"], "1,3": [0, "T"], "1,4": [6, "T"], "1,5": [45, "O"],
+      "2,1": [0, "V"], "2,2": [1, "T"], "2,3": [20, "T"], "2,4": [97, "O"],
+      "3,1": [3, "T"], "3,2": [11, "T"], "3,3": [94, "O"],
+      "4,1": [24, "T"], "4,2": [64, "O"],
+      "5,1": [114, "O"]
+    }
+  };
+  var TIERS = { V: "verifier-confirmed", P: "in print", T: "computed, two sessions agree, not verified", O: "computed, one session, not verified" };
+  /* poly3Cell(k, n) -> {genus, tier, href, name} for a curve with a viewer, or null */
+  function poly3Cell(k, n) {
+    var g = POLY3.genus[k + "," + n];
+    return g ? { genus: g[0], tier: g[1], href: POLY3.base + k + "," + n, name: k === 0 ? "Per_" + n : "PrePer_{" + k + "," + n + "}" } : null;
+  }
+  function poly3GridHTML() {
+    var h = '<div class="knp-title">poly<sub>3</sub>: preperiod k and period n of the marked critical point</div><table class="kngrid"><tr><th>k \\ n</th>', k, n, c;
+    for (n = 1; n <= POLY3.nmax; n++) h += "<th>" + n + "</th>";
+    h += "</tr>";
+    for (k = 0; k <= POLY3.kmax; k++) {
+      h += "<tr><th>" + k + "</th>";
+      for (n = 1; n <= POLY3.nmax; n++) {
+        c = poly3Cell(k, n);
+        h += c ? '<td class="viewer"><a href="' + c.href + '" title="' + c.name + ": open the viewer. Genus " + c.genus + ", " + TIERS[c.tier] + '">g ' + c.genus + "</a></td>" : '<td class="none"></td>';
+      }
+      h += "</tr>";
+    }
+    return h + '</table><p class="knp-foot">Every cell opens the viewer of that curve. Row k = 0 is Per<sub>n</sub>; the other rows are PrePer<sub>k,n</sub>. ' +
+      'The number is the genus of X(k,n); not all of them are verified (point at a cell to see). <a href="poly3.html">Table with equations, ends and sources</a>.</p>';
+  }
+
   var FOOT = "grey: no viewer yet. Genus is RAW (taken from an earlier computation, not independently checked).";
 
   /* ---------- browser: menus in the top strip ---------- */
@@ -228,6 +265,11 @@
         if (was) return;
         if (!panel.innerHTML) panel.innerHTML = html();
         panel.hidden = false; btn.setAttribute("aria-expanded", "true");
+        if (panel.getBoundingClientRect && root.innerWidth > 700) {      // keep the panel inside the window
+          panel.style.left = "0px";
+          var over = panel.getBoundingClientRect().right - (doc.documentElement.clientWidth - 8);
+          if (over > 0) panel.style.left = -Math.ceil(over) + "px";
+        }
         open = { panel: panel, btn: btn };
       });
       panel.addEventListener("click", function (ev) {
@@ -241,9 +283,10 @@
     if (rat && rat.parentNode && rat.parentNode.replaceChild) {
       addMenu(RAT2.label, rat2GridHTML, function (wrap) { rat.parentNode.replaceChild(wrap, rat); });
     }
+    addMenu(CONFIG.poly3.label, poly3GridHTML, function (wrap) { top.insertBefore(wrap, note || null); });
     if (root.CUBIC_DATA && root.PortraitCore) {
       KEYS.forEach(function (key) {
-        addMenu(CONFIG[key].label, function () { return gridHTML(key); }, function (wrap) { top.insertBefore(wrap, note || null); });
+        if (key !== "poly3") addMenu(CONFIG[key].label, function () { return gridHTML(key); }, function (wrap) { top.insertBefore(wrap, note || null); });
       });
     }
     doc.addEventListener("click", closeAll);
@@ -255,5 +298,5 @@
   }
 
   return { CONFIG: CONFIG, KEYS: KEYS, table: table, viewerIndex: viewerIndex, gridHTML: gridHTML, FOOT: FOOT, TABLE_N: TABLE_N,
-           RAT2: RAT2, rat2Cell: rat2Cell, rat2GridHTML: rat2GridHTML };
+           RAT2: RAT2, rat2Cell: rat2Cell, rat2GridHTML: rat2GridHTML, POLY3: POLY3, poly3Cell: poly3Cell, poly3GridHTML: poly3GridHTML };
 });

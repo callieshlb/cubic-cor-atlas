@@ -4,6 +4,8 @@
  * Needs window.CUBIC_DATA (data/portraits_data.js) and PortraitCore; window.CUBIC_CURVES
  * (data/curves_data.js) for the viewer links (without it no cell has a viewer).
  * Browser: window.KnMenu (and the menus are added to #top). Node: module.exports (pure part only).
+ * The strip's link to the rat2 site (the Per_n(0) atlas) becomes a third menu: that site's own k/n grid,
+ * each cell a link to its page there (RAT2 below).
  *
  * A cell (k, n) lists the portraits (canonical lengths, up to TABLE_N per arrow) whose marked point has
  * preperiod k and period n, by M. It links straight to the curve viewer when one of its portraits is a
@@ -90,6 +92,50 @@
     return cache[key];
   }
 
+  /* ---------- rat2: the k/n grid of the other site, the Per_n(0) atlas ----------
+   * A fixed list of the pages that exist there, copied from its models/manifest.json (its build 041c7d35,
+   * read 2026-12-10): row k = 0 is Per_n(0), rows k >= 2 are PrePer_{k,n}; that site has no row k = 1.
+   * The number is the genus as printed there. A cell links to RAT2.base + "#" + id (per<n> or pp<k><n>). */
+  var RAT2 = {
+    base: "https://callieshlb.github.io/per_n-viewer/", label: "rat<sub>2</sub>", rows: [0, 2, 3, 4, 5, 6], nmax: 9,
+    genus: {
+      "0,1": 0, "0,2": 0, "0,3": 0, "0,4": 0, "0,5": 1, "0,6": 6, "0,7": 24, "0,8": 69, "0,9": 188,
+      "2,1": 0, "2,2": 0, "2,3": 0, "2,4": 2, "2,5": 11, "2,6": 28,
+      "3,1": 0, "3,2": 0, "3,3": 1, "3,4": 5, "3,5": 29,
+      "4,1": 0, "4,2": 0, "4,3": 3,
+      "5,1": 4, "5,2": 1, "5,3": 16,
+      "6,1": 14, "6,2": 9
+    }
+  };
+  /* rat2Cell(k, n) -> {id, genus, href, name} for a page of the Per_n(0) atlas, or null */
+  function rat2Cell(k, n) {
+    var g = RAT2.genus[k + "," + n];
+    if (g === undefined) return null;
+    var id = k === 0 ? "per" + n : "pp" + k + n;
+    return { id: id, genus: g, href: RAT2.base + "#" + id, name: k === 0 ? "Per_" + n + "(0)" : "PrePer_{" + k + "," + n + "}" };
+  }
+  var RAT2_FOOT = "Every cell opens a page of the Per<sub>n</sub>(0) atlas, which is another site. Row k = 0 is " +
+    "Per<sub>n</sub>(0); rows k ≥ 2 are PrePer<sub>k,n</sub>. The number is the genus as printed there; it was not checked again here. " +
+    "Empty cells: no page there yet.";
+  function rat2GridHTML() {
+    var h = '<div class="knp-title">' + RAT2.label + ": preperiod k and period n of the marked critical point</div>";
+    h += '<table class="kngrid"><tr><th>k \\ n</th>';
+    for (var n = 1; n <= RAT2.nmax; n++) h += "<th>" + n + "</th>";
+    h += "</tr>";
+    RAT2.rows.forEach(function (k) {
+      h += "<tr><th>" + k + "</th>";
+      for (var n = 1; n <= RAT2.nmax; n++) {
+        var c = rat2Cell(k, n);
+        if (!c) { h += '<td class="none"></td>'; continue; }
+        h += '<td class="viewer"><a href="' + c.href + '" title="' + c.name + ": open it in the Per_n(0) atlas" + '">g ' + c.genus + "</a></td>";
+      }
+      h += "</tr>";
+    });
+    h += "</table>";
+    h += '<p class="knp-foot">' + RAT2_FOOT + ' <a href="' + RAT2.base + '">Open its home page</a>.</p>';
+    return h;
+  }
+
   var FOOT = "grey: no viewer yet. Genus is RAW (taken from an earlier computation, not independently checked).";
 
   /* ---------- browser: menus in the top strip ---------- */
@@ -132,7 +178,9 @@
     "#top .knm { position:relative; display:inline-block; }",
     "#top .knbtn { font:inherit; font-size:13px; padding:3px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; color:#2b2b2b; cursor:pointer; white-space:nowrap; line-height:1.5; }",
     "#top .knbtn:hover, #top .knbtn[aria-expanded=true] { background:#eef3ff; }",
-    "#top .knpanel { position:absolute; left:0; top:calc(100% + 4px); z-index:50; background:#fff; border:1px solid #bbb; border-radius:6px; box-shadow:0 4px 14px rgba(0,0,0,.15); padding:8px 10px; width:max-content; max-width:calc(100vw - 24px); font-size:13px; line-height:1.4; }",
+    "#top .knpanel { position:absolute; left:0; top:calc(100% + 4px); z-index:50; background:#fff; border:1px solid #bbb; border-radius:6px; box-shadow:0 4px 14px rgba(0,0,0,.15); padding:8px 10px; width:max-content; max-width:calc(100vw - 24px); font-size:13px; line-height:1.4; overflow-x:auto; box-sizing:border-box; }",
+    /* narrow screens: the panel spans the screen under the strip and scrolls sideways if its table is wider */
+    "@media (max-width:700px) { #top { position:relative; } #top .knm { position:static; } #top .knpanel { left:8px; right:8px; top:100%; width:auto; max-width:none; } }",
     "#top .knpanel[hidden] { display:none; }",
     ".knp-title { font-weight:600; margin:0 0 6px; white-space:normal; max-width:520px; }",
     "table.kngrid { border-collapse:collapse; font-size:12px; background:#fff; }",
@@ -151,7 +199,7 @@
 
   function installMenus() {
     var doc = root.document, top = doc && doc.getElementById("top");
-    if (!top || !root.CUBIC_DATA || !root.PortraitCore) return;
+    if (!top) return;
     var st = doc.createElement("style");
     st.textContent = CSS;
     doc.head.appendChild(st);
@@ -161,23 +209,24 @@
       if (!open) return;
       open.panel.hidden = true; open.btn.setAttribute("aria-expanded", "false"); open = null;
     }
-    KEYS.forEach(function (key) {
+    /* a button with a panel under it; place(wrap) puts it into the strip; html() is called at the first opening */
+    function addMenu(label, html, place) {
       var wrap = doc.createElement("span");
       wrap.className = "knm";
       var btn = doc.createElement("button");
       btn.type = "button"; btn.className = "tab knbtn";
       btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-haspopup", "true");
-      btn.innerHTML = CONFIG[key].label + " k/n ▾";
+      btn.innerHTML = label + " k/n ▾";
       var panel = doc.createElement("div");
       panel.className = "knpanel"; panel.hidden = true;
       wrap.appendChild(btn); wrap.appendChild(panel);
-      top.insertBefore(wrap, note || null);
+      place(wrap);
       btn.addEventListener("click", function (ev) {
         ev.stopPropagation();
         var was = open && open.panel === panel;
         closeAll();
         if (was) return;
-        if (!panel.innerHTML) panel.innerHTML = gridHTML(key);
+        if (!panel.innerHTML) panel.innerHTML = html();
         panel.hidden = false; btn.setAttribute("aria-expanded", "true");
         open = { panel: panel, btn: btn };
       });
@@ -185,7 +234,18 @@
         ev.stopPropagation();
         if (ev.target.closest && ev.target.closest("a")) closeAll();
       });
-    });
+    }
+    /* rat2: the plain link to the Per_n(0) atlas becomes a menu with its k/n grid (the link stays if this fails) */
+    var links = top.querySelectorAll ? top.querySelectorAll("a.tab") : [], rat = null;
+    for (var i = 0; i < links.length && !rat; i++) if (links[i].getAttribute("href") === RAT2.base) rat = links[i];
+    if (rat && rat.parentNode && rat.parentNode.replaceChild) {
+      addMenu(RAT2.label, rat2GridHTML, function (wrap) { rat.parentNode.replaceChild(wrap, rat); });
+    }
+    if (root.CUBIC_DATA && root.PortraitCore) {
+      KEYS.forEach(function (key) {
+        addMenu(CONFIG[key].label, function () { return gridHTML(key); }, function (wrap) { top.insertBefore(wrap, note || null); });
+      });
+    }
     doc.addEventListener("click", closeAll);
     doc.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeAll(); });
   }
@@ -194,5 +254,6 @@
     else installMenus();
   }
 
-  return { CONFIG: CONFIG, KEYS: KEYS, table: table, viewerIndex: viewerIndex, gridHTML: gridHTML, FOOT: FOOT, TABLE_N: TABLE_N };
+  return { CONFIG: CONFIG, KEYS: KEYS, table: table, viewerIndex: viewerIndex, gridHTML: gridHTML, FOOT: FOOT, TABLE_N: TABLE_N,
+           RAT2: RAT2, rat2Cell: rat2Cell, rat2GridHTML: rat2GridHTML };
 });

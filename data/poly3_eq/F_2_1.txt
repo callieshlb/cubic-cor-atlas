@@ -1,0 +1,4 @@
+# F_{2,1}(A, B): the curve X_{2,1} is F = 0 in the (A, B)-plane; g(w) = A(w^3 - 3w) + B, +1 marked.
+# total degree 7, bidegree [A, B] = [7, 5], 27 terms; sympy syntax.
+# tier: verifier-confirmed. source: branch main, commit c6ef808, file runs/2026-12-09-cubic-cor-atlas/poly3/equations_poly3.json (key 2,1, field F).
+32*A**7 - 80*A**6*B - 16*A**6 + 80*A**5*B**2 + 32*A**5*B - 40*A**5 - 40*A**4*B**3 - 24*A**4*B**2 + 60*A**4*B + 28*A**4 + 10*A**3*B**4 + 8*A**3*B**3 - 30*A**3*B**2 - 40*A**3*B + 4*A**3 - A**2*B**5 - A**2*B**4 + 5*A**2*B**3 + 19*A**2*B**2 + 4*A**2*B - 8*A**2 - 3*A*B**3 - 3*A*B**2 + 6*A*B + 6*A - 3*B - 3

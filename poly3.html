@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>poly3 curves: Cubic PCF COR atlas</title>
+<link rel="stylesheet" href="css/atlas.css">
+<style>
+  /* ---------- grid mode ---------- */
+  .conv { max-width:900px; }
+  .conv ul { margin:4px 0; padding-left:20px; }
+  .conv li { margin:3px 0; }
+  .conv .m, .m { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; white-space:nowrap; }
+  .tier { display:inline-block; font-size:10px; font-weight:700; line-height:14px; min-width:9px; padding:0 3px; border:1px solid; border-radius:3px;
+          text-align:center; vertical-align:1px; text-decoration:none; cursor:help; font-family:-apple-system, system-ui, sans-serif; }
+  .tier.tV { color:#14532d; border-color:#2f7d4a; background:#e7f4ea; }
+  .tier.tP { color:#1f3f8a; border-color:#5b7fca; background:#eef3ff; }
+  .tier.tT { color:#6b4e00; border-color:#b8860b; background:#fdf6e0; }
+  .tier.tO { color:#4a4a4a; border-color:#9a9a9a; background:#f1f0ec; }
+  .tier.tnote { color:#5b2a86; border-color:#9a6fc0; background:#f5effb; }
+  .nc { color:#8a8a8a; font-style:italic; }
+  .dis { color:#9b2c1f; font-weight:600; }
+  ul.tierlegend { list-style:none; padding:0; margin:6px 0; font-size:13.5px; max-width:900px; }
+  ul.tierlegend li { margin:4px 0; padding-left:30px; text-indent:-30px; }
+  ul.tierlegend .tier { text-indent:0; margin-right:6px; min-width:14px; }
+  table.p3grid { border-collapse:collapse; background:#fff; font-size:12.5px; }
+  table.p3grid caption { caption-side:top; text-align:left; font-size:13px; color:var(--muted); padding:2px 0 4px; }
+  table.p3grid th { background:var(--panel); border:1px solid var(--faint); padding:3px 7px; font-weight:600; font-size:12.5px; white-space:nowrap; }
+  table.p3grid th.rowh { position:sticky; left:0; z-index:1; }
+  table.p3grid td { border:1px solid var(--faint); padding:0; vertical-align:top; min-width:132px; }
+  table.p3grid td.off { background:repeating-linear-gradient(45deg, #f4f3ef, #f4f3ef 5px, #eceae4 5px, #eceae4 7px); min-width:60px; }
+  table.p3grid td.fam { background:#f3f7ff; }
+  table.p3grid td.sel { outline:2px solid var(--accent); outline-offset:-2px; }
+  .cellbtn { all:unset; display:block; box-sizing:border-box; width:100%; padding:5px 7px 4px; cursor:pointer; line-height:1.45; }
+  .cellbtn:hover { background:var(--accent-bg); }
+  .cellbtn:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
+  .cellbtn .cname { display:block; font-weight:600; font-size:13px; }
+  .cellbtn .row { display:block; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .cellbtn .ql { color:var(--muted); }
+  .cellbtn .qv { font-weight:600; }
+  .cellbtn .nc { display:block; white-space:normal; font-size:11.5px; line-height:1.3; margin-top:2px; }
+  a.vlink { display:block; padding:2px 7px 5px; font-size:12.5px; font-weight:600; }
+  a.vlink:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
+  #detail { margin-top:16px; }
+  #detail:focus { outline:none; }
+  #detail .dhead { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  #detail .dhead h2 { margin:0; font-size:18px; }
+  #detail .dhead .close { margin-left:auto; font:inherit; font-size:13px; padding:2px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; color:var(--ink); }
+  #detail h3 { margin-top:18px; }
+  table.vals, table.ends, table.srcs { border-collapse:collapse; background:#fff; font-size:13px; }
+  table.vals th, table.vals td, table.ends th, table.ends td, table.srcs th, table.srcs td { border:1px solid var(--faint); padding:3px 8px; text-align:left; vertical-align:top; }
+  table.vals th, table.ends th, table.srcs th { background:var(--panel); font-weight:600; }
+  table.vals td.v { font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  table.vals td.t { white-space:nowrap; }
+  table.vals td.s { font-size:12px; color:#555; min-width:260px; }
+  table.vals td.s summary { cursor:pointer; }
+  table.vals td.s ul, .srcl { margin:3px 0 3px 0; padding-left:16px; font-size:12px; color:#555; }
+  table.vals td.s li, .srcl li { margin:2px 0; overflow-wrap:anywhere; }
+  table.ends td { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
+  table.ends td.w { max-width:330px; overflow-wrap:anywhere; }
+  table.ends td.n { text-align:right; font-family:inherit; font-variant-numeric:tabular-nums; }
+  table.ends:not(.short) { min-width:760px; }
+  table.srcs td code { overflow-wrap:anywhere; }
+  .dag { color:#9b2c1f; font-weight:700; cursor:help; }
+  @media (max-width:640px) {   /* the table of values becomes one block per quantity */
+    table.vals { display:block; border:0; background:none; }
+    table.vals tbody { display:block; }
+    table.vals tr { display:block; background:#fff; border:1px solid var(--faint); border-radius:4px; margin:0 0 6px; padding:3px 0; }
+    table.vals tr:first-child { display:none; }
+    table.vals td { display:block; border:0; padding:1px 8px; }
+    table.vals td.q { color:var(--muted); }
+    table.vals td.v, table.vals td.t { display:inline-block; white-space:normal; }
+    table.vals td.s { min-width:0; }
+    table.srcs { font-size:12px; }
+  }
+  .cite { font-size:12px; color:#333; }
+  pre.eq { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; background:#fff; border:1px solid var(--faint); border-radius:4px;
+           padding:6px 8px; max-height:14em; overflow:auto; white-space:pre-wrap; word-break:break-all; margin:6px 0; }
+  .factlist { margin:6px 0; padding-left:18px; font-size:14px; }
+  .factlist li { margin:3px 0; overflow-wrap:anywhere; }
+  .hint { color:var(--muted); font-size:14px; }
+  code { font-size:12.5px; }
+  /* ---------- viewer mode (the block below is the one of curve.html) ---------- */
+  body.mode-view main { max-width:1400px; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:4px 0 10px; font-size:14px; }
+  .controls select { font:inherit; font-size:14px; max-width:100%; }
+  .controls button.nav { font:inherit; font-size:13px; padding:2px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
+  .controls button.nav:hover { background:var(--accent-bg); }
+  #members { display:inline-flex; flex-wrap:wrap; gap:4px; }
+  .planes { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; }
+  @media (max-width:800px) { .planes { grid-template-columns:minmax(0, 1fr); } }
+  .plane h3 { margin:0 0 4px; font-size:14px; }
+  .pane-wrap { position:relative; width:100%; line-height:0; background:#111; }
+  .pane-wrap canvas { display:block; }
+  .pane-wrap canvas.ov { position:absolute; left:0; top:0; cursor:crosshair; touch-action:none; }
+  .paneset { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .paneset input[type=range] { width:110px; vertical-align:middle; }
+  .paneset .v { display:inline-block; min-width:3.2em; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .paneset button { font:inherit; font-size:12px; padding:1px 8px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
+  .toggles { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:13px; margin:2px 0 8px; }
+  .toggles kbd { font:11px ui-monospace, Menlo, monospace; border:1px solid #bbb; border-radius:3px; padding:0 3px; background:#fff; }
+  .toggles input[type=number] { width:4.5em; font:inherit; font-size:12.5px; }
+  .cursor { font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; min-height:1.5em; margin-top:3px; }
+  #tsel { font-size:13.5px; font-variant-numeric:tabular-nums; margin:8px 0; }
+  .lower { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; margin-top:12px; }
+  @media (max-width:800px) { .lower { grid-template-columns:minmax(0, 1fr); } }
+  #info h2 { margin-top:0; }
+  .pic svg { display:block; max-width:100%; height:auto; margin:6px 0; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; background:#fff; border:1px solid var(--faint);
+             border-radius:4px; padding:6px 8px; max-height:9em; overflow:auto; white-space:pre-wrap; word-break:break-all; }
+  .legend-list { list-style:none; padding:0; margin:6px 0; font-size:14px; }
+  .legend-list li { margin:3px 0; }
+  .sw { display:inline-block; width:12px; height:12px; border:1px solid #888; border-radius:3px; vertical-align:-2px; margin-right:6px; }
+  .sw.num { width:auto; height:auto; min-width:12px; padding:0 3px; font-size:10px; line-height:13px; text-align:center; color:#222; margin-right:3px; }
+  #p3facts h2 { margin-top:0; }
+  .vhead { font-size:14px; margin:0 0 8px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1><a href="index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="https://callieshlb.github.io/per_n-viewer/">rat<sub>2</sub>: Per<sub>n</sub>(0) atlas</a>
+  <a class="tab" href="portraits.html">Portraits</a>
+  <a class="tab" href="curves.html">Curves</a>
+  <a class="tab" href="draw.html">Draw</a>
+  <a class="tab current" href="poly3.html" aria-current="page">poly<sub>3</sub> curves</a>
+  <span class="note">under construction</span>
+</div>
+<main>
+  <noscript><div class="warn">This page needs JavaScript: the grid is drawn from the data file data/poly3_data.js.</div></noscript>
+  <div class="warn" id="errbox" hidden></div>
+
+  <!-- ================= grid mode: poly3.html ================= -->
+  <div id="gridmode">
+    <h2 style="margin-top:0">poly<sub>3</sub>: the curves X(k,n)</h2>
+    <div class="status"><b>Draft.</b> The numbers on this page are computed or quoted. Each one carries a tag saying how far it has
+      been checked; the tags are explained under the grid. A value that no source gives is shown as “not computed”.</div>
+
+    <div class="box conv" id="conventions">
+      <h3 style="margin-top:2px">Conventions</h3>
+      <ul>
+        <li><b>Normal form.</b> <span class="m">g(w) = A(w<sup>3</sup> − 3w) + B</span>, with A ≠ 0. Its critical points are
+          ∞ (fixed), <span class="m">+1</span> (the marked one) and <span class="m">−1</span> (the free one).</li>
+        <li><b>X(k,n)</b> is the curve in the (A, B)-plane where the marked critical point +1 has exact preperiod k and exact
+          period n. Its equation is written <span class="m">F(k,n)(A, B) = 0</span>; for k + n = 6 the source gives it in
+          the variables (A, c), <span class="m">c = B − 2A</span>.</li>
+        <li><b>S(k,n)</b> is the double cover of X(k,n) in Milnor's chart (a, v), where the map is
+          <span class="m">f(z) = z<sup>3</sup> − 3a<sup>2</sup>z + 2a<sup>3</sup> + v</span> with marked critical point a and
+          critical value v. For k = 0 it is the curve called S<sub>n</sub> in the papers cited in the details of the k = 0 cells.</li>
+        <li><b>The two charts.</b> <span class="m">A = a<sup>2</sup></span>, <span class="m">B = v/a + 2a<sup>2</sup></span>.
+          The involution <span class="m">(a, v) → (−a, −v)</span> gives the same (A, B), so the (A, B)-plane is the quotient of
+          the (a, v)-plane by it.</li>
+        <li><b>Ends.</b> An end of X(k,n) is a place of the curve over A = ∞. The points over A = 0, where the two finite
+          critical points collide, are counted separately. The lists of places use the coordinate
+          <span class="m">c = B − 2A = g(+1)</span>.</li>
+        <li><b>Parametrised cells.</b> Six cells have a rational parametrisation <span class="m">t ↦ (A(t), B(t))</span> and a
+          viewer; in the grid they are tinted and carry a “viewer” link. One more cell, X(1,3), has a parametrisation from one
+          session; it is shown in the details of that cell, without a viewer.</li>
+      </ul>
+    </div>
+
+    <h2>Grid</h2>
+    <p class="small">Rows: preperiod k of +1. Columns: period n of +1. Cells with k + n ≤ 6. Choose a cell for its details
+      (Tab or the arrow keys move between cells; Enter opens one).</p>
+    <div class="scroll" id="gridwrap"></div>
+
+    <h3>What the tags mean</h3>
+    <ul class="tierlegend" id="tierlegend"></ul>
+
+    <div class="box" id="detail" tabindex="-1" aria-live="polite">
+      <p class="hint">No cell chosen yet. Choose a cell of the grid to see its equation, its ends and where each number comes from.</p>
+    </div>
+
+    <h2>Sources</h2>
+    <p class="small">Every number is copied by the builder <code>site_build/build_poly3.py</code> from a file at one of these
+      commits. The file and the place in it are listed with each number in the details of a cell.</p>
+    <div class="scroll"><table class="srcs" id="srctable"></table></div>
+    <footer>Home: <a href="index.html">Cubic PCF COR atlas</a>. <span id="buildinfo"></span></footer>
+  </div>
+
+  <!-- ================= viewer mode: poly3.html?view#p3-k-n/member ================= -->
+  <div id="viewmode" hidden>
+    <p class="vhead"><a href="poly3.html" id="backgrid">◀ poly<sub>3</sub> grid</a> · Viewer for the six parametrised curves X(k,n), in the
+      normal form <span class="m">g(w) = A(w<sup>3</sup> − 3w) + B</span>. The left picture follows the orbit of the free critical point −1.</p>
+    <div class="controls">
+      <button type="button" class="nav" id="prevcls" aria-label="previous curve">◀ previous</button>
+      <select id="clsel" aria-label="curve"></select>
+      <button type="button" class="nav" id="nextcls" aria-label="next curve">next ▶</button>
+      <span>maps on this curve:</span> <span id="members"></span>
+      <button type="button" class="nav" id="reset">reset view</button>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="t-markers"> markers <kbd>k</kbd></label>
+      <label><input type="checkbox" id="t-labels"> labels <kbd>l</kbd></label>
+      <label><input type="checkbox" id="t-orbit"> critical orbit <kbd>o</kbd>, points <input type="number" id="orbit-n" min="1" max="2000" step="1" aria-label="number of critical orbit points"></label>
+      <label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label>
+      <label><input type="checkbox" id="t-percol"> colour other cycles by period <kbd>p</kbd></label>
+      <span class="small">iterates ±100: <kbd>+</kbd> <kbd>−</kbd> (pane under the cursor)</span>
+    </div>
+    <div class="planes">
+      <div class="plane">
+        <h3>Parameter plane (t) <span class="small">click to choose t · drag to pan · wheel to zoom · double click to recentre</span></h3>
+        <div class="pane-wrap" id="p-wrap"><canvas class="gl" id="p-gl"></canvas><canvas class="ov" id="p-ov"></canvas></div>
+        <div class="paneset">
+          <label>iterates <input type="range" id="p-iter" aria-label="iterates, parameter plane"> <span class="v" id="p-iter-v"></span></label>
+          <label>δ (rel.) <input type="range" id="p-delta" aria-label="capture radius delta, parameter plane"> <span class="v" id="p-delta-v"></span></label>
+        </div>
+        <div class="cursor" id="p-cursor">&nbsp;</div>
+      </div>
+      <div class="plane">
+        <h3>Dynamical plane (z) of f<sub>t</sub> <span class="small">drag to pan · wheel to zoom · double click to recentre</span></h3>
+        <div class="pane-wrap" id="d-wrap"><canvas class="gl" id="d-gl"></canvas><canvas class="ov" id="d-ov"></canvas></div>
+        <div class="paneset">
+          <label>iterates <input type="range" id="d-iter" aria-label="iterates, dynamical plane"> <span class="v" id="d-iter-v"></span></label>
+          <label>δ (rel.) <input type="range" id="d-delta" aria-label="capture radius delta, dynamical plane"> <span class="v" id="d-delta-v"></span></label>
+          <button type="button" id="fit">fit view</button>
+        </div>
+        <div class="cursor" id="d-cursor">&nbsp;</div>
+      </div>
+    </div>
+    <div id="tsel"></div>
+    <div class="lower">
+      <div class="box" id="info"></div>
+      <div>
+        <div class="box" id="p3facts"></div>
+        <div class="status"><b>Status.</b> <span id="tier-text"></span></div>
+        <p class="small">Left picture: white rings mark the values of t where the degree of the map drops; the cross marks
+        the selected t. The value t = ∞ is also a puncture of the chart and is not drawn. Right picture: white dots are the
+        marked points on the marked attracting cycles, light grey dots the other marked points (names as in the formula's
+        normal form), the yellow dot is the free critical point w = −1; the critical orbit (o) draws its first iterates in
+        yellow. Points at infinity are not drawn; they are listed under the pictures. The right picture is re-fitted to the
+        marked points, w and 0 whenever t changes (“fit view” does it again).</p>
+        <p class="small" id="datainfo"></p>
+        <p class="small"><a href="poly3.html">poly<sub>3</sub> grid</a> · <a href="curves.html">All curves</a> · <a href="portraits.html">Portrait gallery</a></p>
+      </div>
+    </div>
+    <footer><span id="selfcheck">self-check: not run yet.</span> Home: <a href="index.html">Cubic PCF COR atlas</a>.</footer>
+  </div>
+</main>
+<script src="data/curves_data.js"></script>
+<script src="data/portraits_data.js"></script>
+<script src="js/portraits_core.js"></script>
+<script src="js/kn_menu.js"></script>
+<script src="js/portraits_layout.js"></script>
+<script src="js/portrait_svg.js"></script>
+<script src="js/cubic_core.js"></script>
+<script src="data/poly3_data.js"></script>
+<script src="data/poly3_curves_data.js"></script>
+<script src="js/poly3.js"></script>
+</body>
+</html>

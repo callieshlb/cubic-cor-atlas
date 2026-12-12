@@ -6,6 +6,17 @@
 <style>
   :root { --ink:#2b2b2b; --muted:#6b6b6b; --faint:#d9d9d9; --bg:#f4f3ef; }
   html, body { margin:0; height:100%; font:13px/1.4 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); overflow:hidden; }
+  /* the site strip, as in css/atlas.css (owner, 2026-12-12: the page needs a way back) */
+  body { display:flex; flex-direction:column; }
+  #top { flex:none; display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:6px 12px; min-height:38px; box-sizing:border-box;
+         border-bottom:1px solid var(--faint); background:#fafaf8; font-size:13px; }
+  #top h1 { font-size:15px; margin:0 8px 0 0; white-space:nowrap; }
+  #top h1 a { color:var(--ink); text-decoration:none; }
+  #top a.tab { padding:3px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; color:var(--ink); text-decoration:none; white-space:nowrap; }
+  #top a.tab:hover { background:#eef3ff; }
+  #top a.tab.current { background:var(--ink); color:#fff; border-color:var(--ink); }
+  #top .note { margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap; }
+  #stage { position:relative; flex:1; min-height:0; }
   #view { position:absolute; inset:0 340px 0 0; cursor:grab; }
   #view.drag { cursor:grabbing; }
   #gl, #ov { position:absolute; inset:0; width:100%; height:100%; }
@@ -37,6 +48,17 @@
 <script src="js/x04_viewer_core.js"></script>
 </head>
 <body>
+<div id="top">
+  <h1><a href="../index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="https://callieshlb.github.io/per_n-viewer/">rat<sub>2</sub>: Per<sub>n</sub>(0) atlas</a>
+  <a class="tab" href="../portraits.html">Portraits</a>
+  <a class="tab" href="../curves.html">Curves</a>
+  <a class="tab" href="../draw.html">Draw</a>
+  <a class="tab" href="../poly3.html">poly<sub>3</sub> table</a>
+  <a class="tab current" href="index.html" aria-current="page">X(0,4) surface</a>
+  <span class="note">under construction</span>
+</div>
+<div id="stage">
 <div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><button id="cardx" title="close">&times;</button><div id="cardt"></div></div></div>
 <div id="side">
   <h1>X<sub>0,4</sub>: conformal model, live dynamics</h1>
@@ -88,6 +110,7 @@
     or landing on the cycle of +1 after k = 1, 2 steps, type C). Red dots: the 14 ends (escape regions), with their ramification over A = &infin;
     and first Puiseux terms. Yellow dots: the 12 points over A = 0 (the maps z<sup>3</sup> + v of S<sub>4</sub>).</p>
   </details>
+</div>
 </div>
 <script>
 'use strict';

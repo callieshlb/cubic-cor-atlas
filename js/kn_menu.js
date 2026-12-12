@@ -158,7 +158,8 @@
       "0,1": "poly3.html?view#p3-0-1/109", "0,2": "poly3.html?view#p3-0-2/115", "0,3": "poly3.html?view#p3-0-3/137",
       "1,1": "poly3.html?view#p3-1-1/111", "1,2": "poly3.html?view#p3-1-2/119", "1,3": "poly3.html?view#p3-1-3/140",
       "2,1": "poly3.html?view#p3-2-1/120",
-      "0,4": "x04/index.html"
+      "0,4": "x04/index.html",
+      "3,1": "x31/index.html"
     },
     genus: {
       "0,1": [0, "V"], "0,2": [0, "V"], "0,3": [0, "V"], "0,4": [6, "P"], "0,5": [42, "T"], "0,6": [188, "O"],

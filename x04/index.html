@@ -44,9 +44,9 @@
   <div class="sub">The compact genus-6 curve uniformized: the disk is its universal cover, every tile is the same Dirichlet polygon, and the picture is conformal. The colours are computed afresh at every screen pixel from (A, B) at that point, so zooming in sharpens them. Drag to slide, click to centre a point, scroll to magnify.</div>
   <div class="ctrl">
     <span>Tile edges</span><input type="checkbox" id="ed" checked>
-    <span>Edge numbers</span><input type="checkbox" id="lt" checked>
-    <span>Markers</span><input type="checkbox" id="mk" checked>
-    <span>Marker labels</span><input type="checkbox" id="ml" checked>
+    <span>Edge numbers</span><input type="checkbox" id="lt">
+    <span>Markers</span><input type="checkbox" id="mk">
+    <span>Marker labels</span><input type="checkbox" id="ml">
     <span style="display:none"></span><input type="checkbox" id="ov2" style="display:none">
     <span style="display:none"></span><input type="checkbox" id="gc" style="display:none">
     <span style="display:none"></span><input type="checkbox" id="g2" style="display:none">
@@ -362,7 +362,8 @@ idImg.onload = () => { const c = document.createElement('canvas'); c.width = c.h
 idImg.src = T.ids;
 // ---------- view ----------
 let V = I2, zoom = 1, tiles = [], dirty = true, anim = null;
-const opt = { ed: true, lt: true, mk: true, ml: true, ov2: true, gc: true, gm: false, gp: false, g2: true };
+const opt = { ed: true, lt: false, mk: false, ml: false,   // labels and markers start off (owner, 2026-12-12)
+               ov2: true, gc: true, gm: false, gp: false, g2: true };
 ['ed', 'lt', 'mk', 'ml', 'ov2', 'gc', 'gm', 'gp', 'g2'].forEach(k => { document.getElementById(k).onchange = e => { opt[k] = e.target.checked; dirty = true; }; });
 let W_ = 0, H_ = 0, Rpx = 1, dpr = 1;
 function resize() { dpr = window.devicePixelRatio || 1; W_ = view.clientWidth*dpr; H_ = view.clientHeight*dpr;
@@ -571,9 +572,9 @@ function inspect(p, rpick) {
   pick = { y, x }; LASTPT = { y, x, Frel: CORE.Frel(x, y) };
   document.getElementById('info').textContent =
     `${T.regions[String(PC[id])] || 'region ' + PC[id]}${SH ? '\n2-D explorer: atlas sheet ' + SH[id] + ' (its cuts differ)' : ''}\nc = g(1)  ${cs(...y)}\nA  ${cs(...x)}  (${how})${abTxt(y, x)}${fateTxt}` +
-    (bd < 0.4 ? `\nnear ${best.kind} ${best.label} (distance ${bd.toFixed(3)})` : '');
+    (opt.mk && bd < 0.4 ? `\nnear ${best.kind} ${best.label} (distance ${bd.toFixed(3)})` : '');
   const bi = best ? T.markers.indexOf(best) : -1;
-  if (MI && rpick && bd < rpick && MI.items[bi]) {            // a marker was clicked: its census data
+  if (MI && rpick && (opt.mk || rpick === Infinity) && bd < rpick && MI.items[bi]) {            // a marker was clicked: its census data
     const it = MI.items[bi], MM = CORE.mapData(it.x, it.y), ft = CORE.fateText(CORE.fate(MM, pit, delta, 1e-7));
     pick = { y: it.y, x: it.x };
     document.getElementById('info').textContent = `${it.title}\n` + it.lines.join('\n') + `\nfree critical point here: ${ft}` +

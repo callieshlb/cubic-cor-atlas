@@ -116,7 +116,6 @@
     if (missing.length) h += '<span class="nc">' + esc(missing.join(", ")) + ": " + esc(ATLAS.tags.none.label) + "</span>";
     h += "</button>";
     if (c.family) h += '<a class="vlink" href="' + esc(c.family.href) + '" aria-label="viewer for ' + esc(cellName(c)) + '">viewer ▸</a>';
-    h += '<a class="vlink" href="poly3_walk.html#' + c.k + "," + c.n + '" aria-label="walk on the curve ' + esc(cellName(c)) + ' in the canonical coordinate">walk on the curve ▸</a>';
     if (c.k === 0 && c.n === 4) h += '<a class="vlink" href="x04/index.html" aria-label="conformal surface model of X(0,4)">conformal surface ▸</a>';
     return h;
   }

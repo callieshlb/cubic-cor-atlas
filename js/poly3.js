@@ -117,6 +117,7 @@
     h += "</button>";
     if (c.family) h += '<a class="vlink" href="' + esc(c.family.href) + '" aria-label="viewer for ' + esc(cellName(c)) + '">viewer ▸</a>';
     h += '<a class="vlink" href="poly3_walk.html#' + c.k + "," + c.n + '" aria-label="walk on the curve ' + esc(cellName(c)) + ' in the canonical coordinate">walk on the curve ▸</a>';
+    if (c.k === 0 && c.n === 4) h += '<a class="vlink" href="x04/index.html" aria-label="conformal surface model of X(0,4)">conformal surface ▸</a>';
     return h;
   }
   function renderGrid() {
@@ -258,6 +259,7 @@
       h += '<p><span class="nc">No equation is posted for this cell.</span></p>';
     }
     if (c.family) h += familyHTML(c);
+    if (c.k === 0 && c.n === 4) h += '<h3>Conformal surface</h3><ul class="factlist"><li><a href="x04/index.html"><b>Open the conformal surface</b></a> of X(0,4) (genus 6; numerical model, independently verified with notes; check C(x) accepted post hoc, see the page)</li></ul>';
     if (c.param_raw) {
       var pr = c.param_raw;
       h += "<h3>Parametrisation</h3><ul class=\"factlist\">";

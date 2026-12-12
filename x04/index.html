@@ -20,6 +20,7 @@
   #view { position:absolute; inset:0 340px 0 0; cursor:grab; }
   #view.drag { cursor:grabbing; }
   #gl, #ov { position:absolute; inset:0; width:100%; height:100%; }
+  #gl { touch-action:none; }
   #ov { pointer-events:none; }
   #side { position:absolute; top:0; right:0; width:340px; bottom:0; overflow:auto; background:#fafaf8; border-left:1px solid var(--faint); padding:10px 12px; box-sizing:border-box; }
   h1 { font-size:15px; margin:0 0 4px; }
@@ -392,7 +393,12 @@ let W_ = 0, H_ = 0, Rpx = 1, dpr = 1;
 function resize() { dpr = window.devicePixelRatio || 1; W_ = view.clientWidth*dpr; H_ = view.clientHeight*dpr;
   cv.width = ov.width = W_; cv.height = ov.height = H_; Rpx = 0.48*Math.min(W_, H_); gl.viewport(0, 0, W_, H_); dirty = true; }
 window.addEventListener('resize', resize);
-function reduceView() { for (let it = 0; it < 500; it++) { const [v, a] = violMax(ap(V, cx(0))); if (v <= 1e-12) break; V = comp(FG[a], V); } }
+// V is kept an exact disc isometry [[a, b], [conj b, conj a]]: rounding in comp() otherwise grows like eps*e^D with the
+// distance D panned and breaks the view after a few long drags (robustness review 2026-12-12; fix as on rat2)
+const cconj = z => [z[0], -z[1]];
+function su11(m) { const a = [(m.a[0] + m.d[0])/2, (m.a[1] - m.d[1])/2], b = [(m.b[0] + m.c[0])/2, (m.b[1] - m.c[1])/2];
+  return norm(M(a, b, cconj(b), cconj(a))); }
+function reduceView() { V = su11(V); for (let it = 0; it < 500; it++) { const [v, a] = violMax(ap(V, cx(0))); if (v <= 1e-12) break; V = su11(comp(FG[a], V)); } }
 function screenToDisk(ex, ey) { const r = cv.getBoundingClientRect(); return [((ex - r.left)*dpr - W_/2)/(Rpx*zoom), -((ey - r.top)*dpr - H_/2)/(Rpx*zoom)]; }
 const diskToScreen = s => [W_/2 + s[0]*Rpx*zoom, H_/2 - s[1]*Rpx*zoom];
 const RD = Math.max(...T.faces.map(f => 2*Math.atanh(Math.hypot(...f.P))));
@@ -500,16 +506,18 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 function start() { if (ready < 3) return; document.getElementById('load')?.remove(); resize(); requestAnimationFrame(loop); }
-let down = null, last = null, moved = 0;
-cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; last = screenToDisk(e.clientX, e.clientY); moved = 0; cv.setPointerCapture(e.pointerId); view.classList.add('drag'); anim = null; });
+let down = null, last = null, moved = 0, downId = null;   // one pointer drives a drag (a second finger is ignored)
+cv.addEventListener('pointerdown', e => { if (e.button !== 0 || (down && e.pointerId !== downId)) return; downId = e.pointerId; down = [e.clientX, e.clientY]; last = screenToDisk(e.clientX, e.clientY); moved = 0; cv.setPointerCapture(e.pointerId); view.classList.add('drag'); anim = null; });
 cv.addEventListener('pointermove', e => {
-  if (!down) return; const s = screenToDisk(e.clientX, e.clientY);
+  if (!down || e.pointerId !== downId) return; const s = screenToDisk(e.clientX, e.clientY);
   moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1]));
   if (cabs2(s) < 0.995 && cabs2(last) < 0.995) { V = comp(V, comp(Mq(last), inv(Mq(s)))); reduceView(); dirty = true; poke(); }
   last = s;
 });
+const endDrag = e => { if (down && e.pointerId === downId) { down = null; view.classList.remove('drag'); } };
+cv.addEventListener('pointercancel', endDrag); cv.addEventListener('lostpointercapture', endDrag);
 cv.addEventListener('pointerup', e => {
-  view.classList.remove('drag'); if (!down) return; down = null; if (moved > 4) return;
+  if (!down || e.pointerId !== downId) return; view.classList.remove('drag'); down = null; if (moved > 4) return;
   const s = screenToDisk(e.clientX, e.clientY); if (cabs2(s) >= 0.999) return;
   inspect(fold(ap(V, s)), 12*dpr*2/((1 - cabs2(s))*Rpx*zoom));      // pick radius: 12 screen pixels
   const r = Math.hypot(s[0], s[1]); if (r > 1e-9) anim = { t0: performance.now(), dur: 450, u: [s[0]/r, s[1]/r], d: 2*Math.atanh(r), done: 0 };

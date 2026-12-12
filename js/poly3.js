@@ -203,7 +203,10 @@
     } else {
       h += badge(ATLAS, P.tier) + " These lists are copied as the source file gives them; for this cell the source has no file with centres and first terms.";
     }
-    h += " The numbers of ends and of points over A = 0 carry their own tags in the table above.</p>";
+    h += " The numbers of ends and of points over A = 0 carry their own tags in the table above.";
+    h += " These tables list the ends and the points over A = 0 only; interior punctures (A finite and nonzero, where two marked points collide) may exist and are not listed here.";   // Amendment W (W-c)
+    if (c.family && c.family.punct_complete) h += " For this cell the complete list is in the block “Parametrisation and viewer” above.";
+    h += "</p>";
     return h + '<details class="small"><summary>' + (srcs.length === 1 ? "source" : "sources") + "</summary>" + srcList(srcs, false) + "</details>";
   }
   function familyHTML(c) {
@@ -219,9 +222,12 @@
       esc(f.lengths.join(", ")) + ")</li>";
     h += '<li>the degree of the map drops where <span class="m" style="white-space:normal">' + esc(minus(f.drops_poly.replace(/\*\*/g, "^").replace(/\*/g, " "))) +
       " = 0</span>, that is at the roots of " + esc(minus(f.radical)) + " (" + f.drops_roots.length + (f.drops_roots.length === 1 ? " value" : " values") + " of t) " + badge(ATLAS, f.tier) + "</li>";
-    h += "<li>" + esc(f.tinf.text) + " " + badge(ATLAS, "note") + "</li>";
+    if (f.drops_res) h += '<li>homogeneous resultant <span class="m" style="white-space:normal">Res<sub>z</sub>(N, D) = ' + esc(minus(f.drops_res.replace(/\*\*/g, "^").replace(/\*/g, " "))) +
+      "</span> (the form in which the other cells give their drop polynomial); its finite roots are the " + f.drops_roots.length +
+      " values above; the degree also drops at t = ∞ (A → ∞, order 12 = 72 − 60) " + badge(ATLAS, f.tier) + "</li>";   // Amendment W-e2′
+    h += "<li>" + esc(f.tinf.text) + " " + badge(ATLAS, f.tinf.tag || "note") + "</li>";
     f.collisions.forEach(function (x) {
-      h += "<li>at " + esc(minus(x.t)) + ": " + esc(minus(x.what)) + " " + badge(ATLAS, "note") + "</li>";
+      h += "<li>at " + esc(minus(x.t)) + ": " + esc(minus(x.what)) + " " + badge(ATLAS, x.tag || "note") + "</li>";
     });
     if (f.same) h += '<li>same portrait, other normal form: <a href="' + esc(f.same.href) + '">curve ' + esc(f.same.cls) + ", map " + esc(f.same.n) + "</a></li>";
     h += "</ul><details class=\"small\"><summary>sources of this block</summary>" + srcList(f.param_src.concat(f.NM_src, f.drops_src, [f.tinf.src]), false) + "</details>";
@@ -319,9 +325,11 @@
       esc(minus(f.A)) + '</span>, <span class="m" style="white-space:normal">B = ' + esc(minus(f.B)) + "</span> " + badge(ATLAS, f.tier) + "</li>";
     h += "<li>genus of X: " + esc(valueText(ATLAS, gx)) + (gx.status === "ok" ? " " + badge(ATLAS, gx.tier) : "") + "</li>";
     h += "<li>|P| = " + esc(f.N) + " (size of the postcritical set) " + badge(ATLAS, "note") + " · marked points drawn: " + esc(f.M) + " " + badge(ATLAS, "note") + "</li>";
-    h += "<li>punctures of this chart: the roots of " + esc(minus(f.radical)) + " " + badge(ATLAS, f.tier) + ", and t = ∞ " + badge(ATLAS, "note") + "</li>";
+    h += "<li>" + (f.punct_complete ? "punctures of this chart, complete for this cell (ends, points over A = 0 and interior punctures; one session, not yet verified): "
+                                    : "places over A = ∞ and A = 0 in this chart (ends and points over A = 0 only; interior punctures may exist): ") +
+      "the roots of " + esc(minus(f.punct_radical || f.radical)) + " " + badge(ATLAS, f.tier) + ", and t = ∞ " + badge(ATLAS, f.tinf.tag || "note") + "</li>";   // Amendment W (W-c, W-d)
     f.collisions.forEach(function (x) {
-      h += "<li>at " + esc(minus(x.t)) + ": " + esc(minus(x.what)) + " " + badge(ATLAS, "note") + "</li>";
+      h += "<li>at " + esc(minus(x.t)) + ": " + esc(minus(x.what)) + " " + badge(ATLAS, x.tag || "note") + "</li>";
     });
     if (f.same) h += '<li>same portrait, other normal form: <a href="' + esc(f.same.href) + '">curve ' + esc(f.same.cls) + ", map " + esc(f.same.n) + "</a></li>";
     h += '<li><a href="poly3.html#cell-' + c.id + '">all numbers and sources for ' + esc(cellName(c)) + "</a></li></ul>";

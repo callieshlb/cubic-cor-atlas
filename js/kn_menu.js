@@ -146,10 +146,11 @@
   var POLY3 = {
     base: "poly3_walk.html#", kmax: 5, nmax: 6,
     /* universal-cover viewers: the family viewers of the genus-0 cells (the t-sphere; data/poly3_data.js family.href)
-     * and the conformal surface of X(0,4) (the disc; x04/). X(1,3) has no family viewer yet. */
+     * and the conformal surface of X(0,4) (the disc; x04/). X(1,3): family viewer added 2026-12-12 (tier O, not verified). */
     uc: {
       "0,1": "poly3.html?view#p3-0-1/109", "0,2": "poly3.html?view#p3-0-2/115", "0,3": "poly3.html?view#p3-0-3/137",
-      "1,1": "poly3.html?view#p3-1-1/111", "1,2": "poly3.html?view#p3-1-2/119", "2,1": "poly3.html?view#p3-2-1/120",
+      "1,1": "poly3.html?view#p3-1-1/111", "1,2": "poly3.html?view#p3-1-2/119", "1,3": "poly3.html?view#p3-1-3/140",
+      "2,1": "poly3.html?view#p3-2-1/120",
       "0,4": "x04/index.html"
     },
     genus: {

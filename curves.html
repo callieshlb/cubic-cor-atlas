@@ -46,7 +46,7 @@
     </div>
     <div class="scroll"><table class="curves" id="list-m4"></table></div>
     <div class="prose" id="pending-box" hidden>
-      <h3 style="margin-top:14px">Same range, positive genus: no viewer yet</h3>
+      <h3 style="margin-top:14px">Same range, positive genus</h3>
       <ul id="pending"></ul>
     </div>
   </div>
@@ -177,7 +177,8 @@
         var s = shapeById[p.shape], nm = s && Core ? Core.portraitName(s, p.lengths, true) : "lengths (" + p.lengths.join(",") + ")";
         return '<li><a href="portraits.html#' + esc(p.shape) + "/" + esc(p.lengths.join(",")) + '">' + esc(nm) + "</a> · " +
           esc(familyName(p.stratum)) + " · |P| = " + esc(p.Psize) + " · genus " + esc(p.genus) + " (" + esc(p.tier_short) + ") · " +
-          esc(p.note) + '<div class="srcids">source ids: census ' + esc(p.census) + "</div></li>";
+          (p.viewer ? '<a href="' + esc(p.viewer) + '">' + esc(p.note) + "</a>" : esc(p.note)) +   /* p.viewer: a page of its own (B2-p0007, 2026-12-12) */
+          '<div class="srcids">source ids: census ' + esc(p.census) + "</div></li>";
       }).join("");
       $("pending-box").hidden = false;
     }

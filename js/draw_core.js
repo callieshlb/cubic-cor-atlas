@@ -437,7 +437,7 @@
   /* ---------- the census data, indexed ---------- */
   function context(D, CURVES) {
     var ctx = { D: D, shapeById: {}, shapeByKey: {}, censusByKey: {}, familyByTypes: {}, families: D.families,
-                viewersByKey: {}, viewersByShape: {} };
+                viewersByKey: {}, viewersByShape: {}, pageByKey: {} };
     D.shapes.forEach(function (s) {
       ctx.shapeById[s.id] = s;
       ctx.shapeByKey[s.weights.join(",") + "|" + s.next.join(",")] = s;
@@ -456,6 +456,12 @@
         (ctx.viewersByKey[k] = ctx.viewersByKey[k] || []).push(v);
         (ctx.viewersByShape[s.id] = ctx.viewersByShape[s.id] || []).push(v);
       });
+    });
+    /* a pending curve with a page of its own (p.viewer; B2-p0007 genus 1, 2026-12-12); not an in-page viewer */
+    if (CURVES && CURVES.pending) CURVES.pending.forEach(function (p) {
+      var s = ctx.shapeById[p.shape];
+      if (!p.viewer || !s || !p.lengths || p.lengths.length !== s.weights.length) return;
+      ctx.pageByKey[s.id + "|" + Core.canonicalLengths(s, p.lengths).join(",")] = { href: p.viewer, note: p.note, genus: p.genus };
     });
     return ctx;
   }
@@ -727,6 +733,7 @@
       if (cb.shapes.indexOf(shape.id) >= 0) { var kb = od.crit[cb.target(shape)]; res.bicrit3 = { k: kb[0], n: kb[1], who: cb.who }; }
     }
     res.viewers = (ctx.viewersByKey[key] || []).slice();
+    res.page = ctx.pageByKey[key] || null;
     res.otherViewers = (ctx.viewersByShape[shape.id] || []).filter(function (w) { return w.key !== key; });
     res.galleryExact = canon.every(function (a) { return a <= GALLERY_MAXLEN; });
     res.galleryHref = "portraits.html#" + shape.id + (res.galleryExact ? "/" + canon.join(",") : "");

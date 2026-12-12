@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2-p0007 torus viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/g1.css">
+</head>
+<body>
+<div id="top">
+  <h1><a href="../index.html" title="the atlas home page">Cubic PCF COR atlas</a> · curve B2-p0007 (genus 1)</h1>
+  <a class="tab" href="../portraits.html#B2-s01/4" title="this portrait in the gallery">Portraits</a>
+  <a class="tab" href="../curves.html">Curves</a>
+  <a class="tab" href="../draw.html">Draw</a>
+  <span class="tier">checked by one independent verifier</span>
+  <button type="button" id="ptog" aria-controls="panel" aria-expanded="true" title="show or hide the side panel (m)">panel ▸</button>
+</div>
+<div id="app">
+  <div id="panes">
+    <div class="pane" id="p-pane">
+      <div class="wrap" id="p-wrap"><canvas class="img" id="p-img"></canvas><canvas class="ov" id="p-ov"></canvas>
+        <div class="ptitle">Parameter torus C/Λ (u)</div>
+        <div class="card" id="card" hidden><button type="button" class="x" id="card-x" aria-label="close the card">×</button><div id="card-body"></div></div>
+      </div>
+    </div>
+    <div class="pane" id="d-pane">
+      <div class="wrap" id="d-wrap"><canvas class="img" id="d-img"></canvas><canvas class="ov" id="d-ov"></canvas>
+        <div class="ptitle">Dynamical plane (z) of the selected map</div>
+      </div>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+  <aside id="panel">
+    <div class="box info" id="info">
+      <p><b>Numerical model, not a theorem.</b></p>
+      <p>Computed on the CPU in double precision (JavaScript float64), in Web Workers. No GPU is used on this page.</p>
+      <p>The parameter curve of B2-p0007 has genus 1. The left pane is its torus C/Λ, Λ = Z W<sub>1</sub> + Z W<sub>2</sub>, tiled by the lattice.
+        A point u gives (X, Y) = (℘(u), ℘′(u)) on E: Y² = 4X³ − 12X − 1288 (theta series in double precision), then the plane-model point
+        (x, y) = ψ(X, Y), then the fate of the free critical point of the map at (x, y), colored by the atlas palette. u = 0 is the point (x, y) = (1, 1).</p>
+      <p>Status: the model (E1–E3, N1–N4) and this page were checked by one independent verifier (2026-12-12). The colour of a pixel is not certified.
+        Near the red dots (punctures) the double-precision coordinates lose accuracy.</p>
+    </div>
+    <div class="box">
+      <div class="grid">
+        <span>parameter iterates</span><span><input type="range" id="p-iter" min="50" max="4000" step="50" aria-label="parameter iterates"> <span class="v" id="p-iter-v"></span></span>
+        <span>dynamical iterates</span><span><input type="range" id="d-iter" min="50" max="4000" step="50" aria-label="dynamical iterates"> <span class="v" id="d-iter-v"></span></span>
+        <span>δ (relative)</span><span><input type="range" id="delta" min="-5" max="-1" step="0.25" aria-label="capture radius delta"> <span class="v" id="delta-v"></span></span>
+        <span>show</span><span>
+          <label><input type="checkbox" id="t-punct"> punctures <kbd>k</kbd></label><br>
+          <label><input type="checkbox" id="t-edges"> tile edges <kbd>d</kbd></label><br>
+          <label><input type="checkbox" id="t-orbit"> critical orbit <kbd>o</kbd></label></span>
+        <span>colors</span><span>
+          <label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label><br>
+          <label><input type="checkbox" id="t-percol"> other cycles by period <kbd>p</kbd></label></span>
+        <span>view</span><span><button type="button" id="reset">reset view <kbd>r</kbd></button> <button type="button" id="fit">fit dynamical plane <kbd>f</kbd></button></span>
+      </div>
+    </div>
+    <div class="box">
+      <label for="goto"><b>Go to</b></label> <input type="text" id="goto" placeholder="puncture 3, or u = 0.3 + 0.2i" aria-label="go to a puncture or a value of u">
+      <button type="button" id="goto-b">go</button>
+      <div class="note" id="goto-msg"></div>
+    </div>
+    <div class="box">
+      <b>Punctures</b> <input type="search" id="pfilter" placeholder="search" aria-label="search the punctures">
+      <ul id="plist"></ul>
+    </div>
+    <div class="box" id="legend"></div>
+    <div class="box" id="keys"></div>
+  </aside>
+</div>
+<script src="js/g1_data.js"></script>
+<script src="js/g1_math.js"></script>
+<script src="js/cubic_core.js"></script>
+<script src="js/core_B2-p0007.js"></script>
+<script src="js/g1_fate.js"></script>
+<script src="js/g1_page.js"></script>
+</body>
+</html>

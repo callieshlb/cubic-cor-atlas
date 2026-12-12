@@ -256,7 +256,8 @@
     if (p.viewers.length) {
       h += '<button type="button" class="btn" id="open-viewer" aria-controls="viewer" aria-expanded="' + (S.viewer.open ? "true" : "false") +
         '">' + (S.viewer.open ? "go to the viewer" : "open the viewer") + "</button>";
-    } else h += '<span class="noview" id="noviewer">no viewer for this portrait yet</span>';
+    } else if (p.page) h += '<a class="btn" id="open-page" href="' + esc(p.page.href) + '">open the ' + esc(p.page.note) + "</a>";   /* a page of its own */
+    else h += '<span class="noview" id="noviewer">no viewer for this portrait yet</span>';
     h += "</div>";
     if (p.viewers.length) {
       h += '<p class="small" id="viewer-hint">' + (S.viewer.open ? "The viewer is open under the drawing and follows it." :

@@ -48,6 +48,13 @@
         if (!idx[k]) idx[k] = { cls: c.id, n: m.n, genus: c.genus, tier: c.tier_short || null };   // tier: curves added 2026-12-11
       });
     });
+    /* a pending curve with a page of its own (p.viewer; B2-p0007 genus 1, 2026-12-12): href is that page */
+    (CURVES.pending || []).forEach(function (p) {
+      var s = byId[p.shape];
+      if (!p.viewer || !s || !p.lengths || p.lengths.length !== s.weights.length) return;
+      var k = s.id + "|" + Core.canonicalLengths(s, p.lengths).join(",");
+      if (!idx[k]) idx[k] = { cls: null, n: null, genus: p.genus, tier: p.tier_short || null, href: p.viewer };
+    });
     return idx;
   }
 
@@ -87,7 +94,7 @@
       var first = list[0];
       out[k + "," + n] = {
         list: list, first: first, viewerItem: vi, viewer: vi ? vi.viewer : null,
-        viewerHref: vi ? "curve.html#" + encodeURIComponent(vi.viewer.cls) + "/" + vi.viewer.n : null,
+        viewerHref: vi ? (vi.viewer.href || "curve.html#" + encodeURIComponent(vi.viewer.cls) + "/" + vi.viewer.n) : null,
         galleryHash: cfg.hashPrefix + first.shape + "/" + first.lengths.join(","),
         galleryHref: "portraits.html#" + cfg.hashPrefix + first.shape + "/" + first.lengths.join(",")
       };

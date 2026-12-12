@@ -398,7 +398,8 @@
           (v.held ? " · viewer held: " + esc(v.held_reason || "double-precision rendering is not reliable for this map") + "</li>" :
           ' · <a href="curve.html#' + encodeURIComponent(v.cls) + "/" + v.n + '">open the curve viewer</a></li>');
       });
-      if (pend) html += "<li>curve: genus " + pend.genus + " (" + esc(pend.tier_short) + ") · " + esc(pend.note) + "</li>";
+      if (pend) html += "<li>curve: genus " + pend.genus + " (" + esc(pend.tier_short) + ") · " +
+        (pend.viewer ? '<a href="' + esc(pend.viewer) + '">' + esc(pend.note) + "</a>" : esc(pend.note)) + "</li>";   /* pend.viewer: a page of its own */
       if (!ev.e83.length && !m4c.length && !pend) html += "<li>no curve on file</li>";
     }
     html += "</ul>";

@@ -147,6 +147,12 @@
     return h;
   }
 
+  /* pages in a subfolder (x04/, x31/) set window.KN_MENU_PREFIX = "../" before loading this file (2026-12-12);
+   * rel() prefixes the site-relative links of the menus; absolute links and anchors are left alone */
+  function rel(h) { return /^([a-z]+:|#|\/)/i.test(h) ? h : ((root && root.KN_MENU_PREFIX) || "") + h; }
+  /* the current curve, e.g. window.KN_MENU_CURRENT = "poly3:0,4": its cell is outlined */
+  function isCur(key, k, n) { return !!(root && root.KN_MENU_CURRENT === key + ":" + k + "," + n); }
+
   /* ---------- poly3: the curves X(k,n) with k + n <= 6; a cell links only to a universal-cover viewer ----------
    * genus of X(k,n) and its tier, copied from data/poly3_data.js (site_build/draft_test_kn.js compares them):
    * V verifier-confirmed, P in print, T two sessions agree, O one session. */
@@ -186,15 +192,15 @@
       for (n = 1; n <= POLY3.nmax; n++) {
         c = poly3Cell(k, n);
         if (!c) { h += '<td class="none"></td>'; continue; }
-        h += c.uc ? '<td class="viewer"><a href="' + c.uc + '" title="' + c.name + ": open the viewer on its universal cover (" +
+        h += c.uc ? '<td class="viewer' + (isCur("poly3", k, n) ? " cur" : "") + '"><a href="' + rel(c.uc) + '" title="' + c.name + ": open the viewer on its universal cover (" +
                (c.genus === 0 ? "the sphere" : "the disc") + "). Genus " + c.genus + ", " + TIERS[c.tier] + '">g ' + c.genus + "</a></td>"
-             : '<td class="noview"><span title="' + c.name + ": no universal-cover viewer yet. Genus " + c.genus + ", " + TIERS[c.tier] + '">g ' + c.genus + "</span></td>";
+             : '<td class="noview' + (isCur("poly3", k, n) ? " cur" : "") + '"><span title="' + c.name + ": no universal-cover viewer yet. Genus " + c.genus + ", " + TIERS[c.tier] + '">g ' + c.genus + "</span></td>";
       }
       h += "</tr>";
     }
     return h + '</table><p class="knp-foot">Blue cells open the curve on its universal cover: the sphere for genus 0, the disc for genus ≥ 2. ' +
       'Grey cells have no such viewer yet. Row k = 0 is Per<sub>n</sub>; the other rows are PrePer<sub>k,n</sub>. ' +
-      'The number is the genus of X(k,n); not all of them are verified (point at a cell to see). <a href="poly3.html">Table with equations, ends and sources</a>.</p>';
+      'The number is the genus of X(k,n); not all of them are verified (point at a cell to see). <a href="' + rel("poly3.html") + '">Table with equations, ends and sources</a>.</p>';
   }
 
   var FOOT = "grey: no viewer yet. Genus is RAW (taken from an earlier computation, not independently checked), except for the " +
@@ -220,11 +226,11 @@
         if (!c) { h += '<td class="none">none</td>'; continue; }
         if (c.viewer) {
           var it = c.viewerItem;
-          h += '<td class="viewer"><a href="' + c.viewerHref + '" title="' +
+          h += '<td class="viewer' + (isCur(key, k, n) ? " cur" : "") + '"><a href="' + rel(c.viewerHref) + '" title="' +
             esc(Core.portraitName(byId[it.shape], it.lengths, true) + ": open the curve viewer" +
               (c.viewer.tier ? ". Genus " + c.viewer.genus + ", " + c.viewer.tier : "")) + '">g ' + esc(c.viewer.genus) + "</a></td>";
         } else {
-          h += '<td class="noview"><a href="' + c.galleryHref + '" title="' +
+          h += '<td class="noview' + (isCur(key, k, n) ? " cur" : "") + '"><a href="' + rel(c.galleryHref) + '" title="' +
             esc(Core.portraitName(byId[c.first.shape], c.first.lengths, true) + ": no viewer yet; open in the gallery") + '">no viewer yet</a></td>';
         }
       }
@@ -258,7 +264,8 @@
     "table.kngrid td.noview a:hover { background:#e4e3de; }",
     "table.kngrid td.noview span { display:block; padding:5px 4px; color:#8a8a8a; font-weight:600; cursor:default; }",
     "table.kngrid td.none { color:#b5b5b5; background:#f6f6f4; font-size:11px; }",
-    ".knp-foot { color:#6b6b6b; font-size:12px; margin:6px 0 0; max-width:520px; white-space:normal; }"
+    ".knp-foot { color:#6b6b6b; font-size:12px; margin:6px 0 0; max-width:520px; white-space:normal; }",
+    "table.kngrid td.cur { outline:2px solid #c0392b; outline-offset:-2px; }"
   ].join("\n");
 
   function installMenus() {

@@ -17,7 +17,22 @@
   #top a.tab.current { background:var(--ink); color:#fff; border-color:var(--ink); }
   #top .note { margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap; }
   #stage { position:relative; flex:1; min-height:0; }
-  #view { position:absolute; inset:0 340px 0 0; cursor:grab; }
+  #panes { position:absolute; inset:0 340px 0 0; display:flex; }   /* bundle 1a: disk | splitter | dynamical pane */
+  #view { position:relative; flex:0 0 55%; min-width:0; cursor:grab; overflow:hidden; }
+  #splitter { flex:0 0 7px; background:#d9d9d9; cursor:col-resize; touch-action:none; }
+  #splitter:hover { background:#bcbcbc; }
+  #dpane { position:relative; flex:1 1 0; min-width:0; overflow:hidden; background:#202020; }
+  #d-gl, #d-ov { position:absolute; left:0; top:0; }
+  #d-ov { touch-action:none; cursor:crosshair; }
+  #d-title { position:absolute; left:8px; top:6px; color:#fff; font-size:12px; text-shadow:0 0 3px #000, 0 0 2px #000; pointer-events:none; }
+  #d-cursor { position:absolute; left:8px; bottom:6px; right:8px; color:#fff; font:11.5px ui-monospace, Menlo, monospace; text-shadow:0 0 3px #000, 0 0 2px #000;
+              pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #d-panel { position:absolute; right:6px; top:28px; max-width:290px; background:rgba(250,250,248,.95); border:1px solid #bbb; border-radius:6px; padding:3px 8px; font-size:12px; }
+  #d-panel.folded .fbody { display:none; }
+  #d-panel .fhead { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  #d-panel .fgrid { display:grid; grid-template-columns:auto 1fr; gap:3px 6px; align-items:center; margin:4px 0; }
+  #d-panel input[type=range] { width:110px; }
+  #load { max-width:80%; }
   #view.drag { cursor:grabbing; }
   #gl, #ov { position:absolute; inset:0; width:100%; height:100%; }
   #gl { touch-action:none; }
@@ -47,6 +62,7 @@
 <script src="js/cubic_core.js"></script>
 <script src="js/x04_core.js"></script>
 <script src="js/x04_viewer_core.js"></script>
+<script src="js/dynpane.js"></script>
 </head>
 <body>
 <div id="top">
@@ -60,11 +76,25 @@
   <span class="note">under construction</span>
 </div>
 <div id="stage">
+<div id="panes">
 <div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><button id="cardx" title="close">&times;</button><div id="cardt"></div></div></div>
+<div id="splitter" role="separator" aria-orientation="vertical" title="drag to resize the panes"></div>
+<div id="dpane"><canvas id="d-gl"></canvas><canvas id="d-ov"></canvas><div id="d-title">Dynamical plane of g(w) = A(w<sup>3</sup> &minus; 3w) + B at the clicked point</div><div id="d-cursor"></div>
+  <div id="d-panel"><div class="fhead"><b>Dynamical plane</b><button id="d-fold" title="show or hide the controls">&ndash;</button></div><div class="fbody"><div class="fgrid">
+    <span>iterates</span><span><input type="range" id="d-iter" aria-label="iterates, dynamical plane"> <span id="d-iter-v"></span></span>
+    <span>&delta; (rel.)</span><span><input type="range" id="d-delta" aria-label="capture radius, dynamical plane"> <span id="d-delta-v"></span></span>
+    <span>show</span><span><label><input type="checkbox" id="d-mk"> marked points</label> <label><input type="checkbox" id="d-bands"> bands</label></span>
+    <span>orbit of &minus;1</span><span><label><input type="checkbox" id="d-orbit"> critical orbit</label> <input type="number" id="d-orbitn" min="1" max="2000" style="width:58px"> points</span>
+    <span>orbit mode</span><span><label><input type="checkbox" id="d-omode"> from a clicked point</label> <input type="number" id="d-omodek" min="1" max="200" style="width:48px"> steps</span>
+    <span>put at &infin;</span><span><select id="d-inf" aria-label="put a marked point at infinity"></select></span>
+    <span>view</span><span><button id="d-fit">fit view</button></span>
+  </div></div></div>
+</div>
+</div>
 <div id="side">
   <h1>X<sub>0,4</sub>: conformal model, live dynamics</h1>
   <div style="background:#fff3cd;border:1px solid #e0b84d;border-radius:4px;padding:5px 7px;margin:4px 0 8px;font-size:12px"><b>X04</b> (RAW, numerical; verifier: CONFIRMED WITH NOTES, atlas-verify-x04-a6 1661971f; NOT published): genus 6; flat mesh h/2 with the 1548 U5 points as vertices (Amendment 4: U5 max 0.87 %, conjugation gate passed). Charts (Amendment 6, S<sup>2</sup>-valued): check C(y) passed (3000-vertex seed-11 sample) (count 0 above 10<sup>&minus;3</sup> chordal, max 6.5&times;10<sup>&minus;4</sup>); <b>check C(x) FAILED as registered</b> (3000-vertex seed-11 sample) (5 evaluations above 10<sup>&minus;3</sup>, max 1.62&times;10<sup>&minus;3</sup>) and was accepted after the result by an owner ruling at 2&times;10<sup>&minus;3</sup> (post hoc, not a pass of the registered check); all-vertex max x 4.0e-3, y 1.5e-3 (verifier, report-only). See RESULT.md. Cubic polynomials g(w) = A(w<sup>3</sup> &minus; 3w) + B with the critical point +1 of exact period 4 (Milnor&rsquo;s S<sub>4</sub> modulo its involution); shown as a 12-sheeted branched cover of the line of c = g(1). Numerical model, not a theorem.</div>
-  <div class="sub">The compact genus-6 curve uniformized: the disk is its universal cover, every tile is the same Dirichlet polygon, and the picture is conformal. The colours are computed afresh at every screen pixel from (A, B) at that point, so zooming in sharpens them. Drag to slide, click to centre a point, scroll to magnify.</div>
+  <div class="sub">The compact genus-6 curve uniformized: the disk is its universal cover, every tile is the same Dirichlet polygon, and the picture is conformal. The colours are computed afresh at every screen pixel from (A, B) at that point, so zooming in sharpens them. Drag to slide, click to centre a point, scroll to magnify. The right-hand pane draws the dynamical plane of the clicked map.</div>
   <div class="ctrl">
     <span>Tile edges</span><input type="checkbox" id="ed" checked>
     <span>Edge numbers</span><input type="checkbox" id="lt">
@@ -93,7 +123,9 @@
   <canvas id="mini" width="632" height="632"></canvas>
   <p style="margin:8px 0 2px"><b>Point</b></p>
   <div class="info" id="info">Click anywhere in the disk.</div>
-  <p style="display:none"><button id="open" disabled>Open</button></p>
+  <p style="margin:8px 0 2px"><b>Dynamical plane</b> <span class="sub">(right-hand pane; white dots: +1, c, g<sup>2</sup>(1), g<sup>3</sup>(1); yellow: &minus;1)</span></p>
+  <div class="info" id="d-status" style="min-height:40px"></div>
+  <div class="sub" id="d-self">self-check: not run yet.</div>
   <details><summary>What this is, and what is exact</summary>
     <p>The hyperbolic metric was computed on the glued mesh of the genus-6 curve (discrete conformal equivalence,
     Bobenko–Pinkall–Springborn), the surface developed into the disk, and its Fuchsian group read off from the
@@ -146,6 +178,11 @@ const VY = dec(T.Y, Float32Array), VX = dec(T.X, Float32Array), PC = dec(T.piece
 // ---------- WebGL ----------
 const view = document.getElementById('view'), cv = document.getElementById('gl'), ov = document.getElementById('ov'), g2 = ov.getContext('2d');
 const gl = cv.getContext('webgl2', { antialias: false });
+function loadMsg(s) { const el = document.getElementById('load'); if (el) { el.textContent = s; el.style.color = '#8a1c1c'; } }   // review item 4
+if (!gl) loadMsg('This page needs WebGL2, which this browser does not provide (or has turned off), so the disk cannot be drawn.');
+let glLost = false;   // review item 5: the GL state is rebuilt by glSetup / glData / glTex after a context restore
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); glLost = true; });
+cv.addEventListener('webglcontextrestored', () => { glSetup(); if (META) glData(); if (texImg.complete && texImg.naturalWidth) glTex(); glLost = false; resize(); dirty = true; });
 const MAXF = 1024;      // loop bound only; face data live in the texture faceT (E93)
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
@@ -297,12 +334,14 @@ void main(){
 }`;
 function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
   if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+let prog = null;
+const U = n => gl.getUniformLocation(prog, n);
+function glSetup() {
+prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
 if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
 gl.useProgram(prog);
 const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-const U = n => gl.getUniformLocation(prog, n);
 gl.uniform1i(U('nF'), NF);
 { const ft = new Float32Array(NF*12);       // E93: face data texture (3 x NF texels: [u, t, pair], gi[0..3], gi[4..7])
   T.faces.forEach((f, a) => ft.set([f.u[0], f.u[1], f.t, f.pair, f.gi[0], f.gi[1], f.gi[2], f.gi[3], f.gi[4], f.gi[5], f.gi[6], f.gi[7]], 12*a));
@@ -311,7 +350,9 @@ gl.uniform1i(U('nF'), NF);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.uniform1i(U('faceT'), 6); gl.activeTexture(gl.TEXTURE0); }
 gl.uniform3fv(U('bg'), new Float32Array([0xf4/255, 0xf3/255, 0xef/255]));
-let ready = 0, idData = null, CH = null, CHG = null, CHM = null, G6E = [], MI = null;
+}
+if (gl) glSetup();
+let ready = 0, idData = null, CH = null, CHG = null, CHM = null, G6E = [], MI = null, MIERR = '', META = null, OVG = [];
 function geodPts(P, Q, n) {             // points along the geodesic segment P -> Q (Poincare disk)
   const Mi = inv(Mq(P)), q = ap(Mi, Q), r = Math.hypot(q[0], q[1]), d = 2*Math.atanh(Math.min(r, 1 - 1e-15)), u = [q[0]/r, q[1]/r], M_ = Mq(P), out = [];
   for (let i = 0; i <= n; i++) { const t = Math.tanh(d*i/n/2); out.push(ap(M_, [u[0]*t, u[1]*t])); }
@@ -326,14 +367,8 @@ document.getElementById('cmode').onchange = e => { liveMode = +e.target.value; d
 document.getElementById('pit').oninput = e => { pit = +e.target.value; document.getElementById('pitv').textContent = pit; dirty = true; };
 document.getElementById('del').oninput = e => { delta = Math.pow(10, +e.target.value); document.getElementById('delv').textContent = delta.toExponential(0); dirty = true; };
 function poke() { interacting = true; clearTimeout(idleT); idleT = setTimeout(() => { interacting = false; dirty = true; }, 220); }
-(async () => {
-  const img = new Image(); img.src = 'data/chart_map.png';
-  const [meta, buf, core, ovd, , mki] = await Promise.all([fetch('data/chart_meta.json').then(r => r.json()), fetch('data/chart_grids.bin').then(r => r.arrayBuffer()),
-                                               Promise.resolve({}), fetch('data/overlay_data.json').then(r => r.json()), img.decode(), fetch('data/marker_info.json').then(r => r.json())]);
-  // all GL work below is synchronous (no await), so the mesh-texture onload never sees another active unit
-  CORE.init(core); CH = meta; CHG = new Int16Array(buf); MI = mki; setTimeout(buildList, 0);
-  document.getElementById('gotolist').innerHTML = MI.items.map(it => it.kind === 'centre'
-    ? `<option value="${it.label}">centre ${it.label}</option>` : `<option value="${it.label}">${it.label}</option>`).join('');
+function glData() {        // bundle 1a (review item 5): chart / placement / map / oval textures and uniforms, re-run after a context restore
+  const meta = META;
   const t3 = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t3);
   { const n2 = meta.S*meta.S, L2 = new Int16Array(2*meta.NC*n2*4); for (let k = 0; k < meta.NC; k++) for (let t = 0; t < n2; t++) { const b = (k*n2 + t)*6, oy = (k*n2 + t)*4, ox = ((meta.NC + k)*n2 + t)*4; L2[oy] = CHG[b]; L2[oy + 1] = CHG[b + 1]; L2[oy + 2] = CHG[b + 2]; L2[ox] = CHG[b + 3]; L2[ox + 1] = CHG[b + 4]; L2[ox + 2] = CHG[b + 5]; } gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA16I, meta.S, meta.S, 2*meta.NC, 0, gl.RGBA_INTEGER, gl.SHORT, L2); }
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -347,38 +382,63 @@ function poke() { interacting = true; clearTimeout(idleT); idleT = setTimeout(()
   const t5 = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t5);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 3, meta.NC, 0, gl.RGBA, gl.FLOAT, ctb);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  const cmc = document.createElement('canvas'); cmc.width = cmc.height = meta.mapSize; const cmx = cmc.getContext('2d');
-  cmx.drawImage(img, 0, 0); CHM = cmx.getImageData(0, 0, meta.mapSize, meta.mapSize).data;
   const t6 = gl.createTexture(); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, t6);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, meta.mapSize, meta.mapSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(CHM.buffer));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  // oval geodesics: circle (centre, radius) orthogonal to the unit circle, or a diameter (direction, -1)
-  const og = []; ovd.ovals.forEach((ov, oi) => ov.pieces.forEach(pc => {
-    const a = Math.atan2(pc.xi[0][1], pc.xi[0][0]), b = Math.atan2(pc.xi[1][1], pc.xi[1][0]), h = (b - a)/2;
-    if (Math.abs(Math.cos(h)) < 1e-9) og.push(Math.cos(a), Math.sin(a), -1, oi);
-    else { const m = (a + b)/2; og.push(Math.cos(m)/Math.cos(h), Math.sin(m)/Math.cos(h), Math.abs(Math.tan(h)), oi); } }));
   const t7 = gl.createTexture(); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, t7);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, og.length/4, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array(og));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, OVG.length/4, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array(OVG));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.uniform1i(U('ovT'), 5); gl.uniform1i(U('nOv'), og.length/4);
-  G6E = ovd.edges.map(e => ({ ...e, pts: geodPts(e.P, e.Q, 24) }));
-  { const CL = T.markers.filter(m => m.kind === 'centre').map(m => parseInt(m.label, 10));
-    const v2 = k => { let v = 0; while (k > 0 && k % 2 === 0) { k /= 2; v++; } return v; };
-    G6E.forEach(e => { e.vgap = (e.kind === 'capture' && e.b >= 0 && CL[e.a] > 0 && CL[e.b] > 0) ? v2(CL[e.b]) - v2(CL[e.a]) : 0; }); }
+  gl.uniform1i(U('ovT'), 5); gl.uniform1i(U('nOv'), OVG.length/4);
   gl.activeTexture(gl.TEXTURE0);
   gl.uniform1i(U('charts'), 1); gl.uniform1i(U('ptab'), 2); gl.uniform1i(U('ctab'), 3); gl.uniform1i(U('cmapT'), 4);
   gl.uniform1f(U('RU'), meta.RU); gl.uniform1i(U('SS'), meta.S); gl.uniform1i(U('NCH'), meta.NC); gl.uniform1f(U('mapSize'), meta.mapSize);
   gl.uniform1f(U('tolP'), 1e-5); gl.uniform1i(U('flatOut'), 0);
+}
+(async () => {
+  if (!gl) return;
+  const GRIDS_BYTES = 71761920;      // chart_grids.bin of Amendment 6 (sha256 7ecfa89d...); review item 4: exact size
+  const need = async (u, kind) => { let r; try { r = await fetch(u); } catch (e) { throw new Error(`${u}: network error (${e.message})`); }
+    if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`);
+    try { return kind === 'json' ? await r.json() : await r.arrayBuffer(); } catch (e) { throw new Error(`${u}: reading failed (${e.message})`); } };
+  const img = new Image(); img.src = 'data/chart_map.png';
+  let meta, buf, ovd, mki = null, miErr = '';
+  try {
+    const mkiP = fetch('data/marker_info.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).catch(e => { miErr = e.message; return null; });
+    [meta, buf, ovd] = await Promise.all([need('data/chart_meta.json', 'json'), need('data/chart_grids.bin', 'buf'), need('data/overlay_data.json', 'json'),
+      img.decode().catch(() => { throw new Error('data/chart_map.png: the image could not be loaded'); })]);
+    mki = await mkiP;
+    const want = meta.NC*meta.S*meta.S*12;
+    if (buf.byteLength !== want || want !== GRIDS_BYTES) throw new Error(`data/chart_grids.bin has ${buf.byteLength} bytes, expected ${GRIDS_BYTES} (incomplete or wrong file)`);
+  } catch (e) { loadMsg('The chart data could not be loaded, so the disk cannot be coloured. ' + e.message + '. Reloading the page may help.'); return; }
+  // all GL work below is synchronous (no await), so the mesh-texture onload never sees another active unit
+  CORE.init({}); CH = meta; META = meta; CHG = new Int16Array(buf); MI = mki;
+  if (!MI) MIERR = `census data unavailable (data/marker_info.json: ${miErr}); Go to and the list need it`;
+  setTimeout(buildList, 0);
+  if (MI) document.getElementById('gotolist').innerHTML = MI.items.map(it => it.kind === 'centre'
+    ? `<option value="${it.label}">centre ${it.label}</option>` : `<option value="${it.label}">${it.label}</option>`).join('');
+  const cmc = document.createElement('canvas'); cmc.width = cmc.height = meta.mapSize; const cmx = cmc.getContext('2d');
+  cmx.drawImage(img, 0, 0); CHM = cmx.getImageData(0, 0, meta.mapSize, meta.mapSize).data;
+  // oval geodesics: circle (centre, radius) orthogonal to the unit circle, or a diameter (direction, -1)
+  const og = OVG; ovd.ovals.forEach((ov, oi) => ov.pieces.forEach(pc => {
+    const a = Math.atan2(pc.xi[0][1], pc.xi[0][0]), b = Math.atan2(pc.xi[1][1], pc.xi[1][0]), h = (b - a)/2;
+    if (Math.abs(Math.cos(h)) < 1e-9) og.push(Math.cos(a), Math.sin(a), -1, oi);
+    else { const m = (a + b)/2; og.push(Math.cos(m)/Math.cos(h), Math.sin(m)/Math.cos(h), Math.abs(Math.tan(h)), oi); } }));
+  G6E = ovd.edges.map(e => ({ ...e, pts: geodPts(e.P, e.Q, 24) }));
+  { const CL = T.markers.filter(m => m.kind === 'centre').map(m => parseInt(m.label, 10));
+    const v2 = k => { let v = 0; while (k > 0 && k % 2 === 0) { k /= 2; v++; } return v; };
+    G6E.forEach(e => { e.vgap = (e.kind === 'capture' && e.b >= 0 && CL[e.a] > 0 && CL[e.b] > 0) ? v2(CL[e.b]) - v2(CL[e.a]) : 0; }); }
+  glData();
   ready++; start();
 })();
-const tex = gl.createTexture(), texImg = new Image();
-texImg.onload = () => {
-  gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, texImg); gl.generateMipmap(gl.TEXTURE_2D);
+let tex = null; const texImg = new Image();
+function glTex() {
+  tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, texImg); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.uniform1i(U('tex'), 0); ready++; start();
-};
+  gl.uniform1i(U('tex'), 0);
+}
+texImg.onload = () => { if (gl) glTex(); ready++; start(); };
 texImg.src = T.tex;
 const idImg = new Image();
 idImg.onload = () => { const c = document.createElement('canvas'); c.width = c.height = T.idSize; const x = c.getContext('2d');
@@ -502,7 +562,7 @@ function render() {
 function loop(t) {
   if (anim) { const k = Math.min(1, (t - anim.t0)/anim.dur), e = k < .5 ? 2*k*k : 1 - 2*(1 - k)*(1 - k), dd = (e - anim.done)*anim.d;
     V = comp(V, Mq([anim.u[0]*Math.tanh(dd/2), anim.u[1]*Math.tanh(dd/2)])); anim.done = e; reduceView(); dirty = true; poke(); if (k >= 1) anim = null; }
-  if (dirty && ready === 3) { render(); dirty = false; }
+  if (dirty && ready === 3 && !glLost) { render(); dirty = false; }
   requestAnimationFrame(loop);
 }
 function start() { if (ready < 3) return; document.getElementById('load')?.remove(); resize(); requestAnimationFrame(loop); }
@@ -528,7 +588,7 @@ document.getElementById('zout').onclick = () => { zoom = 1; dirty = true; };
 let pick = null;
 const fm = v => (Math.abs(v) < 1e-12 ? 0 : v).toPrecision(6), cs = (re, im) => `${fm(re)} ${im < 0 ? '−' : '+'} ${fm(Math.abs(im))}i`;
 function gotoMarker(text) {          // E93: centre the view on a polynomial (by angle) or a puncture (by name)
-  const msg = document.getElementById('gomsg'); if (!MI) { msg.textContent = 'data still loading'; return; }
+  const msg = document.getElementById('gomsg'); if (!MI) { msg.textContent = MIERR || 'data still loading'; return; }
   const t = text.trim().toLowerCase();
   let i = MI.items.findIndex(it => it.label.toLowerCase() === t);
   if (i < 0) i = MI.items.findIndex(it => t.length > 0 && it.label.toLowerCase().includes(t));
@@ -611,7 +671,7 @@ function inspect(p, rpick) {
     document.getElementById('info').textContent = `${it.title}\n` + it.lines.join('\n') + `\nfree critical point here: ${ft}` +
       `\n(clicked ${bd.toFixed(4)} from the marker)`;
   }
-  document.getElementById('open').disabled = false;
+  onPick({ A: pick.x, B: [pick.y[0] + 2*pick.x[0], pick.y[1] + 2*pick.x[1]], c: pick.y, info: document.getElementById('info').textContent });
   showCard(document.getElementById('info').textContent);
 }
 function showCard(text) {
@@ -621,7 +681,7 @@ function showCard(text) {
 }
 document.getElementById('cardx').onclick = () => { document.getElementById('card').style.display = 'none'; };
 function buildList() {
-  if (!MI) return;
+  if (!MI) { if (MIERR) document.getElementById('mlist').textContent = MIERR; return; }
   const q = document.getElementById('mfilter').value.trim().toLowerCase(), box = document.getElementById('mlist');
   box.innerHTML = '';
   MI.items.forEach((it, i) => {
@@ -638,7 +698,10 @@ function gotoIndex(i) {
   inspect(mk.p, Infinity);
   document.getElementById('gomsg').textContent = `centred on ${MI.items[i].title}`;
 }
-document.getElementById('open').onclick = () => { if (pick) window.open(`##y=${pick.y[0]},${pick.y[1]}&x=${pick.x[0]},${pick.x[1]}`, '_blank'); };
+function onPick(d) {        // bundle 1a: the rat2 hook (shell.js handleParam): drives the dynamical pane; posts to a parent shell when framed
+  if (window.X04Dyn) window.X04Dyn.setMap({ A: d.A, B: d.B, c: d.c, label: (d.info || '').split('\n')[0] });
+  if (window.parent !== window) { try { window.parent.postMessage({ atlas: 'param', A: d.A, B: d.B, c: d.c }, '*'); } catch (e) { /* no parent */ } }
+}
 const mini = document.getElementById('mini'), mx = mini.getContext('2d'), MS = mini.width;
 const m2s = z => [MS/2 + z[0]*MS*0.47, MS/2 - z[1]*MS*0.47];
 function faceArc(a, move) {
@@ -665,6 +728,17 @@ mini.addEventListener('click', e => {
   const z = [((e.clientX - r.left)*k - MS/2)/(MS*0.47), -((e.clientY - r.top)*k - MS/2)/(MS*0.47)];
   if (cabs2(z) >= 1) return; const f = fold(z); V = Mq(f); anim = null; reduceView(); inspect(f); dirty = true;
 });
+</script>
+<script>
+'use strict';
+/* bundle 1a: the dynamical pane and the splitter (fraction of the width for the disk, clamped to [0.15, 0.85], as cubic_view.js) */
+X04Dyn.init();
+(function () { const sp = document.getElementById('splitter'), pn = document.getElementById('panes'), vw = document.getElementById('view'); let on = false;
+  function setSplit(f) { f = Math.max(0.15, Math.min(0.85, f)); vw.style.flexBasis = (100*f) + '%'; window.dispatchEvent(new Event('resize')); }
+  sp.addEventListener('pointerdown', e => { on = true; try { sp.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } e.preventDefault(); });
+  sp.addEventListener('pointermove', e => { if (!on) return; const r = pn.getBoundingClientRect(); setSplit((e.clientX - r.left)/r.width); });
+  const off = () => { on = false; }; sp.addEventListener('pointerup', off); sp.addEventListener('pointercancel', off); sp.addEventListener('lostpointercapture', off);
+  window.X04Split = setSplit; })();
 </script>
 </body>
 </html>

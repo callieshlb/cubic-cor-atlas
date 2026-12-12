@@ -27,6 +27,29 @@
 (function () {
   "use strict";
   var DATA = window.CUBIC_CURVES, C = window.CubicCore;
+  /* 2026-12-11 (p5 fix phase): held maps (flag held in the data, list in site_p5/held_p5.json). The viewer works on a
+   * copy of the data without them, and without a class whose maps are all held, so none of their data reaches the
+   * shader or the selectors; an address that names a held map or curve shows the held text and another map. */
+  var HELD_TEXT = "viewer held: double-precision rendering is not reliable for this map";   // default; a map's own reason in held_reason
+  var heldText = function (m) { return "viewer held: " + (m && m.held_reason ? m.held_reason : "double-precision rendering is not reliable for this map"); };
+  var heldMember = {}, heldClass = {}, heldOfClass = {};
+  if (DATA && DATA.classes) DATA = publishedData(DATA);
+  function publishedData(R) {
+    var o = {}, k;
+    for (k in R) o[k] = R[k];
+    o.classes = [];
+    R.classes.forEach(function (c) {
+      var pub = (c.members || []).filter(function (m) { return !m.held; });
+      (c.members || []).forEach(function (m) { if (m.held) { heldMember[c.id + "/" + m.n] = m; (heldOfClass[c.id] = heldOfClass[c.id] || []).push(m); } });
+      if (c.held || !pub.length) { heldClass[c.id] = c; return; }
+      if (pub.length === c.members.length) { o.classes.push(c); return; }
+      var d = {};
+      for (k in c) d[k] = c[k];
+      d.members = pub;
+      o.classes.push(d);
+    });
+    return o;
+  }
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -70,6 +93,14 @@
   /* classes added 2026-12-11 (batch "m4", site_m4/): their own tier; a portrait with two components over Q(omega)
    * has one class per component (key e), named "component e of 2" */
   function isM4(c) { return c.batch === "m4"; }
+  /* classes added 2026-12-11 by batch "p5" (site_p5/, genus 0, |P| <= 5) are shown like the m4 classes (isAdded), with
+   * their own source line, and a note (curve_note, partner) where the class is not the whole curve of its portrait */
+  function isP5(c) { return c.batch === "p5"; }
+  function isAdded(c) { return isM4(c) || isP5(c); }
+  function batchLabel(c) {
+    var b = DATA.batches && DATA.batches[c.batch];
+    return isP5(c) ? "family file " + ((b && b.family_label) || "p5") : "family file viewers_m4 (2026-12-11)";
+  }
   function compWords(c) { return c.e ? "component " + c.e + " of 2" : ""; }
   function partnerOf(c) {
     if (!c.e) return null;
@@ -77,7 +108,7 @@
     DATA.classes.forEach(function (d) { if (d !== c && d.e && repOf(d).census === cen) p = d; });
     return p;
   }
-  function genusWords(c) { return isM4(c) ? "genus " + c.genus + " (checked by one independent verifier)" : "genus " + c.genus + " (RAW)"; }
+  function genusWords(c) { return isAdded(c) ? "genus " + c.genus + " (checked by one independent verifier)" : "genus " + c.genus + " (RAW)"; }
 
   /* ---------- state ---------- */
   var st = {
@@ -399,7 +430,18 @@
   KEYS.forEach(function (k) { k.keys.forEach(function (c) { KEYMAP[c] = k; }); });
   var ZKEY = 1.6;
 
-  window.CubicView = { fragSource: fragSource, paramLayout: paramLayout, taylorShift: taylorShift,   // exposed for inspection / tests
+  /* the symmetry lines of a map's page (p5 third fix phase): the order of the map's own portrait automorphism group
+   * (member aut_order, site_p5/aut_all_p5.py) where the data has one, else the class's; and, where it is above 1, the
+   * other parameters t' at which the same map appears (member aut_tprime, exact) */
+  function autLines(m, c) {
+    var own = m && m.aut_order !== undefined && m.aut_order !== null, n = own ? m.aut_order : c.aut_order, L = [];
+    if (n > 1) L.push("<li>the portrait has " + esc(n) + " symmetries, so each map appears " + esc(n) + " times on this curve (" +
+      (own ? "computed for the site from this map's portrait; not verified" : "from the computing session; not verified") + ")</li>");
+    if (own && n > 1 && m.aut_tprime && m.aut_tprime.length)
+      L.push("<li>the same map appears at t and at t′ = " + m.aut_tprime.map(function (x) { return esc(String(x).replace(/\*\*/g, "^").replace(/\*/g, "")); }).join(", t′ = ") + "</li>");
+    return L;
+  }
+  window.CubicView = { fragSource: fragSource, paramLayout: paramLayout, taylorShift: taylorShift, autLines: autLines,   // exposed for inspection / tests
                        addOverlay: addOverlay, KEYS: KEYS, MOUSE: MOUSE };
 
   /* uniform vec4 count of a fragment shader (for the budget check) */
@@ -589,8 +631,9 @@
     var L = [{ label: "original chart", tH: null }], c = st.cls;
     if (!c) return L;
     if (c.punctures && c.punctures.length) {
-      c.punctures.forEach(function (p) {
-        var ev = (p.events || []).join(", ");
+      var own = st.mem && st.mem.punct_events;   // this map's own degree-drop statements (labels only; the points are the class's)
+      c.punctures.forEach(function (p, k) {
+        var ev = ((own ? own[k] : p.events) || []).join(", ");
         if (p.roots === "inf") { L.push({ label: "t = ∞: " + ev, tH: [[1, 0], [0, 0]] }); return; }
         (p.roots || []).forEach(function (r, k) {
           L.push({ label: "t = " + (p.roots.length > 1 ? fcx(r, 6) + " (root " + (k + 1) + " of " + p.factor + ")" : p.value) + ": " + ev, tH: [r.slice(), [1, 0]] });
@@ -1182,6 +1225,13 @@
   /* #<class>/<member>/t=re,im|inf[/p=cx,cy,r][/d=cx,cy,r][/R=are,aim,bre,bim]; the older forms still work */
   function readHash() {
     var h = decodeURIComponent((location.hash || "").replace(/^#/, "")), parts = h ? h.split("/") : [];
+    // the held warning belongs to the current address only: drop an earlier one, then add this address's, if any
+    notes = notes.filter(function (x) { return x.indexOf("viewer held: ") < 0; });
+    if ($("errbox")) { $("errbox").innerHTML = notes.map(esc).join("<br>"); $("errbox").hidden = !notes.length; }
+    if (heldClass[parts[0]]) addNote("The address names a curve whose maps are all held (" + heldClass[parts[0]].members.map(function (m) {
+      return "map no. " + m.n + ": " + heldText(m); }).join("; ") + "); another curve is shown.");
+    else if (parts[1] !== undefined && heldMember[parts[0] + "/" + parts[1]]) addNote("The address names map no. " + parts[1] + " of this curve: " +
+      heldText(heldMember[parts[0] + "/" + parts[1]]) + ". Another map of the same curve is shown.");
     var cls = classById[parts[0]] || DATA.classes[0];
     var mem = null;
     if (parts[1] !== undefined) cls.members.forEach(function (m) { if (String(m.n) === parts[1]) mem = m; });
@@ -1246,14 +1296,17 @@
       return '<option value="' + esc(c.id) + '"' + (c === st.cls ? " selected" : "") + ">" + esc(mapName(repOf(c), true)) +
         " · |P| = " + c.Psize + (c.e ? " · " + esc(compWords(c)) : "") + "</option>";
     };
-    var m4 = DATA.classes.filter(isM4);
-    $("clsel").innerHTML = DATA.classes.filter(function (c) { return !isM4(c); }).map(opt).join("") +
+    var m4 = DATA.classes.filter(isM4), p5 = DATA.classes.filter(isP5);
+    $("clsel").innerHTML = DATA.classes.filter(function (c) { return !isAdded(c); }).map(opt).join("") +
       (m4.length ? '<optgroup label="at most 4 marked points, added 2026-12-11 (' + esc(m4[0].tier_short) + ')">' +
-        m4.map(opt).join("") + "</optgroup>" : "");
+        m4.map(opt).join("") + "</optgroup>" : "") +
+      (p5.length ? '<optgroup label="genus 0, at most 5 postcritical points, added 2026-12-11 (' + esc(p5[0].tier_short) + ')">' +
+        p5.map(opt).join("") + "</optgroup>" : "");
     $("members").innerHTML = st.cls.members.map(function (m) {
       return '<button type="button" class="mbtn' + (m === st.mem ? " on" : "") + '" data-n="' + m.n + '" title="' +
         esc(mapName(m, true)) + '">' + esc(mapShort(m)) + (m.rep ? " (rep)" : "") + "</button>";
-    }).join(" ");
+    }).join(" ") + (heldOfClass[st.cls.id] ? ' <span class="small">' + heldOfClass[st.cls.id].map(function (m) {
+      return "map no. " + esc(m.n) + ": " + esc(heldText(m)); }).join("; ") + "</span>" : "");
     Array.prototype.forEach.call($("members").querySelectorAll("button"), function (b) {
       b.onclick = function () {
         var n = b.getAttribute("data-n");
@@ -1266,23 +1319,32 @@
   function renderClassInfo() {
     var c = st.cls, m = st.mem;
     var html = '<h2>Curve of ' + esc(mapName(repOf(c), true)) + (c.e ? ", " + esc(compWords(c)) : "") + "</h2>";
-    if (isM4(c)) html += '<p class="small"><b>Tier:</b> ' + esc(c.tier_short) + ".</p>";
+    if (isAdded(c)) html += '<p class="small"><b>Tier:</b> ' + esc(c.tier_short) + ".</p>";
+    if (c.curve_note) {
+      var pt = c.partner ? DATA.classes.filter(function (d) { return d.id === c.partner; })[0] : null;
+      html += '<p class="small"><b>Not the whole curve:</b> ' + esc(c.curve_note) +
+        (pt ? ' (the other component: <a href="curve.html#' + esc(pt.id) + "/" + repOf(pt).n + '">' + esc(compWords(pt) || pt.id) + "</a>)" : "") +
+        (c.partner && !pt && heldClass[c.partner] ? " (the other component: its viewer is held, " + heldClass[c.partner].members.map(function (q) { return heldText(q); }).join("; ") + ")" : "") +
+        ".</p>";
+    }
     html += '<ul class="facts">';
     html += "<li>family: " + esc(familyName(c.stratum)) + " (cubic rational maps)</li>";
     html += "<li>|P| = " + esc(c.Psize) + "</li>";
     html += "<li>" + esc(genusWords(c)) + "</li>";
     if (c.normal_form) html += "<li>normal form: " + esc(c.normal_form) + "</li>";
-    if (isM4(c)) {
+    if (isAdded(c)) {
       if (c.param_meaning) html += "<li>parameter: " + esc(c.param_meaning) + "</li>";
       if (c.field && c.field !== "Q") {
         var pc = partnerOf(c);
-        html += "<li>coefficients in Q(ω), ω = (−1 + √−3)/2, written w3 in the formula. The curve of this portrait has two " +
+        // p5 second fix phase: say how the formula below writes the field (m4 formulas use w3, p5-A2-p0051 uses sqrt(3)*I)
+        var fs = (m && m.f_str) || "", how = /\bw3\b/.test(fs) ? "written w3 in the formula" :
+          /sqrt\(3\)\*I/.test(fs) ? "the formula below writes √−3 as sqrt(3)*I" : "";
+        html += "<li>coefficients in Q(ω), ω = (−1 + √−3)/2" + (how ? ", " + how : "") + ". The curve of this portrait has two " +
           "components, complex conjugate to each other; this is " + esc(compWords(c)) +
           (pc ? ' (the other: <a href="curve.html#' + esc(pc.id) + "/" + repOf(pc).n + '">' + esc(compWords(pc)) + "</a>)" : "") + "</li>";
       }
       if (c.chart_note) html += "<li>chart: " + esc(c.chart_note) + "</li>";
-      if (c.aut_order > 1) html += "<li>the portrait has " + esc(c.aut_order) + " symmetries, so each map appears " + esc(c.aut_order) +
-        " times on this curve (from the computing session; not verified)</li>";
+      html += autLines(m, c).join("");
     }
     html += "</ul>";
     html += '<h3>Map ' + esc(mapName(m, false)) + (m.rep ? " (representative)" : "") + "</h3>";
@@ -1301,10 +1363,10 @@
       return esc(q.name) + " → " + esc(c.marked[m.map[i]].name);
     }).join(", ") + "</li>";
     html += "</ul>";
-    if (isM4(c)) {
+    if (isAdded(c)) {
       html += '<p class="srcids">source ids: curve ' + esc(c.id) + " · number " + esc(m.n) + " · reduced portrait " + esc(m.shape) +
         (m.census ? " · census " + esc(m.census) : "") + (c.E83 !== null && c.E83 !== undefined ? " · E83 #" + esc(c.E83) : "") +
-        " · family file viewers_m4 (2026-12-11)</p>";
+        " · " + esc(batchLabel(c)) + "</p>";
     } else {
       html += '<p class="srcids">source ids: curve ' + esc(c.id) + " · E83 class " + esc(c.cls) + " · E83 #" + esc(m.n) +
         " · reduced portrait " + esc(m.shape) + (m.census ? " · census " + esc(m.census) : "") + "</p>";
@@ -1316,15 +1378,18 @@
     var dr = m.drops || c.drops;
     html += "<li>degree drops where " + esc(dr.poly) + " = 0" +
       (dr.roots.length ? ": t = " + dr.roots.map(function (r) { return esc(fcx(r, 6)); }).join(", ") + " (white rings)" : "") +
-      (isM4(c) ? " (from the computing session; not verified)" : "") + "</li>";
+      (isAdded(c) ? " (from the computing session; not verified)" : "") + "</li>";
     html += "</ul>";
-    if (isM4(c) && c.punctures && c.punctures.length) {
-      html += '<details class="small"><summary>punctures and special parameters listed by the computing session (not verified)</summary><ul class="facts">';
-      c.punctures.forEach(function (p) {
+    if (isAdded(c) && c.punctures && c.punctures.length) {
+      html += '<details class="small"><summary>punctures and special parameters ' + (isP5(c) ? "computed for the site from the family (not verified)" :
+        "listed by the computing session (not verified)") + '</summary><ul class="facts">';
+      var own = m && m.punct_events;   // p5 second fix phase: this map's own degree-drop statements (site_p5/member_drops_p5.py)
+      c.punctures.forEach(function (p, k) {
+        var events = own ? own[k] : p.events;
         var where = p.value === "inf" ? "t = ∞" : p.value !== null ? "t = " + p.value :
           "roots of " + p.factor + (Array.isArray(p.roots) ? " (t ≈ " + p.roots.map(function (r) { return fcx(r, 5); }).join(", ") + ")" : "");
         html += "<li>" + esc(where.replace(/\*\*/g, "^").replace(/\*/g, "")) + ": " +
-          esc(p.events.length ? p.events.join("; ") : "no event (the family extends over this point)") + "</li>";
+          esc(events.length ? events.join("; ") : "no event (the family extends over this point)") + "</li>";
       });
       html += "</ul><p>“w = c1”: the free critical point w meets the marked point c1; “c1 = p1”: two marked points meet; " +
         "“degree drops to k”: the limit map has degree k. Names as in the normal form above.</p></details>";

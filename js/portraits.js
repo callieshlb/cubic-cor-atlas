@@ -37,7 +37,7 @@
   var curveOfE83 = {};
   if (window.CUBIC_CURVES && window.CUBIC_CURVES.classes) {
     window.CUBIC_CURVES.classes.forEach(function (c) {
-      (c.members || []).forEach(function (m) { curveOfE83[m.n] = c.id; });
+      (c.members || []).forEach(function (m) { if (!m.held) curveOfE83[m.n] = c.id; });   /* held maps: no viewer link */
     });
   }
   /* curves added 2026-12-11 (batch "m4"; site_m4/): census id -> viewers, and the portraits of positive genus
@@ -45,11 +45,14 @@
   var m4OfCensus = {}, m4ByKey = {}, pendingOfCensus = {};
   if (window.CUBIC_CURVES && window.CUBIC_CURVES.classes) {
     window.CUBIC_CURVES.classes.forEach(function (c) {
-      if (c.batch !== "m4") return;
+      if (c.batch !== "m4" && c.batch !== "p5") return;     /* "p5": the genus-0 curves of the |P| <= 5 batches (site_p5/) */
       (c.members || []).forEach(function (m) {
-        var v = { cls: c.id, n: m.n, genus: c.genus, e: c.e || null, tier: c.tier_short };
+        var v = { cls: c.id, n: m.n, genus: c.genus, e: c.e || null, tier: c.tier_short, note: c.curve_note || null,
+                  held: !!m.held, held_reason: m.held_reason || null };   /* held map (p5 fix phase, site_p5/held_p5.json): the card says so and has no viewer link */
         (m4OfCensus[m.census] = m4OfCensus[m.census] || []).push(v);
         (m4ByKey[m.shape + "|" + m.lengths.join(",")] = m4ByKey[m.shape + "|" + m.lengths.join(",")] || []).push(v);
+        /* another component of the same curve without a viewer (its genus), for the tag */
+        (c.other_genus || []).forEach(function (g) { m4ByKey[m.shape + "|" + m.lengths.join(",")].push({ genus: g, pending: true }); });
       });
     });
     (window.CUBIC_CURVES.pending || []).forEach(function (p) {
@@ -391,7 +394,9 @@
       });
       m4c.forEach(function (v) {
         html += "<li>curve" + (v.e ? ", component " + v.e + " of 2" : "") + " (added 2026-12-11): genus " + v.genus + " (" + esc(v.tier) + ")" +
-          ' · <a href="curve.html#' + encodeURIComponent(v.cls) + "/" + v.n + '">open the curve viewer</a></li>';
+          (v.note ? " · " + esc(v.note) : "") +
+          (v.held ? " · viewer held: " + esc(v.held_reason || "double-precision rendering is not reliable for this map") + "</li>" :
+          ' · <a href="curve.html#' + encodeURIComponent(v.cls) + "/" + v.n + '">open the curve viewer</a></li>');
       });
       if (pend) html += "<li>curve: genus " + pend.genus + " (" + esc(pend.tier_short) + ") · " + esc(pend.note) + "</li>";
       if (!ev.e83.length && !m4c.length && !pend) html += "<li>no curve on file</li>";

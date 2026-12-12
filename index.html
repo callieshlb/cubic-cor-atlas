@@ -47,8 +47,10 @@
 
   <div class="status"><b>Status.</b> This site is under construction. The <a href="portraits.html">gallery of portraits</a>
   is up: it lists the possible orbit patterns of the marked critical points. <a href="curves.html">Curves with a
-  viewer</a>: 62 curves, 106 maps. Of these, 38 curves with at most 4 marked points were added on 2026-12-11 (checked by
-  one independent verifier; punctures and windows not verified). Nothing here is a theorem. Every number and picture carries a label saying
+  viewer</a>: <span id="n-curves">?</span> curves, <span id="n-maps">?</span> maps. Of these, <span id="n-m4">?</span> curves with at most 4 marked points were added on 2026-12-11 (checked by
+  one independent verifier; punctures and windows not verified), and <span id="n-p5">?</span> curves of genus 0 with at most 5 postcritical
+  points (checked by one independent verifier; punctures, windows and inverse formulas computed for the site, not verified);
+  the viewers of <span id="n-held">?</span> further maps are held (their pictures did not pass the site's precision checks). Nothing here is a theorem. Every number and picture carries a label saying
   how it was obtained and whether it has been independently checked.</div>
 
   <p id="drawline">Have a portrait in mind? <a href="draw.html">Draw it</a>: the page names it, links to its card in the
@@ -68,20 +70,20 @@
       <h3>BiCrit<sub>3</sub></h3>
       <p>Cubic maps with two critical points of local degree 3. One is marked and the other is free.</p>
       <p><a href="portraits.html#B2">Portraits</a></p>
-      <p><a href="curves.html#m4-head">Curves with a viewer</a> (9 so far, at most 4 marked points)</p>
+      <p><a href="curves.html#m4-head">Curves with a viewer</a> (<span id="n-B2">?</span> so far, at most 4 marked points)</p>
     </div>
     <div class="card" id="rat3">
       <h3>rat<sub>3</sub>, free simple critical point</h3>
       <p>Three marked simple critical points, or one marked critical point of local degree 3 and one marked simple
       critical point.</p>
       <p><a href="portraits.html#A1">Portraits: three simple</a> · <a href="portraits.html#A2">double and simple</a></p>
-      <p><a href="curves.html">Curves with a viewer</a> (31 so far)</p>
+      <p><a href="curves.html">Curves with a viewer</a> (<span id="n-A">?</span> so far)</p>
     </div>
     <div class="card">
       <h3>rat<sub>3</sub>, free critical point of local degree 3</h3>
       <p>Two marked simple critical points.</p>
       <p><a href="portraits.html#B1">Portraits</a></p>
-      <p><a href="curves.html#m4-head">Curves with a viewer</a> (22 so far, at most 4 marked points)</p>
+      <p><a href="curves.html#m4-head">Curves with a viewer</a> (<span id="n-B1">?</span> so far: <a href="curves.html#m4-head"><span id="n-B1-m4">?</span> with at most 4 marked points</a>, <a href="curves.html#p5-head"><span id="n-B1-p5">?</span> with |P| ≤ 5</a>)</p>
     </div>
   </div>
 
@@ -92,5 +94,26 @@
 <script src="data/curves_data.js"></script>
 <script src="js/portraits_core.js"></script>
 <script src="js/kn_menu.js"></script>
+<script>
+/* 2026-12-11 (p5 fix phase): the counts above are computed here from data/curves_data.js, published data only: a map
+ * flagged held (site_p5/held_p5.json) is not counted, nor a curve whose maps are all held */
+(function () {
+  var D = window.CUBIC_CURVES;
+  if (!D || !D.classes) return;
+  var pub = D.classes.filter(function (c) { return c.members.some(function (m) { return !m.held; }); });
+  var maps = 0, held = 0;
+  D.classes.forEach(function (c) { c.members.forEach(function (m) { if (m.held) held++; else maps++; }); });
+  var cnt = function (f) { return pub.filter(f).length; };
+  var set = function (id, v) { var e = document.getElementById(id); if (e) e.textContent = String(v); };
+  set("n-curves", pub.length); set("n-maps", maps); set("n-held", held);
+  set("n-m4", cnt(function (c) { return c.batch === "m4"; }));
+  set("n-p5", cnt(function (c) { return c.batch === "p5"; }));
+  set("n-B2", cnt(function (c) { return c.stratum === "B2"; }));
+  set("n-A", cnt(function (c) { return c.stratum === "A1" || c.stratum === "A2"; }));
+  set("n-B1", cnt(function (c) { return c.stratum === "B1"; }));
+  set("n-B1-m4", cnt(function (c) { return c.stratum === "B1" && c.batch === "m4"; }));
+  set("n-B1-p5", cnt(function (c) { return c.stratum === "B1" && c.batch === "p5"; }));
+})();
+</script>
 </body>
 </html>

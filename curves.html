@@ -50,6 +50,19 @@
       <ul id="pending"></ul>
     </div>
   </div>
+  <div id="p5" hidden>
+    <div class="prose">
+      <h2 id="p5-head">Curves of genus 0 with at most 5 postcritical points, added 2026-12-11</h2>
+      <p>The curves of genus 0 found for the portraits with at most five postcritical points (|P| ≤ 5) and five or six
+      marked points. One row per curve. Where the curve of a portrait has two components, the row says so: a row marked
+      “component 1 of 2” or “component 2 of 2” is not the whole curve. A map whose viewer is held has a row of its own
+      and no viewer link, and the row says why: either its single-precision (GPU) pictures disagree with the
+      double-precision reference computed on the CPU, or its double-precision computation itself did not pass the
+      site's checks.</p>
+      <div class="status"><b>Status.</b> <span id="p5-tier"></span></div>
+    </div>
+    <div class="scroll"><table class="curves" id="list-p5"></table></div>
+  </div>
   <footer id="footer">Home: <a href="index.html">Cubic PCF COR atlas</a>.</footer>
 </main>
 <script src="data/curves_data.js"></script>
@@ -96,8 +109,10 @@
   var nMembers = 0;
   /* the classes added 2026-12-11 (batch "m4") are listed in their own table below, with their own tier */
   var isM4 = function (c) { return c.batch === "m4"; };
-  D.classes.forEach(function (c) { if (isM4(c)) nMembers += c.members.length; });
-  D.classes.filter(function (c) { return !isM4(c); }).forEach(function (c) {
+  /* and the classes added 2026-12-11 by batch "p5" (site_p5/) in a third table */
+  var isP5 = function (c) { return c.batch === "p5"; };
+  D.classes.forEach(function (c) { if (isM4(c)) nMembers += c.members.length; });   /* p5: published (not held) maps, counted below */
+  D.classes.filter(function (c) { return !isM4(c) && !isP5(c); }).forEach(function (c) {
     var rep = c.members.filter(function (m) { return m.rep; })[0] || c.members[0];
     nMembers += c.members.length;
     var pic = "", s = shapeById[rep.shape];
@@ -168,10 +183,70 @@
     }
     $("m4").hidden = false;
   }
-  $("footer").innerHTML = esc(D.classes.length + " curves, " + nMembers + " maps" +
+
+  var p5 = D.classes.filter(isP5);
+  if (p5.length) {
+    var b5 = D.batches && D.batches.p5, t5 = (b5 && b5.tiers) || p5[0].tiers || {};
+    $("p5-tier").textContent = "Tier: " + p5[0].tier_short + ". " + [t5.formula, t5.curve].filter(Boolean).map(function (x) {
+      x = String(x).trim(); return x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : "."); }).join(" ") +
+      " Pictures are numerical illustrations in single precision.";
+    var byId = {};
+    D.classes.forEach(function (c) { byId[c.id] = c; });
+    var h5 = head;
+    /* 2026-12-11 (p5 fix phase): held maps (flag held in the data, site_p5/held_p5.json) get a row of their own with the
+     * held text and no viewer link; a class whose maps are all held has only those rows; partner links skip held maps */
+    var HELD_TEXT = "viewer held: double-precision rendering is not reliable for this map";   // default; a map's own reason in held_reason
+    var heldText = function (m) { return m.held_reason ? "viewer held: " + m.held_reason : HELD_TEXT; };
+    var pubOf = function (c) { return c.members.filter(function (m) { return !m.held; }); };
+    var repPub = function (c) { var P = pubOf(c); return P.filter(function (m) { return m.rep; })[0] || P[0] || null; };
+    var picOf = function (m) {
+      var s = shapeById[m.shape];
+      if (!(s && S && Core)) return '<span class="small">(no drawing)</span>';
+      try { Core.expand(s, m.lengths); return S.svgOf(s, m.lengths, { fixedSize: true, degrees: "crit", aria: "portrait " + mapName(m, true) }); }
+      catch (e) { return '<span class="small">(no drawing)</span>'; }
+    };
+    var galleryCell = function (m) {
+      return '<td class="pic"><a href="portraits.html#' + esc(m.shape) + "/" + esc(m.lengths.join(",")) + '" title="' +
+        esc(mapName(m, true) + " in the gallery") + '">' + picOf(m) + "</a></td>";
+    };
+    p5.forEach(function (c) {
+      var pub = pubOf(c), rep = repPub(c);
+      var comp = c.e ? ", component " + c.e + " of 2" : "";
+      var src = "source ids: curve " + c.id + " · census " + c.members.map(function (m) { return m.census; }).join(", ") +
+        " · number " + c.members.map(function (m) { return m.n; }).join(", ");
+      var pt = c.partner ? byId[c.partner] : null, prep = pt ? repPub(pt) : null;
+      var note = c.curve_note ? '<div class="small">Not the whole curve: ' + esc(c.curve_note) +
+        (prep ? ' (other component: <a href="curve.html#' + esc(pt.id) + "/" + prep.n + '">component ' + esc(pt.e) + " of 2</a>)" :
+         pt ? " (other component: component " + esc(pt.e) + " of 2, its viewer is held: " + esc(pt.members.map(heldText).join("; ")) + ")" : "") + ".</div>" : "";
+      var cells = "<td>" + esc(familyName(c.stratum)) + "</td>" + '<td class="num">' + esc(c.Psize) + "</td>" +
+        "<td>" + esc(c.genus) + " (checked by one independent verifier)</td>";
+      if (rep) {
+        nMembers += pub.length;
+        h5 += "<tr><td><a href=\"curve.html#" + esc(c.id) + "/" + rep.n + "\">" + esc(mapName(rep, true) + comp) + "</a>" +
+          (c.field && c.field !== "Q" ? '<div class="small">coefficients in Q(ω)</div>' : "") + note +
+          '<div class="srcids">' + esc(src) + "</div></td>" + cells +
+          '<td class="mlinks">' + pub.map(function (m) {
+            return '<a href="curve.html#' + esc(c.id) + "/" + m.n + '" title="' + esc(mapName(m, true)) + '">' + esc(mapShort(m)) +
+              (m.rep ? " (rep)" : "") + "</a>";
+          }).join(" ") + "</td>" + galleryCell(rep) + "</tr>";
+      }
+      c.members.filter(function (m) { return m.held; }).forEach(function (m) {
+        h5 += '<tr class="held"><td>' + esc(mapName(m, true) + comp) + '<div class="small held-text">' + esc(heldText(m)) + ".</div>" +
+          (c.field && c.field !== "Q" ? '<div class="small">coefficients in Q(ω)</div>' : "") + note +
+          '<div class="srcids">' + esc("source ids: curve " + c.id + " · census " + m.census + " · number " + m.n) + "</div></td>" + cells +
+          '<td class="mlinks">' + esc(mapShort(m)) + (m.rep ? " (rep)" : "") + ": " + esc(heldText(m)) + "</td>" + galleryCell(m) + "</tr>";
+      });
+    });
+    $("list-p5").innerHTML = h5;
+    $("p5").hidden = false;
+  }
+  /* published curves: a class whose maps are all held is not counted (p5 fix phase) */
+  var nCurves = D.classes.filter(function (c) { return c.members.some(function (m) { return !m.held; }); }).length;
+  $("footer").innerHTML = esc(nCurves + " curves, " + nMembers + " maps" +
     (D.build && D.build.source === "SAMPLE" ? " (development sample, not the published data)" : "") +
     (D.meta && D.meta.date ? "; data of " + D.meta.date : "") +
-    (D.batches && D.batches.m4 && D.batches.m4.date ? " and " + D.batches.m4.date : "") + ". ") + 'Home: <a href="index.html">Cubic PCF COR atlas</a>.';
+    (D.batches && D.batches.m4 && D.batches.m4.date ? " and " + D.batches.m4.date : "") +
+    (D.batches && D.batches.p5 && D.batches.p5.date && !(D.batches.m4 && D.batches.m4.date === D.batches.p5.date) ? " and " + D.batches.p5.date : "") + ". ") + 'Home: <a href="index.html">Cubic PCF COR atlas</a>.';
 })();
 </script>
 </body>

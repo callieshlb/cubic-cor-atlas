@@ -39,6 +39,7 @@
     if (!CURVES || !CURVES.classes) return idx;
     CURVES.classes.forEach(function (c) {
       (c.members || []).forEach(function (m) {
+        if (m.held) return;   /* held maps (p5 fix phase): no viewer */
         var s = byId[m.shape];
         if (!s || !m.lengths || m.lengths.length !== s.weights.length) return;
         var k = s.id + "|" + Core.canonicalLengths(s, m.lengths).join(",");

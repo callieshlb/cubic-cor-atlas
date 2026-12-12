@@ -447,6 +447,7 @@
     /* every map of a curve with a viewer, by its portrait (as KnMenu.viewerIndex, but keeping all of them) */
     if (CURVES && CURVES.classes) CURVES.classes.forEach(function (c) {
       (c.members || []).forEach(function (mb) {
+        if (mb.held) return;   /* held maps (p5 fix phase): no viewer */
         var s = ctx.shapeById[mb.shape];
         if (!s || !mb.lengths || mb.lengths.length !== s.weights.length) return;
         var L = Core.canonicalLengths(s, mb.lengths), k = s.id + "|" + L.join(",");

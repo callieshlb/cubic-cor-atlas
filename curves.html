@@ -63,6 +63,14 @@
     </div>
     <div class="scroll"><table class="curves" id="list-p5"></table></div>
   </div>
+  <div id="pend5" hidden>
+    <div class="prose">
+      <h2 id="pend5-head">Curves of positive genus with five marked points, added 2026-12-12</h2>
+      <p>Portraits with five marked points whose curve has positive genus and has a viewer of its own. Where two portraits
+      lie on the same curve (E83 twist class), both are listed and the viewer shows the dynamics of the first.</p>
+      <ul id="pending5"></ul>
+    </div>
+  </div>
   <footer id="footer">Home: <a href="index.html">Cubic PCF COR atlas</a>.</footer>
 </main>
 <script src="data/curves_data.js"></script>
@@ -138,6 +146,14 @@
   });
   $("list").innerHTML = html;
 
+  function pendLi(p) {
+    var s = shapeById[p.shape], nm = s && Core ? Core.portraitName(s, p.lengths, true) : "lengths (" + p.lengths.join(",") + ")";
+    return '<li><a href="portraits.html#' + esc(p.shape) + "/" + esc(p.lengths.join(",")) + '">' + esc(nm) + "</a> · " +
+      esc(familyName(p.stratum)) + " · |P| = " + esc(p.Psize) + " · genus " + esc(p.genus) + " (" + esc(p.tier_short) + ") · " +
+      (p.viewer ? '<a href="' + esc(p.viewer) + '">' + esc(p.note) + "</a>" : esc(p.note)) +   /* p.viewer: a page of its own (B2-p0007, 2026-12-12) */
+      '<div class="srcids">source ids: census ' + esc(p.census) + "</div></li>";
+  }
+
   var m4 = D.classes.filter(isM4);
   if (m4.length) {
     var b = D.batches && D.batches.m4, t4 = (b && b.tiers) || m4[0].tiers || {};
@@ -171,18 +187,18 @@
         esc(mapName(rep, true) + " in the gallery") + '">' + pic + "</a></td></tr>";
     });
     $("list-m4").innerHTML = h4;
-    var pend = D.pending || [];
+    var pend = (D.pending || []).filter(function (p) { return !(p.M > 4); });
     if (pend.length) {
-      $("pending").innerHTML = pend.map(function (p) {
-        var s = shapeById[p.shape], nm = s && Core ? Core.portraitName(s, p.lengths, true) : "lengths (" + p.lengths.join(",") + ")";
-        return '<li><a href="portraits.html#' + esc(p.shape) + "/" + esc(p.lengths.join(",")) + '">' + esc(nm) + "</a> · " +
-          esc(familyName(p.stratum)) + " · |P| = " + esc(p.Psize) + " · genus " + esc(p.genus) + " (" + esc(p.tier_short) + ") · " +
-          (p.viewer ? '<a href="' + esc(p.viewer) + '">' + esc(p.note) + "</a>" : esc(p.note)) +   /* p.viewer: a page of its own (B2-p0007, 2026-12-12) */
-          '<div class="srcids">source ids: census ' + esc(p.census) + "</div></li>";
-      }).join("");
+      $("pending").innerHTML = pend.map(pendLi).join("");
       $("pending-box").hidden = false;
     }
     $("m4").hidden = false;
+  }
+
+  var pend5 = (D.pending || []).filter(function (p) { return p.M === 5; });
+  if (pend5.length) {
+    $("pending5").innerHTML = pend5.map(pendLi).join("");
+    $("pend5").hidden = false;
   }
 
   var p5 = D.classes.filter(isP5);

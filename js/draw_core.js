@@ -461,7 +461,7 @@
     if (CURVES && CURVES.pending) CURVES.pending.forEach(function (p) {
       var s = ctx.shapeById[p.shape];
       if (!p.viewer || !s || !p.lengths || p.lengths.length !== s.weights.length) return;
-      ctx.pageByKey[s.id + "|" + Core.canonicalLengths(s, p.lengths).join(",")] = { href: p.viewer, note: p.note, genus: p.genus };
+      ctx.pageByKey[s.id + "|" + Core.canonicalLengths(s, p.lengths).join(",")] = { href: p.viewer, note: p.note, button: p.button || null, genus: p.genus };   /* button: optional shorter label (2026-12-12) */
     });
     return ctx;
   }

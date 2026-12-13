@@ -82,6 +82,38 @@
   });
   var viewByKey = {};
   VIEWS.forEach(function (v) { viewByKey[v.key] = v; });
+
+  /* ---------- grades (added 2026-12-12): hyperbolic, then subhyperbolic, then merge ----------
+   * hyperbolic: every cycle of the portrait contains a marked critical point; subhyperbolic: some cycle does not.
+   * Decided on the reduced portrait (its cycles and their critical vertices are those of every expansion);
+   * renderStatic re-checks this against the expanded portrait of every census entry. Merge portraits (an infinite
+   * orbit shared by two or more critical points) are not in the census of 2026-12-09. */
+  var GRADES = [
+    { key: "hyperbolic", title: "Hyperbolic", desc: "every cycle of the portrait contains a marked critical point" },
+    { key: "subhyperbolic", title: "Subhyperbolic",
+      desc: "some cycle contains no marked critical point: a marked critical point is strictly preperiodic and lands on it" },
+    { key: "merge", title: "Merge",
+      desc: "the orbits of two or more critical points meet, f<sup>a</sup>(c<sub>i</sub>) = f<sup>b</sup>(c<sub>j</sub>), " +
+        "and the orbit they share is infinite" }
+  ];
+  var gradeByKey = {};
+  GRADES.forEach(function (g) { gradeByKey[g.key] = g; });
+  function cyclesOf(next) {
+    var seen = next.map(function () { return 0; }), out = [];
+    for (var v = 0; v < next.length; v++) {
+      var at = {}, seq = [], x = v;
+      while (at[x] === undefined && !seen[x]) { at[x] = seq.length; seq.push(x); x = next[x]; }
+      if (!seen[x] && at[x] !== undefined) out.push(seq.slice(at[x]));
+      seq.forEach(function (y) { seen[y] = 1; });
+    }
+    return out;
+  }
+  function isHyperbolic(next, m) {
+    return cyclesOf(next).every(function (c) { return c.some(function (v) { return v < m; }); });
+  }
+  var gradeOf = {};
+  D.shapes.forEach(function (s) { gradeOf[s.id] = isHyperbolic(s.next, Core.nCritical(s)) ? "hyperbolic" : "subhyperbolic"; });
+  var inGrade = function (s) { return state.grade === "all" || gradeOf[s.id] === state.grade; };
   var no = function (s) { return Core.shapeName(s); };          // "no. 12"
   var handle = function (s) { return Core.shapeHandle(s); };    // "2,2,2 | 2 · no. 12"
 
@@ -141,7 +173,7 @@
   }
 
   /* ---------- state ---------- */
-  var state = { view: "A1", shape: null, lengths: null, listM: 6 };
+  var state = { view: "A1", grade: "all", shape: null, lengths: null, listM: 6 };
 
   function pinOf() {
     if (state.view !== "poly3" || !state.shape) return null;
@@ -159,7 +191,7 @@
   function writeHash() {
     var h = "#" + (state.view === "poly3" && state.shape ? "poly3/" : "");
     if (state.shape) h += state.shape + "/" + state.lengths.join(",");
-    else h += state.view;
+    else h += state.view + (state.grade !== "all" ? "/" + state.grade : "");
     lastHash = h;
     try { history.replaceState(null, "", h); } catch (e) { location.hash = h; }
   }
@@ -169,13 +201,19 @@
     var h = decodeURIComponent((location.hash || "").replace(/^#/, ""));
     if (!h) return false;
     var parts = h.split("/"), view = null;
+    /* #A1/hyperbolic, #poly3/subhyperbolic: a family or view with a grade (no open card) */
+    var gradeIn = function (x) { return gradeByKey[x] ? x : "all"; };
     if (parts[0] === "poly3") { view = "poly3"; parts.shift(); }
-    else if (viewByKey[parts[0]]) { state.view = parts[0]; state.shape = null; return true; }
-    if (!parts.length || !parts[0]) { if (view) { state.view = view; state.shape = null; return true; } return false; }
+    else if (viewByKey[parts[0]]) { state.view = parts[0]; state.grade = gradeIn(parts[1]); state.shape = null; return true; }
+    if (!parts.length || !parts[0] || gradeByKey[parts[0]]) {
+      if (view) { state.view = view; state.grade = gradeIn(parts[0]); state.shape = null; return true; }
+      return false;
+    }
     var s = shapeById[parts[0]];
     if (!s) return false;
     if (view === "poly3" && POLY3_SHAPES.indexOf(s.id) < 0) view = null;
     state.view = view || s.stratum;
+    if (state.grade !== "all" && state.grade !== gradeOf[s.id]) state.grade = "all";
     state.shape = s.id;
     var L = null;
     if (parts[1]) {
@@ -198,28 +236,48 @@
     Array.prototype.forEach.call($("famsel").querySelectorAll("button"), function (b) {
       b.onclick = function () { selectView(b.getAttribute("data-view")); };
     });
+    /* grade row: counts are reduced portraits of this family or view */
+    var v = viewByKey[state.view], n = { all: v.shapeList.length, hyperbolic: 0, subhyperbolic: 0, merge: null };
+    v.shapeList.forEach(function (s) { n[gradeOf[s.id]]++; });
+    var opts = [{ key: "all", title: "All grades" }].concat(GRADES);
+    $("gradesel").innerHTML = '<span class="glabel">Grade:</span>' + opts.map(function (g) {
+      var on = g.key === state.grade;
+      return '<button type="button" role="tab" data-grade="' + g.key + '" class="' + (on ? "on" : "") + '" aria-selected="' + on +
+        '" title="' + (g.desc ? esc(g.title + ": " + g.desc.replace(/<[^>]+>/g, "")) : "all reduced portraits of this family") + '">' +
+        esc(g.title) + ' <span class="gn">' + (n[g.key] === null ? "not yet" : n[g.key]) + "</span></button>";
+    }).join("");
+    Array.prototype.forEach.call($("gradesel").querySelectorAll("button"), function (b) {
+      b.onclick = function () { selectGrade(b.getAttribute("data-grade")); };
+    });
   }
 
   function renderSummary() {
-    var v = viewByKey[state.view], counts = [], note = "";
-    for (var M = 1; M <= 10; M++) counts.push(0);
+    var v = viewByKey[state.view], counts = { hyperbolic: [], subhyperbolic: [], all: [] }, note = "";
+    for (var M = 1; M <= 10; M++) { counts.hyperbolic.push(0); counts.subhyperbolic.push(0); counts.all.push(0); }
+    var add = function (s, M, c) { counts[gradeOf[s.id]][M - 1] += c; counts.all[M - 1] += c; };
     if (v.key === "poly3") {
       v.shapeList.forEach(function (s) {
         var pin = poly3Pin(s);
-        Core.enumerate(s, 10).forEach(function (L) { if (L[pin] === 1) counts[Core.sum(L) - 1]++; });
+        Core.enumerate(s, 10).forEach(function (L) { if (L[pin] === 1) add(s, Core.sum(L), 1); });
       });
       note = '<p class="small">Counted in this page from ' + v.shapeList.map(no).join(" and ") + " of the family " +
         esc(Core.familyName(famById.A2.types)) + ", with the loop at c1 of length 1.</p>";
     } else {
-      v.shapeList.forEach(function (s) { for (var M = 1; M <= 10; M++) counts[M - 1] += s.byM[String(M)]; });
+      v.shapeList.forEach(function (s) { for (var M = 1; M <= 10; M++) add(s, M, s.byM[String(M)]); });
     }
     var html = '<p class="famdesc"><b>' + subs(v.title) + ".</b> " + subs(v.desc) + "</p>";
     html += '<div class="scroll"><table class="counts"><caption class="small" style="caption-side:top;text-align:left">' +
-      "portraits by number of marked points M</caption><tr><th>M</th>";
+      "portraits by number of marked points M and by grade</caption><tr><th>M</th>";
     for (M = 1; M <= 10; M++) html += "<th>" + M + "</th>";
-    html += "</tr><tr><th>portraits</th>";
-    counts.forEach(function (c) { html += "<td>" + c + "</td>"; });
-    html += "</tr></table></div>";
+    html += "</tr>";
+    [["hyperbolic", "hyperbolic"], ["subhyperbolic", "subhyperbolic"], ["all", "all"]].forEach(function (row) {
+      var dim = state.grade !== "all" && state.grade !== row[0];
+      html += "<tr" + (row[0] === "all" ? ' class="tot"' : "") + (dim ? ' class="dim"' : "") + "><th>" + row[1] + "</th>";
+      counts[row[0]].forEach(function (c) { html += "<td>" + c + "</td>"; });
+      html += "</tr>";
+    });
+    html += '<tr class="dim"><th>merge</th><td colspan="10" style="text-align:left">not yet enumerated</td></tr>';
+    html += "</table></div>";
     html += '<p class="small">' + v.shapeList.length + " reduced portrait" + (v.shapeList.length === 1 ? "" : "s") + ".</p>" + note;
     $("famsummary").innerHTML = html;
   }
@@ -260,7 +318,9 @@
     html += "</table></div>";
     html += '<p class="small">A cell shows the portrait with the smallest M (lengths searched up to ' + KM.TABLE_N +
       " per arrow" + (state.view === "poly3" ? ", loop at c1 of length 1" : "") + "); a cell with a curve viewer " +
-      "links straight to the viewer (it shows the first portrait of the cell that has one). " + esc(KM.FOOT) + "</p>";
+      "links straight to the viewer (it shows the first portrait of the cell that has one). Grades: the row k = 0 is " +
+      "hyperbolic (the marked critical point is periodic); the rows k ≥ 1 are subhyperbolic (it lands on a cycle that " +
+      "contains no marked critical point). " + esc(KM.FOOT) + "</p>";
     if (T.unexpected.length) {
       html = '<div class="warn"><b>Self-check failed.</b> The table differs from the expected pattern at: ' +
         esc(T.unexpected.join("; ")) + ".</div>" + html;
@@ -276,16 +336,34 @@
   /* ---------- gallery ---------- */
   function renderGallery() {
     var v = viewByKey[state.view];
-    var byR = {};
-    v.shapeList.forEach(function (s) { (byR[s.r] = byR[s.r] || []).push(s); });
     var html = "<h2>Reduced portraits</h2>";
     html += '<p class="small">The number of a reduced portrait (no. 1, no. 2, …) is its position in a list within its family, ' +
       "ordered by number of arrows; it has no further meaning. Click a card to vary the lengths of its arrows.</p>";
     if (v.key === "poly3") html += '<p class="small">The loop at c1 (the critical point of local degree 3) has length 1 in this view.</p>';
-    Object.keys(byR).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
-      html += '<div class="rgroup"><h3>' + r + " arrow" + (r === 1 ? "" : "s") + '</h3><div class="cards">';
-      byR[r].forEach(function (s) { html += '<div class="card" data-shape="' + s.id + '"></div>'; });
-      html += "</div></div>";
+    /* one section per grade, in the order hyperbolic, subhyperbolic, merge; inside it, groups by number of arrows */
+    GRADES.forEach(function (g) {
+      if (state.grade !== "all" && state.grade !== g.key) return;
+      var list = v.shapeList.filter(function (s) { return gradeOf[s.id] === g.key; });
+      html += '<section class="gsec" id="g-' + g.key + '"><h2 class="gh">' + esc(g.title) +
+        ' <span class="gn">' + (g.key === "merge" ? "not yet enumerated" : list.length + " reduced portrait" + (list.length === 1 ? "" : "s")) +
+        '</span></h2><p class="gdef">' + g.desc + ".</p>";
+      if (g.key === "merge") {
+        html += '<div class="status"><b>Not yet in this atlas.</b> The census of 2026-12-09 lists only portraits in which every ' +
+          "marked critical point is periodic or preperiodic, with one critical point free. Merge portraits, where the free " +
+          "critical point's infinite orbit is shared with one or more marked critical points, have not been enumerated for " +
+          "the cubic families yet.</div>";
+      } else if (!list.length) {
+        html += '<p class="small">none in this ' + (v.key === "poly3" ? "view" : "family") + ".</p>";
+      } else {
+        var byR = {};
+        list.forEach(function (s) { (byR[s.r] = byR[s.r] || []).push(s); });
+        Object.keys(byR).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
+          html += '<div class="rgroup"><h3>' + r + " arrow" + (r === 1 ? "" : "s") + '</h3><div class="cards">';
+          byR[r].forEach(function (s) { html += '<div class="card" data-shape="' + s.id + '"></div>'; });
+          html += "</div></div>";
+        });
+      }
+      html += "</section>";
     });
     $("gallery").innerHTML = html;
     Array.prototype.forEach.call($("gallery").querySelectorAll(".card"), renderCard);
@@ -306,7 +384,7 @@
     el.setAttribute("aria-expanded", "false");
     el.setAttribute("aria-label", "reduced portrait " + no(s) + ": open to vary the lengths");
     el.innerHTML = svgOf(s, null, { fixedSize: true, arrowLabels: true, degrees: "crit", aria: "reduced portrait " + no(s) }) +
-      '<div class="id">' + esc(no(s)) + "</div>" +
+      '<div class="id">' + esc(no(s)) + ' <span class="gchip g-' + gradeOf[s.id] + '">' + gradeOf[s.id] + "</span></div>" +
       '<div class="line">' + esc(constraintsText(s)) + "</div>" +
       '<div class="line">smallest: M = ' + s.leastM + ", |P| = " + s.leastP + "</div>" +
       (s.aut > 1 ? '<div class="line">symmetries: ' + s.aut + "</div>" : "");
@@ -370,6 +448,7 @@
     // facts
     html += '<div class="cinfo"><ul class="facts">';
     html += "<li>marked points M = " + ev.M + "; postcritical set |P| = " + (ev.allowed ? ev.P : "–") + "</li>";
+    html += "<li>grade: " + gradeOf[s.id] + " (" + gradeByKey[gradeOf[s.id]].desc + ")</li>";
     if (ev.allowed) ev.crit.forEach(function (kn, c) {
       html += "<li>c" + (c + 1) + ": preperiod " + kn[0] + ", period " + kn[1] + "</li>";
     });
@@ -399,12 +478,14 @@
           ' · <a href="curve.html#' + encodeURIComponent(v.cls) + "/" + v.n + '">open the curve viewer</a></li>');
       });
       if (pend) html += "<li>curve: genus " + pend.genus + " (" + esc(pend.tier_short) + ") · " +
-        (pend.viewer ? '<a href="' + esc(pend.viewer) + '">' + esc(pend.note) + "</a>" : esc(pend.note)) + "</li>";   /* pend.viewer: a page of its own */
+        (pend.viewer ? '<a href="' + esc(pend.viewer) + '">' + esc(pend.portrait_note || pend.note) + "</a>" : esc(pend.portrait_note || pend.note)) +
+        "</li>";   /* pend.viewer: a page of its own; portrait_note: the note without census ids (a twist-mate's page) */
       if (!ev.e83.length && !m4c.length && !pend) html += "<li>no curve on file</li>";
     }
     html += "</ul>";
     var src = ["reduced portrait " + s.id];
     if (ev.census) src.push("census " + ev.census);
+    if (ev.census && pendingOfCensus[ev.census] && pendingOfCensus[ev.census].same_as) src.push("same curve as census " + pendingOfCensus[ev.census].same_as);
     if (ev.census && m4OfCensus[ev.census]) m4OfCensus[ev.census].forEach(function (v) { src.push("curve " + v.cls); });
     ev.e83.forEach(function (e) {
       var cv = Object.prototype.hasOwnProperty.call(curveOfE83, e.n) ? curveOfE83[e.n] : null;
@@ -541,9 +622,19 @@
       list.forEach(function (L) { var M = Core.sum(L); c[M] = (c[M] || 0) + 1; });
       for (var M = 1; M <= 9; M++) if ((c[M] || 0) !== s.byM[String(M)]) mism++;
     });
+    // self-check: the grade of every census portrait, from its expanded portrait, against the grade of its reduced portrait
+    var gmism = 0, gn = { hyperbolic: 0, subhyperbolic: 0 };
+    D.census.forEach(function (c) {
+      var p = Core.expand(shapeById[c[0]], c[1]), g = isHyperbolic(p.tau, p.m) ? "hyperbolic" : "subhyperbolic";
+      gn[g]++;
+      if (g !== gradeOf[c[0]]) gmism++;
+    });
     $("footer").innerHTML = "Source: enumeration of " + esc(m.date) + ". Self-check on load: " + D.shapes.length +
-      " reduced portraits; counts for M ≤ 9 recomputed in the browser: " + mism + " mismatches." +
+      " reduced portraits; counts for M ≤ 9 recomputed in the browser: " + mism + " mismatches. Grades of the " +
+      D.census.length + " census portraits (" + gn.hyperbolic + " hyperbolic, " + gn.subhyperbolic + " subhyperbolic), " +
+      "recomputed from each expanded portrait: " + gmism + " differ from the grade of the reduced portrait." +
       (mism ? ' <b style="color:#9b2c1f">Mismatch: the drawings and lists on this page do not agree with the data file.</b>' : "") +
+      (gmism ? ' <b style="color:#9b2c1f">Grade mismatch: the grades on this page are not reliable.</b>' : "") +
       ' Home: <a href="index.html">Cubic PCF COR atlas</a>.';
   }
 
@@ -562,11 +653,17 @@
     }
     update(true);
   }
-  /* open the card of shape id (lengths null: the smallest allowed lengths); switches family if needed */
+  function selectGrade(key) {
+    state.grade = key;
+    if (state.shape && !inGrade(shapeById[state.shape])) { state.shape = null; state.lengths = null; }
+    update(true);
+  }
+  /* open the card of shape id (lengths null: the smallest allowed lengths); switches family (and grade) if needed */
   function openCard(id, lengths, scroll) {
     var s = shapeById[id], prev = state.shape;
-    var switching = viewByKey[state.view].shapeList.indexOf(s) < 0;
-    if (switching) state.view = s.stratum;
+    var switching = viewByKey[state.view].shapeList.indexOf(s) < 0 || !inGrade(s);
+    if (!inGrade(s)) state.grade = "all";
+    if (viewByKey[state.view].shapeList.indexOf(s) < 0) state.view = s.stratum;
     state.shape = id;
     state.lengths = lengths || defaultLengths(s, pinOf());
     if (switching) update(true);
@@ -629,5 +726,6 @@
     var go = function () { scrollToCard(state.shape, "start"); };
     if (document.readyState === "complete") go(); else window.addEventListener("load", go);
   }
-  window.PortraitsPage = { state: state, openCard: openCard, closeCard: closeCard, setLengths: setLengths };
+  window.PortraitsPage = { state: state, openCard: openCard, closeCard: closeCard, setLengths: setLengths, selectGrade: selectGrade,
+                           gradeOf: gradeOf };
 })();

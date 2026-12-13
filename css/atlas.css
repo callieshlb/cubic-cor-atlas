@@ -27,6 +27,20 @@ footer { color:var(--muted); font-size:12px; margin-top:36px; border-top:1px sol
 .famsel button:hover { background:var(--accent-bg); }
 .famsel button.on { border-color:var(--accent); background:var(--accent); color:#fff; }
 .famdesc { margin:6px 0; }
+/* grade selector and sections (portraits page) */
+.gradesel { margin-top:0; align-items:center; }
+.gradesel .glabel { font-size:13px; color:var(--muted); margin-right:2px; }
+.gradesel button { font-size:13px; padding:4px 10px; }
+.gn { font-size:12px; font-weight:400; color:var(--muted); }
+.gradesel button.on .gn { color:#fff; opacity:.85; }
+.gsec { margin-top:18px; border-top:2px solid var(--faint); }
+.gsec .gh { margin:12px 0 2px; }
+.gsec .gdef { margin:0 0 6px; font-size:13.5px; color:var(--muted); }
+.gchip { font-size:10.5px; font-weight:400; padding:0 5px; border-radius:3px; border:1px solid var(--faint); color:var(--muted); vertical-align:1px; }
+.gchip.g-hyperbolic { color:#1f5f3a; border-color:#a9cdb6; background:#f1f8f3; }
+.gchip.g-subhyperbolic { color:#7a5a00; border-color:#e0cf98; background:#fbf6e6; }
+table.counts tr.tot th, table.counts tr.tot td { font-weight:600; }
+table.counts tr.dim th, table.counts tr.dim td { color:#a0a0a0; }
 
 /* tables */
 .scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; }

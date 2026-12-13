@@ -203,7 +203,7 @@ const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FS = `#version 300 es
 precision highp float;
-uniform vec2 res; uniform float Rpx, zoom, lineW; uniform vec2 Va, Vb, Vc, Vd; uniform int nF;
+uniform vec2 res, ctr; uniform float Rpx, zoom, lineW; uniform vec2 Va, Vb, Vc, Vd; uniform int nF;
 uniform highp sampler2D faceT;
 uniform sampler2D tex; uniform int edges; uniform vec3 bg;
 uniform highp isampler2DArray charts; uniform int NCH; uniform highp sampler2D cmapT; uniform highp sampler2D ptab; uniform highp sampler2D ctab;
@@ -299,7 +299,7 @@ vec3 liveColourU(int k, vec2 u){
   return flatOut == 1 ? vec3(0., min(float(maxIt), 255.), 0.)/255. : vec3(18.)/255.;
 }
 void main(){
-  vec2 s = (gl_FragCoord.xy - .5*res)/(Rpx*zoom);
+  vec2 s = (gl_FragCoord.xy - ctr)/(Rpx*zoom);
   float r2 = dot(s, s);
   if (r2 >= 1.) { o = vec4(bg, 1.); return; }
   vec2 z = cd(cm(Va, s) + Vb, cm(Vc, s) + Vd);
@@ -464,9 +464,21 @@ let V = I2, zoom = 1, tiles = [], dirty = true, anim = null;
 const opt = { ed: true, lt: false, mk: false, ml: false,   // labels and markers start off (owner, 2026-12-12)
                ov2: true, gc: true, gm: false, gp: false, g2: true };
 ['ed', 'lt', 'mk', 'ml', 'ov2', 'gc', 'gm', 'gp', 'g2'].forEach(k => { document.getElementById(k).onchange = e => { opt[k] = e.target.checked; dirty = true; }; });
-let W_ = 0, H_ = 0, Rpx = 1, dpr = 1;
+let W_ = 0, H_ = 0, Rpx = 1, dpr = 1, CX_ = 0;   // CX_: x of the disk centre (device px), the middle of the width the open box leaves
+/* rat2 disc-page sizing (2026-12-12): the picture is sized and centred in Wv = W - (box open ? 340 + 8 : 0) CSS px, so the
+   open box never covers it and folding the box gives the width back; on a pane too narrow for both, Wv >= min(W, 160). */
+function sideOpen() { const sd = document.getElementById('side'); return !!sd && !sd.classList.contains('folded'); }
+/* the card sits top-left in the disk pane, inside Wv; where the box would cover it (narrow panes), it moves below the box */
+function placeCard(wv) { const cd = document.getElementById('card'), sd = document.getElementById('side'); if (!cd) return;
+  const mw = Math.max(160, Math.min(460, wv - 20)); let top = 10;
+  if (sd) { const v = view.getBoundingClientRect(), b = sd.getBoundingClientRect(); if (b.left - v.left < 10 + mw + 4) top = Math.round(b.bottom - v.top + 6); }
+  cd.style.boxSizing = 'border-box'; cd.style.maxWidth = mw + 'px'; cd.style.top = top + 'px';
+  cd.style.maxHeight = Math.max(80, Math.min(0.6*view.clientHeight, view.clientHeight - top - 10)) + 'px'; }
 function resize() { dpr = window.devicePixelRatio || 1; W_ = view.clientWidth*dpr; H_ = view.clientHeight*dpr;
-  cv.width = ov.width = W_; cv.height = ov.height = H_; Rpx = 0.48*Math.min(W_, H_); gl.viewport(0, 0, W_, H_); dirty = true; }
+  const w = view.clientWidth, wv = Math.max(Math.min(w, 160), w - (sideOpen() ? 348 : 0));
+  CX_ = wv*dpr/2;
+  placeCard(wv);
+  cv.width = ov.width = W_; cv.height = ov.height = H_; Rpx = 0.48*Math.min(wv*dpr, H_); gl.viewport(0, 0, W_, H_); dirty = true; }
 window.addEventListener('resize', resize);
 // V is kept an exact disc isometry [[a, b], [conj b, conj a]]: rounding in comp() otherwise grows like eps*e^D with the
 // distance D panned and breaks the view after a few long drags (robustness review 2026-12-12; fix as on rat2)
@@ -474,12 +486,12 @@ const cconj = z => [z[0], -z[1]];
 function su11(m) { const a = [(m.a[0] + m.d[0])/2, (m.a[1] - m.d[1])/2], b = [(m.b[0] + m.c[0])/2, (m.b[1] - m.c[1])/2];
   return norm(M(a, b, cconj(b), cconj(a))); }
 function reduceView() { V = su11(V); for (let it = 0; it < 500; it++) { const [v, a] = violMax(ap(V, cx(0))); if (v <= 1e-12) break; V = su11(comp(FG[a], V)); } }
-function screenToDisk(ex, ey) { const r = cv.getBoundingClientRect(); return [((ex - r.left)*dpr - W_/2)/(Rpx*zoom), -((ey - r.top)*dpr - H_/2)/(Rpx*zoom)]; }
-const diskToScreen = s => [W_/2 + s[0]*Rpx*zoom, H_/2 - s[1]*Rpx*zoom];
+function screenToDisk(ex, ey) { const r = cv.getBoundingClientRect(); return [((ex - r.left)*dpr - CX_)/(Rpx*zoom), -((ey - r.top)*dpr - H_/2)/(Rpx*zoom)]; }
+const diskToScreen = s => [CX_ + s[0]*Rpx*zoom, H_/2 - s[1]*Rpx*zoom];
 const RD = Math.max(...T.faces.map(f => 2*Math.atanh(Math.hypot(...f.P))));
 function enumerateTiles() {
   const c0 = ap(V, cx(0)), Vi = inv(V);
-  const vis = Math.min(0.995, Math.hypot(W_, H_)/2/(Rpx*zoom)), Rmax = 2*Math.atanh(vis) + RD;
+  const vis = Math.min(0.995, Math.hypot(Math.max(CX_, W_ - CX_), H_/2)/(Rpx*zoom)), Rmax = 2*Math.atanh(vis) + RD;
   const out = [{ g: I2, W: Vi }], seen = new Set(['0,0']), q = [I2];
   while (q.length && out.length < 3000) {
     const g = q.shift();
@@ -565,7 +577,7 @@ function render() {
   const q = interacting ? 0.34 : 1, GW = Math.max(1, Math.round(W_*q)), GH = Math.max(1, Math.round(H_*q));   // low-res while moving
   if (cv.width !== GW || cv.height !== GH) { cv.width = GW; cv.height = GH; }
   gl.viewport(0, 0, GW, GH);
-  gl.uniform2f(U('res'), GW, GH); gl.uniform1f(U('Rpx'), Rpx*q); gl.uniform1f(U('zoom'), zoom); gl.uniform1f(U('lineW'), 1.5*dpr*q);
+  gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), CX_*GW/W_, GH/2); gl.uniform1f(U('Rpx'), Rpx*q); gl.uniform1f(U('zoom'), zoom); gl.uniform1f(U('lineW'), 1.5*dpr*q);
   gl.uniform2f(U('Va'), ...V.a); gl.uniform2f(U('Vb'), ...V.b); gl.uniform2f(U('Vc'), ...V.c); gl.uniform2f(U('Vd'), ...V.d);
   gl.uniform1i(U('edges'), opt.ed ? 1 : 0);
   setW0();
@@ -618,16 +630,16 @@ window.__x04grid = function (n) {
   const out = { n, cells: 0, agree: 0, skipped: 0, mism: [] };
   interacting = false; gl.uniform1i(U('flatOut'), 1);
   const q = 1, GW = cv.width, GH = cv.height;
-  gl.viewport(0, 0, GW, GH); gl.uniform2f(U('res'), GW, GH); gl.uniform1f(U('Rpx'), Rpx); gl.uniform1f(U('zoom'), zoom); gl.uniform1i(U('edges'), 0);
+  gl.viewport(0, 0, GW, GH); gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), CX_*GW/W_, GH/2); gl.uniform1f(U('Rpx'), Rpx); gl.uniform1f(U('zoom'), zoom); gl.uniform1i(U('edges'), 0);
   gl.uniform2f(U('Va'), ...V.a); gl.uniform2f(U('Vb'), ...V.b); gl.uniform2f(U('Vc'), ...V.c); gl.uniform2f(U('Vd'), ...V.d);
   gl.uniform1i(U('useW'), 0); gl.uniform1i(U('showOv'), 0); gl.uniform1i(U('live'), 1); gl.uniform1i(U('maxIt'), pit); gl.uniform1f(U('delta'), delta);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   const px = new Uint8Array(4);
   for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
     const s = [-0.85 + 1.7*(a + 0.5)/n, -0.85 + 1.7*(b + 0.5)/n]; if (cabs2(s) >= 0.85*0.85) { out.skipped++; continue; }
-    const fx = Math.round(GW/2 + s[0]*Rpx*zoom - 0.5), fy = Math.round(GH/2 + s[1]*Rpx*zoom - 0.5);
+    const fx = Math.round(CX_*GW/W_ + s[0]*Rpx*zoom - 0.5), fy = Math.round(GH/2 + s[1]*Rpx*zoom - 0.5);
     gl.readPixels(fx, fy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    const sd = [(fx + 0.5 - GW/2)/(Rpx*zoom), (fy + 0.5 - GH/2)/(Rpx*zoom)];
+    const sd = [(fx + 0.5 - CX_*GW/W_)/(Rpx*zoom), (fy + 0.5 - GH/2)/(Rpx*zoom)];
     const p = fold(ap(V, sd)), L = chartLookupRaw(p); if (!L) { out.skipped++; continue; }
     const MM = CORE.mapData(L.x, L.y), f = CORE.fate(MM, pit, delta, 1e-7), code = X04Core.fateCode(f);
     out.cells++; if (code === px[0]) out.agree++; else if (out.mism.length < 30) out.mism.push({ s: sd, gpu: px[0], cpu: code, kgpu: px[1], kcpu: f.k });
@@ -756,11 +768,13 @@ X04Dyn.init();
   window.X04Split = setSplit; })();
 </script>
 <script>
-/* fold the parameter-space panel (–/+); folded at first on narrow panes (2026-12-12) */
-(function () { var s = document.getElementById('side'), b = document.getElementById('p-fold'), v = document.getElementById('view');
-  function set(f) { s.classList.toggle('folded', f); b.innerHTML = f ? '+' : '&ndash;'; b.title = f ? 'show this panel' : 'hide this panel'; }
+/* fold the parameter-space panel (–/+); folded at first when the window is narrower than 900 px, as on the rat2 disc pages.
+   Folding or unfolding re-sizes the picture (it lives in the width the open box leaves). */
+(function () { var s = document.getElementById('side'), b = document.getElementById('p-fold');
+  function set(f) { s.classList.toggle('folded', f); b.innerHTML = f ? '+' : '&ndash;'; b.title = f ? 'show this panel' : 'hide this panel';
+    window.dispatchEvent(new Event('resize')); }
   b.addEventListener('click', function () { set(!s.classList.contains('folded')); });
-  if (v && v.clientWidth < 560) set(true); })();
+  if (window.innerWidth < 900) set(true); })();
 </script>
 </body>
 </html>

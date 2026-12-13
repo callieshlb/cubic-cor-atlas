@@ -61,7 +61,11 @@
           border:1px solid #bbb; border-radius:6px; padding:8px 10px 8px; font:12px/1.45 ui-monospace, Menlo, monospace; white-space:pre-wrap;
           display:none; box-shadow:0 2px 10px rgba(0,0,0,.3); z-index:5; color:#222; }
   #card b { font-family:-apple-system, system-ui, sans-serif; font-size:13px; }
-  #cardx { position:sticky; float:right; top:0; border:none; background:none; font-size:16px; line-height:1; padding:0 2px; cursor:pointer; }
+  #card .chd { position:sticky; top:-8px; display:flex; align-items:flex-start; gap:8px; background:rgba(255,255,255,.97); margin:-8px -10px 4px; padding:6px 6px 2px 10px; }
+  #card .chd b { flex:1; }
+  #card .chd button { border:1px solid #ccc; background:#fff; font-size:14px; line-height:1; padding:1px 6px; cursor:pointer; border-radius:4px; }
+  #card.min #cardt { display:none; }
+  #card.min .chd { margin-bottom:-6px; }
   #mlist { max-height:240px; overflow:auto; border:1px solid var(--faint); background:#fff; font-size:12px; }
   #mlist div { padding:2px 6px; cursor:pointer; border-bottom:1px solid #f0f0ec; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #mlist div:hover { background:#eef3ff; }
@@ -91,7 +95,7 @@
 </div>
 <div id="stage">
 <div id="panes">
-<div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><button id="cardx" title="close">&times;</button><div id="cardt"></div></div>
+<div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><div class="chd"><b id="cardh"></b><button id="cardm" title="minimise this card">&ndash;</button><button id="cardx" title="close this card">&times;</button></div><div id="cardt"></div></div>
 <div id="side"><div class="fhead"><b>Parameter space: X(3,1)</b><button id="p-fold" title="hide this panel">&ndash;</button></div><div class="fbody">
   <h1>X<sub>3,1</sub>: conformal model, live dynamics</h1>
   <div style="background:#fff3cd;border:1px solid #e0b84d;border-radius:4px;padding:5px 7px;margin:4px 0 8px;font-size:12px"><b>X31</b> (RAW, numerical; verifier: CONFIRMED WITH NOTES, atlas-verify-x31 9c975695; numerical model, not a theorem): genus 3; cubic polynomials g(w) = A(w<sup>3</sup> &minus; 3w) + B whose critical point +1 lands after exactly 3 steps on a fixed point. Flat mesh h/2 with the 1473 centres as vertices and intrinsic Delaunay flips (U5 max 0.27 %, conjugation gate passed). Charts (S<sup>2</sup>-valued int16): check C passed (3000-vertex seed-11 sample): y max 7.7&times;10<sup>&minus;4</sup> (bar: 0 above 10<sup>&minus;3</sup>), x max 8.9&times;10<sup>&minus;4</sup> (bar: 0 above 2&times;10<sup>&minus;3</sup>, the X04 owner ruling carried over and registered in advance); all-vertex max y 7.9e-4, x 1.46e-3 (bars 2e-3, 5e-3). See RESULT.md (X31).</div>
@@ -99,7 +103,8 @@
   <div class="ctrl">
     <span>Tile edges</span><input type="checkbox" id="ed" checked>
     <span>Edge numbers</span><input type="checkbox" id="lt">
-    <span>Markers</span><input type="checkbox" id="mk">
+    <span>Ends (punctures)</span><input type="checkbox" id="pu" checked title="red dots at the ends of the curve (A = &infin;); click one for its card">
+    <span>Other markers</span><input type="checkbox" id="mk" title="centres (white) and the points over A = 0 (yellow)">
     <span>Marker labels</span><input type="checkbox" id="ml">
     <span style="display:none"></span><input type="checkbox" id="ov2" style="display:none">
     <span style="display:none"></span><input type="checkbox" id="gc" style="display:none">
@@ -141,7 +146,7 @@
     <p>Up to discretization error the picture is conformal: hyperbolic components keep their shape when moved to the centre.
     Checks (angle sums, area 8π, side pairings, mesh convergence, chart consistency, page test) are in RESULT.md (X31).</p>
     <p>Click a marker to see its data. White dots: centres (D: the free critical point &minus;1 periodic of exact period q &le; 4;
-    M: &minus;1 lands on the fixed point g<sup>3</sup>(1) after exactly j &le; 4 steps). Red dots: the 9 ends (A = &infin;).
+    M: &minus;1 lands on the fixed point g<sup>3</sup>(1) after exactly j &le; 4 steps). Red dots: the 9 ends (A = &infin;), the punctures of the curve; they are shown by default, and a click on one opens its card.
     Yellow dots: the 9 points over A = 0.</p>
   </details>
 </div></div>
@@ -203,7 +208,7 @@ const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FS = `#version 300 es
 precision highp float;
-uniform vec2 res; uniform float Rpx, zoom, lineW; uniform vec2 Va, Vb, Vc, Vd; uniform int nF;
+uniform vec2 res, ctr; uniform float Rpx, zoom, lineW; uniform vec2 Va, Vb, Vc, Vd; uniform int nF;
 uniform highp sampler2D faceT;
 uniform sampler2D tex; uniform int edges; uniform vec3 bg;
 uniform highp isampler2DArray charts; uniform int NCH; uniform highp sampler2D cmapT; uniform highp sampler2D ptab; uniform highp sampler2D ctab;
@@ -298,7 +303,7 @@ vec3 liveColourU(int k, vec2 u){
   return flatOut == 1 ? vec3(0., min(float(maxIt), 255.), 0.)/255. : vec3(18.)/255.;
 }
 void main(){
-  vec2 s = (gl_FragCoord.xy - .5*res)/(Rpx*zoom);
+  vec2 s = (gl_FragCoord.xy - ctr)/(Rpx*zoom);
   float r2 = dot(s, s);
   if (r2 >= 1.) { o = vec4(bg, 1.); return; }
   vec2 z = cd(cm(Va, s) + Vb, cm(Vc, s) + Vd);
@@ -459,12 +464,24 @@ idImg.onload = () => { const c = document.createElement('canvas'); c.width = c.h
 idImg.src = T.ids;
 // ---------- view ----------
 let V = I2, zoom = 1, tiles = [], dirty = true, anim = null;
-const opt = { ed: true, lt: false, mk: false, ml: false,   // labels and markers start off (owner, 2026-12-12)
+const opt = { ed: true, lt: false, mk: false, ml: false, pu: true,   // labels and other markers off; ends (punctures) on (owner, 2026-12-12)
                ov2: true, gc: true, gm: false, gp: false, g2: true };
-['ed', 'lt', 'mk', 'ml', 'ov2', 'gc', 'gm', 'gp', 'g2'].forEach(k => { document.getElementById(k).onchange = e => { opt[k] = e.target.checked; dirty = true; }; });
-let W_ = 0, H_ = 0, Rpx = 1, dpr = 1;
+['ed', 'lt', 'mk', 'ml', 'pu', 'ov2', 'gc', 'gm', 'gp', 'g2'].forEach(k => { document.getElementById(k).onchange = e => { opt[k] = e.target.checked; dirty = true; }; });
+let W_ = 0, H_ = 0, Rpx = 1, dpr = 1, CX_ = 0;   // CX_: x of the disk centre (device px), the middle of the width the open box leaves
+/* rat2 disc-page sizing (2026-12-12): the picture is sized and centred in Wv = W - (box open ? 340 + 8 : 0) CSS px, so the
+   open box never covers it and folding the box gives the width back; on a pane too narrow for both, Wv >= min(W, 160). */
+function sideOpen() { const sd = document.getElementById('side'); return !!sd && !sd.classList.contains('folded'); }
+/* the card sits top-left in the disk pane, inside Wv; where the box would cover it (narrow panes), it moves below the box */
+function placeCard(wv) { const cd = document.getElementById('card'), sd = document.getElementById('side'); if (!cd) return;
+  const mw = Math.max(160, Math.min(460, wv - 20)); let top = 10;
+  if (sd) { const v = view.getBoundingClientRect(), b = sd.getBoundingClientRect(); if (b.left - v.left < 10 + mw + 4) top = Math.round(b.bottom - v.top + 6); }
+  cd.style.boxSizing = 'border-box'; cd.style.maxWidth = mw + 'px'; cd.style.top = top + 'px';
+  cd.style.maxHeight = Math.max(80, Math.min(0.6*view.clientHeight, view.clientHeight - top - 10)) + 'px'; }
 function resize() { dpr = window.devicePixelRatio || 1; W_ = view.clientWidth*dpr; H_ = view.clientHeight*dpr;
-  cv.width = ov.width = W_; cv.height = ov.height = H_; Rpx = 0.48*Math.min(W_, H_); gl.viewport(0, 0, W_, H_); dirty = true; }
+  const w = view.clientWidth, wv = Math.max(Math.min(w, 160), w - (sideOpen() ? 348 : 0));
+  CX_ = wv*dpr/2;
+  placeCard(wv);
+  cv.width = ov.width = W_; cv.height = ov.height = H_; Rpx = 0.48*Math.min(wv*dpr, H_); gl.viewport(0, 0, W_, H_); dirty = true; }
 window.addEventListener('resize', resize);
 // V is kept an exact disc isometry [[a, b], [conj b, conj a]]: rounding in comp() otherwise grows like eps*e^D with the
 // distance D panned and breaks the view after a few long drags (robustness review 2026-12-12; fix as on rat2)
@@ -472,12 +489,12 @@ const cconj = z => [z[0], -z[1]];
 function su11(m) { const a = [(m.a[0] + m.d[0])/2, (m.a[1] - m.d[1])/2], b = [(m.b[0] + m.c[0])/2, (m.b[1] - m.c[1])/2];
   return norm(M(a, b, cconj(b), cconj(a))); }
 function reduceView() { V = su11(V); for (let it = 0; it < 500; it++) { const [v, a] = violMax(ap(V, cx(0))); if (v <= 1e-12) break; V = su11(comp(FG[a], V)); } }
-function screenToDisk(ex, ey) { const r = cv.getBoundingClientRect(); return [((ex - r.left)*dpr - W_/2)/(Rpx*zoom), -((ey - r.top)*dpr - H_/2)/(Rpx*zoom)]; }
-const diskToScreen = s => [W_/2 + s[0]*Rpx*zoom, H_/2 - s[1]*Rpx*zoom];
+function screenToDisk(ex, ey) { const r = cv.getBoundingClientRect(); return [((ex - r.left)*dpr - CX_)/(Rpx*zoom), -((ey - r.top)*dpr - H_/2)/(Rpx*zoom)]; }
+const diskToScreen = s => [CX_ + s[0]*Rpx*zoom, H_/2 - s[1]*Rpx*zoom];
 const RD = Math.max(...T.faces.map(f => 2*Math.atanh(Math.hypot(...f.P))));
 function enumerateTiles() {
   const c0 = ap(V, cx(0)), Vi = inv(V);
-  const vis = Math.min(0.995, Math.hypot(W_, H_)/2/(Rpx*zoom)), Rmax = 2*Math.atanh(vis) + RD;
+  const vis = Math.min(0.995, Math.hypot(Math.max(CX_, W_ - CX_), H_/2)/(Rpx*zoom)), Rmax = 2*Math.atanh(vis) + RD;
   const out = [{ g: I2, W: Vi }], seen = new Set(['0,0']), q = [I2];
   while (q.length && out.length < 3000) {
     const g = q.shift();
@@ -544,9 +561,10 @@ function drawOverlay() {
       g2.fillStyle = '#141414'; g2.font = `700 ${Math.round(r*1.05)}px system-ui`; g2.fillText(String(T.faces[a].pair + 1), p[0], p[1] + 0.5*dpr);
     }
   }
-  if (opt.mk) {
+  if (opt.mk || opt.pu) {
     g2.textAlign = 'left'; g2.textBaseline = 'middle';
     for (const t of tiles) for (const m of T.markers) {
+      if (!markerShown(m)) continue;
       const s = ap(t.W, m.p), sc = 1 - cabs2(s); if (sc < 0.02) continue;
       const p = diskToScreen(s); if (p[0] < -10 || p[1] < -10 || p[0] > W_ + 10 || p[1] > H_ + 10) continue;
       const r = Math.max(1.5*dpr, Math.min(7*dpr, 7*dpr*sc*Math.pow(zoom, 0.35)));
@@ -559,11 +577,12 @@ function drawOverlay() {
     }
   }
 }
+function markerShown(m) { return opt.mk || (opt.pu && m.kind === 'puncture'); }
 function render() {
   const q = interacting ? 0.34 : 1, GW = Math.max(1, Math.round(W_*q)), GH = Math.max(1, Math.round(H_*q));   // low-res while moving
   if (cv.width !== GW || cv.height !== GH) { cv.width = GW; cv.height = GH; }
   gl.viewport(0, 0, GW, GH);
-  gl.uniform2f(U('res'), GW, GH); gl.uniform1f(U('Rpx'), Rpx*q); gl.uniform1f(U('zoom'), zoom); gl.uniform1f(U('lineW'), 1.5*dpr*q);
+  gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), CX_*GW/W_, GH/2); gl.uniform1f(U('Rpx'), Rpx*q); gl.uniform1f(U('zoom'), zoom); gl.uniform1f(U('lineW'), 1.5*dpr*q);
   gl.uniform2f(U('Va'), ...V.a); gl.uniform2f(U('Vb'), ...V.b); gl.uniform2f(U('Vc'), ...V.c); gl.uniform2f(U('Vd'), ...V.d);
   gl.uniform1i(U('edges'), opt.ed ? 1 : 0);
   setW0();
@@ -616,16 +635,16 @@ window.__x04grid = function (n) {
   const out = { n, cells: 0, agree: 0, skipped: 0, mism: [] };
   interacting = false; gl.uniform1i(U('flatOut'), 1);
   const q = 1, GW = cv.width, GH = cv.height;
-  gl.viewport(0, 0, GW, GH); gl.uniform2f(U('res'), GW, GH); gl.uniform1f(U('Rpx'), Rpx); gl.uniform1f(U('zoom'), zoom); gl.uniform1i(U('edges'), 0);
+  gl.viewport(0, 0, GW, GH); gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), CX_*GW/W_, GH/2); gl.uniform1f(U('Rpx'), Rpx); gl.uniform1f(U('zoom'), zoom); gl.uniform1i(U('edges'), 0);
   gl.uniform2f(U('Va'), ...V.a); gl.uniform2f(U('Vb'), ...V.b); gl.uniform2f(U('Vc'), ...V.c); gl.uniform2f(U('Vd'), ...V.d);
   gl.uniform1i(U('useW'), 0); gl.uniform1i(U('showOv'), 0); gl.uniform1i(U('live'), 1); gl.uniform1i(U('maxIt'), pit); gl.uniform1f(U('delta'), delta);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   const px = new Uint8Array(4);
   for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
     const s = [-0.85 + 1.7*(a + 0.5)/n, -0.85 + 1.7*(b + 0.5)/n]; if (cabs2(s) >= 0.85*0.85) { out.skipped++; continue; }
-    const fx = Math.round(GW/2 + s[0]*Rpx*zoom - 0.5), fy = Math.round(GH/2 + s[1]*Rpx*zoom - 0.5);
+    const fx = Math.round(CX_*GW/W_ + s[0]*Rpx*zoom - 0.5), fy = Math.round(GH/2 + s[1]*Rpx*zoom - 0.5);
     gl.readPixels(fx, fy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    const sd = [(fx + 0.5 - GW/2)/(Rpx*zoom), (fy + 0.5 - GH/2)/(Rpx*zoom)];
+    const sd = [(fx + 0.5 - CX_*GW/W_)/(Rpx*zoom), (fy + 0.5 - GH/2)/(Rpx*zoom)];
     const p = fold(ap(V, sd)), L = chartLookupRaw(p); if (!L) { out.skipped++; continue; }
     const MM = CORE.mapData(L.x, L.y), f = CORE.fate(MM, pit, delta, 1e-7), code = X31Core.fateCode(f);
     out.cells++; if (code === px[0]) out.agree++; else if (out.mism.length < 30) out.mism.push({ s: sd, gpu: px[0], cpu: code, kgpu: px[1], kcpu: f.k });
@@ -672,27 +691,37 @@ function inspect(p, rpick) {
   let fateTxt = '';
   if (CH) { const MM = CORE.mapData(x, y), f = CORE.fate(MM, pit, delta, 1e-7); LASTFATE = f; fateTxt = '\nfree critical point -1: ' + CORE.fateText(f); }
   let best = null, bd = Infinity;
-  for (const m of T.markers) { const d = hdist(p, m.p); if (d < bd) { bd = d; best = m; } }
+  for (const m of T.markers) { if (rpick !== Infinity && !markerShown(m)) continue; const d = hdist(p, m.p); if (d < bd) { bd = d; best = m; } }
   pick = { y, x }; LASTPT = { y, x, Frel: CORE.Frel(x, y) };
   document.getElementById('info').textContent =
     `${T.regions[String(PC[id])] || 'region ' + PC[id]}${SH ? '\n2-D explorer: atlas sheet ' + SH[id] + ' (its cuts differ)' : ''}\nc = g(1)  ${cs(...y)}\nA  ${cs(...x)}  (${how})${abTxt(y, x)}${fateTxt}` +
-    (opt.mk && bd < 0.4 ? `\nnear ${best.kind} ${best.label} (distance ${bd.toFixed(3)})` : '');
+    (best && bd < 0.4 ? `\nnear ${best.kind} ${best.label} (distance ${bd.toFixed(3)})` : '');
   const bi = best ? T.markers.indexOf(best) : -1;
-  if (MI && rpick && (opt.mk || rpick === Infinity) && bd < rpick && MI.items[bi]) {            // a marker was clicked: its census data
+  let cardText = null;
+  if (MI && rpick && best && best.kind === 'puncture' && bd < rpick && MI.items[bi]) {     // an end was clicked: its puncture card
+    const it = MI.items[bi], mE = /place (\S+), e = (\d+)/.exec(it.lines[0] || '');
+    cardText = `${it.title}\npuncture: an end of the curve, over A = \u221e\n` +
+      (mE ? `place ${mE[1]}\nramification over A = \u221e: e = ${mE[2]}` : it.lines.join('\n')) +
+      `\nc = g(1) at the end  ${cs(...it.y)}\nPuiseux terms and type: not in this page's data` +
+      `\n(clicked ${bd.toFixed(4)} from the end; the dynamical pane shows the clicked point, not the end)`;
+  } else if (MI && rpick && best && (opt.mk || rpick === Infinity) && bd < rpick && MI.items[bi]) {   // another marker was clicked: its census data
     const it = MI.items[bi], MM = CORE.mapData(it.x, it.y), ft = CORE.fateText(CORE.fate(MM, pit, delta, 1e-7));
     pick = { y: it.y, x: it.x };
     document.getElementById('info').textContent = `${it.title}\n` + it.lines.join('\n') + `\nfree critical point here: ${ft}` +
       `\n(clicked ${bd.toFixed(4)} from the marker)`;
   }
   onPick({ A: pick.x, B: [pick.y[0] + 2*pick.x[0], pick.y[1] + 2*pick.x[1]], c: pick.y, info: document.getElementById('info').textContent });
-  showCard(document.getElementById('info').textContent);
+  showCard(cardText || document.getElementById('info').textContent);
 }
 function showCard(text) {
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;'), L = text.split('\n');
-  document.getElementById('cardt').innerHTML = '<b>' + esc(L[0]) + '</b>\n' + esc(L.slice(1).join('\n'));
-  document.getElementById('card').style.display = 'block';
+  document.getElementById('cardh').textContent = L[0];
+  document.getElementById('cardt').innerHTML = esc(L.slice(1).join('\n'));
+  const cd = document.getElementById('card'); cd.style.display = 'block'; cd.classList.remove('min'); setMinBtn(false);
 }
+function setMinBtn(m) { const b = document.getElementById('cardm'); b.innerHTML = m ? '+' : '&ndash;'; b.title = m ? 'expand this card' : 'minimise this card'; }
 document.getElementById('cardx').onclick = () => { document.getElementById('card').style.display = 'none'; };
+document.getElementById('cardm').onclick = () => { const cd = document.getElementById('card'); cd.classList.toggle('min'); setMinBtn(cd.classList.contains('min')); };
 function buildList() {
   if (!MI) { if (MIERR) document.getElementById('mlist').textContent = MIERR; return; }
   const q = document.getElementById('mfilter').value.trim().toLowerCase(), box = document.getElementById('mlist');
@@ -754,11 +783,13 @@ X04Dyn.init();
   window.X04Split = setSplit; })();
 </script>
 <script>
-/* fold the parameter-space panel (–/+); folded at first on narrow panes (2026-12-12) */
-(function () { var s = document.getElementById('side'), b = document.getElementById('p-fold'), v = document.getElementById('view');
-  function set(f) { s.classList.toggle('folded', f); b.innerHTML = f ? '+' : '&ndash;'; b.title = f ? 'show this panel' : 'hide this panel'; }
+/* fold the parameter-space panel (–/+); folded at first when the window is narrower than 900 px, as on the rat2 disc pages.
+   Folding or unfolding re-sizes the picture (it lives in the width the open box leaves). */
+(function () { var s = document.getElementById('side'), b = document.getElementById('p-fold');
+  function set(f) { s.classList.toggle('folded', f); b.innerHTML = f ? '+' : '&ndash;'; b.title = f ? 'show this panel' : 'hide this panel';
+    window.dispatchEvent(new Event('resize')); }
   b.addEventListener('click', function () { set(!s.classList.contains('folded')); });
-  if (v && v.clientWidth < 560) set(true); })();
+  if (window.innerWidth < 900) set(true); })();
 </script>
 </body>
 </html>

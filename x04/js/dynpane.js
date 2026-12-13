@@ -83,7 +83,7 @@
     L.push("  vec4 W = Z; float prev = d0; float ok = 1.0;");
     L.push("  for (int m = 0; m < 2; m++) {");
     L.push("    for (int s = 0; s < " + QMAX + "; s++) { if (s >= n) break; W = stepf(W, a0, a1, a2, a3, b0, b1, b2, b3, ok); if (ok < 0.5) return false; }");
-    L.push("    float d = chord(W, X); if (!(d < th && (d < prev || d < 1e-5 * th))) return false; prev = d;");
+    L.push("    float d = chord(W, X); if (!(d < th && (d < prev || d < min(max(1e-5 * th, 1e-6), 1e-2 * th)))) return false; prev = d;");   // bundle 1c (Amendment F): float32 floor, relative for tiny th
     L.push("  }");
     L.push("  return true;");
     L.push("}");

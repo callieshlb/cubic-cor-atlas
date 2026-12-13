@@ -145,7 +145,7 @@
     <p><b>Live colouring:</b> each pixel&rsquo;s point is located in one of 365 conformal charts (adaptive radii), which store
     c = g(1) and A; B = c + 2A, and the free critical point &minus;1 of g is iterated in single precision on the GPU with the rule of the
     cubic atlas viewers (capture by the marked cycle of +1, coloured by phase; &infin; is a marked fixed point (pink); other attracting
-    cycles grey; relative capture radius &delta;). On a click, A is recomputed exactly: all 12 roots of F(&middot;, c) = 0 are found, and the root nearest the chart
+    cycles grey; relative capture radius &delta;). On a click, A is recomputed in double precision: all 12 roots of F(&middot;, c) = 0 are found, and the root nearest the chart
     value is taken only if the next root is more than 10 times as far (otherwise the chart value is kept and the info line says so); the fate is computed in double precision. Pixels near the view centre are read from the chart of the view centre
     directly. Very deep zooms reach the limits of single precision and of the chart data.</p>
     <p>Up to discretization error the picture is conformal: hyperbolic components keep their shape when moved to the centre.
@@ -752,8 +752,8 @@ function chartLookup(p, raw) {
   window.__x04lastGuard = G;
   const rr = v => v.toPrecision(3);
   if (G.acc) x = G.r0;
-  const nit = G.acc ? `exact root A (the nearest of ${G.nroots} roots of F(., c); the next root is ${rr(G.ratio)}x as far; A moved ${(G.d0/(1 + Math.hypot(x0[0], x0[1]))).toExponential(1)} relative)`
-    : `chart value of A kept: the nearest exact root is not clearly separated from the next (the next root is only ${isFinite(G.ratio) ? rr(G.ratio) : '?'}x as far; the rule needs > 10)`;
+  const nit = G.acc ? `root A computed in double precision (the nearest of ${G.nroots} roots of F(., c); the next root is ${rr(G.ratio)}x as far; A moved ${(G.d0/(1 + Math.hypot(x0[0], x0[1]))).toExponential(1)} relative)`
+    : `chart value of A kept: the nearest root (double precision) is not clearly separated from the next (the next root is only ${isFinite(G.ratio) ? rr(G.ratio) : '?'}x as far; the rule needs > 10)`;
   return { y, x, k, nit, guard: G };
 }
 let LASTFATE = null, LASTPT = null;

@@ -3,7 +3,7 @@
  * attracting cycle. Near a NON-critical cycle point (c = g(1), g^2(1), g^3(1)) the radius th_X can exceed the true immediate basin, and
  * escaping orbits that pass by are called captured (the verifier: about 60 of 81 coloured cells at C k=1 #7). Here a hit is accepted only
  * if the orbit comes back closer after one and after two turns of the cycle: chord(Z_{k+n}, X) < th_X and chord(Z_{k+2n}, X) < th_X, each
- * strictly smaller than the previous distance (or below 1e-5 th_X). Otherwise iteration continues and the point is tested again later.
+ * strictly smaller than the previous distance (or below min(max(1e-5 th_X, 1e-6), 1e-2 th_X), bundle 1c / Amendment F). Otherwise iteration continues and the point is tested again later.
  * The pane uses this test (js/dynpane.js shader and fate()). The DISK does not (Amendment C, 2026-12-12): its shader and its CPU path
  * keep the 1a rule (X04Core.paramFate / CubicCore.fate, no contraction test); paramFate below is no longer called by the page.
  * Unmarked attracting cycle Q (the cycle that attracts -1, if it is neither the +1 cycle nor infinity) is found by otherCycle and shaded by
@@ -26,7 +26,7 @@
     for (var m = 0; m < 2; m++) {
       for (var s = 0; s < n; s++) { W = C.step(coefs, W); if (!W) return false; }
       var d = chordH(W, X0);
-      if (!(d < th && (d < prev || d < 1e-5 * th))) return false;
+      if (!(d < th && (d < prev || d < Math.min(Math.max(1e-5 * th, 1e-6), 1e-2 * th)))) return false;   // bundle 1c (Amendment F): floor min(max(1e-5 th, 1e-6), 1e-2 th)
       prev = d;
     }
     return true;

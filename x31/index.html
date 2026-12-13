@@ -34,6 +34,8 @@
   #d-panel .fgrid { display:grid; grid-template-columns:auto 1fr; gap:3px 6px; align-items:center; margin:4px 0; }
   #d-panel input[type=range] { width:110px; }
   #load { max-width:80%; }
+  /* bundle 1b: stacked panes below 700 px */
+  @media (max-width:700px) { #panes { flex-direction:column; } #splitter { cursor:row-resize; } #d-panel { max-width:220px; } }
   #view.drag { cursor:grabbing; }
   #gl, #ov { position:absolute; inset:0; width:100%; height:100%; }
   #gl { touch-action:none; }
@@ -70,17 +72,18 @@
   #mlist div { padding:2px 6px; cursor:pointer; border-bottom:1px solid #f0f0ec; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #mlist div:hover { background:#eef3ff; }
 </style>
-<script src="data/conformal_data.js"></script>
-<script src="js/cubic_core.js"></script>
-<script src="js/x31_core.js"></script>
-<script src="js/x31_viewer_core.js"></script>
-<script src="js/dynpane.js"></script>
+<script src="data/conformal_data.js?v=20261213084334"></script>
+<script src="js/cubic_core.js?v=20261213084334"></script>
+<script src="js/x31_core.js?v=20261213084334"></script>
+<script src="js/x31_viewer_core.js?v=20261213084334"></script>
+<script src="js/x31_rule.js?v=20261213084334"></script>
+<script src="js/dynpane.js?v=20261213084334"></script>
 <!-- k/n menus of the site header (2026-12-12): links are prefixed with ../ ; the current curve is outlined -->
 <script>window.KN_MENU_PREFIX = "../"; window.KN_MENU_CURRENT = "poly3:3,1";</script>
-<script src="../data/portraits_data.js"></script>
-<script src="../data/curves_data.js"></script>
-<script src="../js/portraits_core.js"></script>
-<script src="../js/kn_menu.js"></script>
+<script src="../data/portraits_data.js?v=20261213084334"></script>
+<script src="../data/curves_data.js?v=20261213084334"></script>
+<script src="../js/portraits_core.js?v=20261213084334"></script>
+<script src="../js/kn_menu.js?v=20261213084334"></script>
 </head>
 <body>
 <div id="top">
@@ -118,7 +121,8 @@
     <span>Capture radius &delta;</span><span><input type="range" id="del" min="-5" max="-1" step="0.25" value="-3"> <span id="delv">1e-3</span> (relative)</span>
   </div>
   <div class="legend" id="legend"></div>
-  <p><button id="home">Recentre on the base tile</button> <button id="zout">Reset zoom</button></p>
+  <p><button id="base" title="the base tile at zoom 1">Base tile</button> <button id="home">Recentre on the base tile</button> <button id="zout">Reset zoom</button></p>
+  <p style="margin:2px 0 6px"><label><input type="checkbox" id="mv" onchange="window.X04MOVE = this.checked"> move to clicked point</label></p>
   <p style="margin:4px 0"><b>Go to</b> <input id="goto" list="gotolist" size="22" placeholder="a label: D q=3 #5, M j=2 #3, end E1.0, Z C2.0">
     <button id="gobtn">Go</button><br><span id="gomsg" class="sub"></span></p>
   <datalist id="gotolist"></datalist>
@@ -140,8 +144,8 @@
     <p><b>Live colouring:</b> each pixel&rsquo;s point is located in one of 196 conformal charts (adaptive radii), which store
     c = g(1) and A; B = c + 2A, and the free critical point &minus;1 of g is iterated in single precision on the GPU with the rule of the
     cubic atlas viewers (here +1 is strictly preperiodic and lies in no marked cycle: &infin; is the only marked cycle (blue, escape); other
-    attracting cycles grey; relative capture radius &delta;). On a click, A is recomputed exactly (Newton&rsquo;s method on F(A, c) = 0 from the chart
-    value) and the fate is computed in double precision. Pixels near the view centre are read from the chart of the view centre
+    attracting cycles grey; relative capture radius &delta;). On a click, A is replaced by the nearest root of F(&middot;, c), computed in double precision: all 8 roots of F(&middot;, c) = 0 are found, and the root nearest the chart
+    value is taken only if the next root is more than 10 times as far (otherwise the chart value is kept and the info line says so); the fate is computed in double precision. Pixels near the view centre are read from the chart of the view centre
     directly. Very deep zooms reach the limits of single precision and of the chart data.</p>
     <p>Up to discretization error the picture is conformal: hyperbolic components keep their shape when moved to the centre.
     Checks (angle sums, area 8π, side pairings, mesh convergence, chart consistency, page test) are in RESULT.md (X31).</p>
@@ -156,7 +160,7 @@
   <div id="d-panel"><div class="fhead"><b>Dynamical plane</b><button id="d-fold" title="show or hide the controls">&ndash;</button></div><div class="fbody"><div class="fgrid">
     <span>iterates</span><span><input type="range" id="d-iter" aria-label="iterates, dynamical plane"> <span id="d-iter-v"></span></span>
     <span>&delta; (rel.)</span><span><input type="range" id="d-delta" aria-label="capture radius, dynamical plane"> <span id="d-delta-v"></span></span>
-    <span>show</span><span><label><input type="checkbox" id="d-mk"> marked points</label> <label><input type="checkbox" id="d-bands"> bands</label></span>
+    <span>show</span><span><label><input type="checkbox" id="d-mk"> marked points</label> <label><input type="checkbox" id="d-bands"> bands</label> <label title="draw the Julia set J in cyan: the escape / non-escape boundary, and the slowest-escaping pixels where J is dust"><input type="checkbox" id="d-hlj"> highlight J</label></span>
     <span>orbit of &minus;1</span><span><label><input type="checkbox" id="d-orbit"> critical orbit</label> <input type="number" id="d-orbitn" min="1" max="2000" style="width:58px"> points</span>
     <span>orbit mode</span><span><label><input type="checkbox" id="d-omode"> from a clicked point</label> <input type="number" id="d-omodek" min="1" max="200" style="width:48px"> steps</span>
     <span>put at &infin;</span><span><select id="d-inf" aria-label="put a marked point at infinity"></select></span>
@@ -214,7 +218,7 @@ uniform sampler2D tex; uniform int edges; uniform vec3 bg;
 uniform highp isampler2DArray charts; uniform int NCH; uniform highp sampler2D cmapT; uniform highp sampler2D ptab; uniform highp sampler2D ctab;
 uniform highp sampler2D ovT; uniform int nOv; uniform int showOv;
 uniform float RU; uniform int SS; uniform float mapSize;  uniform int live; uniform int maxIt; uniform float delta; uniform float tolP;
-uniform vec2 Wa, Wb, Wc, Wd; uniform int k0; uniform int useW; uniform int flatOut;
+uniform vec2 Wa, Wb, Wc, Wd; uniform int k0; uniform int useW; uniform int flatOut; uniform float foldTol;
 out vec4 o;
 vec2 cm(vec2 a, vec2 b){ return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x); }
 vec2 cd(vec2 a, vec2 b){ return vec2(a.x*b.x + a.y*b.y, a.y*b.x - a.x*b.y)/dot(b, b); }
@@ -309,18 +313,20 @@ void main(){
   vec2 z = cd(cm(Va, s) + Vb, cm(Vc, s) + Vd);
   bool ok = false;
   for (int it = 0; it < 120; it++) {
-    vec2 k = 2.*z/(1. + dot(z, z)); float best = 0.; int bi = -1;
+    vec2 k = 2.*z/(1. + dot(z, z)); float best = foldTol; int bi = -1;
     for (int a = 0; a < ${MAXF}; a++) { if (a >= nF) break; float v = dot(k, FA(a).xy) - FA(a).z; if (v > best) { best = v; bi = a; } }
     if (bi < 0) { ok = true; break; }
     z = cd(cm(FB(bi).xy, z) + FB(bi).zw, cm(FC(bi).xy, z) + FC(bi).zw);
   }
+  if (flatOut == 2) { o = vec4(ok ? 0. : 1., 0., 0., 1.); return; }   // test output: fold not converged (review item 2)
   float zz = dot(z, z);
   float pxh = 2./((1. - r2)*Rpx*zoom);
   float g = .5*(1. - zz)/((1. - r2)*Rpx*zoom);
   vec3 col;
   vec2 u0 = cd(cm(Wa, s) + Wb, cm(Wc, s) + Wd);
+  bool usedW = false;
   if (live == 2) col = vec3(.94, .93, .90);                 // plain surface: no dynamics (user request 2026-11-09)
-  else if (live == 1 && useW == 1 && length(u0) < .95*texelFetch(ctab, ivec2(2, k0), 0).x) col = liveColourU(k0, u0);
+  else if (live == 1 && useW == 1 && length(u0) < .95*texelFetch(ctab, ivec2(2, k0), 0).x) { col = liveColourU(k0, u0); usedW = true; }
   else if (live == 1) col = liveColour(z); else col = textureGrad(tex, vec2(.5 + .5*z.x, .5 - .5*z.y), vec2(g, 0.), vec2(0., g)).rgb;
   if (edges == 1) {
     float bestd = 1e9; float bp = 0.;
@@ -347,7 +353,7 @@ void main(){
     }
   }
   if (flatOut == 1) { o = vec4(col, 1.); return; }
-  if (!ok) col = mix(col, bg, .6);
+  if (!ok && !usedW) col = mix(col, bg, .6);   // review item 2: the centre-chart pixels do not depend on the fold
   col = mix(col, bg, smoothstep(.992, 1., sqrt(r2)));
   o = vec4(col, 1.);
 }`;
@@ -369,6 +375,7 @@ gl.uniform1i(U('nF'), NF);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.uniform1i(U('faceT'), 6); gl.activeTexture(gl.TEXTURE0); }
 gl.uniform3fv(U('bg'), new Float32Array([0xf4/255, 0xf3/255, 0xef/255]));
+gl.uniform1f(U('foldTol'), 1e-6);
 }
 if (gl) glSetup();
 let ready = 0, idData = null, CH = null, CHG = null, CHM = null, G6E = [], MI = null, MIERR = '', META = null, OVG = [];
@@ -419,11 +426,11 @@ function glData() {        // bundle 1a (review item 5): chart / placement / map
   const need = async (u, kind) => { let r; try { r = await fetch(u); } catch (e) { throw new Error(`${u}: network error (${e.message})`); }
     if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`);
     try { return kind === 'json' ? await r.json() : await r.arrayBuffer(); } catch (e) { throw new Error(`${u}: reading failed (${e.message})`); } };
-  const img = new Image(); img.src = 'data/chart_map.png';
+  const img = new Image(); img.src = 'data/chart_map.png?v=20261213084334';
   let meta, buf, ovd, mki = null, miErr = '';
   try {
-    const mkiP = fetch('data/marker_info.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).catch(e => { miErr = e.message; return null; });
-    [meta, buf, ovd] = await Promise.all([need('data/chart_meta.json', 'json'), need('data/chart_grids.bin', 'buf'), need('data/overlay_data.json', 'json'),
+    const mkiP = fetch('data/marker_info.json?v=20261213084334').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).catch(e => { miErr = e.message; return null; });
+    [meta, buf, ovd] = await Promise.all([need('data/chart_meta.json?v=20261213084334', 'json'), need('data/chart_grids.bin?v=20261213084334', 'buf'), need('data/overlay_data.json?v=20261213084334', 'json'),
       img.decode().catch(() => { throw new Error('data/chart_map.png: the image could not be loaded'); })]);
     mki = await mkiP;
     const want = meta.NC*meta.S*meta.S*12;
@@ -465,7 +472,7 @@ idImg.src = T.ids;
 // ---------- view ----------
 let V = I2, zoom = 1, tiles = [], dirty = true, anim = null;
 const opt = { ed: true, lt: false, mk: false, ml: false, pu: true,   // labels and other markers off; ends (punctures) on (owner, 2026-12-12)
-               ov2: true, gc: true, gm: false, gp: false, g2: true };
+               ov2: false, gc: true, gm: false, gp: false, g2: true };
 ['ed', 'lt', 'mk', 'ml', 'pu', 'ov2', 'gc', 'gm', 'gp', 'g2'].forEach(k => { document.getElementById(k).onchange = e => { opt[k] = e.target.checked; dirty = true; }; });
 let W_ = 0, H_ = 0, Rpx = 1, dpr = 1, CX_ = 0;   // CX_: x of the disk centre (device px), the middle of the width the open box leaves
 /* rat2 disc-page sizing (2026-12-12): the picture is sized and centred in Wv = W - (box open ? 340 + 8 : 0) CSS px, so the
@@ -507,8 +514,41 @@ function enumerateTiles() {
   }
   return out;
 }
+let TILEKEY = '', TILEN = 0, RING = null;
+const EDGE_Z = 30;                                  // review item 2: edges in double on the overlay from this zoom on
+function drawEdgesDouble(TL) {                     // the face edges of the visible tiles in double (s coordinates), parametrised by hyperbolic
+  // arclength in the chart phi(w) = (w - z1)/(1 - conj(z1) w), where the edge is the segment [0, |w2|] e of a diameter; only the part
+  // within the screen's hyperbolic radius is sampled (cosh d(0, gamma(tau)) = cosh d(0, foot) cosh(tau - tau_foot))
+  const rho = Math.min(0.999999, Math.hypot(Math.max(CX_, W_ - CX_), H_/2)/(Rpx*zoom) + 8/(Rpx*zoom)), Ch = Math.cosh(2*Math.atanh(rho)), sc = Rpx*zoom, P = [];
+  for (const t of TL) for (let a = 0; a < NF; a++) {
+    const z1 = ap(t.W, T.faces[a].P), z2 = ap(t.W, T.faces[a].Q), cz1 = [z1[0], -z1[1]];
+    const phi = w => cdiv(csub(w, z1), csub([1, 0], cmul(cz1, w))), phiI = w => cdiv(cadd(w, z1), cadd([1, 0], cmul(cz1, w)));
+    const w2 = phi(z2), L2 = Math.hypot(w2[0], w2[1]); if (!(L2 > 0) || !(L2 < 1)) continue;
+    const e = [w2[0]/L2, w2[1]/L2], q = cmul([-z1[0], -z1[1]], [e[0], -e[1]]);   // the origin in phi coordinates, rotated so that e = 1
+    const q2 = cabs2(q), s1 = 1 + q2, aF = q[0] === 0 ? 0 : 2*q[0]/(s1 + Math.sqrt(Math.max(0, s1*s1 - 4*q[0]*q[0])));   // the foot on the real axis
+    const tauF = 2*Math.atanh(aF), dF = Math.acosh(Math.max(1, 1 + 2*((q[0] - aF)*(q[0] - aF) + q[1]*q[1])/((1 - q2)*(1 - aF*aF))));
+    if (Math.cosh(dF) > Ch) continue;
+    const tm = Math.acosh(Ch/Math.cosh(dF)), lo = Math.max(0, tauF - tm), hi = Math.min(2*Math.atanh(L2), tauF + tm); if (!(hi > lo)) continue;
+    const n = Math.max(2, Math.min(4000, Math.ceil(sc*(hi - lo)/6))), pts = [];
+    for (let i = 0; i <= n; i++) { const r = Math.tanh((lo + (hi - lo)*i/n)/2); pts.push(phiI([r*e[0], r*e[1]])); }
+    P.push([pts.map(diskToScreen), css(PAIRC[T.faces[a].pair])]);
+  }
+  for (const [w, colr] of [[5.7, null], [3, 1]]) for (const [q, c] of P) {
+    g2.beginPath(); q.forEach((p, i) => i ? g2.lineTo(p[0], p[1]) : g2.moveTo(p[0], p[1]));
+    g2.strokeStyle = colr ? c : 'rgba(20,20,20,.85)'; g2.lineWidth = w*dpr; g2.stroke(); }
+  return P.length;
+}
 function drawOverlay() {
   g2.clearRect(0, 0, W_, H_);
+  const tilesAll = tiles; tiles = tiles.filter((t, i) => i === 0 || !(t.px < 1));   // review item 6: tiles under 1 px skipped
+  try { drawOverlay0(); } finally { tiles = tilesAll; }
+}
+function drawOverlay0() {
+  if (opt.ed && zoom >= EDGE_Z) window.__x04edges = drawEdgesDouble(tiles);
+  if (RING) { const age = performance.now() - RING.t; RING.n = (RING.n || 0) + 1;   // review item 7: a ring at the point after Go to when markers are hidden, at least max(1.5 s, 3 frames)
+    if (age < 1500 || RING.n <= 3) { const p = diskToScreen(ap(tiles[0].W, RING.p)); g2.lineWidth = 3*dpr; g2.strokeStyle = 'rgba(0,0,0,.8)';
+      g2.beginPath(); g2.arc(p[0], p[1], 16*dpr, 0, TAU); g2.stroke(); g2.lineWidth = 1.6*dpr; g2.strokeStyle = '#ffffff'; g2.stroke();
+      setTimeout(() => { dirty = true; }, 120); } else RING = null; }
   const fs = Math.round(13*dpr);
   const kinds = { capture: opt.gc, mating: opt.gm, puncture: opt.gp };
   if (G6E.length && (opt.gc || opt.gm || opt.gp)) {
@@ -584,12 +624,16 @@ function render() {
   gl.viewport(0, 0, GW, GH);
   gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), CX_*GW/W_, GH/2); gl.uniform1f(U('Rpx'), Rpx*q); gl.uniform1f(U('zoom'), zoom); gl.uniform1f(U('lineW'), 1.5*dpr*q);
   gl.uniform2f(U('Va'), ...V.a); gl.uniform2f(U('Vb'), ...V.b); gl.uniform2f(U('Vc'), ...V.c); gl.uniform2f(U('Vd'), ...V.d);
-  gl.uniform1i(U('edges'), opt.ed ? 1 : 0);
+  gl.uniform1i(U('edges'), opt.ed && zoom < EDGE_Z ? 1 : 0);   // review item 2: at zoom >= EDGE_Z the overlay draws the edges in double
   setW0();
   gl.uniform1i(U('showOv'), opt.ov2 ? 1 : 0);
   gl.uniform1i(U('live'), liveMode); gl.uniform1i(U('maxIt'), interacting ? Math.min(pit, 120) : pit); gl.uniform1f(U('delta'), delta);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
-  tiles = enumerateTiles(); drawOverlay(); drawMini();
+  const t0_ = performance.now(), tk = [V.a, V.b, V.c, V.d, zoom, W_, H_].join();
+  if (tk !== TILEKEY) { tiles = enumerateTiles(); TILEKEY = tk; TILEN++;
+    for (const t of tiles) { const c0 = ap(t.W, [0, 0]); t.px = (1 - cabs2(c0))*Rpx*zoom; } }   // review item 6: px ~ the tile's size on screen
+  const t1_ = performance.now(); drawOverlay(); const t2_ = performance.now(); drawMini();
+  window.__x04ovms = { tiles: t1_ - t0_, overlay: t2_ - t1_, enumerations: TILEN };
 }
 function loop(t) {
   if (anim) { const k = Math.min(1, (t - anim.t0)/anim.dur), e = k < .5 ? 2*k*k : 1 - 2*(1 - k)*(1 - k), dd = (e - anim.done)*anim.d;
@@ -612,7 +656,7 @@ cv.addEventListener('pointerup', e => {
   if (!down || e.pointerId !== downId) return; view.classList.remove('drag'); down = null; if (moved > 4) return;
   const s = screenToDisk(e.clientX, e.clientY); if (cabs2(s) >= 0.999) return;
   inspect(fold(ap(V, s)), 12*dpr*2/((1 - cabs2(s))*Rpx*zoom));      // pick radius: 12 screen pixels
-  const r = Math.hypot(s[0], s[1]); if (r > 1e-9) anim = { t0: performance.now(), dur: 450, u: [s[0]/r, s[1]/r], d: 2*Math.atanh(r), done: 0 };
+  const r = Math.hypot(s[0], s[1]); if (r > 1e-9 && window.X04MOVE) anim = { t0: performance.now(), dur: 450, u: [s[0]/r, s[1]/r], d: 2*Math.atanh(r), done: 0 };
 });
 cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.min(2000, Math.max(1, zoom*Math.exp(-e.deltaY*0.0015))); dirty = true; poke(); }, { passive: false });
 document.getElementById('home').onclick = () => { V = I2; anim = null; dirty = true; };
@@ -626,7 +670,7 @@ function gotoMarker(text) {          // E93: centre the view on a polynomial (by
   if (i < 0) i = MI.items.findIndex(it => t.length > 0 && it.label.toLowerCase().includes(t));
   if (i < 0) { msg.textContent = `not found: "${text}" (try a label like D q=3 #5, M j=2 #3, end E1.0, Z C2.0)`; return; }
   const mk = T.markers[i]; V = Mq(mk.p); anim = null; reduceView(); dirty = true;
-  inspect(mk.p, Infinity);
+  inspect(mk.p, Infinity); if (!opt.mk) { RING = { p: mk.p, t: performance.now() }; dirty = true; }
   msg.textContent = `centred on ${MI.items[i].title}`;
 }
 document.getElementById('gobtn').onclick = () => gotoMarker(document.getElementById('goto').value);
@@ -661,6 +705,22 @@ function setW0() {             // E93: chart of the view centre, composed with t
   gl.uniform2f(U('Wa'), ...W.a); gl.uniform2f(U('Wb'), ...W.b); gl.uniform2f(U('Wc'), ...W.c); gl.uniform2f(U('Wd'), ...W.d);
   gl.uniform1i(U('k0'), P.chart); gl.uniform1i(U('useW'), 1);
 }
+function x04Roots(co) {      // P6: all roots of sum co[i] A^i (Aberth-Ehrlich, then Newton polish of each); [] if degenerate
+  let n = co.length - 1; while (n > 0 && co[n][0] === 0 && co[n][1] === 0) n--;
+  if (n < 1 || !co.every(c => isFinite(c[0]) && isFinite(c[1]))) return [];
+  const cm_ = cmul, cd_ = cdiv, lead = co[n]; let bound = 0;
+  for (let k = 1; k <= n; k++) { const q = cd_(co[n - k], lead); bound = Math.max(bound, Math.pow(Math.hypot(q[0], q[1]), 1/k)); }
+  const Rb = 2*bound || 1, z = [];
+  for (let k = 0; k < n; k++) { const t = TAU*k/n + 0.4; z.push([Rb*Math.cos(t), Rb*Math.sin(t)]); }
+  const ev = x => { let p = [0, 0], d = [0, 0]; for (let i = n; i >= 0; i--) { d = cadd(cm_(d, x), p); p = cadd(cm_(p, x), co[i]); } return [p, d]; };
+  for (let it = 0; it < 500; it++) { let mv = 0;
+    for (let k = 0; k < n; k++) { const [p, d] = ev(z[k]); if (p[0] === 0 && p[1] === 0) continue; const w = cd_(p, d); let s = [0, 0];
+      for (let j = 0; j < n; j++) if (j !== k) s = cadd(s, cd_([1, 0], csub(z[k], z[j])));
+      const den = csub([1, 0], cm_(w, s)), st = cd_(w, den); if (!isFinite(st[0]) || !isFinite(st[1])) continue;
+      z[k] = csub(z[k], st); mv = Math.max(mv, Math.hypot(st[0], st[1])/(1 + Math.hypot(z[k][0], z[k][1]))); }
+    if (mv < 1e-15) break; }
+  return z.map(r => { const q = CORE.newton(r, co.slice(0, n + 1)); return isFinite(q[0][0]) && isFinite(q[0][1]) ? q[0] : r; });
+}
 function chartLookupRaw(p) { const L = chartLookup(p, true); return L; }
 function chartLookup(p, raw) {
   if (!CH || !CHM) return null;
@@ -677,9 +737,21 @@ function chartLookup(p, raw) {
   const y = s2(0);
   let x = s2(3);
   if (raw) return { y, x, k };
-  const x0 = x, nw = CORE.newton(x, CORE.coeffs(y));
-  x = nw[0]; const nit = `exact root A by Newton from the chart value (${nw[1] < 0 ? 'no convergence in 60 steps' : nw[1] + ' iterations'}; A moved ${nw[2].toExponential(1)} relative)`;
-  return { y, x, k, nit };
+  // bundle 1b, P6 (rat2 PP62 rule): all roots of F(., c); the root r0 nearest the chart A is taken only when the next root r1 is
+  // more than 10x farther (|r1 - r0| > 10 |r0 - chart A|); otherwise the chart A is kept and the info line says so
+  const x0 = x, co = CORE.coeffs(y), nw = CORE.newton(x, co), R = x04Roots(co);
+  const G = { nroots: R.length, chartA: x0, newtonA: nw[0], newtonIt: nw[1] };
+  if (R.length >= 1) {
+    const ds = R.map(r => Math.hypot(r[0] - x0[0], r[1] - x0[1])), o = ds.map((v, i) => i).sort((i, j) => ds[i] - ds[j]);
+    const r0 = R[o[0]], d0 = ds[o[0]], sep = R.length > 1 ? Math.hypot(R[o[1]][0] - r0[0], R[o[1]][1] - r0[1]) : Infinity;
+    Object.assign(G, { r0, d0, sep, ratio: sep/d0, acc: sep > 10*d0, newtonIsR0: Math.hypot(nw[0][0] - r0[0], nw[0][1] - r0[1]) <= 1e-10*(1 + Math.hypot(r0[0], r0[1])) });
+  } else Object.assign(G, { acc: false, ratio: NaN });
+  window.__x04lastGuard = G;
+  const rr = v => v.toPrecision(3);
+  if (G.acc) x = G.r0;
+  const nit = G.acc ? `A = the nearest of ${G.nroots} roots of F(., c), computed in double precision (the next root is ${rr(G.ratio)}x as far; A moved ${(G.d0/(1 + Math.hypot(x0[0], x0[1]))).toExponential(1)} relative)`
+    : `chart value of A kept: the nearest root is not clearly separated from the next (the next root is only ${isFinite(G.ratio) ? rr(G.ratio) : '?'}x as far; the rule needs > 10)`;
+  return { y, x, k, nit, guard: G };
 }
 let LASTFATE = null, LASTPT = null;
 function abTxt(y, x) { const B = [y[0] + 2*x[0], y[1] + 2*x[1]]; return `\nB = c + 2A  ${cs(...B)}\n|F(A, c)| / sum|terms|  ${CORE.Frel(x, y).toExponential(2)}`; }
@@ -702,7 +774,7 @@ function inspect(p, rpick) {
     const it = MI.items[bi], mE = /place (\S+), e = (\d+)/.exec(it.lines[0] || '');
     cardText = `${it.title}\npuncture: an end of the curve, over A = \u221e\n` +
       (mE ? `place ${mE[1]}\nramification over A = \u221e: e = ${mE[2]}` : it.lines.join('\n')) +
-      `\nc = g(1) at the end  ${cs(...it.y)}\nPuiseux terms and type: not in this page's data` +
+      `\nmarker placed at c = ${cs(...it.y)}\nPuiseux terms and type: not in this page's data` +
       `\n(clicked ${bd.toFixed(4)} from the end; the dynamical pane shows the clicked point, not the end)`;
   } else if (MI && rpick && best && (opt.mk || rpick === Infinity) && bd < rpick && MI.items[bi]) {   // another marker was clicked: its census data
     const it = MI.items[bi], MM = CORE.mapData(it.x, it.y), ft = CORE.fateText(CORE.fate(MM, pit, delta, 1e-7));
@@ -737,7 +809,7 @@ function buildList() {
 document.getElementById('mfilter').addEventListener('input', buildList);
 function gotoIndex(i) {
   const mk = T.markers[i]; V = Mq(mk.p); anim = null; reduceView(); dirty = true;
-  inspect(mk.p, Infinity);
+  inspect(mk.p, Infinity); if (!opt.mk) { RING = { p: mk.p, t: performance.now() }; dirty = true; }
   document.getElementById('gomsg').textContent = `centred on ${MI.items[i].title}`;
 }
 function onPick(d) {        // bundle 1a: the rat2 hook (shell.js handleParam): drives the dynamical pane; posts to a parent shell when framed
@@ -778,7 +850,7 @@ X04Dyn.init();
 (function () { const sp = document.getElementById('splitter'), pn = document.getElementById('panes'), vw = document.getElementById('view'); let on = false;
   function setSplit(f) { f = Math.max(0.15, Math.min(0.85, f)); vw.style.flexBasis = (100*f) + '%'; window.dispatchEvent(new Event('resize')); }
   sp.addEventListener('pointerdown', e => { on = true; try { sp.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } e.preventDefault(); });
-  sp.addEventListener('pointermove', e => { if (!on) return; const r = pn.getBoundingClientRect(); setSplit((e.clientX - r.left)/r.width); });
+  sp.addEventListener('pointermove', e => { if (!on) return; const r = pn.getBoundingClientRect(); setSplit(getComputedStyle(pn).flexDirection === 'column' ? (e.clientY - r.top)/r.height : (e.clientX - r.left)/r.width); });
   const off = () => { on = false; }; sp.addEventListener('pointerup', off); sp.addEventListener('pointercancel', off); sp.addEventListener('lostpointercapture', off);
   window.X04Split = setSplit; })();
 </script>
@@ -790,6 +862,94 @@ X04Dyn.init();
     window.dispatchEvent(new Event('resize')); }
   b.addEventListener('click', function () { set(!s.classList.contains('folded')); });
   if (window.innerWidth < 900) set(true); })();
+</script>
+<script>
+'use strict';
+/* Zoom history (rat2 INJECT "E96: zoom history"): Cmd/Ctrl + click undoes the last zoom or unzoom (wheel, z / x, Shift-drag box, Reset zoom,
+   Base tile, pinch); a run of wheel events is one step. Capture phase: the viewer's own handlers do not see these events. */
+(function () { let hist = [], lastCont = 0, on = false;
+  window.x04pushView = function (cont) { const now = Date.now(); if (cont && now - lastCont < 600) { lastCont = now; return; } if (cont) lastCont = now; hist.push([V, zoom]); if (hist.length > 200) hist.shift(); };
+  window.x04undoZoom = function () { const h = hist.pop(); if (!h) return false; V = h[0]; zoom = h[1]; anim = null; lastCont = 0; dirty = true; poke(); return true; };
+  window.x04histLen = () => hist.length;
+  cv.addEventListener('wheel', () => { x04pushView(true); }, true);
+  document.getElementById('zout').addEventListener('click', () => { x04pushView(false); }, true);
+  document.getElementById('base').onclick = () => { x04pushView(false); V = I2; zoom = 1; anim = null; dirty = true; };
+  cv.addEventListener('pointerdown', e => { if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.button !== 0) return; e.stopImmediatePropagation(); e.preventDefault(); on = true; }, true);
+  cv.addEventListener('pointerup', e => { if (!on) return; e.stopImmediatePropagation(); on = false; x04undoZoom(); }, true);
+  cv.addEventListener('contextmenu', e => { if (e.ctrlKey) e.preventDefault(); });
+  window.addEventListener('keydown', e => { const t = e.target; if ((t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'range') || t.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'z' && e.key !== 'x')) return;
+    x04pushView(false); zoom = Math.min(2000, Math.max(1, zoom*(e.key === 'z' ? 1.6 : 1/1.6))); dirty = true; poke(); }); })();
+/* Shift + drag = zoom to the rectangle; Cmd/Ctrl + Shift + click = zoom out x2 (rat2 INJECT "E96: Shift + drag"). */
+(function () { let r0 = null; const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;border:1.5px dashed #fff;outline:1px dashed #000;pointer-events:none;display:none;z-index:8'; view.appendChild(box);
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => { if (!e.shiftKey || e.button !== 0) return; e.stopImmediatePropagation(); r0 = pos(e).concat([e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } }, true);
+  cv.addEventListener('pointermove', e => { if (!r0) return; e.stopImmediatePropagation(); const p = pos(e); box.style.display = 'block';
+    box.style.left = Math.min(r0[0], p[0]) + 'px'; box.style.top = Math.min(r0[1], p[1]) + 'px'; box.style.width = Math.abs(p[0] - r0[0]) + 'px'; box.style.height = Math.abs(p[1] - r0[1]) + 'px'; }, true);
+  const fin = e => { if (!r0) return; e.stopImmediatePropagation(); const p = pos(e), rw = Math.abs(p[0] - r0[0]), rh = Math.abs(p[1] - r0[1]), a = r0; r0 = null; box.style.display = 'none';
+    if (e.type !== 'pointerup') return;
+    if (rw < 8 && rh < 8 && (e.metaKey || e.ctrlKey)) { x04pushView(false); zoom = Math.max(1, zoom/2); dirty = true; poke(); return; }
+    if (rw < 8 || rh < 8) return;
+    const s = screenToDisk((a[2] + e.clientX)/2, (a[3] + e.clientY)/2); if (cabs2(s) >= 0.98) return; const r = cv.getBoundingClientRect();
+    x04pushView(false); V = comp(V, Mq(s)); anim = null; reduceView(); zoom = Math.min(2000, zoom/Math.max(rw/r.width, rh/r.height)); dirty = true; };
+  cv.addEventListener('pointerup', fin, true); cv.addEventListener('pointercancel', fin, true); })();
+/* Pinch on the disk (two touch pointers): zoom about the disk centre, as the wheel; one history step per pinch. */
+(function () { const P = new Map(); let pz = null;
+  const dist = () => { const [a, b] = [...P.values()]; return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+  cv.addEventListener('pointerdown', e => { P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 2) { e.stopImmediatePropagation(); down = null; view.classList.remove('drag'); x04pushView(false); pz = { d0: dist(), z0: zoom }; } }, true);
+  cv.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pz && P.size === 2) { e.stopImmediatePropagation(); zoom = Math.min(2000, Math.max(1, pz.z0*dist()/pz.d0)); dirty = true; poke(); } }, true);
+  const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (pz) { e.stopImmediatePropagation(); if (P.size < 2) { pz = null; down = null; } } };
+  cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', up, true); })();
+/* Hotkeys (rat2 INJECT "E96 hotkeys", the keys that exist on X31): l labels, k markers, d tile edges, n edge numbers, + / - iterates. */
+(function () { const K = { l: 'ml', k: 'mk', d: 'ed', n: 'lt' };
+  Object.keys(K).forEach(k => { const el = document.getElementById(K[k]), sp = el && el.previousElementSibling; if (sp) sp.innerHTML += ' (' + k + ')'; });
+  const pi = document.getElementById('pit'); if (pi && pi.parentNode.previousElementSibling) pi.parentNode.previousElementSibling.innerHTML += ' (+ / −)';
+  function key(k) {
+    if (K[k]) { const el = document.getElementById(K[k]); el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }
+    if (k === '+' || k === '=' || k === '-') { pi.value = Math.max(+pi.min, Math.min(+pi.max, +pi.value + (k === '-' ? -1 : 1)*100)); pi.dispatchEvent(new Event('input')); return true; }
+    return false; }
+  window.addEventListener('keydown', e => { const t = e.target; if ((t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'range') || t.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return; if (key(e.key)) e.preventDefault(); }); })();
+/* test hooks (bundle 1b checks) */
+window.__x04click = function (p) { const q = fold(p), L = chartLookup(q); if (!L) return null; return { p: q, y: L.y, x: L.x, guard: L.guard, Frel: CORE.Frel(L.x, L.y) }; };
+window.__x04grid2 = function (n, useWrender) {      // as __x04grid, over the VISIBLE disk (s in [-0.85, 0.85]/zoom), optionally on the page's pixel path (useW)
+  interacting = false; render();
+  const out = { n, zoom, cells: 0, agree: 0, skipped: 0, useW: 0, mism: [] };
+  gl.uniform1i(U('flatOut'), 1); const GW = cv.width, GH = cv.height;
+  gl.viewport(0, 0, GW, GH); gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), CX_*GW/W_, GH/2); gl.uniform1f(U('Rpx'), Rpx); gl.uniform1f(U('zoom'), zoom); gl.uniform1i(U('edges'), 0);
+  gl.uniform2f(U('Va'), ...V.a); gl.uniform2f(U('Vb'), ...V.b); gl.uniform2f(U('Vc'), ...V.c); gl.uniform2f(U('Vd'), ...V.d);
+  if (useWrender) setW0(); else gl.uniform1i(U('useW'), 0);
+  out.useW = gl.getUniform(prog, U('useW'));
+  gl.uniform1i(U('showOv'), 0); gl.uniform1i(U('live'), 1); gl.uniform1i(U('maxIt'), pit); gl.uniform1f(U('delta'), delta);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const px = new Uint8Array(4), h = 0.85/zoom;
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+    const s = [-h + 2*h*(a + 0.5)/n, -h + 2*h*(b + 0.5)/n]; if (cabs2(s) >= 0.85*0.85) { out.skipped++; continue; }
+    const fx = Math.round(CX_*GW/W_ + s[0]*Rpx*zoom - 0.5), fy = Math.round(GH/2 + s[1]*Rpx*zoom - 0.5);
+    if (fx < 0 || fy < 0 || fx >= GW || fy >= GH) { out.skipped++; continue; }
+    gl.readPixels(fx, fy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const sd = [(fx + 0.5 - CX_*GW/W_)/(Rpx*zoom), (fy + 0.5 - GH/2)/(Rpx*zoom)];
+    const p = fold(ap(V, sd)), L = chartLookupRaw(p); if (!L) { out.skipped++; continue; }
+    const f = CORE.fate(CORE.mapData(L.x, L.y), pit, delta, 1e-7), code = X31Core.fateCode(f);
+    out.cells++; if (code === px[0]) out.agree++; else if (out.mism.length < 40) out.mism.push({ s: sd, p, gpu: px[0], cpu: code });
+  }
+  gl.uniform1i(U('flatOut'), 0); dirty = true; return out;
+};
+window.__x04foldFail = function (tol) {     // pixels of the full canvas where the shader's fold did not converge (120 steps), with best = tol
+  interacting = false; render();
+  const GW = cv.width, GH = cv.height; gl.uniform1i(U('flatOut'), 2); gl.uniform1f(U('foldTol'), tol); gl.uniform1i(U('edges'), 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const px = new Uint8Array(4*GW*GH); gl.readPixels(0, 0, GW, GH, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  let fail = 0, inside = 0; for (let i = 0; i < GW*GH; i++) { if (px[4*i] === 255 && px[4*i + 1] === 0) fail++; if (px[4*i] === 0 || px[4*i] === 255) inside++; }
+  gl.uniform1i(U('flatOut'), 0); gl.uniform1f(U('foldTol'), 1e-6); dirty = true; return { fail, inside, GW, GH };
+};
+window.__x04frame = function (k, n) {      // full-quality frame times (render() + a 1-pixel readPixels), ms
+  const pi = document.getElementById('pit'); pi.value = k; pi.dispatchEvent(new Event('input')); interacting = false;
+  render(); const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const t = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - t0); }
+  dirty = true; return t;
+};
 </script>
 </body>
 </html>

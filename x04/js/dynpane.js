@@ -8,11 +8,13 @@
  * X04Core.cyclePtsOf(A, B) for the (A, c) picked in the disk (B = c + 2A).
  * Rotation helpers (put at infinity) are copied from site/js/cubic_core.js c8f1a5ee (rotNormalize, rotApplyH, rotInvH): the X04
  * page's cubic_core.js predates them.
+ * Bundle 1b (Amendment A, verifier atlas-verify-x04-f1a): capture confirmed by contraction (js/x04_rule.js, the same test in the shader),
+ *   the unmarked attracting cycle Q shaded by phase and time, the default view fitted to the filled Julia set, a Highlight J toggle.
  * API: window.X04Dyn.init(), .setMap({A, B, c, label}), .state(), .grid(n), .fit(); test hooks window.__x04dyn(), window.__x04dynGrid(n).
  */
 (function () {
   "use strict";
-  var C = window.CubicCore, X = window.X04Core;
+  var C = window.CubicCore, X = window.X04Core, XR = window.X04Rule, QMAX = XR.QMAX;
   var $ = function (id) { return document.getElementById(id); };
   var MEMBER = X.MEMBER, CLS = X.CLS;
   var KMAX = C.ITER.max, CHECK_N = 48, CPU_RES = 160;
@@ -76,8 +78,18 @@
       "  return nrm(vec4(n, d), ok);",
       "}"].join("\n"));
     L.push(colourLib());
+    // bundle 1b (Amendment A): a hit is accepted only if the orbit returns closer after one and two turns of the cycle (js/x04_rule.js confirm)
+    L.push("bool confirmC(vec4 Z, vec4 X, float th, float d0, int n, vec2 a0, vec2 a1, vec2 a2, vec2 a3, vec2 b0, vec2 b1, vec2 b2, vec2 b3) {");
+    L.push("  vec4 W = Z; float prev = d0; float ok = 1.0;");
+    L.push("  for (int m = 0; m < 2; m++) {");
+    L.push("    for (int s = 0; s < " + QMAX + "; s++) { if (s >= n) break; W = stepf(W, a0, a1, a2, a3, b0, b1, b2, b3, ok); if (ok < 0.5) return false; }");
+    L.push("    float d = chord(W, X); if (!(d < th && (d < prev || d < 1e-5 * th))) return false; prev = d;");
+    L.push("  }");
+    L.push("  return true;");
+    L.push("}");
     L.push("uniform vec2 uA[4]; uniform vec2 uB[4]; uniform vec2 uSa; uniform vec2 uSb;");
     L.push("uniform vec4 uP[" + Math.max(nPts, 1) + "]; uniform float uTh[" + Math.max(nPts, 1) + "];");
+    L.push("uniform vec4 uQ[" + QMAX + "]; uniform float uThQ[" + QMAX + "]; uniform float uPQ; uniform float uR;");
     L.push("void main() {");
     L.push("  vec2 a0 = uA[0], a1 = uA[1], a2 = uA[2], a3 = uA[3], b0 = uB[0], b1 = uB[1], b2 = uB[2], b3 = uB[3];");
     L.push("  vec2 z = uView.xy + gl_FragCoord.xy * uView.zw; float okZ;");
@@ -91,12 +103,17 @@
     L.push("    if (done) break;");
     L.push("    float kf = float(k);");
     L.push("    if (kf > uK) break;");
+    var pInf = pts.filter(function (p) { return p.i === 4; })[0];   // Amendment B: escape (|z| > R) before capture
+    if (pInf) L.push("    if (uR > 0.0 && length(Z.xy) > uR * length(Z.zw)) { done = true; kind = 3.0; kk = kf; ent = " + glslFloat(pInf.base) + "; ts = kf; break; }");
     pts.forEach(function (p, j) {
       var phase = p.n === 1 ? "0.0" : "(" + glslFloat(p.pos - 1) + " - kf) - " + glslFloat(p.n) + " * floor(((" +
         glslFloat(p.pos - 1) + " - kf) + 0.5) / " + glslFloat(p.n) + ")";
-      L.push("    if (!done && th" + j + " > 0.0) { float dj = chord(Z, P" + j + "); if (dj < th" + j + ") { done = true; kind = 3.0; kk = kf;" +
+      L.push("    if (!done && th" + j + " > 0.0) { float dj = chord(Z, P" + j + "); if (dj < th" + j + " && confirmC(Z, P" + j + ", th" + j + ", dj, " + p.n + ", a0, a1, a2, a3, b0, b1, b2, b3)) { done = true; kind = 3.0; kk = kf;" +
         " ent = " + glslFloat(p.base) + " + " + phase + "; ts = kf - log2(max(1.0, log(max(dj, 1e-30)) / log(th" + j + "))); } }");
     });
+    L.push("    if (!done && uPQ > 0.5) { int np = int(uPQ + 0.5); for (int j = 0; j < " + QMAX + "; j++) { if (j >= np) break; float dq = chord(Z, uQ[j]);" +
+      " if (dq < uThQ[j] && confirmC(Z, uQ[j], uThQ[j], dq, np, a0, a1, a2, a3, b0, b1, b2, b3)) { done = true; kind = 4.0; kk = kf;" +
+      " float xq = float(j) - kf; ent = xq - uPQ * floor((xq + 0.5) / uPQ); ts = kf - log2(max(1.0, log(max(dq, 1e-30)) / log(uThQ[j]))); break; } } }");
     L.push("    if (done) break;");
     L.push("    if (k >= 2) { float dc = chord(Z, Zp); if (tconv < 0.0 && dc < " + glslFloat(C.TCONV.inside) + ") tconv = kf - 1.0;" +
       " if (tconv >= 0.0 && dc > " + glslFloat(C.TCONV.outside) + ") tconv = -1.0; }");
@@ -111,13 +128,14 @@
     L.push("    }");
     L.push("  }");
     L.push("  if (uFlat > 0.5) {");
-    L.push("    float code = kind > 2.5 ? 32.0 + ent : kind > 1.5 ? 1.0 + per : kind > 0.5 ? 1.0 : 0.0;");
+    L.push("    float code = kind > 3.5 ? 100.0 + ent : kind > 2.5 ? 32.0 + ent : kind > 1.5 ? 1.0 + per : kind > 0.5 ? 1.0 : 0.0;");
     L.push("    gl_FragColor = vec4(code / 255.0, min(kk, 255.0) / 255.0, 0.0, 1.0); return;");
     L.push("  }");
     L.push("  vec3 col = " + vec3c(C.UNDECIDED) + " / 255.0;");
     L.push("  if (kind > 0.5 && kind < 1.5) col = " + vec3c(C.DEGENERATE) + " / 255.0;");
     L.push("  if (kind > 1.5 && kind < 2.5) col = per < 1.5 ? greyT(" + glslFloat(C.GREY_FIXED) + ", max(tconv, 0.0)) : greyT(" + glslFloat(C.GREY_OTHER) + ", uK);");
-    L.push("  if (kind > 2.5) col = shadeT(pal(ent), max(ts, 0.0));");
+    L.push("  if (kind > 2.5 && kind < 3.5) col = shadeT(pal(ent), max(ts, 0.0));");
+    L.push("  if (kind > 3.5) col = shadeT(pal(5.0 + ent - 4.0 * floor((ent + 0.5) / 4.0)), max(ts, 0.0));   // unmarked cycle: palette 5..8 by phase mod 4");
     L.push("  gl_FragColor = vec4(col, 1.0);");
     L.push("}");
     return L.join("\n");
@@ -149,7 +167,7 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.error = "shader link error: " + gl.getProgramInfoLog(p); return; }
     this.prog = p; this.loc = {};
     var self = this;
-    ["uView", "uK", "uTolP", "uBands", "uFlat", "uA", "uB", "uP", "uTh", "uSa", "uSb"].forEach(function (n) {
+    ["uView", "uK", "uTolP", "uBands", "uFlat", "uA", "uB", "uP", "uTh", "uSa", "uSb", "uQ", "uThQ", "uPQ", "uR"].forEach(function (n) {
       self.loc[n] = gl.getUniformLocation(p, n) || gl.getUniformLocation(p, n + "[0]");
     });
     this.buf = gl.createBuffer();
@@ -175,6 +193,9 @@
       if (Z) { P[4 * j] = Z[0][0]; P[4 * j + 1] = Z[0][1]; P[4 * j + 2] = Z[1][0]; P[4 * j + 3] = Z[1][1]; T[j] = th[j]; }
     });
     gl.uniform4fv(this.loc.uP, P); gl.uniform1fv(this.loc.uTh, T);
+    var Qp = new Float32Array(4 * QMAX), Qt = new Float32Array(QMAX), np = pre.Q ? pre.Q.p : 0;
+    for (var q = 0; q < np; q++) { var Zq = pre.Q.pts[q]; Qp[4 * q] = Zq[0][0]; Qp[4 * q + 1] = Zq[0][1]; Qp[4 * q + 2] = Zq[1][0]; Qp[4 * q + 3] = Zq[1][1]; Qt[q] = pre.thQ[q]; }
+    gl.uniform4fv(this.loc.uQ, Qp); gl.uniform1fv(this.loc.uThQ, Qt); gl.uniform1f(this.loc.uPQ, np); gl.uniform1f(this.loc.uR, isFinite(pre.R) ? pre.R : 0);
     gl.uniform2f(this.loc.uSa, S.a[0], S.a[1]); gl.uniform2f(this.loc.uSb, S.b[0], S.b[1]);
   };
   Renderer.prototype.draw = function (w, h, x0, y0, dx, dy, s) {
@@ -217,12 +238,12 @@
 
   /* ---------- state ---------- */
   var st = { map: null, held: null, K: KDYN, delta: C.DELTA.def, bands: true, view: { cx: 0, cy: 0, r: 2 }, dinf: null,
-             markers: true, orbit: false, orbitN: 200, omode: { on: false, z0: null, k: 20 }, clicked: null };
+             markers: true, hlJ: false, orbit: false, orbitN: 200, omode: { on: false, z0: null, k: 20 }, clicked: null };
   var preC = null, pane = null;
   function pre() {
     if (!preC || preC.map !== st.map || preC.delta !== st.delta) {
-      var cp = X.cyclePtsOf(st.map.A, st.map.B);
-      preC = { map: st.map, delta: st.delta, coefs: X.coefsOf(st.map.A, st.map.B), cyclePts: cp, th: C.thresholds(cp, st.delta) };
+      var P = XR.pre(st.map.A, st.map.B, st.delta, true);
+      preC = { map: st.map, delta: st.delta, coefs: P.coefs, cyclePts: P.cyclePts, th: P.th, Q: P.Q, thQ: P.thQ, R: P.R };
     }
     return preC;
   }
@@ -241,7 +262,31 @@
   }
   function zOfV(v) { var S = dynS(); return rotIsIdentity(S) ? [v.slice(), [1, 0]] : rotApplyH(S, [v, [1, 0]]); }
   function vOfZ(Z) { if (!Z) return null; var S = dynS(); return rotIsIdentity(S) ? C.affine(Z) : C.affine(rotInvH(S, Z)); }
-  function fitView() {            // CubicCore.fitDyn's rule on the marked points, -1 and 0 (in v when a point is put at infinity)
+  function fitK() {              // bundle 1b (Amendment A (b)): the default view fitted to the filled Julia set (a 96 x 96 sample of [-R, R]^2, K 200)
+    var R = XR.escapeRadius(st.map.A, st.map.B), n = 192, h = 2 * R / n, inK = [], esc = [];   // Amendment B: 192 x 192, K 300
+    if (!isFinite(R)) return null;
+    for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
+      var z = [-R + (i + 0.5) * h, -R + (j + 0.5) * h], f = dynFate(C.normalize([z, [1, 0]]), TOLP, 300);
+      if (f.kind === "cycle" && f.cyc === 1) esc.push([z, f.k]); else inK.push(z);
+    }
+    var use = inK;
+    if (use.length < 4) { var ks = esc.map(function (e) { return e[1]; }).sort(function (a, b) { return a - b; }), thr = ks[Math.floor(0.99 * (ks.length - 1))];
+      use = esc.filter(function (e) { return e[1] >= thr; }).map(function (e) { return e[0]; }); }
+    var extra = [];      // Amendment B: the finite marked cycle points and, if -1 does not escape, its first 8 iterates
+    pre().cyclePts.forEach(function (p) { var a = C.affine(p.pt); if (a) extra.push(a); });
+    var fm = dynFate(HOM_M1, TOLP, 300);
+    if (!(fm.kind === "cycle" && fm.cyc === 1)) { var Zm = HOM_M1; for (var t8 = 0; t8 < 8 && Zm; t8++) { var am = C.affine(Zm); if (am) extra.push(am); Zm = C.step(pre().coefs, Zm); } }
+    if (inK.length >= 4) use = use.concat(extra);
+    if (!use.length) return null;
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    use.forEach(function (z) { x0 = Math.min(x0, z[0] - h); x1 = Math.max(x1, z[0] + h); y0 = Math.min(y0, z[1] - h); y1 = Math.max(y1, z[1] + h); });
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, r: 1.15 * Math.max(x1 - x0, y1 - y0) / 2, R: R, nK: inK.length };
+  }
+  function fitView() {
+    if (!st.dinf && st.map) { var v = fitK(); if (v) return { cx: v.cx, cy: v.cy, r: v.r }; }
+    return fitMarked();
+  }
+  function fitMarked() {         // CubicCore.fitDyn's rule on the marked points, -1 and 0 (in v when a point is put at infinity)
     var F = C.FIT, P = pre(), pts = P.cyclePts.map(function (p) { return vOfZ(p.pt); }).concat([vOfZ(HOM_M1)]);
     pts.push(st.dinf ? vOfZ([[0, 0], [1, 0]]) : [0, 0]);
     var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -253,10 +298,7 @@
     var span = Math.max(x1 - x0, y1 - y0, F.minSpan) * F.factor;
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, r: span / 2 };
   }
-  function dynFate(Z, tolP) {
-    var P = pre();
-    return C.fate(MEMBER, CLS, [0, 0], Z, { K: st.K, delta: st.delta, tolP: tolP, coefs: P.coefs, cyclePts: P.cyclePts, th: P.th });
-  }
+  function dynFate(Z, tolP, K) { return XR.fate(pre(), Z, { K: K === undefined ? st.K : K, tolP: tolP }); }
   function orbitFrom(Z, k) { var P = pre(), out = []; Z = C.normalize(Z); for (var i = 0; i <= k && Z; i++) { out.push(Z); Z = C.step(P.coefs, Z); } return out; }
   function fnum(x, p) { if (!isFinite(x)) return String(x); var s = Math.abs(x) < 1e-12 ? "0" : x.toPrecision(p || 6); return s; }
   function fcx(z, p) { if (!z) return "∞"; return fnum(z[0], p) + (z[1] < 0 ? " − " : " + ") + fnum(Math.abs(z[1]), p) + "i"; }
@@ -264,6 +306,7 @@
     if (!f) return "";
     if (f.kind === "cycle") return f.cyc === 1 ? "escapes: captured by the fixed point ∞ after " + f.k + " steps" :
       C.PALETTE_NAMES[f.entry % 9] + ": captured by the cycle of +1 at " + NAMES[f.i] + " after " + f.k + " steps (phase " + f.phase + ")";
+    if (f.kind === "qcycle") return C.PALETTE_NAMES[5 + f.phase % 4] + ": captured by the attracting cycle of \u22121 (period " + f.period + "), phase " + f.phase + ", after " + f.k + " steps";
     if (f.kind === "other") return f.period === 1 ? "dark grey: attracted to a fixed point that is not marked" : "grey: another attracting cycle, period " + f.period;
     if (f.kind === "degenerate") return "dark red: degenerate";
     return "near-black: undecided";
@@ -316,6 +359,7 @@
     this.canvas.style.width = this.over.style.width = sz.w + "px";
     this.canvas.style.height = this.over.style.height = sz.h + "px";
     if (!st.map) { this.drawOverlay(); return; }
+    this.jmask = null;
     if (!this.cpu && this.renderer.ok && this.renderer.prog && !this.renderer.lost) {
       var sc = this.coarse ? C.COARSE.scale : 1;
       var bw = Math.max(8, Math.round(sc * sz.bw)), bh = Math.max(8, Math.round(sc * sz.bh));
@@ -323,6 +367,7 @@
       var u = 2 * v.r / sz.m, s = this.drawSettings();
       this.renderer.uploadDyn(pre(), dynS());
       this.renderer.draw(bw, bh, v.cx - u * sz.w / 2, v.cy - u * sz.h / 2, u * sz.w / bw, u * sz.h / bh, s);
+      if (st.hlJ && !this.coarse) this.jmask = jMask(this.renderer.readFlat(bw, v.cx - u * sz.w / 2, v.cy - u * sz.h / 2, u * sz.w / bw, u * sz.h / bh, s, bh), bw, bh);
     } else if (this.cpu) this.renderCPU();
     this.drawOverlay();
   };
@@ -340,8 +385,8 @@
       for (; row < stop; row++) {
         var y = y1 - (row + 0.5) * dy;
         for (var col = 0; col < nx; col++) {
-          var f; try { f = C.fate(MEMBER, CLS, [0, 0], zOfV([x0 + (col + 0.5) * dx, y]), opts); } catch (e) { f = { kind: "degenerate", k: 0 }; }
-          var rgb = C.colourOf(f, { bands: s.bands, K: s.K }), o = 4 * (row * nx + col);
+          var f; try { f = dynFate(zOfV([x0 + (col + 0.5) * dx, y]), s.tolP, s.K); } catch (e) { f = { kind: "degenerate", k: 0 }; }
+          var rgb = f.kind === "qcycle" ? C.shadeT(C.PALETTE[5 + f.phase % 4], f.ts, s.bands) : C.colourOf(f, { bands: s.bands, K: s.K }), o = 4 * (row * nx + col);
           img.data[o] = Math.round(rgb[0]); img.data[o + 1] = Math.round(rgb[1]); img.data[o + 2] = Math.round(rgb[2]); img.data[o + 3] = 255;
         }
       }
@@ -350,6 +395,24 @@
     }
     chunk();
   };
+  /* Highlight J (Amendment A (d)): class change escape / not between 4-neighbours, plus escaping pixels with escape time >= the 99.5th
+   * percentile of the escape times in the view and >= the largest escape time in the view minus 1 (J is dust at the ends). g = readFlat output (row 0 = bottom). */
+  function jMask(g, w, h) {
+    if (!g) return null;
+    var N = w * h, escT = [], mask = new Uint8Array(N), cnt = 0;
+    var isEsc = function (i) { return g.code[i] === 36; };
+    for (var i = 0; i < N; i++) if (isEsc(i)) escT.push(g.k[i]);
+    escT.sort(function (a, b) { return a - b; });
+    var thr = escT.length ? Math.max(2, escT[Math.floor(0.995 * (escT.length - 1))], escT[escT.length >> 1] + 1, escT[escT.length - 1] - 1) : Infinity;   // Amendment C: at least 2
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var o = y * w + x, e = isEsc(o), on = false;
+      if (x > 0 && isEsc(o - 1) !== e) on = true; else if (x < w - 1 && isEsc(o + 1) !== e) on = true;
+      else if (y > 0 && isEsc(o - w) !== e) on = true; else if (y < h - 1 && isEsc(o + w) !== e) on = true;
+      else if (e && g.k[o] >= thr) on = true;
+      if (on) { mask[(h - 1 - y) * w + x] = 1; cnt++; }
+    }
+    return { mask: mask, w: w, h: h, count: cnt, thr: thr };
+  }
   function marker(ctx, p, fill, r) {
     r = r || 5;
     ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], r + 0.6, 0, 2 * Math.PI); ctx.stroke();
@@ -361,6 +424,12 @@
     var ctx = ov.getContext("2d");
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, nw, nh); ctx.setTransform(sz.dpr, 0, 0, sz.dpr, 0, 0);
     if (!st.map) { this.drawBox(ctx); return; }
+    if (this.jmask) {
+      var J = this.jmask, cvs = document.createElement("canvas"); cvs.width = J.w; cvs.height = J.h;
+      var jc = cvs.getContext("2d"), im = jc.createImageData(J.w, J.h);
+      for (var q = 0; q < J.w * J.h; q++) if (J.mask[q]) { im.data[4 * q] = 0; im.data[4 * q + 1] = 229; im.data[4 * q + 2] = 255; im.data[4 * q + 3] = 255; }
+      jc.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(cvs, 0, 0, sz.w, sz.h);
+    }
     var inside = function (p) { return p && p[0] > -20 && p[1] > -20 && p[0] < sz.w + 20 && p[1] < sz.h + 20; };
     if (st.orbit) {           // critical orbit of -1: polyline rgba(255,230,80,.75) and 3 x 3 squares (cubic_view E l.253-254)
       var orb = orbitFrom(HOM_M1, st.orbitN - 1).map(vOfZ), prev = null;
@@ -525,7 +594,8 @@
     n = n || CHECK_N;
     if (!st.map) return null;
     var v = view || fitView(), d = 2 * v.r / n, x0 = v.cx - v.r, y0 = v.cy - v.r, s = { K: st.K, tolP: TOLP };
-    var out = { n: n, A: st.map.A, B: st.map.B, c: st.map.c, K: st.K, delta: st.delta, tolP: TOLP, x0: x0, y0: y0, d: d, dinf: st.dinf, gpu: null, cpu: [], agree: 0, cells: n * n };
+    var out = { n: n, A: st.map.A, B: st.map.B, c: st.map.c, K: st.K, delta: st.delta, tolP: TOLP, x0: x0, y0: y0, d: d, dinf: st.dinf, gpu: null, cpu: [], agree: 0, cells: n * n,
+                Q: pre().Q ? pre().Q.pts : null, view: copyView(v) };
     var r = pane.renderer;
     if (pane.cpu || !r.ok || r.lost) { out.error = "no WebGL picture"; return out; }
     r.uploadDyn(pre(), dynS());
@@ -534,7 +604,7 @@
     if (!g) { out.error = "readback failed"; return out; }
     out.gpu = Array.prototype.slice.call(g.code); out.gk = Array.prototype.slice.call(g.k);
     for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
-      var f = dynFate(zOfV([x0 + (i + 0.5) * d, y0 + (j + 0.5) * d]), TOLP), code = C.fateCode(f);
+      var f = dynFate(zOfV([x0 + (i + 0.5) * d, y0 + (j + 0.5) * d]), TOLP), code = XR.code(f);
       out.cpu.push(code); if (code === g.code[j * n + i]) out.agree++;
     }
     return out;
@@ -577,6 +647,7 @@
     $("d-omode").onchange = function (e) { st.omode.on = e.target.checked; if (!st.omode.on) st.omode.z0 = null; pane.request(); };
     $("d-omodek").value = st.omode.k; $("d-omodek").oninput = function (e) { st.omode.k = Math.max(1, Math.min(200, +e.target.value || 1)); pane.request(); };
     $("d-mk").checked = st.markers; $("d-mk").onchange = function (e) { st.markers = e.target.checked; pane.request(); };
+    $("d-hlj").checked = false; $("d-hlj").onchange = function (e) { st.hlJ = e.target.checked; pane.request(); };
     $("d-bands").checked = st.bands; $("d-bands").onchange = function (e) { st.bands = e.target.checked; pane.request(); };
     var inf = $("d-inf");
     inf.innerHTML = [["", "original chart"], ["+1", "+1 (critical)"], ["c", "c = g(1)"], ["g2", "g²(1)"], ["g3", "g³(1)"], ["-1", "−1 (free critical point)"]]
@@ -587,9 +658,9 @@
     status(); pane.request();
   }
   window.X04Dyn = { init: init, setMap: setMap, fit: function () { if (st.map) { st.view = fitView(); pane.request(); } }, grid: grid, fragSource: fragSource,
-                    state: function () { return { map: st.map, held: st.held, K: st.K, delta: st.delta, view: copyView(st.view), dinf: st.dinf,
+                    state: function () { return { hlJ: st.hlJ, jcount: pane && pane.jmask ? pane.jmask.count : null, jthr: pane && pane.jmask ? pane.jmask.thr : null, map: st.map, held: st.held, K: st.K, delta: st.delta, view: copyView(st.view), dinf: st.dinf,
                       cpu: pane ? pane.cpu : null, ok: pane ? pane.renderer.ok : null, lost: pane ? !!pane.renderer.lost : null, prec: pane ? pane.renderer.prec : null, ver: pane ? pane.renderer.ver : null }; },
-                    pane: function () { return pane; } };
+                    pane: function () { return pane; }, setView: function (v) { st.view = { cx: v.cx, cy: v.cy, r: v.r }; pane.request(); }, fitK: function () { return st.map ? fitK() : null; } };
   window.__x04dyn = function () { return window.X04Dyn.state(); };
   window.__x04dynGrid = function (n, view) { return grid(n, view); };
 })();

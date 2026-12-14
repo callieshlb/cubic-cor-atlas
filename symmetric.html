@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symmetric curves</title>
+<style>
+  :root { --ink:#2b2b2b; --muted:#6b6b6b; --faint:#d9d9d9; --bg:#f4f3ef; }
+  html, body { margin:0; font:14px/1.55 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  #top { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:6px 12px; min-height:38px; box-sizing:border-box;
+         border-bottom:1px solid var(--faint); background:#fafaf8; font-size:13px; }
+  #top h1 { font-size:15px; margin:0 8px 0 0; white-space:nowrap; }
+  #top h1 a { color:var(--ink); text-decoration:none; }
+  #top a.tab { padding:3px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; color:var(--ink); text-decoration:none; white-space:nowrap; }
+  #top a.tab:hover { background:#eef3ff; }
+  #top a.tab.current { background:var(--ink); color:#fff; border-color:var(--ink); }
+  main { max-width:780px; margin:0 auto; padding:16px 16px 48px; box-sizing:border-box; }
+  h2 { font-size:20px; margin:8px 0 4px; }
+  h3 { font-size:16px; margin:22px 0 4px; }
+  .tierline { color:#a33; font-weight:600; font-size:13px; margin:4px 0 14px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:12px 0; }
+  .card { background:#fff; border:1px solid var(--faint); border-radius:6px; padding:10px 12px; }
+  .card h4 { margin:0 0 4px; font-size:15px; }
+  .card a.go { display:inline-block; margin-top:6px; padding:3px 10px; border:1px solid #bbb; border-radius:4px; text-decoration:none; color:var(--ink); background:#fafaf8; }
+  .card a.go:hover { background:#eef3ff; }
+  .m { font-family:ui-monospace, Menlo, monospace; font-size:13px; }
+  ol.src li, ul li { margin:3px 0; }
+  .muted { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1><a href="index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="portraits.html">Portraits</a>
+  <a class="tab" href="curves.html">Curves</a>
+  <a class="tab current" href="symmetric.html" aria-current="page">Symmetric curves</a>
+</div>
+<main>
+<h2>The third kind: curves made by a symmetry</h2>
+<div class="tierline">Counts verified on an independent route: S1&ndash;S3 in verify/VERDICT.md, E1 and E2 in verify2/ and verify3/VERDICT.md. The viewer cards were audited against an independent recomputation (verify3/).</div>
+
+<p>A cubic rational map has four critical points (counted with multiplicity). A curve in the moduli space of cubic maps
+can be cut out by asking their orbits to satisfy relations. So far the atlas has two kinds of relation:</p>
+<ul>
+  <li><b>PCF portraits</b>: all but one critical point land on a finite orbit (they are periodic or preperiodic) on the whole curve.</li>
+  <li><b>Merges</b>: two critical orbits run into each other, f<sup>a</sup>(c<sub>i</sub>) = f<sup>b</sup>(c<sub>j</sub>), and the shared orbit is infinite.</li>
+</ul>
+<p>There is a third kind. Suppose a Möbius map &sigma; commutes with f (or with an iterate of f) and moves one critical point
+to another. Then the two orbits are copies of each other, &sigma;(f<sup>n</sup>(c<sub>i</sub>)) = f<sup>n</sup>(c<sub>j</sub>) or a
+twisted version of it. Neither orbit has to be finite and they never have to meet. The relation holds because of the symmetry,
+not because of a coincidence of orbits.</p>
+
+<p>For cubic <em>polynomials</em> this list is known to be complete. A curve of cubic polynomials with infinitely many PCF maps
+is one of three things: a critical point is persistently preperiodic, two critical orbits collide persistently, or the curve is
+the odd cubics, whose symmetry w &#8614; &minus;w swaps the two finite critical points (Favre–Gauthier, Theorem A; Ghioca–Ye,
+Theorem 1.2, independently). For families of rational maps, the pairwise criterion of Baker–DeMarco (Theorem 1.2, for polynomial
+families) and of Ji–Xie (Theorem 1.2, curves of rational maps) says that every pair of critical points must lie on a curve in
+P<sup>1</sup>&times;P<sup>1</sup> that f&times;f maps to itself periodically. The graph of a symmetry &sigma; is such a curve, and
+that is how the symmetric curves meet the criterion.</p>
+
+<h3>Three examples, one viewer each</h3>
+<p class="muted">Each viewer shows the parameter line, coloured by the fate of a free critical point. The dots are the PCF parameters
+(every critical orbit finite) found with a free critical orbit of length at most 4, computed exactly (the roots of explicit polynomials)
+and again by Newton's method. Clicking the plane shows the dynamical plane there.</p>
+<div class="cards">
+  <div class="card"><h4>S1: odd cubic polynomials</h4>
+    <div class="m">g(w) = A(w³ − 3w)</div>
+    <p>&sigma;(w) = &minus;w commutes with g and swaps the critical points &plusmn;1; &infin; is a fixed critical point of local degree 3.
+    In the atlas's poly<sub>3</sub> chart this is the line B = 0, and it meets the poly<sub>3</sub> curves at its PCF points.</p>
+    <p class="muted">117 PCF witnesses (1 of length 1, 4 of length 2, 22 of length 3, 90 of length 4).</p>
+    <a class="go" href="sym/s1.html">Open the S1 viewer</a></div>
+  <div class="card"><h4>S2: the C<sub>3</sub> curve</h4>
+    <div class="m">f(z) = λz + 1/z²</div>
+    <p>&sigma;(z) = &omega;z (&omega;³ = 1) commutes with f and rotates the three free critical points (the cube roots of 2/&lambda;) into each other.
+    The fourth critical point, 0, maps to the fixed point &infin;.</p>
+    <p class="muted">86 PCF witnesses (1 of length 1, 3 of length 2, 16 of length 3, 66 of length 4).</p>
+    <a class="go" href="sym/s2.html">Open the S2 viewer</a></div>
+  <div class="card"><h4>S3: a twisted symmetry</h4>
+    <div class="m">f(z) = z² + λ/z</div>
+    <p>Here f(&omega;z) = &omega;²f(z): the rotation commutes with f² but not with f. The three free critical points (the cube roots of &lambda;/2)
+    are still related, but a free critical point of odd period n has rotated partners of period 2n. &infin; is a superattracting fixed point.</p>
+    <p class="muted">55 PCF witnesses (1 of length 1, 1 of length 2, 15 of length 3, 38 of length 4; length = the shortest of the three free orbits).</p>
+    <a class="go" href="sym/s3.html">Open the S3 viewer</a></div>
+</div>
+
+<h3>Two curves from the C<sub>2</sub>-symmetric maps</h3>
+<p>The odd cubic maps, f(&minus;z) = &minus;f(z), form two surfaces in the moduli space: those fixing 0 and &infin;, and those
+swapping them. On both, &sigma;(z) = &minus;z swaps the critical points in two pairs. Asking one pair to be fixed (here +1 and &minus;1)
+cuts out a curve on which the other pair &plusmn;q is free but tied together by &sigma;. There are infinitely many such curves;
+these pages show two of them.</p>
+<div class="cards">
+  <div class="card"><h4>E1: odd, fixing 0 and &infin;</h4>
+    <div class="m">f(z) = z((c−1)z² + c + 3)/(2(cz² + 1))</div>
+    <p>&plusmn;1 are fixed critical points; the free pair &plusmn;q has q² = (c+3)/(c(c−1)). Here too z &#8614; 1/z conjugates the map at c to the map at (c+3)/(c&minus;1), so c is not a moduli coordinate; the viewer uses &sigma; = (c+3)/2 + 2c/(c&minus;1), the sum of the multipliers at the fixed points 0 and &infin;.
+    At c = 0 the curve passes through the odd cubic polynomial of S1 with A = &minus;1/2.</p>
+    <p class="muted">78 PCF witnesses (1 of length 1, 2 of length 2, 15 of length 3, 60 of length 4).</p>
+    <a class="go" href="sym/e1.html">Open the E1 viewer</a></div>
+  <div class="card"><h4>E2: odd, swapping 0 and &infin;</h4>
+    <div class="m">f(z) = ((3c+1)z² + 1 − c)/(2z(cz² + 1))</div>
+    <p>&plusmn;1 are fixed critical points and {0, &infin;} is a 2-cycle. Here c is not a moduli coordinate: z &#8614; 1/z conjugates the map at c
+    to the map at (1&minus;c)/(3c+1). The viewer uses the 2-cycle multiplier &rho; = &minus;(3c+1)/(c(c&minus;1)) instead.</p>
+    <p class="muted">59 PCF witnesses (1 of length 1, 2 of length 2, 11 of length 3, 45 of length 4).</p>
+    <a class="go" href="sym/e2.html">Open the E2 viewer</a></div>
+</div>
+
+<h3>What was checked, and what was not</h3>
+<ul>
+  <li>Exactly, in each family: the symmetry identity; the critical points and their local degrees; that the plane coordinate is a moduli
+  coordinate, so each family is a curve and not a point; and one parameter at which the free critical orbit is real and escapes monotonically.
+  So no relation that involves a free critical point (being preperiodic, or meeting another critical orbit) holds along the whole curve.
+  Relations among the other critical points do hold identically: &infin; is a fixed critical point in S1 and S3, 0 &rarr; &infin; in S2,
+  and &plusmn;1 are fixed in E1 and E2.</li>
+  <li>The graph of &sigma; is mapped to itself by f&times;f in S1 and S2, and with period 2 in S3.</li>
+  <li>Not here: the other curves cut from the C<sub>2</sub>-symmetric surfaces; only E1 and E2 are shown.</li>
+</ul>
+
+<h3>Sources</h3>
+<ol class="src">
+  <li>M. Baker, L. DeMarco, <i>Special curves and postcritically-finite polynomials</i>, Forum Math. Pi 1 (2013), arXiv:1211.0255, Theorem 1.2 and §1.3.</li>
+  <li>C. Favre, T. Gauthier, <i>Classification of special curves in the space of cubic polynomials</i>, IMRN 2018, arXiv:1603.05126, Theorem A.</li>
+  <li>D. Ghioca, H. Ye, IMRN 2018, arXiv:1603.05303, Theorem 1.2.</li>
+  <li>Z. Ji, J. Xie, <i>DAO for curves</i>, arXiv:2302.02583v2 (preprint), Theorem 1.2.</li>
+</ol>
+<p class="muted">Numbers and pictures on these pages are computed illustrations. The counts and the cards were checked on independent routes; the fractal pictures themselves were not compared pixel by pixel.</p>
+</main>
+</body>
+</html>

@@ -67,6 +67,9 @@
   var POLY3_SHAPES = ["A2-s02", "A2-s05"];
   var EXTRA_DESC = { B2: " These are the bicritical cubics, BiCrit3." };
   var VIEWS = [
+    { key: "all", stratum: null, title: "All families",
+      desc: "Every reduced portrait of the four families together. poly3 is a view inside the family marked 3,2 · free 2, " +
+        "so its portraits are counted there and not again." },
     { key: "A1", stratum: "A1" },
     { key: "A2", stratum: "A2" },
     { key: "poly3", stratum: "A2", shapes: POLY3_SHAPES, title: "poly3",
@@ -75,6 +78,7 @@
     { key: "B2", stratum: "B2" }
   ];
   VIEWS.forEach(function (v) {
+    if (v.key === "all") { v.shapeList = D.shapes.slice(); return; }
     var f = famById[v.stratum];
     if (!v.title) { v.title = Core.familyName(f.types); v.desc = f.desc + (EXTRA_DESC[v.key] || ""); }
     v.shapeList = v.shapes ? v.shapes.map(function (id) { return shapeById[id]; })
@@ -83,7 +87,7 @@
   var viewByKey = {};
   VIEWS.forEach(function (v) { viewByKey[v.key] = v; });
 
-  /* ---------- grades (added 2026-12-12): hyperbolic, then subhyperbolic, then merge ----------
+  /* ---------- grades (added 2026-12-12): hyperbolic, then subhyperbolic, then merge, then symmetry (2026-12-15) ----------
    * hyperbolic: every cycle of the portrait contains a marked critical point; subhyperbolic: some cycle does not.
    * Decided on the reduced portrait (its cycles and their critical vertices are those of every expansion);
    * renderStatic re-checks this against the expanded portrait of every census entry. Merge portraits (an infinite
@@ -92,9 +96,13 @@
     { key: "hyperbolic", title: "Hyperbolic", desc: "every cycle of the portrait contains a marked critical point" },
     { key: "subhyperbolic", title: "Subhyperbolic",
       desc: "some cycle contains no marked critical point: a marked critical point is strictly preperiodic and lands on it" },
-    { key: "merge", title: "Merge",
+    { key: "merge", title: "Merge", notYet: true,
       desc: "the orbits of two or more critical points meet, f<sup>a</sup>(c<sub>i</sub>) = f<sup>b</sup>(c<sub>j</sub>), " +
-        "and the orbit they share is infinite" }
+        "and the orbit they share is infinite" },
+    { key: "symmetry", title: "Symmetry", notYet: true,
+      desc: "a Möbius map σ that commutes with f, or only with an iterate of f (a twisted symmetry), carries one critical " +
+        "orbit onto another, σ(f<sup>n</sup>(c<sub>i</sub>)) = f<sup>n</sup>(c<sub>j</sub>) or a twisted version; neither orbit " +
+        "has to be finite and they never have to meet" }
   ];
   var gradeByKey = {};
   GRADES.forEach(function (g) { gradeByKey[g.key] = g; });
@@ -237,7 +245,7 @@
       b.onclick = function () { selectView(b.getAttribute("data-view")); };
     });
     /* grade row: counts are reduced portraits of this family or view */
-    var v = viewByKey[state.view], n = { all: v.shapeList.length, hyperbolic: 0, subhyperbolic: 0, merge: null };
+    var v = viewByKey[state.view], n = { all: v.shapeList.length, hyperbolic: 0, subhyperbolic: 0, merge: null, symmetry: null };
     v.shapeList.forEach(function (s) { n[gradeOf[s.id]]++; });
     var opts = [{ key: "all", title: "All grades" }].concat(GRADES);
     $("gradesel").innerHTML = '<span class="glabel">Grade:</span>' + opts.map(function (g) {
@@ -277,6 +285,8 @@
       html += "</tr>";
     });
     html += '<tr class="dim"><th>merge</th><td colspan="10" style="text-align:left">not yet enumerated</td></tr>';
+    html += '<tr class="dim"><th>symmetry</th><td colspan="10" style="text-align:left">not yet enumerated (five example curves: ' +
+      '<a href="symmetric.html">symmetric curves</a>)</td></tr>';
     html += "</table></div>";
     html += '<p class="small">' + v.shapeList.length + " reduced portrait" + (v.shapeList.length === 1 ? "" : "s") + ".</p>" + note;
     $("famsummary").innerHTML = html;
@@ -340,20 +350,25 @@
     html += '<p class="small">The number of a reduced portrait (no. 1, no. 2, …) is its position in a list within its family, ' +
       "ordered by number of arrows; it has no further meaning. Click a card to vary the lengths of its arrows.</p>";
     if (v.key === "poly3") html += '<p class="small">The loop at c1 (the critical point of local degree 3) has length 1 in this view.</p>';
-    /* one section per grade, in the order hyperbolic, subhyperbolic, merge; inside it, groups by number of arrows */
+    /* one section per grade, in the order hyperbolic, subhyperbolic, merge, symmetry; inside it, groups by number of arrows */
     GRADES.forEach(function (g) {
       if (state.grade !== "all" && state.grade !== g.key) return;
       var list = v.shapeList.filter(function (s) { return gradeOf[s.id] === g.key; });
       html += '<section class="gsec" id="g-' + g.key + '"><h2 class="gh">' + esc(g.title) +
-        ' <span class="gn">' + (g.key === "merge" ? "not yet enumerated" : list.length + " reduced portrait" + (list.length === 1 ? "" : "s")) +
+        ' <span class="gn">' + (g.notYet ? "not yet enumerated" : list.length + " reduced portrait" + (list.length === 1 ? "" : "s")) +
         '</span></h2><p class="gdef">' + g.desc + ".</p>";
       if (g.key === "merge") {
         html += '<div class="status"><b>Not yet in this atlas.</b> The census of 2026-12-09 lists only portraits in which every ' +
           "marked critical point is periodic or preperiodic, with one critical point free. Merge portraits, where the free " +
           "critical point's infinite orbit is shared with one or more marked critical points, have not been enumerated for " +
           "the cubic families yet.</div>";
+      } else if (g.key === "symmetry") {
+        html += '<div class="status"><b>Not yet enumerated as portraits.</b> Five example curves cut out by a symmetry have ' +
+          'viewers on the <a href="symmetric.html">symmetric curves</a> page: the odd cubic polynomials (S1), a curve with a ' +
+          "rotation of order 3 (S2), a twisted symmetry that commutes only with the second iterate (S3), and two curves of odd " +
+          "maps (E1, E2). Their counts of postcritically finite maps were checked on an independent route.</div>";
       } else if (!list.length) {
-        html += '<p class="small">none in this ' + (v.key === "poly3" ? "view" : "family") + ".</p>";
+        html += '<p class="small">none in this ' + (v.key === "poly3" ? "view" : v.key === "all" ? "list" : "family") + ".</p>";
       } else {
         var byR = {};
         list.forEach(function (s) { (byR[s.r] = byR[s.r] || []).push(s); });
@@ -402,7 +417,7 @@
 
     var html = '<div class="chead" title="click to close">' +
       '<span class="id">' + esc(Core.portraitName(s, L, false)) + "</span>" +
-      '<span class="small">' + esc(handle(s)) + " · " + subs(v.title) + "</span>" +
+      '<span class="small">' + esc(handle(s)) + " · " + subs(v.key === "all" ? Core.familyName(famById[s.stratum].types) : v.title) + "</span>" +
       '<button type="button" class="close" aria-label="close this card">×</button></div>';
 
     html += '<div class="cgrid"><div class="cpic">';

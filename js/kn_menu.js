@@ -5,7 +5,7 @@
  * (data/curves_data.js) for the viewer links (without it no cell has a viewer).
  * Browser: window.KnMenu (and the menus are added to #top). Node: module.exports (pure part only).
  * The strip's poly3 menu is a fixed table of its own (POLY3 below): all 21 curves with k + n <= 6, each cell linked only
- * when the curve has a universal-cover viewer (POLY3.uc: the t-sphere for genus 0, the disc for genus >= 2); the
+ * when the curve has a universal-cover viewer (POLY3.uc: the t-sphere for genus 0, the plane for genus 1, the disc for genus >= 2); the
  * canonical-coordinate walk pages (poly3_walk.html) are not linked from this menu (owner, 2026-12-12).
  * The strip's link to the rat2 site (the Per_n(0) atlas) becomes a third menu: that site's own k/n grid,
  * each cell a link to its page there (RAT2 below).
@@ -159,13 +159,15 @@
   var POLY3 = {
     base: "poly3_walk.html#", kmax: 5, nmax: 6,
     /* universal-cover viewers: the family viewers of the genus-0 cells (the t-sphere; data/poly3_data.js family.href)
-     * and the conformal surface of X(0,4) (the disc; x04/). X(1,3): family viewer added 2026-12-12 (tier O, not verified). */
+     * and the conformal surface of X(0,4) (the disc; x04/). X(1,3): family viewer added 2026-12-12 (tier O, not verified).
+     * X(2,2): torus viewer x22/ added 2026-12-15 (verify-g1-x22 V1-V4 and V5-r2 CONFIRMED). */
     uc: {
       "0,1": "poly3.html?view#p3-0-1/109", "0,2": "poly3.html?view#p3-0-2/115", "0,3": "poly3.html?view#p3-0-3/137",
       "1,1": "poly3.html?view#p3-1-1/111", "1,2": "poly3.html?view#p3-1-2/119", "1,3": "poly3.html?view#p3-1-3/140",
       "2,1": "poly3.html?view#p3-2-1/120",
       "0,4": "x04/index.html",
-      "3,1": "x31/index.html"
+      "3,1": "x31/index.html",
+      "2,2": "x22/index.html"
     },
     genus: {
       "0,1": [0, "V"], "0,2": [0, "V"], "0,3": [0, "V"], "0,4": [6, "P"], "0,5": [42, "T"], "0,6": [188, "O"],
@@ -193,12 +195,12 @@
         c = poly3Cell(k, n);
         if (!c) { h += '<td class="none"></td>'; continue; }
         h += c.uc ? '<td class="viewer' + (isCur("poly3", k, n) ? " cur" : "") + '"><a href="' + rel(c.uc) + '" title="' + c.name + ": open the viewer on its universal cover (" +
-               (c.genus === 0 ? "the sphere" : "the disc") + "). Genus " + c.genus + ", " + TIERS[c.tier] + '">g ' + c.genus + "</a></td>"
+               (c.genus === 0 ? "the sphere" : c.genus === 1 ? "the plane" : "the disc") + "). Genus " + c.genus + ", " + TIERS[c.tier] + '">g ' + c.genus + "</a></td>"
              : '<td class="noview' + (isCur("poly3", k, n) ? " cur" : "") + '"><span title="' + c.name + ": no universal-cover viewer yet. Genus " + c.genus + ", " + TIERS[c.tier] + '">g ' + c.genus + "</span></td>";
       }
       h += "</tr>";
     }
-    return h + '</table><p class="knp-foot">Blue cells open the curve on its universal cover: the sphere for genus 0, the disc for genus ≥ 2. ' +
+    return h + '</table><p class="knp-foot">Blue cells open the curve on its universal cover: the sphere for genus 0, the plane for genus 1, the disc for genus ≥ 2. ' +
       'Grey cells have no such viewer yet. Row k = 0 is Per<sub>n</sub>; the other rows are PrePer<sub>k,n</sub>. ' +
       'The number is the genus of X(k,n); not all of them are verified (point at a cell to see). <a href="' + rel("poly3.html") + '">Table with equations, ends and sources</a>.</p>';
   }

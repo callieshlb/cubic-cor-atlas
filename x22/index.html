@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X(2,2) torus viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/g1.css">
+<!-- k/n menus of the site header, as on x04/ (links are prefixed with ../ ; the current curve is outlined) -->
+<script>window.KN_MENU_PREFIX = "../"; window.KN_MENU_CURRENT = "poly3:2,2";</script>
+<script src="../data/portraits_data.js"></script>
+<script src="../data/curves_data.js"></script>
+<script src="../js/portraits_core.js"></script>
+<script src="../js/kn_menu.js"></script>
+</head>
+<body>
+<div id="top">
+  <h1><a href="../index.html" title="the atlas home page">Cubic PCF COR atlas</a> · poly<sub>3</sub> curve X(2,2) (genus 1)</h1>
+  <a class="tab" href="../portraits.html" title="the portrait gallery">Portraits</a>
+  <a class="tab" href="../curves.html">Curves</a>
+  <a class="tab" href="../draw.html">Draw</a>
+  <span class="tier">checked by one independent verifier</span>
+  <span class="note"></span>
+</div>
+<div id="app">
+  <div id="panes">
+    <div class="pane" id="p-pane">
+      <div class="wrap" id="p-wrap"><canvas class="img" id="p-img"></canvas><canvas class="ov" id="p-ov"></canvas>
+        <div class="ptitle">Parameter torus C/Λ (u)</div>
+        <div class="card" id="card" hidden><button type="button" class="m" id="card-m" title="minimise this card" aria-label="minimise this card">–</button><button type="button" class="x" id="card-x" title="close this card" aria-label="close the card">×</button><div id="card-body"></div></div>
+        <aside class="fbox" id="panel"><div class="fhead"><b>Parameter torus: X(2,2)</b><button type="button" id="p-fold" aria-controls="p-body" aria-expanded="true" title="hide this panel (m)">&ndash;</button></div>
+        <div class="fbody" id="p-body">
+    <div class="box info" id="info">
+      <p><b>Numerical model, not a theorem.</b></p>
+      <p>Computed on the CPU in double precision (JavaScript float64), in Web Workers. No GPU is used on this page.</p>
+      <p>Cubic polynomials g(w) = A(w<sup>3</sup> − 3w) + B whose critical point +1 is strictly preperiodic with preperiod 2 and period 2;
+        the marked set is the orbit of +1, and ∞ is marked. The parameter curve X(2,2) has genus 1. The left pane is its torus C/Λ,
+        Λ = Z W<sub>1</sub> + Z W<sub>2</sub>, tiled by the lattice. A point u gives (X, Y) = (℘(u), ℘′(u)) on E: Y² = 4X³ − 108X + 945
+        (theta series in double precision), then the plane-model point (A, c) = ψ(X, Y) with c = g(1) = B − 2A, then the fate of the free
+        critical point −1 of g, colored by the atlas palette. u = 0 is the end A = ∞ with c → 1 (a puncture).</p>
+      <p>Status: the model (stage A: I0, G0, E1–E3, N1–N4) and this page were checked by one independent verifier (the page again after a fix). The colour of a pixel is not certified. <span id="fs-sentence">In a 48 × 48 sample of the torus, none of the 2157 points changed colour when (x, y) was moved by about one part in 10<sup>12</sup> (at least 24 moves per point); this does not certify any pixel.</span>
+        Near 15 of the 18 punctures (the 13 ends and the interior punctures (−1/4, −1) and (1/2, −1)), where the double-precision formula for (A, c) loses accuracy, the page switches to exact local series; an independent ring test around every place, down to distance 10<sup>−6</sup>, found a maximum relative error of 2.8 × 10<sup>−12</sup>.</p>
+      <p class="note">The sample is the 48 × 48 grid of stage A (N4) without its 147 points next to the degeneration loci (registered exclusion rule); here (x, y) = (A, c).</p>
+    </div>
+    <div class="box">
+      <div class="grid">
+        <span>parameter iterates</span><span><input type="range" id="p-iter" min="50" max="4000" step="50" aria-label="parameter iterates"> <span class="v" id="p-iter-v"></span></span>
+        <span>δ (relative)</span><span><input type="range" id="delta" min="-5" max="-1" step="0.25" aria-label="capture radius delta"> <span class="v" id="delta-v"></span></span>
+        <span>show</span><span>
+          <label><input type="checkbox" id="t-punct"> punctures and critical points <kbd>k</kbd></label><br>
+          <label><input type="checkbox" id="t-edges"> tile edges <kbd>d</kbd></label></span>
+        <span>colors</span><span>
+          <label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label><br>
+          <label><input type="checkbox" id="t-percol"> other cycles by period <kbd>p</kbd></label></span>
+        <span>view</span><span><button type="button" id="reset">reset view <kbd>r</kbd></button></span>
+      </div>
+    </div>
+    <div class="box">
+      <label for="goto"><b>Go to</b></label> <input type="text" id="goto" placeholder="puncture 3, critical 2, or u = 0.3 + 0.2i" aria-label="go to a puncture, a critical point or a value of u">
+      <button type="button" id="goto-b">go</button>
+      <div class="note" id="goto-msg"></div>
+    </div>
+    <div class="box">
+      <b>Punctures and critical points</b> <input type="search" id="pfilter" placeholder="search" aria-label="search the list">
+      <ul id="plist"></ul>
+    </div>
+    <div class="box" id="legend"></div>
+    <div class="box" id="keys"></div>
+        </div></aside>
+      </div>
+    </div>
+    <div class="pane" id="d-pane">
+      <div class="wrap" id="d-wrap"><canvas class="img" id="d-img"></canvas><canvas class="ov" id="d-ov"></canvas>
+        <div class="ptitle">Dynamical plane (z) of the selected map</div>
+        <aside class="fbox" id="d-panel"><div class="fhead"><b>Dynamical plane</b><button type="button" id="d-fold" aria-controls="d-body" aria-expanded="true" title="hide the controls">&ndash;</button></div>
+        <div class="fbody" id="d-body"><div class="grid">
+          <span>iterates</span><span><input type="range" id="d-iter" min="50" max="4000" step="50" aria-label="dynamical iterates"> <span class="v" id="d-iter-v"></span></span>
+          <span>show</span><span><label><input type="checkbox" id="t-orbit"> critical orbit <kbd>o</kbd></label></span>
+          <span>view</span><span><button type="button" id="fit">fit view <kbd>f</kbd></button></span>
+        </div></div></aside>
+      </div>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<script src="js/g1_data.js"></script>
+<script src="js/g1_math.js"></script>
+<script src="js/cubic_core.js"></script>
+<script src="js/core_x22.js"></script>
+<script src="js/g1_fate.js"></script>
+<script src="js/g1_page.js"></script>
+</body>
+</html>

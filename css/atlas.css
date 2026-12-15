@@ -124,3 +124,7 @@ table.grid td.noview.walk { background:#e3ecff; }
 table.grid td.noview.walk button { height:auto; min-height:0; }
 table.grid td.noview.walk a { display:block; padding:1px 3px 3px; color:#1f4fa3; font-weight:600; text-decoration:none; }
 table.grid td.noview.walk a:hover { background:#c9daff; }
+.card.mcard { cursor:default; }
+.card.mcard:hover { border-color:var(--faint); }
+.gchip.g-none { color:#555; border-color:#ccc; background:#f6f6f6; }
+table.symtab td, table.symtab th { text-align:left; }

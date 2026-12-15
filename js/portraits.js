@@ -8,6 +8,7 @@
 (function () {
   "use strict";
   var D = window.CUBIC_DATA, Core = window.PortraitCore, Lay = window.PortraitLayout, SVG = window.PortraitSVG;
+  var MV = window.MergeView || null;   /* merge portraits (js/merge_view.js, data/merge_data.js), 2026-12-15 */
   if (!D || !Core || !Lay || !SVG) return;
 
   var MAXLEN = 12, TABLE_N = 8;
@@ -96,7 +97,7 @@
     { key: "hyperbolic", title: "Hyperbolic", desc: "every cycle of the portrait contains a marked critical point" },
     { key: "subhyperbolic", title: "Subhyperbolic",
       desc: "some cycle contains no marked critical point: a marked critical point is strictly preperiodic and lands on it" },
-    { key: "merge", title: "Merge", notYet: true,
+    { key: "merge", title: "Merge", notYet: !MV,
       desc: "the orbits of two or more critical points meet, f<sup>a</sup>(c<sub>i</sub>) = f<sup>b</sup>(c<sub>j</sub>), " +
         "and the orbit they share is infinite" },
     { key: "symmetry", title: "Symmetry", notYet: true,
@@ -245,7 +246,7 @@
       b.onclick = function () { selectView(b.getAttribute("data-view")); };
     });
     /* grade row: counts are reduced portraits of this family or view */
-    var v = viewByKey[state.view], n = { all: v.shapeList.length, hyperbolic: 0, subhyperbolic: 0, merge: null, symmetry: null };
+    var v = viewByKey[state.view], n = { all: v.shapeList.length, hyperbolic: 0, subhyperbolic: 0, merge: MV ? MV.listFor(v.key).length : null, symmetry: "5 curves" };
     v.shapeList.forEach(function (s) { n[gradeOf[s.id]]++; });
     var opts = [{ key: "all", title: "All grades" }].concat(GRADES);
     $("gradesel").innerHTML = '<span class="glabel">Grade:</span>' + opts.map(function (g) {
@@ -284,8 +285,16 @@
       counts[row[0]].forEach(function (c) { html += "<td>" + c + "</td>"; });
       html += "</tr>";
     });
-    html += '<tr class="dim"><th>merge</th><td colspan="10" style="text-align:left">not yet enumerated</td></tr>';
-    html += '<tr class="dim"><th>symmetry</th><td colspan="10" style="text-align:left">not yet enumerated (five example curves: ' +
+    var mc = MV ? MV.countsFor(v.key) : null;
+    if (mc) {
+      html += "<tr" + (state.grade !== "all" && state.grade !== "merge" ? ' class="dim"' : "") + '><th title="' +
+        esc(MV.data.meta.tier) + '">merge (RAW)</th>';
+      for (M = 1; M <= 10; M++) html += "<td>" + (M <= mc.length ? mc[M - 1] : "–") + "</td>";
+      html += "</tr>";
+    } else {
+      html += '<tr class="dim"><th>merge</th><td colspan="10" style="text-align:left">not yet enumerated</td></tr>';
+    }
+    html += '<tr class="dim"><th>symmetry</th><td colspan="10" style="text-align:left">not yet enumerated as portraits (five example curves, list potentially incomplete: ' +
       '<a href="symmetric.html">symmetric curves</a>)</td></tr>';
     html += "</table></div>";
     html += '<p class="small">' + v.shapeList.length + " reduced portrait" + (v.shapeList.length === 1 ? "" : "s") + ".</p>" + note;
@@ -353,20 +362,64 @@
     /* one section per grade, in the order hyperbolic, subhyperbolic, merge, symmetry; inside it, groups by number of arrows */
     GRADES.forEach(function (g) {
       if (state.grade !== "all" && state.grade !== g.key) return;
-      var list = v.shapeList.filter(function (s) { return gradeOf[s.id] === g.key; });
+      var list = g.key === "merge" && MV ? MV.listFor(v.key) : v.shapeList.filter(function (s) { return gradeOf[s.id] === g.key; });
       html += '<section class="gsec" id="g-' + g.key + '"><h2 class="gh">' + esc(g.title) +
-        ' <span class="gn">' + (g.notYet ? "not yet enumerated" : list.length + " reduced portrait" + (list.length === 1 ? "" : "s")) +
+        ' <span class="gn">' + (g.key === "symmetry" ? "5 example curves, list potentially incomplete" :
+          g.notYet ? "not yet enumerated" : list.length + " reduced portrait" + (list.length === 1 ? "" : "s") +
+          (g.key === "merge" ? " (RAW)" : "")) +
         '</span></h2><p class="gdef">' + g.desc + ".</p>";
-      if (g.key === "merge") {
-        html += '<div class="status"><b>Not yet in this atlas.</b> The census of 2026-12-09 lists only portraits in which every ' +
-          "marked critical point is periodic or preperiodic, with one critical point free. Merge portraits, where the free " +
-          "critical point's infinite orbit is shared with one or more marked critical points, have not been enumerated for " +
-          "the cubic families yet.</div>";
+      if (g.key === "merge" && MV) {
+        html += '<div class="status"><b>RAW: not yet independently verified.</b> Reduced merge portraits: the free critical ' +
+          "point's infinite orbit is shared with one or more marked critical points. The shared orbit is drawn from the root: " +
+          "its next point as an open circle, then a dotted line. In these cards every critical point is drawn, the free one " +
+          "included. Two independent enumerations agree on the list of shapes, and the list is complete: every " +
+          "shape has a portrait with M at most 8. M counts the points on finite arrows (the sum of the finite arrow lengths), " +
+          "as M = a<sub>1</sub> + … + a<sub>r</sub> in the census. Grade chips grade the finite part (hyperbolic, " +
+          "subhyperbolic, or no finite part). " + esc(MV.data.meta.overlap.charAt(0).toUpperCase() + MV.data.meta.overlap.slice(1)) +
+          ". These are abstract portraits: whether a cubic map realises each one is not decided here. Cards are not " +
+          "interactive yet.</div>";
+        var mby = {};
+        list.forEach(function (s) { (mby[s.r] = mby[s.r] || []).push(s); });
+        Object.keys(mby).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
+          html += '<div class="rgroup"><h3>' + r + " vertices" + '</h3><div class="cards">';
+          mby[r].forEach(function (s) { html += MV.cardHTML(s, v.key === "all"); });
+          html += "</div></div>";
+        });
+      } else if (g.key === "merge") {
+        html += '<div class="status"><b>Not yet in this atlas.</b> Merge portraits have not been enumerated for the cubic ' +
+          "families yet.</div>";
       } else if (g.key === "symmetry") {
-        html += '<div class="status"><b>Not yet enumerated as portraits.</b> Five example curves cut out by a symmetry have ' +
-          'viewers on the <a href="symmetric.html">symmetric curves</a> page: the odd cubic polynomials (S1), a curve with a ' +
-          "rotation of order 3 (S2), a twisted symmetry that commutes only with the second iterate (S3), and two curves of odd " +
-          "maps (E1, E2). Their counts of postcritically finite maps were checked on an independent route.</div>";
+        html += '<div class="status"><b>Potentially incomplete.</b> Symmetry portraits have not been enumerated yet. Below are ' +
+          "the five example curves that have viewers, with the type of symmetry each one has, and the types of finite-order " +
+          "symmetry found so far for cubic maps. That classification is RAW: two independent routes agree on every row, but " +
+          "no verifier has checked it yet, and some cases are still open (the sub-loci with larger symmetry groups, and two " +
+          "possible exceptional kinds: families of Lattès-like maps, and maps commuting with an iterate that do not come from " +
+          "f itself).</div>";
+        html += '<div class="scroll"><table class="counts symtab"><caption class="small" style="caption-side:top;' +
+          'text-align:left">example curves (curves and their counts of postcritically finite maps independently checked; ' +
+          "symmetry type RAW)</caption><tr><th>curve</th><th>what it is</th><th>symmetry type</th><th>σ on the critical points</th></tr>" +
+          [["S1", "sym/s1.html", "odd cubic polynomials", "C2-I (σ = τ, f fixes the two fixed points of σ); degenerate polynomial stratum", "order 2"],
+           ["S2", "sym/s2.html", "a rotation of order 3", "C3-aut (σ = τ)", "fixes one, permutes the other three in a 3-cycle"],
+           ["S3", "sym/s3.html", "a twisted symmetry, commuting only with the second iterate", "C3-twist (τ = σ<sup>−1</sup>, period 2)",
+            "fixes one, permutes the other three in a 3-cycle"],
+           ["E1", "sym/e1.html", "odd maps", "C2-I", "two 2-cycles"],
+           ["E2", "sym/e2.html", "odd maps", "C2-II (σ = τ, f swaps the two fixed points of σ)", "two 2-cycles"]].map(function (r) {
+            return '<tr><th><a href="' + r[1] + '">' + r[0] + "</a></th><td>" + r[2] + "</td><td>" + r[3] + "</td><td>" + r[4] + "</td></tr>";
+          }).join("") + "</table></div>";
+        html += '<div class="scroll"><table class="counts symtab"><caption class="small" style="caption-side:top;' +
+          'text-align:left">types of finite-order symmetry f ∘ σ = τ ∘ f of cubic maps found so far (RAW), with the dimension of ' +
+          "the locus in the moduli space of cubic maps (dimension 4)</caption><tr><th>type</th><th>dimension</th><th>σ on the " +
+          "critical points</th><th>gives a relation between critical orbits</th></tr>" +
+          [["C2-I: τ = σ of order 2, f fixes the fixed points of σ", "2", "two 2-cycles", "yes (period 1)"],
+           ["C2-II: τ = σ of order 2, f swaps the fixed points of σ", "2", "two 2-cycles", "yes (period 1)"],
+           ["C3-aut: τ = σ of order 3", "1", "one fixed, a 3-cycle", "yes (period 1)"],
+           ["C3-twist: τ = σ<sup>−1</sup> of order 3", "1", "one fixed, a 3-cycle", "yes (period 2)"],
+           ["order 2 or 3, τ sharing one fixed point with σ", "3 (order 2), 2 (order 3)", "", "no"],
+           ["order 2 or 3, τ and σ with disjoint fixed points", "4 (order 2), 3 (order 3)", "", "no (every cubic map has three such pairs of order 2)"],
+           ["maps α ∘ z<sup>3</sup> ∘ β (family B2)", "0 to 2", "", "any order; nothing else has order 4 or more"]].map(function (r) {
+            return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td>" + r[3] + "</td></tr>";
+          }).join("") + "</table></div>";
+        html += '<p class="small">Viewers for the example curves: <a href="symmetric.html">symmetric curves</a>.</p>';
       } else if (!list.length) {
         html += '<p class="small">none in this ' + (v.key === "poly3" ? "view" : v.key === "all" ? "list" : "family") + ".</p>";
       } else {
@@ -381,7 +434,7 @@
       html += "</section>";
     });
     $("gallery").innerHTML = html;
-    Array.prototype.forEach.call($("gallery").querySelectorAll(".card"), renderCard);
+    Array.prototype.forEach.call($("gallery").querySelectorAll(".card:not(.mcard)"), renderCard);
   }
 
   function cardEl(id) {
@@ -579,7 +632,7 @@
   /* gallery events (delegated: cards are re-rendered in place) */
   function onGalleryClick(ev) {
     var t = ev.target, el = t.closest ? t.closest(".card") : null;
-    if (!el) return;
+    if (!el || el.classList.contains("mcard")) return;
     var id = el.getAttribute("data-shape");
     if (state.shape !== id) { openCard(id, null, false); return; }
     var btn = t.closest("button");
@@ -601,7 +654,7 @@
   }
   function onGalleryKey(ev) {
     var el = ev.target;
-    if (!el.classList || !el.classList.contains("card") || el.classList.contains("open")) return;
+    if (!el.classList || !el.classList.contains("card") || el.classList.contains("open") || el.classList.contains("mcard")) return;
     if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openCard(el.getAttribute("data-shape"), null, false); }
   }
   /* hovering a stepper highlights its arrow (path, heads, letter, degrees) in the drawing */

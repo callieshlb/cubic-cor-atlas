@@ -60,3 +60,5 @@ input[type=text], input[type=search] { background: #0e1115; color: var(--fg); bo
 #legend .sw { display: inline-block; width: 12px; height: 12px; border: 1px solid #555; vertical-align: -2px; margin-right: 4px; }
 #legend div, #keys div { font-size: 12px; margin: 2px 0; }
 @media (max-width: 900px) { #panel { width: 300px; } .pane { flex-basis: 100%; height: calc(50% - 13px); } }
+/* narrow screens (owner's 390 px check, 2026-12-15): no horizontal scroll; the tier pill is hidden (the Status paragraph states it) */
+@media (max-width: 600px) { #top .tier { display: none; } #top { gap: 8px; padding: 0 8px; } }

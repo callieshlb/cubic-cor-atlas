@@ -116,7 +116,8 @@
     set: { param: { K: VIEWDEF.Kparam, delta: VIEWDEF.delta }, dyn: { K: VIEWDEF.Kdyn, delta: VIEWDEF.delta } },
     show: { markers: true, labels: true, orbit: false, bands: true, perCol: false }, orbitN: 60,
     omode: { on: false, z0: null, k: 20 }, clicked: null, folded: { p: true, d: false }, split: 0.55,
-    hoverPane: null
+    hoverPane: null,
+    dR: C.rotIdentity(), s3: { param: false, dyn: false }, rho: { param: 0, dyn: 0 }   // sphere3d: dynamical rotation D, 3D flags, radii (0 = default)
   };
   var notes = [];   // visible warnings (precision, fallback, errors)
 
@@ -260,10 +261,23 @@
     return L.join("\n");
   }
 
-  /* mode "param" or "dyn". Returns fragment shader source. */
-  function fragSource(mode, mem, cls, prec) {
+  /* ---------- BEGIN 3D sphere pre-map (sphere3d, runs/2026-12-15-sphere3d) ----------
+   * Emitted only when the pane is in 3D (fragSource(..., sph = true)); the flat source is unchanged. uSph = (centre x, centre y,
+   * radius) in buffer pixels; radius 0 = the flat path (used by the flat read-backs). Pixel q = (frag - centre) / radius, |q| <= 1,
+   * Z = sqrt(1 - |q|^2), chart point q / (1 + Z) (front 0, limb |c| = 1, back pole infinity; |c| <= 1 on the visible side, so no
+   * overflow from the pre-map). Off the disc: grey 17 (code 255 in the flat-code output). */
+  function sphPremap(v, flatExpr) {
+    return "  vec2 " + v + "; if (uSph.z > 0.0) { vec2 q = (gl_FragCoord.xy - uSph.xy) / uSph.z; float r2 = dot(q, q);" +
+      " if (r2 > 1.0) { gl_FragColor = uFlat > 0.5 ? vec4(1.0, 0.0, 0.0, 1.0) : vec4(vec3(17.0 / 255.0), 1.0); return; }" +
+      " " + v + " = uView.xy + q / (1.0 + sqrt(1.0 - r2)); } else " + v + " = " + flatExpr + ";";
+  }
+  /* ---------- END 3D sphere pre-map ---------- */
+
+  /* mode "param" or "dyn". Returns fragment shader source. sph: the 3D sphere variant (block above). */
+  function fragSource(mode, mem, cls, prec, sph) {
     var ci = cycleInfo(mem, cls), L = [], nPts = ci.pts.length;
     L.push("precision " + prec + " float;");
+    if (sph) L.push("uniform vec3 uSph;   // 3D sphere (sphere3d)");
     L.push("uniform vec4 uView; uniform float uK; uniform float uTolP; uniform float uBands; uniform float uPerCol; uniform float uFlat;");
     L.push("vec2 cm(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }");
     L.push("float chord(vec4 Z, vec4 W) { return length(cm(Z.xy, W.zw) - cm(Z.zw, W.xy)); }");
@@ -299,7 +313,7 @@
         return "{ " + horner("hn", r.num) + " " + horner("hd", r.den) + " P = nrm(vec4(hn, hd), okP); }";
       };
       L.push("void main() {");
-      L.push("  vec2 d = uView.xy + gl_FragCoord.xy * uView.zw;   // t - t0");
+      L.push(sph ? sphPremap("d", "uView.xy + gl_FragCoord.xy * uView.zw") : "  vec2 d = uView.xy + gl_FragCoord.xy * uView.zw;   // t - t0");
       L.push("  vec2 a0, a1, a2, a3, b0, b1, b2, b3;");
       L.push("  coefsAt(d, a0, a1, a2, a3, b0, b1, b2, b3);");
       L.push("  float mx = max(max(max(max(abs(a0.x), abs(a0.y)), max(abs(a1.x), abs(a1.y))), max(max(abs(a2.x), abs(a2.y)), max(abs(a3.x), abs(a3.y)))),");
@@ -333,7 +347,7 @@
       L.push("uniform vec4 uP[" + Math.max(nPts, 1) + "]; uniform float uTh[" + Math.max(nPts, 1) + "];");
       L.push("void main() {");
       L.push("  vec2 a0 = uA[0], a1 = uA[1], a2 = uA[2], a3 = uA[3], b0 = uB[0], b1 = uB[1], b2 = uB[2], b3 = uB[3];");
-      L.push("  vec2 z = uView.xy + gl_FragCoord.xy * uView.zw; float okZ;");
+      L.push(sph ? sphPremap("z", "uView.xy + gl_FragCoord.xy * uView.zw") + " float okZ;" : "  vec2 z = uView.xy + gl_FragCoord.xy * uView.zw; float okZ;");
       // the view transform of the dynamical pane (PARITY.md 6.2): z = S(v) = [a v - conj(b) : b v + conj(a)]; S = identity gives [v : 1]
       L.push("  vec4 Z = nrm(vec4(cm(uSa, z) - vec2(uSb.x, -uSb.y), cm(uSb, z) + vec2(uSa.x, -uSa.y)), okZ);");
       // th_j computed in double in JS (CubicCore.thresholds); 0 for a point that is 0/0
@@ -411,20 +425,25 @@
     { keys: ["w"], what: "escape-time bands on / off", act: function () { toggle("bands"); } },
     { keys: ["p"], what: "colour other attracting cycles by period (parameter pane)", act: function () { toggle("perCol"); } },
     { keys: ["o"], what: "critical orbit on / off; with the cursor over the dynamical pane also orbit mode from the point under the cursor",
-      act: function () { toggle("orbit"); if (st.hoverPane === right && right.cursorPx) setOrbitMode(!st.omode.on, C.affine(zOfV(right.toPlane(right.cursorPx[0], right.cursorPx[1])))); } },
+      act: function () { toggle("orbit"); var v0 = st.hoverPane === right && right.cursorPx ? right.toPlane(right.cursorPx[0], right.cursorPx[1]) : null; if (v0) setOrbitMode(!st.omode.on, C.affine(zOfV(v0))); } },
     { keys: ["+", "="], what: "iterates +100 in the pane under the cursor (both panes if the cursor is over neither)", act: function () { bumpIter(C.ITER.key); } },
     { keys: ["-"], what: "iterates −100", act: function () { bumpIter(-C.ITER.key); } },
-    { keys: ["z"], what: "zoom in ×1.6 at the cursor", act: function () { var p = st.hoverPane; if (p && p.cursorPx) p.zoomBy(p.cursorPx, ZKEY, "key"); } },
-    { keys: ["x"], what: "zoom out ×1.6 at the cursor", act: function () { var p = st.hoverPane; if (p && p.cursorPx) p.zoomBy(p.cursorPx, 1 / ZKEY, "key"); } },
-    { keys: ["q"], what: "reset the rotation of the parameter sphere", act: function () { if (rotOK()) setR(C.rotIdentity()); } },
-    { keys: ["n"], what: "swap 0 and ∞ of the parameter sphere (u ↦ 1/u) and centre on the former ∞", act: function () { swapPoles(); } }
+    { keys: ["z"], what: "zoom in ×1.6 at the cursor (3D: sphere larger)", act: function () { var p = st.hoverPane; if (p && p.cursorPx) p.zoomBy(p.cursorPx, ZKEY, "key"); } },
+    { keys: ["x"], what: "zoom out ×1.6 at the cursor (3D: sphere smaller)", act: function () { var p = st.hoverPane; if (p && p.cursorPx) p.zoomBy(p.cursorPx, 1 / ZKEY, "key"); } },
+    { keys: ["q"], what: "reset the rotation of the sphere of the pane under the cursor (the parameter pane if neither)", act: function () { resetRot(keyPane()); } },
+    { keys: ["n"], what: "swap 0 and ∞ of that pane's chart (u ↦ 1/u) and centre on the former ∞", act: function () { swapPoles(keyPane()); } },
+    { keys: ["s"], what: "3D sphere view on / off in that pane", act: function () { var p = keyPane(); set3D(p, !p.is3()); } },
+    { keys: ["?"], what: "show this list of keys", act: function () { var k = $("keys"); if (k && k.scrollIntoView) k.scrollIntoView({ block: "center" }); } }
   ];
   var MOUSE = [
     ["drag", "pan"], ["wheel, or pinch with two fingers", "zoom about the cursor (fingers)"], ["Shift + drag", "zoom to the rectangle"],
     ["⌘/Ctrl + click", "undo the last zoom (history of 200 steps)"], ["⌘/Ctrl + Shift + click", "zoom out ×2 about the point"],
     ["double click", "recentre"], ["click, parameter pane", "choose t (snaps to a marker within 12 px)"],
     ["click, dynamical pane", "print the fate of z on the status line (orbit mode: start the orbit there)"],
-    ["⌘/Ctrl + drag, parameter pane", "rotate the parameter sphere"], ["Shift + click, parameter pane", "rotate the point (or marker) to the centre"]
+    ["⌘/Ctrl + drag", "rotate the sphere of the pane (parameter t or dynamical z)"], ["Shift + click", "rotate the point (or marker) to the centre"],
+    ["buttons 3D, ∞ to centre, reset rotation", "in each pane: 3D sphere view; t = ∞ or z = ∞ to the centre; rotation back to the original chart"],
+    ["3D view: drag or ⌘/Ctrl + drag", "rotate the sphere (the point under the cursor follows it)"],
+    ["3D view: wheel, pinch, z, x", "sphere larger or smaller"], ["3D view: Shift + click or double click", "rotate the point to the front"]
   ];
   var KEYMAP = {};
   KEYS.forEach(function (k) { k.keys.forEach(function (c) { KEYMAP[c] = k; }); });
@@ -445,9 +464,9 @@
                        addOverlay: addOverlay, KEYS: KEYS, MOUSE: MOUSE };
 
   /* uniform vec4 count of a fragment shader (for the budget check) */
-  function uniformVectors(mode, mem, cls) {
+  function uniformVectors(mode, mem, cls, sph) {
     var n = cycleInfo(mem, cls).pts.length, m = Math.max(n, 1);
-    return 6 + (mode === "param" ? 1 + Math.max(1, Math.ceil(paramLayout(mem, cls).total / 2)) : 8 + 2 * m);
+    return (sph ? 7 : 6) + (mode === "param" ? 1 + Math.max(1, Math.ceil(paramLayout(mem, cls).total / 2)) : 8 + 2 * m);
   }
 
   /* ---------- a WebGL renderer for one canvas ---------- */
@@ -489,7 +508,7 @@
   Renderer.prototype.setMember = function (mem, cls) {
     var gl = this.gl;
     if (!this.ok) return false;
-    var src = fragSource(this.mode, mem, cls, this.prec);
+    var src = fragSource(this.mode, mem, cls, this.prec, this.sph);
     if (this.prog && src === this.src) {
       this.mem = mem; this.cls = cls;
       if (this.mode === "param") this.layout = paramLayout(mem, cls);
@@ -497,7 +516,7 @@
     }
     if (this.prog) { gl.deleteProgram(this.prog); this.prog = null; this.src = null; }
     this.error = null;
-    var need = uniformVectors(this.mode, mem, cls);
+    var need = uniformVectors(this.mode, mem, cls, this.sph);
     if (need > this.maxVec) {
       this.error = "this member needs " + need + " fragment uniform vectors; the device allows " + this.maxVec;
       return false;
@@ -517,7 +536,7 @@
     this.prog = p; this.mem = mem; this.cls = cls; this.src = src;
     this.loc = {};
     var self = this;
-    ["uView", "uK", "uTolP", "uBands", "uPerCol", "uFlat", "uDelta", "uC", "uA", "uB", "uP", "uTh", "uSa", "uSb"].forEach(function (n) {
+    ["uView", "uK", "uTolP", "uBands", "uPerCol", "uFlat", "uDelta", "uC", "uA", "uB", "uP", "uTh", "uSa", "uSb", "uSph"].forEach(function (n) {
       self.loc[n] = gl.getUniformLocation(p, n) || gl.getUniformLocation(p, n + "[0]");
     });
     if (this.mode === "param") this.layout = paramLayout(mem, cls);
@@ -562,6 +581,7 @@
     gl.uniform1f(this.loc.uBands, s.bands ? 1 : 0); gl.uniform1f(this.loc.uPerCol, s.perCol ? 1 : 0);
     gl.uniform1f(this.loc.uFlat, s.flat ? 1 : 0);
     if (this.mode === "param") gl.uniform1f(this.loc.uDelta, s.delta);
+    if (this.loc.uSph) gl.uniform3f(this.loc.uSph, s.sph ? s.sph[0] : 0, s.sph ? s.sph[1] : 0, s.sph ? s.sph[2] : 0);   // sphere3d; 0 = flat
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -583,7 +603,7 @@
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     var out = null;
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
-      this.draw(n, m, x0, y0, dx, dy, { K: s.K, delta: s.delta, tolP: s.tolP, bands: false, perCol: false, flat: true });
+      this.draw(n, m, x0, y0, dx, dy, { K: s.K, delta: s.delta, tolP: s.tolP, bands: false, perCol: false, flat: true, sph: s.sph });
       var px = new Uint8Array(4 * n * m);
       gl.readPixels(0, 0, n, m, gl.RGBA, gl.UNSIGNED_BYTE, px);
       out = { code: new Uint8Array(n * m), k: new Uint8Array(n * m) };
@@ -669,7 +689,12 @@
   }
   /* the view transform S of the dynamical pane, z = S(v), taking the chosen point to v = infinity (cached per t and choice) */
   var dSC = { key: null, S: null };
+  /* sphere3d: z = S(v) with S = S_dinf o D (D = st.dR, the hand rotation of the dynamical sphere; S unchanged while D = id) */
   function dynS() {
+    var S0 = dynS0();
+    return C.rotIsIdentity(st.dR) ? S0 : C.rotCompose(S0, st.dR);
+  }
+  function dynS0() {
     if (!st.dinf || !st.cls) return C.rotIdentity();
     var key = st.dinf + "|" + st.mem.n + "|" + JSON.stringify(st.tH);
     if (dSC.key !== key) {
@@ -759,14 +784,40 @@
   };
 
   /* the view {cx, cy, r}: r = half the plane extent along the shorter side, so units per CSS pixel = 2 r / m */
-  Pane.prototype.toPlane = function (px, py) {   // CSS pixel offsets -> plane point
+  Pane.prototype.toPlane = function (px, py, clamp) {   // CSS pixel offsets -> plane point (3D: null off the sphere unless clamp)
+    if (this.is3()) return sphPick(this, px, py, clamp);
     var v = this.view(), s = this.size(), u = 2 * v.r / s.m;
     return [v.cx + (px - s.w / 2) * u, v.cy - (py - s.h / 2) * u];
   };
-  Pane.prototype.toPix = function (z) {
+  Pane.prototype.toPix = function (z) {   // plane point -> CSS pixel (3D: null unless strictly front-facing)
+    if (this.is3()) return sphPix(this, z);
     var v = this.view(), s = this.size(), u = 2 * v.r / s.m;
     return [s.w / 2 + (z[0] - v.cx) / u, s.h / 2 - (z[1] - v.cy) / u];
   };
+  /* ---------- BEGIN 3D sphere geometry (sphere3d): the exact pick inverse and its forward map, double precision ----------
+   * Orthographic sphere of radius rho CSS px at the pane centre. Pick: q = ((px - W/2) / rho, (H/2 - py) / rho), |q| <= 1,
+   * c = q / (1 + sqrt(1 - |q|^2)) (null off the disc; clamp: to the limb). Forward: c -> centre + rho 2c / (1 + |c|^2), only
+   * where the sphere normal is strictly front-facing, n_z = (1 - |c|^2) / (1 + |c|^2) >= 1e-6 (the same test for drawing and
+   * picking, since both go through toPix). The chart point c is u (parameter pane) or v (dynamical pane). */
+  Pane.prototype.is3 = function () { return !!st.s3[this.mode]; };
+  Pane.prototype.sphRho = function () { return st.rho[this.mode] || 0.46 * this.size().m; };
+  var SPH_NZ = 1e-6, SPH_BG = 17;
+  function sphPick(pane, px, py, clamp) {
+    var s = pane.size(), R0 = pane.sphRho(), qx = (px - s.w / 2) / R0, qy = (s.h / 2 - py) / R0, r2 = qx * qx + qy * qy;
+    if (r2 > 1) { if (!clamp) return null; var r = Math.sqrt(r2); qx /= r; qy /= r; r2 = 1; }
+    var Z = Math.sqrt(Math.max(0, 1 - r2));
+    return [qx / (1 + Z), qy / (1 + Z)];
+  }
+  function sphPix(pane, c) {
+    if (!c) return null;
+    var n = c[0] * c[0] + c[1] * c[1];
+    if (!((1 - n) / (1 + n) >= SPH_NZ)) return null;
+    var s = pane.size(), R0 = pane.sphRho();
+    return [s.w / 2 + R0 * 2 * c[0] / (1 + n), s.h / 2 - R0 * 2 * c[1] / (1 + n)];
+  }
+  /* the uniform uSph for a buffer of bw x bh pixels */
+  function sphUniform(pane, bw, bh) { var s = pane.size(); return [bw / 2, bh / 2, pane.sphRho() * bw / s.w]; }
+  /* ---------- END 3D sphere geometry ---------- */
   Pane.prototype.request = function () {
     var self = this;
     if (this.pending) return;
@@ -795,7 +846,11 @@
       var bw = Math.max(8, Math.round(sc * sz.bw)), bh = Math.max(8, Math.round(sc * sz.bh));
       if (this.canvas.width !== bw || this.canvas.height !== bh) { this.canvas.width = bw; this.canvas.height = bh; }
       var u = 2 * v.r / sz.m, dx = u * sz.w / bw, dy = u * sz.h / bh, s = this.drawSettings();
-      if (this.mode === "dyn") {
+      if (this.is3()) {   // sphere3d: chart points from the sphere, Taylor centre 0
+        s.sph = sphUniform(this, bw, bh);
+        if (this.mode === "dyn") this.renderer.uploadDyn(dynPre(s.delta)); else this.renderer.uploadParam([0, 0]);
+        this.renderer.draw(bw, bh, 0, 0, dx, dy, s);
+      } else if (this.mode === "dyn") {
         this.renderer.uploadDyn(dynPre(s.delta));
         this.renderer.draw(bw, bh, v.cx - u * sz.w / 2, v.cy - u * sz.h / 2, dx, dy, s);
       } else {
@@ -825,9 +880,14 @@
       if (gen !== self.cpuGen) return;
       var stop = Math.min(ny, row + 8);
       for (; row < stop; row++) {
-        var y = y1 - (row + 0.5) * dy;
+        var y0r = y1 - (row + 0.5) * dy;
         for (var col = 0; col < nx; col++) {
-          var x = x0 + (col + 0.5) * dx, f;
+          var x = x0 + (col + 0.5) * dx, y = y0r, f;
+          if (self.is3()) {   // sphere3d
+            var c3 = sphPick(self, (col + 0.5) * sz.w / nx, (row + 0.5) * sz.h / ny), o3 = 4 * (row * nx + col);
+            if (!c3) { img.data[o3] = img.data[o3 + 1] = img.data[o3 + 2] = SPH_BG; img.data[o3 + 3] = 255; continue; }
+            x = c3[0]; y = c3[1];
+          }
           try {
             f = self.mode === "param" ? C.paramFate(pf.mem, pf.cls, [x, y], opts) : C.fate(df.mem, df.cls, df.t, zOfV([x, y]), opts);
           } catch (e) { f = { kind: "degenerate", k: 0 }; }
@@ -895,6 +955,7 @@
     ctx.clearRect(0, 0, nw, nh);
     ctx.setTransform(sz.dpr, 0, 0, sz.dpr, 0, 0);
     var self = this, inside = function (p) { return p && p[0] > -20 && p[1] > -20 && p[0] < sz.w + 20 && p[1] < sz.h + 20; };
+    if (this.is3()) sphShade(ctx, this);   // sphere3d: depth cue on the overlay only (GL colours untouched)
     if (this.mode === "param") {
       var api = overlayApi(this);
       if (st.show.markers) {
@@ -933,12 +994,13 @@
       orb.forEach(function (z) {
         if (!z) { prev = null; return; }
         var p = self.toPix(z);
+        if (!p) { prev = null; return; }   // 3D: back side
         if (prev) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]);
         prev = p;
       });
       ctx.stroke();
       ctx.fillStyle = "#ffe650";
-      orb.forEach(function (z) { if (z) { var p = self.toPix(z); if (inside(p)) ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); } });
+      orb.forEach(function (z) { if (z) { var p = self.toPix(z); if (p && inside(p)) ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); } });
     }
     // orbit mode (E l.255-256): segments 1.4 px white over 3.2 px rgba(0,0,0,.6); z0 r 4.5 #ff3b6b, others r 2.6 white;
     // labels z_i (600 11px) at the ends, or all if at most 12 points
@@ -983,6 +1045,13 @@
     }
     this.drawBox(ctx);
   };
+  /* sphere3d: limb ring and radial gradient on the overlay (as the rat2 viewer) */
+  function sphShade(ctx, pane) {
+    var s = pane.size(), R0 = pane.sphRho(), g = ctx.createRadialGradient(s.w / 2 - 0.35 * R0, s.h / 2 - 0.35 * R0, 0.1 * R0, s.w / 2, s.h / 2, R0);
+    g.addColorStop(0, "rgba(255,255,255,0.10)"); g.addColorStop(0.7, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.35)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.w / 2, s.h / 2, R0, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1; ctx.stroke();
+  }
   /* the Shift-drag rectangle: dashed white [5, 4] 1.5 px, then dashed black offset 4.5 (E l.186) */
   Pane.prototype.drawBox = function (ctx) {
     if (!this.box || !ctx.setLineDash) return;
@@ -1007,13 +1076,14 @@
     this.zoomKind = kind; this.zoomAt = now;
   };
   Pane.prototype.undoZoom = function () {
-    if (!this.hist.length) return false;
+    if (this.is3() || !this.hist.length) return false;
     this.setView(this.hist.pop()); this.zoomKind = null;
     this.moved(); writeHash();
     return true;
   };
   /* zoom by the factor f (> 1: in) about the CSS point p; upp clamped */
   Pane.prototype.zoomBy = function (p, f, kind) {
+    if (this.is3()) { this.setRho(this.sphRho() * f); return; }   // sphere3d: the sphere radius
     var z = this.toPlane(p[0], p[1]), v = this.view(), sz = this.size(), lim = UPP[this.mode];
     var upp = 2 * v.r / sz.m, nu = Math.max(lim[0], Math.min(lim[1], upp / f)), s = nu / upp;
     this.pushZoom(kind);
@@ -1042,14 +1112,14 @@
       try { el.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
       if (nPtr() === 2) {     // pinch (E l.191): two pointers
         var ids = Object.keys(self.ptrs), a = self.ptrs[ids[0]], b = self.ptrs[ids[1]], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-        self.pinch = { d0: Math.max(1, dist(a, b)), v0: copyView(self.view()), z0: self.toPlane(mid[0], mid[1]) };
+        self.pinch = { d0: Math.max(1, dist(a, b)), v0: copyView(self.view()), z0: self.toPlane(mid[0], mid[1], true), rho0: self.sphRho() };
         self.pushZoom("pinch");
         drag = null; self.box = null;
         return;
       }
       if (nPtr() > 2) return;
       var meta = !!(e.metaKey || e.ctrlKey);
-      var mode = e.shiftKey ? "box" : (meta && self.mode === "param" && rotOK() ? "rotate" : "pan");
+      var mode = e.shiftKey ? "box" : ((meta || self.is3()) && self.canRot() ? "rotate" : "pan");   // sphere3d: both panes; 3D: any drag rotates
       drag = { start: p, last: p, moved: false, id: e.pointerId, mode: mode, meta: meta };
     });
     el.addEventListener("pointermove", function (e) {
@@ -1059,6 +1129,7 @@
       if (self.pinch && nPtr() === 2) {
         var ids = Object.keys(self.ptrs), a = self.ptrs[ids[0]], b = self.ptrs[ids[1]], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         var lim = UPP[self.mode], sz = self.size(), pz = self.pinch;
+        if (self.is3()) { self.setRho(pz.rho0 * Math.max(1, dist(a, b)) / pz.d0); return; }   // sphere3d
         var upp = Math.max(lim[0], Math.min(lim[1], 2 * pz.v0.r / sz.m * pz.d0 / Math.max(1, dist(a, b))));
         // the plane point under the first midpoint stays under the current midpoint
         self.setView({ cx: pz.z0[0] - (mid[0] - sz.w / 2) * upp, cy: pz.z0[1] + (mid[1] - sz.h / 2) * upp, r: upp * sz.m / 2 });
@@ -1078,10 +1149,10 @@
         writeHash();
       } else if (drag.mode === "rotate") {
         // trackball (PARITY.md 3.2): the sphere point under the cursor follows it along the great circle
-        var u0 = self.toPlane(drag.last[0], drag.last[1]), u1 = self.toPlane(p[0], p[1]);
-        setR(C.rotCompose(st.R, C.rotTaking(u1, u0)), true);
+        var u0 = self.toPlane(drag.last[0], drag.last[1], true), u1 = self.toPlane(p[0], p[1], true);
+        rotatePane(self, C.rotTaking(u1, u0), true);
         drag.last = p;
-      } else if (drag.mode === "box") {
+      } else if (drag.mode === "box" && !self.is3()) {
         self.box = [drag.start, p];
         self.drawOverlay();
       }
@@ -1095,14 +1166,15 @@
       var p = off(e);
       if (d.mode === "box") {
         self.box = null;
-        if (Math.abs(p[0] - d.start[0]) > 8 && Math.abs(p[1] - d.start[1]) > 8) self.boxZoom(d.start, p);
+        if (Math.abs(p[0] - d.start[0]) > 8 && Math.abs(p[1] - d.start[1]) > 8) { if (!self.is3()) self.boxZoom(d.start, p); }
         else if (d.meta) self.zoomBy(d.start, 0.5, "unzoom");        // ⌘/Ctrl-Shift-click: zoom out by 2 (E l.188)
-        else if (self.mode === "param" && rotOK()) rotateToCentre(self, d.start);   // Shift-click (PARITY.md 3.2)
+        else if (self.canRot()) rotateToCentre(self, d.start);       // Shift-click (PARITY.md 3.2; sphere3d: both panes)
         else self.drawOverlay();
         return;
       }
-      if (d.moved) { if (d.mode === "rotate") afterRotation(); return; }
-      if (d.meta) { self.undoZoom(); return; }                        // ⌘/Ctrl-click: undo the last zoom (E l.189)
+      if (d.moved) { if (d.mode === "rotate") afterRotationOf(self); return; }
+      if (d.meta) { self.undoZoom(); return; }
+      if (self.is3() && !self.toPlane(d.start[0], d.start[1])) return;   // sphere3d: a click off the sphere picks nothing                        // ⌘/Ctrl-click: undo the last zoom (E l.189)
       if (self.mode === "param") paramClick(self, d.start); else dynClick(self, d.start);
     };
     el.addEventListener("pointerup", end);
@@ -1110,6 +1182,7 @@
     el.addEventListener("pointerleave", function () { $(self.key + "-cursor").textContent = ""; if (st.hoverPane === self) st.hoverPane = null; });
     el.addEventListener("contextmenu", function (e) { if (e.ctrlKey || e.metaKey) e.preventDefault(); });   // Ctrl-click on macOS
     el.addEventListener("dblclick", function (e) {
+      if (self.is3()) { if (self.toPlane(off(e)[0], off(e)[1])) rotateToCentre(self, off(e)); e.preventDefault(); return; }   // sphere3d: to the front
       var p = self.toPlane(off(e)[0], off(e)[1]), v = self.view();
       self.setView({ cx: p[0], cy: p[1], r: v.r });
       self.request(); writeHash();
@@ -1131,6 +1204,7 @@
       if (this.mode === "param") { var fa = C.familyAt(st.mem, st.cls, tOfU(z)); f = C.paramFate(fa.mem, fa.cls, fa.t, opts); }
       else f = dynFate(zOfV(z), s);
     } catch (e) { f = null; }
+    if (!z) { $(this.key + "-cursor").textContent = ""; return; }   // sphere3d: off the sphere
     if (this.mode === "param") txt = "t = " + ftH(tOfU(z), 5) + (rotated() ? " (u = " + fcx(z, 5) + ")" : "");
     else txt = "z = " + fcx(C.affine(zOfV(z)), 5) + (st.dinf ? " (v = " + fcx(z, 5) + ")" : "");
     $(this.key + "-cursor").textContent = txt + (f ? "   ·   " + fateWords(f, this.mode) + " (double precision, K = " + s.K + ")" : "");
@@ -1156,14 +1230,17 @@
 
   /* ---------- clicks ---------- */
   function paramClick(pane, p) {
-    var best = snapParam(pane, p[0], p[1]);
-    selectT(best ? best.tH : tOfU(pane.toPlane(p[0], p[1])));
+    var best = snapParam(pane, p[0], p[1]), u = best ? null : pane.toPlane(p[0], p[1]);
+    if (!best && !u) return;   // sphere3d: off the sphere
+    selectT(best ? best.tH : tOfU(u));
     if (best && best.overlay && best.overlay.opts.onClick) {
       try { best.overlay.opts.onClick(best.item, overlayApi(pane)); } catch (e) { addNote("An overlay failed on a click: " + e.message); }
     }
   }
   function dynClick(pane, p) {
-    var Z = zOfV(pane.toPlane(p[0], p[1])), z = C.affine(Z), f = null;   // z = S(v) (PARITY.md 6.2)
+    var v = pane.toPlane(p[0], p[1]);
+    if (!v) return;   // sphere3d: off the sphere
+    var Z = zOfV(v), z = C.affine(Z), f = null;   // z = S(v) (PARITY.md 6.2)
     try { f = dynFate(Z, st.set.dyn); } catch (e) { f = null; }
     st.clicked = { z: z, f: f };
     if (st.omode.on && z) st.omode.z0 = z;
@@ -1185,18 +1262,113 @@
       left.useCPU("the shader failed");
     }
   }
-  /* Shift-click: the point (or the marker within 12 px) to the view centre */
+  /* Shift-click: the point (or, parameter pane, the marker within 12 px) to the view centre (3D: the sphere front) */
   function rotateToCentre(pane, p) {
-    var best = snapParam(pane, p[0], p[1]), u = best ? uOfT(best.tH) : pane.toPlane(p[0], p[1]), v = pane.view();
+    var best = pane.mode === "param" ? snapParam(pane, p[0], p[1]) : null, u = best ? uOfT(best.tH) : pane.toPlane(p[0], p[1]);
     if (!u) return;
-    setR(C.rotCompose(st.R, C.rotTaking([v.cx, v.cy], u)));
+    rotatePane(pane, C.rotTaking(paneCentre(pane), u));
   }
-  /* u -> 1/u (rotation by pi about the real axis), and the view centred on the former infinity (u = 0) */
-  function swapPoles() {
-    if (!rotOK()) return;
-    st.pview = { cx: 0, cy: 0, r: st.pview.r };
-    setR(C.rotCompose(st.R, C.ROT_SWAP));
+  /* u -> 1/u (rotation by pi about the real axis), and the view centred on the former infinity (u = 0); sphere3d: either pane */
+  function swapPoles(pane) {
+    pane = pane || left;
+    if (!pane.canRot()) return;
+    var v = pane.view();
+    pane.setView({ cx: 0, cy: 0, r: v.r });
+    rotatePane(pane, C.ROT_SWAP);
   }
+
+  /* ---------- BEGIN sphere3d: rotation of either sphere, "∞ to centre", 3D on / off ---------- */
+  Pane.prototype.canRot = function () { return this.mode === "dyn" || rotOK(); };
+  /* the chart point at the view centre (3D: the sphere front, 0) */
+  function paneCentre(pane) { var v = pane.view(); return pane.is3() ? [0, 0] : [v.cx, v.cy]; }
+  /* compose the pane's rotation on the right with X: parameter t = R(X(u)), dynamical z = S_dinf(D(X(v))) */
+  function rotatePane(pane, X, dragging) {
+    if (pane.mode === "param") setR(C.rotCompose(st.R, X), dragging);
+    else setD(C.rotCompose(st.dR, X), dragging);
+  }
+  function setD(D, dragging) {
+    st.dR = C.rotIsIdentity(D) ? C.rotIdentity() : D;
+    if (dragging) right.moved(); else { right.request(); afterRotationOf(right); }
+  }
+  function afterRotationOf(pane) { if (pane.mode === "param") afterRotation(); else { writeHash(); renderStatus(); syncSphereBars(); } }
+  /* t = infinity (parameter) or z = infinity (dynamical) to the view centre / sphere front */
+  function infToCentre(pane) {
+    if (!pane.canRot()) return;
+    var INF = [[1, 0], [0, 0]], c = pane.mode === "param" ? uOfT(INF) : vOfZ(INF);   // null: the chart's own infinity
+    rotatePane(pane, C.rotTaking(paneCentre(pane), c));
+  }
+  /* reset: R = id (parameter); D = id and no "put at ∞" choice (dynamical) */
+  function resetRot(pane) {
+    if (!pane.canRot()) return;
+    if (pane.mode === "param") { setR(C.rotIdentity()); return; }
+    st.dinf = null; syncInf();
+    setD(C.rotIdentity());
+  }
+  Pane.prototype.setRho = function (r) {
+    var m = this.size().m;
+    st.rho[this.mode] = Math.max(0.1 * m, Math.min(200 * m, r));
+    this.moved(); writeHash();
+  };
+  /* 3D on / off. Entering rotates the flat view centre to the sphere front (the flat view is then centred at 0, with the
+   * local sphere scale kept: r / (1 + |c|^2)); leaving keeps the rotation. */
+  function set3D(pane, on) {
+    on = !!on;
+    if (on && !pane.canRot()) return;
+    if (on === pane.is3()) return;
+    if (on) {
+      var v = pane.view(), c = [v.cx, v.cy];
+      if (c[0] !== 0 || c[1] !== 0) {
+        pane.setView({ cx: 0, cy: 0, r: v.r / (1 + c[0] * c[0] + c[1] * c[1]) });
+        var X = C.rotTaking([0, 0], c);
+        if (pane.mode === "param") st.R = C.rotCompose(st.R, X); else st.dR = C.rotCompose(st.dR, X);
+      }
+    }
+    st.s3[pane.mode] = on;
+    pane.box = null;
+    syncPaneRenderer(pane);
+    pane.request();
+    if (pane.mode === "param") { afterRotation(); } else afterRotationOf(pane);
+    syncSphereBars();
+  }
+  function syncPaneRenderer(pane) {
+    if (pane.cpu) return;
+    pane.renderer.sph = pane.is3();
+    if (pane.mode === "param") { syncParamRenderer(); return; }
+    if (!pane.renderer.setMember(st.mem, st.cls)) {
+      addNote("WebGL could not draw this member (" + pane.renderer.error + ").");
+      pane.useCPU("the shader failed");
+    }
+  }
+  /* the pane the keys q, n, s act on: the one under the cursor, else the parameter pane */
+  function keyPane() { return st.hoverPane || left; }
+  /* the buttons of each pane: 3D, ∞ to centre, reset rotation (injected, so curve.html and poly3.html need no markup) */
+  function buildSphereBars() {
+    [left, right].forEach(function (pane) {
+      var wrap = pane.wrap;
+      if (!wrap || !document.createElement || $(pane.key + "-sph")) return;
+      var bar = document.createElement("div");
+      bar.className = "sph-bar"; bar.id = pane.key + "-sph";
+      bar.innerHTML = '<button type="button" class="sph-3d" aria-pressed="false" title="3D sphere view (key s)">3D</button>' +
+        '<button type="button" class="sph-inf" title="rotate ∞ to the centre">∞ to centre</button>' +
+        '<button type="button" class="sph-reset" title="reset the rotation (key q)">reset rotation</button>';
+      wrap.appendChild(bar);
+      bar.querySelector(".sph-3d").onclick = function () { set3D(pane, !pane.is3()); };
+      bar.querySelector(".sph-inf").onclick = function () { infToCentre(pane); };
+      bar.querySelector(".sph-reset").onclick = function () { resetRot(pane); };
+    });
+    syncSphereBars();
+  }
+  function syncSphereBars() {
+    [left, right].forEach(function (pane) {
+      var bar = pane && $(pane.key + "-sph");
+      if (!bar) return;
+      var b = bar.querySelector(".sph-3d"), ok = pane.canRot();
+      b.setAttribute("aria-pressed", pane.is3() ? "true" : "false");
+      b.className = "sph-3d" + (pane.is3() ? " on" : "");
+      Array.prototype.forEach.call(bar.querySelectorAll("button"), function (x) { x.disabled = !ok; });
+    });
+  }
+  /* ---------- END sphere3d ---------- */
 
   /* ---------- page ---------- */
   var left, right;
@@ -1216,7 +1388,8 @@
     if (!st.cls) return;
     var t = tAff(st.tH);
     var h = "#" + st.cls.id + "/" + st.mem.n + "/t=" + (t ? fnum(t[0], 8) + "," + fnum(t[1], 8) : "inf") +
-      "/p=" + fview(st.pview) + "/d=" + fview(st.dview) + (rotated() ? "/R=" + fR(st.R) : "") + (st.dinf ? "/dinf=" + st.dinf : "");
+      "/p=" + fview(st.pview) + "/d=" + fview(st.dview) + (rotated() ? "/R=" + fR(st.R) : "") + (st.dinf ? "/dinf=" + st.dinf : "") +
+      (!C.rotIsIdentity(st.dR) ? "/D=" + fR(st.dR) : "") + (st.s3.param ? "/p3=" + fnum(st.rho.param, 8) : "") + (st.s3.dyn ? "/d3=" + fnum(st.rho.dyn, 8) : "");
     lastHash = h;
     try { history.replaceState(null, "", h); } catch (e) { /* file: URLs in some browsers */ }
   }
@@ -1236,7 +1409,7 @@
     var mem = null;
     if (parts[1] !== undefined) cls.members.forEach(function (m) { if (String(m.n) === parts[1]) mem = m; });
     if (!mem) mem = cls.members.filter(function (m) { return m.rep; })[0] || cls.members[0];
-    var T = null, pv = null, dv = null, R = null, dinf = null, num = "([-+0-9.eE]+)";
+    var T = null, pv = null, dv = null, R = null, dinf = null, num = "([-+0-9.eE]+)", D = null, s3 = { param: false, dyn: false }, rho = { param: 0, dyn: 0 };
     var reV = new RegExp("^([pd])=" + num + "," + num + "," + num + "$");
     var reR = new RegExp("^R=" + num + "," + num + "," + num + "," + num + "$");
     parts.slice(2).forEach(function (p) {
@@ -1249,6 +1422,11 @@
       }
       var di = /^dinf=([A-Za-z0-9_]+)$/.exec(p);
       if (di) dinf = di[1];
+      var rd = new RegExp("^D=" + num + "," + num + "," + num + "," + num + "$").exec(p);   // sphere3d: the dynamical rotation, 3D flags
+      if (rd && [rd[1], rd[2], rd[3], rd[4]].every(function (x) { return isFinite(+x); }) && Math.abs(+rd[1]) + Math.abs(+rd[2]) + Math.abs(+rd[3]) + Math.abs(+rd[4]) > 0)
+        D = C.rotNormalize({ a: [+rd[1], +rd[2]], b: [+rd[3], +rd[4]] });
+      var r3 = new RegExp("^([pd])3=" + num + "$").exec(p);
+      if (r3 && isFinite(+r3[2]) && +r3[2] >= 0) { var md = r3[1] === "p" ? "param" : "dyn"; s3[md] = true; rho[md] = +r3[2]; }
       var r = reR.exec(p);
       if (r && [r[1], r[2], r[3], r[4]].every(function (x) { return isFinite(+x); }) && Math.abs(+r[1]) + Math.abs(+r[2]) + Math.abs(+r[3]) + Math.abs(+r[4]) > 0)
         R = C.rotNormalize({ a: [+r[1], +r[2]], b: [+r[3], +r[4]] });
@@ -1257,6 +1435,8 @@
     st.cls = cls; st.mem = mem;
     st.tH = T || (newClass || !st.tH ? [defaultT(cls), [1, 0]] : st.tH);
     st.R = R || C.rotIdentity();
+    st.dR = D || C.rotIdentity(); st.s3 = s3; st.rho = rho;
+    if (!(cls.genus === 0 || cls.genus === undefined)) st.s3.param = false;
     st.dinf = dinf && (dinf === "w" || cls.marked.some(function (m) { return m.name === dinf; })) ? dinf : null;
     st.pview = pv || (newClass || !st.pview ? classView(cls) : st.pview);
     var tChanged = !oldT || JSON.stringify(st.tH) !== JSON.stringify(oldT);
@@ -1285,7 +1465,8 @@
 
   function setClass(cls, mem) {
     st.cls = cls;
-    st.R = C.rotIdentity(); st.dinf = null;
+    st.R = C.rotIdentity(); st.dinf = null; st.dR = C.rotIdentity();
+    if (!(cls.genus === 0 || cls.genus === undefined)) st.s3.param = false;
     st.pview = classView(cls); st.tH = [defaultT(cls), [1, 0]]; st.dview = fitView(); st.clicked = null;
     left.hist = []; right.hist = [];
     setMember(mem || cls.members.filter(function (m) { return m.rep; })[0] || cls.members[0]);
@@ -1578,8 +1759,9 @@
       return "<tr><td>" + k.keys.map(function (c) { return "<kbd>" + esc(c) + "</kbd>"; }).join(" ") + "</td><td>" + esc(k.what) + "</td></tr>";
     }).join("") + MOUSE.map(function (m) { return "<tr><td>" + esc(m[0]) + "</td><td>" + esc(m[1]) + "</td></tr>"; }).join("") +
       '</tbody></table><p class="small">Keys act while the cursor is anywhere on the page, not while typing in a box, and not with ⌘, Ctrl or Alt held. ' +
-      "z and x act on the pane under the cursor. The rotation keys and ⌘/Ctrl-drag act on the parameter pane (the parameter curve has genus 0, " +
-      "so t runs over a sphere).</p>";
+      "z and x act on the pane under the cursor. q, n and s act on the pane under the cursor (the parameter pane if neither). Both pictures " +
+      "are spheres (the parameter curve has genus 0, so t runs over a sphere; z runs over the Riemann sphere): ⌘/Ctrl-drag rotates either one, " +
+      "and the 3D button (s) shows it as a globe.</p>";
   }
   function bindControls() {
     ["param", "dyn"].forEach(function (m) {
@@ -1604,7 +1786,7 @@
       st.omode.k = isFinite(v) ? Math.max(1, Math.min(200, v)) : 20; syncControls(); right.request();
     };
     $("fit").onclick = function () { right.pushZoom("fit"); st.dview = fitView(); right.request(); writeHash(); };
-    $("rot-reset").onclick = function () { if (rotOK()) setR(C.rotIdentity()); };
+    $("rot-reset").onclick = function () { resetRot(left); };
     if ($("p-inf")) $("p-inf").onchange = function () { var i = +this.value, L = paramInfList(); if (i >= 0 && L[i]) { st.pinfPick = L[i].label; putAtInfParam(L[i].tH); } };
     if ($("d-inf")) $("d-inf").onchange = function () { putAtInfDyn(this.value || null); };
     $("rot-swap").onclick = function () { swapPoles(); };
@@ -1643,7 +1825,8 @@
     return JSON.parse(JSON.stringify({
       cls: st.cls.id, mem: st.mem.n, tH: st.tH, R: st.R, rotated: rotated(), S: dynS(), dinf: st.dinf, pview: st.pview, dview: st.dview, set: st.set, show: st.show,
       omode: st.omode, orbitN: st.orbitN, clicked: st.clicked ? { z: st.clicked.z, kind: st.clicked.f && st.clicked.f.kind } : null,
-      folded: st.folded, split: st.split, p: sz(left), d: sz(right), hover: st.hoverPane ? st.hoverPane.mode : null, overlays: overlays.length
+      folded: st.folded, split: st.split, p: sz(left), d: sz(right), hover: st.hoverPane ? st.hoverPane.mode : null, overlays: overlays.length,
+      dR: st.dR, s3: st.s3, rho: { param: left.sphRho(), dyn: right.sphRho() }
     }));
   }
 
@@ -1667,6 +1850,7 @@
     readHash();
     left = new Pane("p", "param");
     right = new Pane("d", "dyn");
+    left.renderer.sph = left.is3(); right.renderer.sph = right.is3();   // sphere3d (from the address)
     if (degError) { left.useCPU("degree limit"); right.useCPU("degree limit"); }
     [left, right].forEach(function (p) {
       if (!p.cpu && p.renderer.prec !== "highp") addNote("This device has no high-precision floats in fragment shaders; the pictures are rougher than usual.");
@@ -1679,12 +1863,15 @@
     bindControls();
     setMember(st.mem);
     renderSelectors();
+    buildSphereBars();
     $("clsel").onchange = function () { setClass(classById[this.value]); renderSelectors(); };
     $("prevcls").onclick = function () { step(-1); };
     $("nextcls").onclick = function () { step(1); };
     $("reset").onclick = function () {
       left.pushZoom("reset"); right.pushZoom("reset");
-      st.pview = classView(st.cls); st.dview = fitView();
+      st.pview = classView(st.cls); st.rho = { param: 0, dyn: 0 };
+      if (!C.rotIsIdentity(st.dR)) setD(C.rotIdentity());
+      st.dview = fitView();
       if (rotated()) setR(C.rotIdentity());
       left.request(); right.request(); writeHash();
     };
@@ -1694,8 +1881,9 @@
     }
     window.addEventListener("hashchange", function () {
       if (location.hash === lastHash) return;
-      var oldCls = st.cls, oldMem = st.mem, oldR = st.R;
+      var oldCls = st.cls, oldMem = st.mem, oldR = st.R, old3 = JSON.stringify(st.s3);
       readHash();
+      if (JSON.stringify(st.s3) !== old3) { left.renderer.sph = left.is3(); right.renderer.sph = right.is3(); syncPaneRenderer(right); oldR = null; syncSphereBars(); }
       if (st.cls !== oldCls || st.mem !== oldMem) { setMember(st.mem); renderSelectors(); }
       else {
         if (JSON.stringify(st.R) !== JSON.stringify(oldR)) { syncParamRenderer(); selfCheckLater(); }
@@ -1713,6 +1901,34 @@
     window.CubicView.gpuCodeAt = gpuCodeAt;
     window.CubicView.frameTime = frameTime;
     window.CubicView.infList = function (which) { return JSON.parse(JSON.stringify(which === "d" ? dynInfList() : paramInfList())); };
+    /* sphere3d test hooks: pick (CSS px -> chart point u / v, or null), toPix (chart point -> CSS px, or null), the
+     * family's t / z of a chart point (homogeneous), and the flat-code read-back of a pane (3D, or flat with a given view) */
+    window.CubicView.sphere = {
+      pick: function (which, px, py) { return (which === "d" ? right : left).toPlane(px, py); },
+      toPix: function (which, c) { return (which === "d" ? right : left).toPix(c); },
+      chartToH: function (which, c) { return which === "d" ? zOfV(c) : tOfU(c); },
+      tPix: function (T) { return overlayApi(left).toPix(T); },                      // where the parameter overlays draw t
+      zPix: function (Z) { var v = vOfZ(Z); return v ? right.toPix(v) : null; },   // where the dynamical markers draw z
+      codes: function (which, view) {
+        var p = which === "d" ? right : left, sz = p.size(), set = p.settings(), bw = sz.bw, bh = sz.bh, out;
+        if (p.cpu || !p.renderer.prog) return null;
+        var s = { K: set.K, delta: set.delta, tolP: SH.tolP };
+        if (p.mode === "dyn") p.renderer.uploadDyn(dynPre(s.delta));
+        if (view) {
+          var u = 2 * view.r / sz.m, dx = u * sz.w / bw, dy = u * sz.h / bh;
+          if (p.mode === "param") { p.renderer.uploadParam([view.cx, view.cy]); out = p.renderer.readFlat(bw, -u * sz.w / 2, -u * sz.h / 2, dx, dy, s, bh); }
+          else out = p.renderer.readFlat(bw, view.cx - u * sz.w / 2, view.cy - u * sz.h / 2, dx, dy, s, bh);
+        } else {
+          if (!p.is3()) return null;
+          if (p.mode === "param") p.renderer.uploadParam([0, 0]);
+          s.sph = sphUniform(p, bw, bh);
+          out = p.renderer.readFlat(bw, 0, 0, 1, 1, s, bh);
+        }
+        p.request();
+        return out ? { w: bw, h: bh, cssW: sz.w, cssH: sz.h, code: Array.prototype.slice.call(out.code) } : null;
+      },
+      fragSource: function (which, sph) { var p = which === "d" ? right : left, f = p.mode === "param" ? pfam() : { mem: st.mem, cls: st.cls }; return fragSource(p.mode, f.mem, f.cls, p.renderer.prec, sph); }
+    };
     window.CubicView.ready = true;
   }
 

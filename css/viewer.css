@@ -69,3 +69,8 @@ table.keys td:first-child { white-space:nowrap; }
 /* inside a frame of draw.html: a fixed height (a height in vh would grow with the frame) */
 html.embed .vsplit { height:560px; min-height:0; }
 @media (max-width:700px) { html.embed .vsplit { height:auto; } }
+/* sphere3d (runs/2026-12-15-sphere3d): the per-pane buttons 3D, ∞ to centre, reset rotation, under the pane title */
+.sph-bar { position:absolute; left:8px; top:30px; z-index:2; line-height:1.2; display:flex; flex-wrap:wrap; gap:4px; max-width:calc(100% - 16px); }
+.sph-bar button { font:inherit; font-size:11.5px; padding:2px 7px; border:1px solid rgba(255,255,255,.45); border-radius:3px; background:rgba(0,0,0,.55); color:#f2f2f2; cursor:pointer; }
+.sph-bar button.on { background:#f2f2f2; color:#111; }
+.sph-bar button:disabled { opacity:.4; cursor:default; }

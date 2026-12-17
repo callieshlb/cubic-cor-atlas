@@ -108,7 +108,7 @@
     (pl.classification && pl.classification.C_chain || []).forEach(function (e) { special[e.edge] = true; });
     var fin = {};
     (tr.R_check_final_sccs || []).forEach(function (c) { c.forEach(function (e) { fin[e] = true; }); });
-    var unit = maxd ? Math.max(14, Math.min(34, 190 / maxd)) : 34, step = 120;
+    var unit = maxd ? Math.max(40, Math.min(48, 220 / maxd)) : 48, step = 130;
     var Wd = Math.max(2, nx) * step + 160, Ht = maxd * unit + 92;
     var px = function (v) { return 100 + X[v] * step; }, py = function (v) { return 40 + Y[v] * unit; };
     var s = '<svg class="lt-tree" width="' + Wd + '" height="' + Ht + '" viewBox="0 0 ' + Wd + " " + Ht +
@@ -132,7 +132,7 @@
           if (!mid[q]) return;
           var a = mid[e.edge], b = mid[q];
           if (q === e.edge) {
-            s += '<path d="M' + a[0] + "," + a[1] + " c -26,-22 -26,22 -2,4" + '" fill="none" stroke="' + ARROW + '" stroke-width="1.2" marker-end="url(#lt-ah)"/>';
+            s += '<path d="M' + a[0] + "," + a[1] + " c -16,-12 -16,12 -2,3" + '" fill="none" stroke="' + ARROW + '" stroke-width="1.2" marker-end="url(#lt-ah)"/>';
             return;
           }
           var mx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * 0.25, my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * 0.25;
@@ -144,14 +144,14 @@
     tr.vertices.forEach(function (v) {
       var x = px(v.name), y = py(v.name);
       s += '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="' + (v.period ? "#141414" : "#fff") + '" stroke="#141414" stroke-width="1.2"/>';
-      s += '<text x="' + (x - 6) + '" y="' + (y - 7) + '" font-size="10" text-anchor="end" fill="#141414">' + esc(v.name) + " (" + esc(v.a) + ", " + esc(v.v) + ")</text>";
+      s += '<text x="' + (x - 20) + '" y="' + (y + 4) + '" font-size="10" text-anchor="end" fill="#141414">' + esc(v.name) + " (" + esc(v.a) + ", " + esc(v.v) + ")</text>";
       var L = leaves[v.name] || [];
       if (L.length) {
         var marks = L.filter(function (l) { return !/^w\d+$/.test(l); }), om = L.filter(function (l) { return /^w\d+$/.test(l); });
-        s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 10) + '" y2="' + (y + 14) + '" stroke="#999" stroke-width="1"/>';
+        s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 16) + '" y2="' + y + '" stroke="#999" stroke-width="1"/>';
         var txt = '<tspan fill="#141414">' + esc(marks.join(" ")) + "</tspan>" +
           (om.length ? '<tspan fill="#1f5fbf"> ω: ' + esc(om.map(leafText).join(" ")) + "</tspan>" : "");
-        s += '<text x="' + (x + 12) + '" y="' + (y + 24) + '" font-size="10">' + txt + "</text>";
+        s += '<text x="' + (x + 19) + '" y="' + (y + 4) + '" font-size="10">' + txt + "</text>";
       }
     });
     return s + "</svg>";

@@ -288,7 +288,7 @@
     var mc = MV ? MV.countsFor(v.key) : null;
     if (mc) {
       html += "<tr" + (state.grade !== "all" && state.grade !== "merge" ? ' class="dim"' : "") + '><th title="' +
-        esc(MV.data.meta.tier) + '">merge (RAW)</th>';
+        esc(MV.data.meta.tier) + '">merge (verified)</th>';
       for (M = 1; M <= 10; M++) html += "<td>" + (M <= mc.length ? mc[M - 1] : "–") + "</td>";
       html += "</tr>";
     } else {
@@ -366,10 +366,10 @@
       html += '<section class="gsec" id="g-' + g.key + '"><h2 class="gh">' + esc(g.title) +
         ' <span class="gn">' + (g.key === "symmetry" ? "5 example curves, list potentially incomplete" :
           g.notYet ? "not yet enumerated" : list.length + " reduced portrait" + (list.length === 1 ? "" : "s") +
-          (g.key === "merge" ? " (RAW)" : "")) +
+          (g.key === "merge" ? " (verified, combinatorial)" : "")) +
         '</span></h2><p class="gdef">' + g.desc + ".</p>";
       if (g.key === "merge" && MV) {
-        html += '<div class="status"><b>RAW: not yet independently verified.</b> Reduced merge portraits: the free critical ' +
+        html += '<div class="status"><b>Verified 2026-12-17, combinatorially.</b> An independent verifier re-derived the shape lists and every count shown here (M &le; 9) by routes of its own (three for M &le; 8, two at M = 9), and they agree. Reduced merge portraits: the free critical ' +
           "point's infinite orbit is shared with one or more marked critical points. The shared orbit is drawn from the root: " +
           "its next point as an open circle, then a dotted line. In these cards every critical point is drawn, the free one " +
           "included. Two independent enumerations agree on the list of shapes, and the list is complete: every " +

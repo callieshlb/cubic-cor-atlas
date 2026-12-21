@@ -96,7 +96,14 @@
   /* classes added 2026-12-11 by batch "p5" (site_p5/, genus 0, |P| <= 5) are shown like the m4 classes (isAdded), with
    * their own source line, and a note (curve_note, partner) where the class is not the whole curve of its portrait */
   function isP5(c) { return c.batch === "p5"; }
-  function isAdded(c) { return isM4(c) || isP5(c); }
+  /* batch "raw": any RAW curve with a formula viewer, shown like the p5 classes, in one menu group; a new curve needs data only
+   * (per class: tier_short, tiers, source = run folder and origin, field) */
+  function isRaw(c) { return !!c && c.batch === "raw"; }
+  function isAdded(c) { return isM4(c) || isP5(c) || isRaw(c); }
+  function rawGroup(opt) {
+    var g = DATA.classes.filter(isRaw);
+    return g.length ? '<optgroup label="RAW: computed by one session, not independently checked yet">' + g.map(opt).join("") + "</optgroup>" : "";
+  }
   /* ---- p6 block (A1-p0438, RAW; runs/2026-12-17-p0438-page/REGISTRATION.md) ----
    * Classes of batch "p6" (site_p6/curves_p6.json): their own RAW group in the curve menu, a tier line, the field
    * sentence (Q(i)), source ids, the puncture list, and puncture rings with a RAW card (overlay hook). Every function
@@ -183,7 +190,7 @@
   /* ---- end p6 block ---- */
   function batchLabel(c) {
     var b = DATA.batches && DATA.batches[c.batch];
-    return isP5(c) ? "family file " + ((b && b.family_label) || "p5") : "family file viewers_m4 (2026-12-11)";
+    return isRaw(c) ? c.source : isP5(c) ? "family file " + ((b && b.family_label) || "p5") : "family file viewers_m4 (2026-12-11)";
   }
   function compWords(c) { return c.e ? "component " + c.e + " of 2" : ""; }
   function partnerOf(c) {
@@ -192,7 +199,7 @@
     DATA.classes.forEach(function (d) { if (d !== c && d.e && repOf(d).census === cen) p = d; });
     return p;
   }
-  function genusWords(c) { return isAdded(c) ? "genus " + c.genus + " (checked by one independent verifier)" : "genus " + c.genus + " (RAW)"; }
+  function genusWords(c) { return isAdded(c) && !isRaw(c) ? "genus " + c.genus + " (checked by one independent verifier)" : "genus " + c.genus + " (RAW)"; }
 
   /* ---------- state ---------- */
   var st = {
@@ -1567,7 +1574,7 @@
       (m4.length ? '<optgroup label="at most 4 marked points, added 2026-12-11 (' + esc(m4[0].tier_short) + ')">' +
         m4.map(opt).join("") + "</optgroup>" : "") +
       (p5.length ? '<optgroup label="genus 0, at most 5 postcritical points, added 2026-12-11 (' + esc(p5[0].tier_short) + ')">' +
-        p5.map(opt).join("") + "</optgroup>" : "") + p6Group(opt);   // p6 hook
+        p5.map(opt).join("") + "</optgroup>" : "") + p6Group(opt) + rawGroup(opt);   // p6, raw hooks
     $("members").innerHTML = st.cls.members.map(function (m) {
       return '<button type="button" class="mbtn' + (m === st.mem ? " on" : "") + '" data-n="' + m.n + '" title="' +
         esc(mapName(m, true)) + '">' + esc(mapShort(m)) + (m.rep ? " (rep)" : "") + "</button>";
@@ -1601,7 +1608,8 @@
     if (c.normal_form) html += "<li>normal form: " + esc(c.normal_form) + "</li>";
     if (isAdded(c)) {
       if (c.param_meaning) html += "<li>parameter: " + esc(c.param_meaning) + "</li>";
-      if (c.field && c.field !== "Q") {
+      if (isRaw(c) && c.field && c.field !== "Q") html += "<li>coefficients in " + esc(c.field) + "</li>";
+      else if (c.field && c.field !== "Q") {
         var pc = partnerOf(c);
         // p5 second fix phase: say how the formula below writes the field (m4 formulas use w3, p5-A2-p0051 uses sqrt(3)*I)
         var fs = (m && m.f_str) || "", how = /\bw3\b/.test(fs) ? "written w3 in the formula" :

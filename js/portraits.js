@@ -46,7 +46,7 @@
   var m4OfCensus = {}, m4ByKey = {}, pendingOfCensus = {};
   if (window.CUBIC_CURVES && window.CUBIC_CURVES.classes) {
     window.CUBIC_CURVES.classes.forEach(function (c) {
-      if (c.batch !== "m4" && c.batch !== "p5") return;     /* "p5": the genus-0 curves of the |P| <= 5 batches (site_p5/) */
+      if (c.batch !== "m4" && c.batch !== "p5" && c.batch !== "raw") return;     /* "p5": the genus-0 curves of the |P| <= 5 batches (site_p5/) */
       (c.members || []).forEach(function (m) {
         var v = { cls: c.id, n: m.n, genus: c.genus, e: c.e || null, tier: c.tier_short, note: c.curve_note || null,
                   held: !!m.held, held_reason: m.held_reason || null };   /* held map (p5 fix phase, site_p5/held_p5.json): the card says so and has no viewer link */

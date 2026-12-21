@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curve browser: Cubic PCF COR atlas</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/browser.css">
+</head>
+<body>
+<header id="top">
+  <h1><a href="index.html">Cubic PCF COR atlas</a></h1>
+  <button type="button" id="open" aria-expanded="false" aria-controls="panel" title="Find a curve (b)">Curves ▾</button>
+  <span id="kind"></span>
+  <button type="button" id="ftog" aria-expanded="true" aria-controls="facts" title="Show or hide the facts about this curve (f)" hidden>Facts</button>
+</header>
+<main id="main">
+  <section id="left" aria-label="picture"><div id="big"></div></section>
+  <div id="split" role="separator" tabindex="0" aria-label="resize the panes" title="Drag, or use the arrow keys, to resize the panes"></div>
+  <section id="facts" aria-label="facts about this curve" tabindex="-1"></section>
+  <section id="panel" role="dialog" aria-label="Find a curve" hidden>
+    <form id="filters" autocomplete="off">
+      <input type="search" id="q" placeholder="Curve id or arrow lengths, e.g. A1-p0041 or 1,1,2,1" aria-label="Search by curve id or arrow lengths">
+      <fieldset id="f-fam"><legend>Family</legend></fieldset>
+      <fieldset id="f-p"><legend>|P|</legend></fieldset>
+      <fieldset id="f-g"><legend>Genus</legend><input type="number" id="g0" min="0" step="1" inputmode="numeric" aria-label="genus from"><span>to</span><input type="number" id="g1" min="0" step="1" inputmode="numeric" aria-label="genus to"></fieldset>
+      <fieldset id="f-st"><legend>Status</legend></fieldset>
+      <fieldset id="f-ser"><legend>Series</legend></fieldset>
+      <p id="count" role="status"></p>
+      <button type="button" id="clear" title="Clear all filters">Clear</button>
+      <button type="button" id="close" title="Close (Esc)">Close</button>
+    </form>
+    <div id="cells" tabindex="-1"><p class="msg">Loading census.json …</p></div>
+  </section>
+</main>
+<footer id="status" aria-live="polite"></footer>
+<script src="js/portraits_layout.js"></script>
+<script src="js/portrait_svg.js"></script>
+<script src="js/browser.js"></script>
+</body>
+</html>

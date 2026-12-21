@@ -26,6 +26,18 @@
   .status { background:#fff; border:1px solid var(--faint); border-left:4px solid #b8860b; border-radius:4px; padding:8px 12px; }
   footer { color:var(--muted); font-size:12px; margin-top:36px; border-top:1px solid var(--faint); padding-top:10px; }
   sub { font-size:75%; }
+  /* progress of the census: one hue, light track */
+  #progress { background:#fff; border:1px solid var(--faint); border-radius:6px; padding:10px 14px 12px; margin:0 0 18px; }
+  #progress h2 { font-size:15px; margin:0 0 6px; }
+  #progress .sub { color:var(--muted); font-size:12.5px; font-weight:400; }
+  #progress table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  #progress th { text-align:left; font-weight:600; padding:4px 10px 4px 0; vertical-align:middle; }
+  #progress thead th { font-size:12.5px; font-weight:400; color:var(--muted); }
+  #progress td { padding:4px 10px 4px 0; width:36%; }
+  #progress tr.tot th, #progress tr.tot td { border-top:1px solid var(--faint); padding-top:7px; }
+  #progress .val { display:block; font-variant-numeric:tabular-nums; }
+  #progress .track { display:block; height:8px; border-radius:4px; background:#dbe4f3; overflow:hidden; }
+  #progress .fill { display:block; height:8px; border-radius:0 4px 4px 0; background:#1f4fa3; }
 </style>
 </head>
 <body>
@@ -39,6 +51,7 @@
   <span class="note">under construction</span>
 </div>
 <main>
+  <section id="progress" hidden></section>
   <p class="lead">Curves of cubic rational maps with prescribed critical orbit relations (COR), of postcritically
   finite (PCF) type.</p>
   <p>A cubic rational map has four critical points, counted with multiplicity. On each curve of this atlas one
@@ -92,12 +105,32 @@
   </div>
 
   <footer>Quadratic curves are in the <a href="https://callieshlb.github.io/per_n-viewer/">Per<sub>n</sub>(0) atlas</a>.
-  Page built 2026-12-09; curve counts changed 2026-12-11; torus viewers linked 2026-12-12.</footer>
+  Page built 2026-12-09; curve counts changed 2026-12-11; torus viewers linked 2026-12-12; progress table added 2026-12-21.</footer>
 </main>
 <script src="data/portraits_data.js"></script>
 <script src="data/curves_data.js"></script>
 <script src="js/portraits_core.js"></script>
 <script src="js/kn_menu.js"></script>
+<script src="data/progress_data.js"></script>
+<script>
+/* progress of the census (2026-12-21): data/progress_data.js */
+(function () {
+  var C = window.CENSUS_PROGRESS, box = document.getElementById("progress");
+  if (!C || !box) return;
+  var T = { P: "all", curves: 0, genus: 0, viewer: 0 };
+  C.rows.forEach(function (r) { T.curves += r.curves; T.genus += r.genus; T.viewer += r.viewer; });
+  function cell(k, n) {
+    var pct = 100 * k / n;
+    return '<td title="' + k + " of " + n + " curves (" + pct.toFixed(1) + '%)"><span class="val">' + k + " of " + n +
+      '</span><span class="track"><span class="fill" style="width:' + pct.toFixed(2) + '%"></span></span></td>';
+  }
+  function row(r, cls, name) { return "<tr" + cls + '><th scope="row">' + name + "</th>" + cell(r.genus, r.curves) + cell(r.viewer, r.curves) + "</tr>"; }
+  box.innerHTML = "<h2>Progress: " + T.curves + ' curves <span class="sub">(at most 5 postcritical points; counted ' + C.asOf + ")</span></h2>" +
+    '<table><thead><tr><th scope="col">postcritical points</th><th scope="col">genus known</th><th scope="col">viewer on this site</th></tr></thead><tbody>' +
+    C.rows.map(function (r) { return row(r, "", r.P); }).join("") + row(T, ' class="tot"', "all") + "</tbody></table>";
+  box.hidden = false;
+})();
+</script>
 <script>
 /* 2026-12-11 (p5 fix phase): the counts above are computed here from data/curves_data.js, published data only: a map
  * flagged held (site_p5/held_p5.json) is not counted, nor a curve whose maps are all held */

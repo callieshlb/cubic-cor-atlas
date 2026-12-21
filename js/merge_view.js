@@ -62,6 +62,19 @@
     var f = familiesOf(viewKey);
     return MD.shapes.filter(function (s) { return f.indexOf(s.family) >= 0; });
   }
+  /* the split by equal times (2026-12-21): which marked and free critical points of the infinite orbit reach the root after
+   * the same number of steps. s.splits = [[pattern, equal_time, leastMb, {M: portraits}]], data/merge_data.js */
+  function splitsHTML(s) {
+    var L = s.splits || [];
+    if (!L.length) return "";
+    var rows = L.map(function (q) {
+      var ks = Object.keys(q[3]).map(Number).sort(function (a, b) { return a - b; });
+      return "<li>" + esc(q[0].replace(/[{}]/g, "").replace(/,/g, " = ").replace(/\s*\|\s*/g, ", ")) + (q[1] ? "" : " (all times different)") +
+        '<br><span class="small">smallest M = ' + q[2] +
+        (ks.length ? "; by M: " + ks.map(function (k) { return k + ": " + q[3][String(k)]; }).join(", ") : "; not counted by M") + "</span></li>";
+    });
+    return '<details class="line splits"><summary>split by equal times: ' + L.length + "</summary><ul>" + rows.join("") + "</ul></details>";
+  }
   function numberOf(s) { return +s.name.replace(/^.*-s0*/, ""); }
   function cardHTML(s, withFamily) {
     var g = s.grade === "none" ? "no finite part" : s.grade;
@@ -75,6 +88,7 @@
       '<div class="line">infinite orbit: local degrees ' + esc(s.infw.join(", ")) + "</div>" +
       '<div class="line">smallest: M = ' + s.leastMb + "</div>" +
       '<div class="line">portraits by M: ' + esc(by) + "</div>" +
+      splitsHTML(s) +
       (s.also && s.also.length ? '<div class="line">also listed as ' + esc(s.also.join(", ")) + "</div>" : "") +
       '<div class="line" style="font-size:11px">census name ' + esc(s.name) + "</div></div>";
   }

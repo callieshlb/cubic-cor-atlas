@@ -126,5 +126,8 @@ table.grid td.noview.walk a { display:block; padding:1px 3px 3px; color:#1f4fa3;
 table.grid td.noview.walk a:hover { background:#c9daff; }
 .card.mcard { cursor:default; }
 .card.mcard:hover { border-color:var(--faint); }
+.mcard .splits summary { cursor:pointer; color:var(--link); }
+.mcard .splits ul { margin:4px 0 0; padding-left:16px; }
+.mcard .splits li { margin:3px 0; }
 .gchip.g-none { color:#555; border-color:#ccc; background:#f6f6f6; }
 table.symtab td, table.symtab th { text-align:left; }

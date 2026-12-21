@@ -376,7 +376,11 @@
           "shape has a portrait with M at most 8. M counts the points on finite arrows (the sum of the finite arrow lengths), " +
           "as M = a<sub>1</sub> + … + a<sub>r</sub> in the census. Grade chips grade the finite part (hyperbolic, " +
           "subhyperbolic, or no finite part). " + esc(MV.data.meta.overlap.charAt(0).toUpperCase() + MV.data.meta.overlap.slice(1)) +
-          ". These are abstract portraits: whether a cubic map realises each one is not decided here. Cards are not " +
+          ". <b>Split by equal times:</b> two critical points that reach the root after the same number of steps " +
+          "(f<sup>k</sup>(c1) = f<sup>k</sup>(c2)) count as a different portrait from two that reach it at different times. " +
+          "Each card lists its splits; a = sign joins critical points with equal times. This view has " +
+          (MV.data.splitCounts ? MV.data.splitCounts[v.key] : "?") + " reduced portraits after the split. The finite part of the " +
+          "portrait is ignored in the split, a rule that may be revised. These are abstract portraits: whether a cubic map realises each one is not decided here. Cards are not " +
           "interactive yet.</div>";
         var mby = {};
         list.forEach(function (s) { (mby[s.r] = mby[s.r] || []).push(s); });

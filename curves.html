@@ -71,6 +71,16 @@
       <ul id="pending5"></ul>
     </div>
   </div>
+  <!-- p6 block (A1-p0438, RAW; runs/2026-12-17-p0438-page/REGISTRATION.md) -->
+  <div id="p6" hidden>
+    <div class="prose">
+      <h2 id="p6-head">RAW: added 2026-12-17</h2>
+      <p>Curves whose genus and punctures come from the genus pass and are not independently verified.</p>
+      <div class="status"><b>Status.</b> <span id="p6-tier"></span></div>
+    </div>
+    <div class="scroll"><table class="curves" id="list-p6"></table></div>
+  </div>
+  <!-- end p6 block -->
   <footer id="footer">Home: <a href="index.html">Cubic PCF COR atlas</a>.</footer>
 </main>
 <script src="data/curves_data.js"></script>
@@ -120,7 +130,7 @@
   /* and the classes added 2026-12-11 by batch "p5" (site_p5/) in a third table */
   var isP5 = function (c) { return c.batch === "p5"; };
   D.classes.forEach(function (c) { if (isM4(c)) nMembers += c.members.length; });   /* p5: published (not held) maps, counted below */
-  D.classes.filter(function (c) { return !isM4(c) && !isP5(c); }).forEach(function (c) {
+  D.classes.filter(function (c) { return !isM4(c) && !isP5(c) && c.batch !== "p6"; }).forEach(function (c) {   /* p6: own RAW table below */
     var rep = c.members.filter(function (m) { return m.rep; })[0] || c.members[0];
     nMembers += c.members.length;
     var pic = "", s = shapeById[rep.shape];
@@ -257,6 +267,35 @@
     $("list-p5").innerHTML = h5;
     $("p5").hidden = false;
   }
+  /* ---- p6 block (A1-p0438, RAW; runs/2026-12-17-p0438-page/REGISTRATION.md) ---- */
+  var p6 = D.classes.filter(function (c) { return c.batch === "p6"; });
+  if (p6.length) {
+    var t6 = p6[0].tiers || {};
+    $("p6-tier").textContent = "Tier: " + p6[0].tier_short + ". " + [t6.formula, t6.curve].filter(Boolean).map(function (x) {
+      x = String(x).trim(); return x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : "."); }).join(" ") +
+      " Pictures are numerical illustrations in single precision.";
+    var h6 = head;
+    p6.forEach(function (c) {
+      var rep6 = c.members.filter(function (m) { return m.rep; })[0] || c.members[0], s6 = shapeById[rep6.shape], pic6 = "";
+      nMembers += c.members.length;
+      try { Core.expand(s6, rep6.lengths); pic6 = S.svgOf(s6, rep6.lengths, { fixedSize: true, degrees: "crit", aria: "portrait " + mapName(rep6, true) }); }
+      catch (e) { pic6 = '<span class="small">(no drawing)</span>'; }
+      h6 += "<tr><td><a href=\"curve.html#" + esc(c.id) + "/" + rep6.n + "\">" + esc(mapName(rep6, true)) + ", component C+ (RAW)</a>" +
+        '<div class="small">coefficients in Q(i)</div>' +
+        (c.curve_note ? '<div class="small">Not the whole curve: ' + esc(c.curve_note) + ".</div>" : "") +
+        '<div class="srcids">' + esc("source ids: curve " + c.id + " · census " + rep6.census + " · number " + rep6.n) + "</div></td>" +
+        "<td>" + esc(familyName(c.stratum)) + "</td>" + '<td class="num">' + esc(c.Psize) + "</td>" +
+        "<td>" + esc(c.genus) + " (RAW)</td>" +
+        '<td class="mlinks">' + c.members.map(function (m) {
+          return '<a href="curve.html#' + esc(c.id) + "/" + m.n + '" title="' + esc(mapName(m, true)) + '">' + esc(mapShort(m)) + (m.rep ? " (rep)" : "") + "</a>";
+        }).join(" ") + "</td>" +
+        '<td class="pic"><a href="portraits.html#' + esc(rep6.shape) + "/" + esc(rep6.lengths.join(",")) + '" title="' +
+        esc(mapName(rep6, true) + " in the gallery") + '">' + pic6 + "</a></td></tr>";
+    });
+    $("list-p6").innerHTML = h6;
+    $("p6").hidden = false;
+  }
+  /* ---- end p6 block ---- */
   /* published curves: a class whose maps are all held is not counted (p5 fix phase) */
   var nCurves = D.classes.filter(function (c) { return c.members.some(function (m) { return !m.held; }); }).length;
   $("footer").innerHTML = esc(nCurves + " curves, " + nMembers + " maps" +

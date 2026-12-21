@@ -72,14 +72,55 @@
     return { x, y };
   }
   // u -> (x, y); null at the lattice (u = 0 is the base point O of the Weierstrass model) or where psi is undefined
+  // Amendment T5: near a place (|s| < r0, s = u - u_p the shortest representative mod Lambda) the coordinates come from
+  // the place's Laurent expansions x = sum_{k >= k0} a_k s^k, y = sum b_k s^k (coefficients from LOCAL at 50 digits).
+  const LOC = G.local || [];
+  // s = u - (u_p + n1 W1 + n2 W2) in double-double: the centre and the lattice vectors carry hi + lo parts from their
+  // 50-digit values (G.local[n].ulo, G.W1lo, G.W2lo); exact two-sum / two-product (Dekker split), so the rounding of the
+  // place position (~1e-16 absolute) does not enter s.
+  const SPL = 134217729;
+  function twoSum(a, b) { const s = a + b, bb = s - a; return [s, (a - (s - bb)) + (b - bb)]; }
+  function twoProd(a, b) { const p = a * b; let t = SPL * a; const ah = t - (t - a), al = a - ah; t = SPL * b; const bh = t - (t - b), bl = b - bh;
+    return [p, ((ah * bh - p) + ah * bl + al * bh) + al * bl]; }
+  function ddsum(terms) { let hi = 0, lo = 0; for (const t of terms) { const r = twoSum(hi, t); hi = r[0]; lo += r[1]; } const r = twoSum(hi, lo); return r; }
+  const W1lo = G.W1lo || [0, 0], W2lo = G.W2lo || [0, 0];
+  function centreDiff(u, P, n1, n2) {
+    const out = [0, 0];
+    for (const c of [0, 1]) {
+      const p1 = twoProd(n1, W1[c]), p2 = twoProd(n2, W2[c]);
+      const ctr = ddsum([P.u[c], (P.ulo || [0, 0])[c], p1[0], p1[1], n1 * W1lo[c], p2[0], p2[1], n2 * W2lo[c]]);
+      const d = twoSum(u[c], -ctr[0]);
+      out[c] = (d[0] + (d[1] - ctr[1]));
+    }
+    return out;
+  }
+  function shortest(u, up, P) {
+    const ab0 = coords(cs(u, up)), a0 = Math.round(ab0[0]), b0 = Math.round(ab0[1]);
+    let best = null, bm = Infinity;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const w = P ? centreDiff(u, P, a0 + i, b0 + j) : ca(cs(u, up), fromCoords(-(a0 + i), -(b0 + j))), m = cabs(w);
+      if (m < bm) { bm = m; best = w; } }
+    return best; }
+  function series(e, sv) { let acc = [0, 0]; for (let i = e.c.length - 1; i >= 0; i--) acc = ca(cm(acc, sv), e.c[i]);
+    let p = [1, 0]; const k0 = e.k0; if (k0 < 0) { const si = cd([1, 0], sv); for (let k = 0; k < -k0; k++) p = cm(p, si); } else for (let k = 0; k < k0; k++) p = cm(p, sv);
+    return cm(acc, p); }
+  function localAt(u) {
+    let best = null;
+    for (let n = 0; n < LOC.length; n++) { const sv = shortest(u, LOC[n].u, LOC[n]), m = cabs(sv); if (m < LOC[n].r0 && (!best || m < best.m)) best = { n, sv, m }; }
+    if (!best || best.m === 0) return best ? { degenerate: true } : null;
+    const P = LOC[best.n];
+    return { x: series(P.x, best.sv), y: series(P.y, best.sv), X: null, Y: null, local: best.n };
+  }
   function xyAtU(u) {
+    const lo = localAt(u);
+    if (lo) { if (lo.degenerate) return null; if (!isFinite(lo.x[0]) || !isFinite(lo.y[0])) return null; return lo; }
     const w = wp(u);
     if (!w || !isFinite(w[0][0]) || !isFinite(w[0][1])) return null;
     const r = psi(w[0], w[1]);
     if (!r) return null;
     return { x: r.x, y: r.y, X: w[0], Y: w[1] };
   }
-  const api = { W1, W2, TAU, E1, E1T: E1, AMP, NT, coords, fromCoords, reduce, reduce01, tdist, thetas, wp, psi, xyAtU,
+  const api = { W1, W2, TAU, E1, E1T: E1, AMP, NT, coords, fromCoords, reduce, reduce01, tdist, thetas, wp, psi, xyAtU, localAt,
                 cm, cd, ca, cs, cabs, csc };
   root.G1MATH = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

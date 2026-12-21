@@ -97,6 +97,90 @@
    * their own source line, and a note (curve_note, partner) where the class is not the whole curve of its portrait */
   function isP5(c) { return c.batch === "p5"; }
   function isAdded(c) { return isM4(c) || isP5(c); }
+  /* ---- p6 block (A1-p0438, RAW; runs/2026-12-17-p0438-page/REGISTRATION.md) ----
+   * Classes of batch "p6" (site_p6/curves_p6.json): their own RAW group in the curve menu, a tier line, the field
+   * sentence (Q(i)), source ids, the puncture list, and puncture rings with a RAW card (overlay hook). Every function
+   * here returns "" or does nothing for a class of any other batch, so other pages are unchanged. */
+  function isP6(c) { return !!c && c.batch === "p6"; }
+  function p6Group(opt) {
+    var p6 = DATA.classes.filter(isP6);
+    return p6.length ? '<optgroup label="RAW, added 2026-12-17 (' + esc(p6[0].tier_short) + ')">' + p6.map(opt).join("") + "</optgroup>" : "";
+  }
+  function p6Show(s) { return String(s).replace(/\bI\b/g, "i").replace(/\*\*/g, "^").replace(/\*/g, ""); }
+  function p6Head(c) {
+    if (!isP6(c)) return "";
+    return '<p class="small"><b>Tier:</b> ' + esc(c.tier_short) + ".</p>";   // the curve note is written by the shared code below
+  }
+  function p6Facts(c) {
+    if (!isP6(c)) return "";
+    return (c.param_meaning ? "<li>parameter: " + esc(c.param_meaning) + "</li>" : "") +
+      "<li>coefficients in Q(i), written I in the formula below. The labelled curve has two components, complex conjugate " +
+      "to each other; this page shows C+ (RAW)</li>" +
+      "<li>the portrait has " + esc(c.aut_order) + " symmetries (relabellings of the three critical 2-cycles); the 3-cycles map C+ " +
+      "to itself, by r(t) = ((1 + i) t − i)/(t − 1) and r², so each map in moduli appears 3 times on this page (from the genus pass; RAW)</li>";
+  }
+  function p6Src(c, m) {
+    return '<p class="srcids">source ids: curve ' + esc(c.id) + " · number " + esc(m.n) + " · reduced portrait " + esc(m.shape) +
+      (m.census ? " · census " + esc(m.census) : "") + " · " + esc(c.source) + "</p>";
+  }
+  function p6Orbit(c, v) {
+    var o = (c.r_orbits || []).filter(function (q) { return q.indexOf(v) >= 0; })[0];
+    return o ? o.map(function (x) { return x === "inf" ? "∞" : p6Show(x); }).join(", ") : "";
+  }
+  function p6Punct(c) {
+    if (!isP6(c) || !c.punctures || !c.punctures.length) return "";
+    var h = '<details class="small"><summary>punctures (12 on C+, 4 orbits of r, so 4 in moduli): computed for the site from ' +
+      "this family and equal to the genus pass list (RAW, not verified)</summary><ul class=\"facts\">";
+    c.punctures.forEach(function (p) {
+      h += "<li>t = " + esc(p.value === "inf" ? "∞" : p6Show(p.value)) + ": " + esc(p.events.length ? p.events.join("; ") : "no event") +
+        " (r-orbit " + esc(p6Orbit(c, p.value)) + ")</li>";
+    });
+    return h + "</ul><p>“w = c1”: the free critical point w meets the marked point c1; “c1 = p1”: two marked points meet; " +
+      "“degree drops to k”: the limit map has degree k. Orange rings in the parameter pane; click one for its card.</p></details>";
+  }
+  var p6Pop = null, p6Last = null;
+  function p6Items(api) {
+    var c = api && api.cls;
+    if (!isP6(c)) return [];
+    return (c.punctures || []).map(function (p) {
+      return { kind: "p6 puncture", p: p, tH: p.roots === "inf" ? [[1, 0], [0, 0]] : [p.roots[0].slice(), [1, 0]] };
+    });
+  }
+  function p6Card(it) {
+    var c = st.cls, p = it.p;
+    if (!document.body) return;
+    if (!p6Pop) {
+      p6Pop = document.createElement("div"); p6Pop.id = "p6-pop";
+      p6Pop.setAttribute("role", "dialog"); p6Pop.setAttribute("aria-label", "puncture card (RAW)");
+      p6Pop.setAttribute("style", "position:fixed;right:12px;bottom:12px;max-width:min(520px,92vw);max-height:60vh;overflow:auto;z-index:50;" +
+        "background:rgba(250,250,248,.97);border:1px solid #d9d9d9;border-radius:6px;padding:10px 12px;font:13px/1.45 system-ui;color:#141414;" +
+        "box-shadow:0 2px 10px rgba(0,0,0,.25)");
+      document.body.appendChild(p6Pop);
+    }
+    p6Pop.innerHTML = '<button type="button" id="p6-pop-x" style="float:right" aria-label="close">×</button><div id="p6-pop-body">' +
+      "<b>Puncture</b> t = " + esc(p.value === "inf" ? "∞" : p6Show(p.value)) + " (RAW)<br>" +
+      "<b>At this place:</b> " + esc(p.events.length ? p.events.join("; ") : "no event") + ".<br>" +
+      "<b>Same map in moduli (orbit of r):</b> t = " + esc(p6Orbit(c, p.value)) + ".<br>" +
+      '<p style="margin:6px 0 0;color:#555">Tier: RAW. ' + esc(c.punctures_source) + ". No limit tree: this curve is not in the verified cards release.</p></div>";
+    p6Pop.style.display = "block";
+    var x = document.getElementById("p6-pop-x");
+    if (x) x.onclick = function () { p6Pop.style.display = "none"; };
+  }
+  function p6Draw(ctx, api) {
+    var id = api && api.cls ? api.cls.id : null;
+    if (id !== p6Last) { p6Last = id; if (p6Pop) p6Pop.style.display = "none"; }
+    p6Items(api).forEach(function (it) {
+      var q = api.toPix(it.tH);
+      if (!q || q[0] < -10 || q[1] < -10 || q[0] > api.width + 10 || q[1] > api.height + 10) return;
+      ctx.beginPath(); ctx.arc(q[0], q[1], 6, 0, 2 * Math.PI);
+      ctx.lineWidth = 2.2; ctx.strokeStyle = "#141414"; ctx.stroke();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = "#f59e0b"; ctx.stroke();
+    });
+  }
+  function p6Register() {
+    addOverlay(p6Draw, { key: "markers", points: p6Items, onClick: function (it) { p6Card(it); } });
+  }
+  /* ---- end p6 block ---- */
   function batchLabel(c) {
     var b = DATA.batches && DATA.batches[c.batch];
     return isP5(c) ? "family file " + ((b && b.family_label) || "p5") : "family file viewers_m4 (2026-12-11)";
@@ -462,6 +546,7 @@
   }
   window.CubicView = { fragSource: fragSource, paramLayout: paramLayout, taylorShift: taylorShift, autLines: autLines,   // exposed for inspection / tests
                        addOverlay: addOverlay, KEYS: KEYS, MOUSE: MOUSE };
+  p6Register();   // p6 hook
 
   /* uniform vec4 count of a fragment shader (for the budget check) */
   function uniformVectors(mode, mem, cls, sph) {
@@ -1478,11 +1563,11 @@
         " · |P| = " + c.Psize + (c.e ? " · " + esc(compWords(c)) : "") + "</option>";
     };
     var m4 = DATA.classes.filter(isM4), p5 = DATA.classes.filter(isP5);
-    $("clsel").innerHTML = DATA.classes.filter(function (c) { return !isAdded(c); }).map(opt).join("") +
+    $("clsel").innerHTML = DATA.classes.filter(function (c) { return !isAdded(c) && !isP6(c); }).map(opt).join("") +
       (m4.length ? '<optgroup label="at most 4 marked points, added 2026-12-11 (' + esc(m4[0].tier_short) + ')">' +
         m4.map(opt).join("") + "</optgroup>" : "") +
       (p5.length ? '<optgroup label="genus 0, at most 5 postcritical points, added 2026-12-11 (' + esc(p5[0].tier_short) + ')">' +
-        p5.map(opt).join("") + "</optgroup>" : "");
+        p5.map(opt).join("") + "</optgroup>" : "") + p6Group(opt);   // p6 hook
     $("members").innerHTML = st.cls.members.map(function (m) {
       return '<button type="button" class="mbtn' + (m === st.mem ? " on" : "") + '" data-n="' + m.n + '" title="' +
         esc(mapName(m, true)) + '">' + esc(mapShort(m)) + (m.rep ? " (rep)" : "") + "</button>";
@@ -1501,6 +1586,7 @@
     var c = st.cls, m = st.mem;
     var html = '<h2>Curve of ' + esc(mapName(repOf(c), true)) + (c.e ? ", " + esc(compWords(c)) : "") + "</h2>";
     if (isAdded(c)) html += '<p class="small"><b>Tier:</b> ' + esc(c.tier_short) + ".</p>";
+    html += p6Head(c);   // p6 hook
     if (c.curve_note) {
       var pt = c.partner ? DATA.classes.filter(function (d) { return d.id === c.partner; })[0] : null;
       html += '<p class="small"><b>Not the whole curve:</b> ' + esc(c.curve_note) +
@@ -1527,6 +1613,7 @@
       if (c.chart_note) html += "<li>chart: " + esc(c.chart_note) + "</li>";
       html += autLines(m, c).join("");
     }
+    html += p6Facts(c);   // p6 hook
     html += "</ul>";
     html += '<h3>Map ' + esc(mapName(m, false)) + (m.rep ? " (representative)" : "") + "</h3>";
     var shape = shapeById[m.shape], pic = "";
@@ -1548,7 +1635,8 @@
       html += '<p class="srcids">source ids: curve ' + esc(c.id) + " · number " + esc(m.n) + " · reduced portrait " + esc(m.shape) +
         (m.census ? " · census " + esc(m.census) : "") + (c.E83 !== null && c.E83 !== undefined ? " · E83 #" + esc(c.E83) : "") +
         " · " + esc(batchLabel(c)) + "</p>";
-    } else {
+    } else if (isP6(c)) html += p6Src(c, m);   // p6 hook
+    else {
       html += '<p class="srcids">source ids: curve ' + esc(c.id) + " · E83 class " + esc(c.cls) + " · E83 #" + esc(m.n) +
         " · reduced portrait " + esc(m.shape) + (m.census ? " · census " + esc(m.census) : "") + "</p>";
     }
@@ -1575,6 +1663,7 @@
       html += "</ul><p>“w = c1”: the free critical point w meets the marked point c1; “c1 = p1”: two marked points meet; " +
         "“degree drops to k”: the limit map has degree k. Names as in the normal form above.</p></details>";
     }
+    html += p6Punct(c);   // p6 hook
     html += '<h3>Colours</h3><div id="legend"></div>';
     $("info").innerHTML = html;
     renderLegend();

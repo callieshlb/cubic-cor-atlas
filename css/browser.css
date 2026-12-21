@@ -59,13 +59,14 @@ fieldset label input:focus-visible + span { outline:3px solid var(--accent); out
 .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:8px; }
 
 /* the three looks differ in border, ground, drawing and word, not in colour alone */
-.cell { display:grid; grid-template-rows:74px auto auto auto; gap:1px; padding:6px 6px 5px; text-align:center; border-radius:5px; line-height:1.3; }
-.cell svg { width:100%; height:100%; }
+.cell { display:flex; flex-direction:column; gap:1px; padding:6px 6px 5px; text-align:center; border-radius:5px; line-height:1.3; }
+.cell svg { width:100%; height:74px; flex:none; }
 .cell b { font-size:14px; }
 .cell .id { font-size:12px; color:var(--muted); }
-.cell .st { font-size:12px; margin-top:3px; }
+.cell .st { font-size:12px; margin-top:auto; padding-top:3px; }
+.cell .red { align-self:center; margin:1px 0; padding:0 6px; border:1px solid currentColor; border-radius:9px; font-size:11.5px; color:#7a2318; background:#fff6f4; }
 .cell.viewer { border:2px solid var(--accent); padding:5px 5px 0; }
-.cell.viewer .st { margin:4px -5px 0; padding:2px 0; background:var(--accent); color:#fff; font-weight:600; }
+.cell.viewer .st { margin:auto -5px 0; padding:2px 0; background:var(--accent); color:#fff; font-weight:600; }
 .cell.held { border:2px dashed var(--accent); padding:5px 5px 4px; }
 .cell.genus { border:1px solid #a8a8a8; }
 .cell.unknown { border:1px dashed #a8a8a8; background:repeating-linear-gradient(45deg, #f4f3ef 0 6px, #ebe9e3 6px 9px); }

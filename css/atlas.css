@@ -131,3 +131,6 @@ table.grid td.noview.walk a:hover { background:#c9daff; }
 .mcard .splits li { margin:3px 0; }
 .gchip.g-none { color:#555; border-color:#ccc; background:#f6f6f6; }
 table.symtab td, table.symtab th { text-align:left; }
+/* symmetric curves on the portraits page (2026-12-21) */
+.symcards { grid-template-columns:repeat(auto-fill, minmax(min(340px, 100%), 1fr)); align-items:start; }
+.symcards .card svg { width:auto; height:auto; }

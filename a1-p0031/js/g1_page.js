@@ -295,8 +295,8 @@
   function showPunctureCard(n) {
     const P = D.punctures[n - 1];
     card('<b>puncture ' + n + '</b><table><tr><td>u</td><td class="mono">' + cfmt(P.u, 12) + '</td></tr><tr><td>place</td><td>' + esc(P.desc) +
-         '</td></tr></table><div class="note">A place of the parameter curve where the map degenerates or marked points collide (N3, two routes). ' +
-         'Pixels very close to it are not reliable in double precision.</div>');
+         '</td></tr></table><div class="note">A place of the parameter curve where the map degenerates, or where the free critical point meets a marked point (N3, two routes).' +
+         (D.local ? '' : ' Pixels very close to it are not reliable in double precision.') + '</div>');
   }
   function card(html) { $('card-body').innerHTML = html; $('card').hidden = false; }
   $('card-x').onclick = () => { $('card').hidden = true; };

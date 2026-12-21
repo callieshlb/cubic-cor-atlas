@@ -26,6 +26,7 @@
     return c && c.members ? c.members[String(api.mem.n)] || null : null;
   }
   function hasCards(api) {
+    if (window.CardsAll && api && api.cls) return !!window.CardsAll.dataById(api.cls.id);   // cards-all: release + CARDS_ALL
     return !!(window.CARDS_RELEASE && window.CARDS_RELEASE.classes && api && api.cls && window.CARDS_RELEASE.classes[api.cls.id]);
   }
   function items(api) {
@@ -43,8 +44,9 @@
     return Math.sqrt(cr * cr + ci * ci) / (na * nb) < 1e-6;
   }
   function releaseItem(api, tH) {
-    if (!hasCards(api) || !window.CardsRelease) return null;
-    var its = window.CardsRelease.items(window.CARDS_RELEASE.classes[api.cls.id]);
+    if (!hasCards(api) || !(window.CardsAll || window.CardsRelease)) return null;
+    var its = window.CardsAll ? window.CardsAll.items(window.CardsAll.dataById(api.cls.id))    // cards-all
+      : window.CardsRelease.items(window.CARDS_RELEASE.classes[api.cls.id]);
     for (var i = 0; i < its.length; i++) if (near(its[i].tH, tH)) return its[i];
     return null;
   }
@@ -192,12 +194,19 @@
     return h + "</div>";
   }
 
-  function render() {
-    if (!pop || !lastIt) return;
+  function render(keep) {
+    var one = !!(window.CardsAll && window.CardsAll.openHTML);   // cards-all: one card, the puncture card inside the parameter pane
+    if ((!pop && !one) || !lastIt) return;
     var it = lastIt, d = memberData(it.api), rel = releaseItem(it.api, it.tH), h = "";
-    if (rel && window.CardsRelease) h += window.CardsRelease.cardHTML(rel);
+    if (rel && (window.CardsAll || window.CardsRelease)) h += (window.CardsAll || window.CardsRelease).cardHTML(rel);
     else h += "<b>Puncture</b> " + esc(it.place.where) + "<br><span style=\"color:#555\">No released puncture card for this class: this card holds the limit tree only.</span>";
     h += treeHTML(it.place, d);
+    if (one) {
+      if (!window.CardsAll.openHTML(h, keep)) return;
+      var cb1 = document.getElementById("lt-map");
+      if (cb1) cb1.onchange = function () { showMap = cb1.checked; render(true); };
+      return;
+    }
     pop.innerHTML = '<button type="button" id="lt-pop-x" style="float:right" aria-label="close">×</button><div id="lt-pop-body">' + h + "</div>";
     var x = document.getElementById("lt-pop-x");
     if (x) x.onclick = function () { pop.style.display = "none"; };
@@ -207,8 +216,8 @@
   function openCard(it, api) {
     if (!document.body) return;
     var other = document.getElementById("cards-pop");
-    if (other) other.style.display = "none";
-    if (!pop) {
+    if (other && !(window.CardsAll && window.CardsAll.openHTML)) other.style.display = "none";
+    if (!pop && !(window.CardsAll && window.CardsAll.openHTML)) {
       pop = document.createElement("div"); pop.id = "lt-pop";
       pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "puncture card with limit tree");
       pop.setAttribute("style", "position:fixed;right:12px;bottom:12px;max-width:min(640px,calc(100vw - 24px));max-height:70vh;overflow:auto;z-index:51;" +
@@ -218,7 +227,7 @@
     }
     it.api = api || it.api;
     lastIt = it;
-    pop.style.display = "block";
+    if (pop) pop.style.display = "block";
     render();
   }
   var lastKey = null;

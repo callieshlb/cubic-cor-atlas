@@ -1,5 +1,5 @@
 /* Curve browser of the cubic atlas. Reads data/census.json and nothing else; a row added there appears here.
- * Address: browser.html?fam=A1,B2&p=4,5&g=0-3&st=viewer,genus&ser=poly3&q=1,1,2,1#A1-t018 (or #A1-p0041, #A1-t018/2 = its second map). */
+ * Address: browser.html?fam=A1,B2&p=4,5&g=0-3&st=viewer,genus&ser=poly3&red=1&q=1,1,2,1#A1-t018 (or #A1-p0041, #A1-t018/2 = its second map). */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -9,7 +9,7 @@
   var ST = { viewer: ["viewer", "Viewer"], held: ["viewer held", "Viewer held"], genus: ["genus only", "Genus only"], unknown: ["unknown", "Unknown"] };
   var SER = { poly3: "poly₃", bicrit3: "BiCrit₃" };
   var rows = [], byId = {}, byHref = {}, cur = null, curMap = null, opener = null;
-  var F = { fam: [], p: [], st: [], ser: [], g0: "", g1: "", q: "" };
+  var F = { fam: [], p: [], st: [], ser: [], red: [], g0: "", g1: "", q: "" };
 
   var stKey = function (r) { for (var k in ST) if (ST[k][0] === r.status) return k; return "unknown"; };
   var genusText = function (r) { return r.genus ? "genus " + r.genus.join(" + ") : "genus not known"; };
@@ -17,6 +17,10 @@
   var len = function (m) { return "(" + m.lengths.join(",") + ")"; };
   var pic = function (p, o) { o = o || {}; o.fixedSize = true; try { return draw(p, p.lengths, o); } catch (e) { return "<span>no drawing</span>"; } };
   var under = function (r) { return (r.flags || []).indexOf("under check") >= 0; };
+
+  var twoOf = function (r) { return r.components && r.components.geometric > 1 ? r.components.geometric : 0; };
+  /* a puncture entry may split its count: honest degenerations and points of good reduction (FORMAT.md) */
+  var punct = function (p) { return p.honest == null ? p.count + " punctures" : p.honest + " honest punctures" + (p.good_reduction ? ", " + p.good_reduction + " points of good reduction" : ""); };
 
   /* ---- filters ---- */
   function matchText(r, q) {
@@ -34,6 +38,7 @@
     if (F.p.length && F.p.indexOf(String(r.P)) < 0) return false;
     if (F.st.length && F.st.indexOf(stKey(r)) < 0) return false;
     if (F.ser.length && !F.ser.some(function (k) { return r[k]; })) return false;
+    if (F.red.length && !twoOf(r)) return false;
     if (F.g0 !== "" || F.g1 !== "") {
       var a = F.g0 === "" ? 0 : +F.g0, b = F.g1 === "" ? Infinity : +F.g1;
       if (!r.genus || !r.genus.some(function (g) { return g >= a && g <= b; })) return false;
@@ -49,7 +54,7 @@
     });
   }
   function readForm() {
-    ["fam", "p", "st", "ser"].forEach(function (k) {
+    ["fam", "p", "st", "ser", "red"].forEach(function (k) {
       F[k] = [].slice.call(document.querySelectorAll('input[data-k="' + k + '"]:checked')).map(function (i) { return i.value; });
     });
     F.g0 = $("g0").value; F.g1 = $("g1").value; F.q = $("q").value;
@@ -60,14 +65,14 @@
   }
   function query() {
     var p = [];
-    ["fam", "p", "st", "ser"].forEach(function (k) { if (F[k].length) p.push(k + "=" + F[k].map(encodeURIComponent).join(",")); });
+    ["fam", "p", "st", "ser", "red"].forEach(function (k) { if (F[k].length) p.push(k + "=" + F[k].map(encodeURIComponent).join(",")); });
     if (F.g0 !== "" || F.g1 !== "") p.push("g=" + F.g0 + "-" + F.g1);
     if (F.q.trim()) p.push("q=" + encodeURIComponent(F.q.trim()).replace(/%2C/g, ","));
     return p.length ? "?" + p.join("&") : "";
   }
   function readUrl() {
     var u = new URLSearchParams(location.search), g = /^(\d*)-(\d*)$/.exec(u.get("g") || "");
-    ["fam", "p", "st", "ser"].forEach(function (k) { F[k] = (u.get(k) || "").split(",").filter(Boolean); });
+    ["fam", "p", "st", "ser", "red"].forEach(function (k) { F[k] = (u.get(k) || "").split(",").filter(Boolean); });
     F.g0 = g ? g[1] : ""; F.g1 = g ? g[2] : ""; F.q = u.get("q") || "";
   }
   function address(push) {
@@ -78,10 +83,10 @@
   /* ---- the panel ---- */
   function cellHtml(r) {
     var k = stKey(r), words = { viewer: "▶ viewer", held: "viewer held", genus: "genus only", unknown: under(r) ? "under check" : "unknown" }[k];
-    var label = [r.id, len(r.portrait), genusText(r), tierText(r), r.status, under(r) ? "under check" : ""].filter(Boolean).join(", ");
+    var label = [r.id, len(r.portrait), genusText(r), twoOf(r) ? "reducible, " + twoOf(r) + " components" : "", tierText(r), r.status, under(r) ? "under check" : ""].filter(Boolean).join(", ");
     return '<button type="button" tabindex="-1" class="cell ' + k + '" data-id="' + esc(r.id) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' +
       (r === cur ? ' aria-current="true"' : "") + ">" + pic(r.portrait, { grey: k === "unknown" }) + "<b>" + esc(r.genus ? genusText(r) : "genus ?") + "</b>" +
-      '<span class="id">' + esc(r.id) + (r.tier ? "<br>" + esc(tierText(r)) : "<br>&nbsp;") + '</span><span class="st">' + esc(words) + "</span></button>";
+      (twoOf(r) ? '<span class="red">' + twoOf(r) + " components</span>" : "") + '<span class="id">' + esc(r.id) + (r.tier ? "<br>" + esc(tierText(r)) : "<br>&nbsp;") + '</span><span class="st">' + esc(words) + "</span></button>";
   }
   function render() {
     var groups = [], last = null, n = 0;
@@ -153,8 +158,10 @@
     d.push(["Status", r.status]);
     d.push(["Genus", r.genus ? r.genus.join(" + ") + (r.genus.length > 1 ? " (one number per component)" : "") : "not known"]);
     if (r.genus) d.push(["Tier", tierText(r) + (r.tier_note ? "; " + r.tier_note : "")]);
-    if (r.components) d.push(["Components", r.components.geometric + (r.components.over_Q !== r.components.geometric ? ", " + r.components.over_Q + " over Q" : "")]);
-    if (r.punctures) d.push(["Punctures", r.punctures.map(function (p) { return p.count + (r.punctures.length > 1 ? " on " + p.of : ""); }).join("; ") + " (labelled curve, " + (r.punctures[0].tier === "verified" ? "verified" : "RAW") + ")"]);
+    d.push(["Components", !r.components ? "not determined" : r.components.geometric + (twoOf(r) ? r.components.over_Q === 1 ? ", exchanged by complex conjugation (1 over Q)" : ", each defined over Q" : "")]);
+    if (r.why_reducible) d.push(["Why", r.why_reducible.reason + (r.why_reducible.status ? " [" + r.why_reducible.status + "]" : "")]);
+    if (r.why_reducible && r.why_reducible.exactly_two) d.push(["Exactly two", r.why_reducible.exactly_two]);
+    if (r.punctures) d.push(["Punctures", r.punctures.map(function (p) { return (p.honest == null ? p.count : punct(p)) + (r.punctures.length > 1 ? " on " + p.of : ""); }).join("; ") + " (labelled curve, " + (r.punctures[0].tier === "verified" ? "verified" : "RAW") + ")"]);
     d.push(["Family", r.family + ": " + (FAM[r.family] || "")]);
     d.push(["Points", "|P| = " + r.P + ", " + r.M + " marked"]);
     Object.keys(SER).forEach(function (k) { if (r[k]) d.push([SER[k], "(k, n) = (" + r[k].join(", ") + ")"]); });
@@ -198,7 +205,7 @@
     if (fresh) { $("facts").scrollTop = 0; setFacts(!(curMap && (r.viewer.kind === "surface" || matchMedia("(max-width:760px)").matches)));   /* a surface page needs the full width */  }
     $("ftog").hidden = false;
     $("open").textContent = r.id + " ▾";
-    $("kind").textContent = [genusText(r), tierText(r), r.punctures && r.punctures.length === 1 ? r.punctures[0].count + " punctures" + (r.punctures[0].tier === "verified" ? "" : " (RAW)") : "", under(r) ? "under check" : ""].filter(Boolean).join(" · ");
+    $("kind").textContent = [genusText(r), tierText(r), r.punctures && r.punctures.length === 1 ? punct(r.punctures[0]) + (r.punctures[0].tier === "verified" ? "" : " (RAW)") : "", under(r) ? "under check" : ""].filter(Boolean).join(" · ");
     $("status").textContent = r.id + "  " + r.family + "  |P| = " + r.P + "  M = " + r.M + "  shape " + r.portrait.shape + "  lengths " + len(r.portrait) + "\n" +
       genusText(r) + (r.tier ? "  " + tierText(r) : "") + "  status: " + r.status + (curMap ? "  shown: " + curMap.census + "  " + curMap.href : "");
     document.title = r.id + ": Cubic PCF COR atlas";
@@ -270,10 +277,11 @@
     chips("f-p", "p", uniq("P").map(function (x) { return [String(x), String(x)]; }));
     chips("f-st", "st", Object.keys(ST).map(function (k) { return [k, ST[k][1]]; }));
     chips("f-ser", "ser", Object.keys(SER).map(function (k) { return [k, SER[k]]; }));
+    chips("f-red", "red", [["1", "Reducible", "curves known to have more than one component"]]);
     readUrl(); writeForm(); render();
     $("filters").addEventListener("input", function () { readForm(); render(); $("cells").scrollTop = 0; address(false); });
     $("filters").addEventListener("submit", function (e) { e.preventDefault(); });
-    $("clear").addEventListener("click", function () { F = { fam: [], p: [], st: [], ser: [], g0: "", g1: "", q: "" }; writeForm(); render(); address(false); });
+    $("clear").addEventListener("click", function () { F = { fam: [], p: [], st: [], ser: [], red: [], g0: "", g1: "", q: "" }; writeForm(); render(); address(false); });
     $("close").addEventListener("click", closePanel);
     $("cells").addEventListener("click", function (e) { var c = e.target.closest(".cell"); if (c) show(byId[c.dataset.id], null, true); });
     $("cells").addEventListener("keydown", gridKeys);

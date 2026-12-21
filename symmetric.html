@@ -18,7 +18,8 @@
   h2 { font-size:20px; margin:8px 0 4px; }
   h3 { font-size:16px; margin:22px 0 4px; }
   .tierline { color:#a33; font-weight:600; font-size:13px; margin:4px 0 14px; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:12px 0; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap:12px; margin:12px 0; align-items:start; }
+  .card { min-width:0; box-sizing:border-box; } .card:target { border-color:#1f4fa3; box-shadow:0 0 0 1px #1f4fa3; }
   .card { background:#fff; border:1px solid var(--faint); border-radius:6px; padding:10px 12px; }
   .card h4 { margin:0 0 4px; font-size:15px; }
   .card a.go { display:inline-block; margin-top:6px; padding:3px 10px; border:1px solid #bbb; border-radius:4px; text-decoration:none; color:var(--ink); background:#fafaf8; }
@@ -58,28 +59,38 @@ families) and of Ji–Xie (Theorem 1.2, curves of rational maps) says that every
 P<sup>1</sup>&times;P<sup>1</sup> that f&times;f maps to itself periodically. The graph of a symmetry &sigma; is such a curve, and
 that is how the symmetric curves meet the criterion.</p>
 
+<h3>How to read the portraits</h3>
+<p>A filled dot is a critical point; a ring around it means local degree 3. In black: critical points with a finite orbit, and where they go. In
+colour: the free critical points, whose orbits are infinite. The dotted line means that the orbit goes on. Free critical points that the symmetry
+carries onto each other have the same colour, and the relation is written next to each one, for example c&#8322; = &minus;c&#8321;. When the
+symmetry is twisted, the relation changes from step to step, and it is written until it repeats. &ldquo;Folded&rdquo; shows one point for each
+class of related points, and the cubic map g that f becomes after dividing by the symmetry.</p>
+
 <h3>Three examples, one viewer each</h3>
 <p class="muted">Each viewer shows the parameter line, coloured by the fate of a free critical point. The dots are the PCF parameters
 (every critical orbit finite) found with a free critical orbit of length at most 4, computed exactly (the roots of explicit polynomials)
 and again by Newton's method. Clicking the plane shows the dynamical plane there.</p>
 <div class="cards">
-  <div class="card"><h4>S1: odd cubic polynomials</h4>
+  <div class="card" id="s1"><h4>S1: odd cubic polynomials</h4>
     <div class="m">g(w) = A(w³ − 3w)</div>
     <p>&sigma;(w) = &minus;w commutes with g and swaps the critical points &plusmn;1; &infin; is a fixed critical point of local degree 3.
     In the atlas's poly<sub>3</sub> chart this is the line B = 0, and it meets the poly<sub>3</sub> curves at its PCF points.</p>
     <p class="muted">117 PCF witnesses (1 of length 1, 4 of length 2, 22 of length 3, 90 of length 4).</p>
+    <div data-symfig="S1"></div>
     <a class="go" href="sym/s1.html">Open the S1 viewer</a></div>
-  <div class="card"><h4>S2: the C<sub>3</sub> curve</h4>
+  <div class="card" id="s2"><h4>S2: the C<sub>3</sub> curve</h4>
     <div class="m">f(z) = λz + 1/z²</div>
     <p>&sigma;(z) = &omega;z (&omega;³ = 1) commutes with f and rotates the three free critical points (the cube roots of 2/&lambda;) into each other.
     The fourth critical point, 0, maps to the fixed point &infin;.</p>
     <p class="muted">86 PCF witnesses (1 of length 1, 3 of length 2, 16 of length 3, 66 of length 4).</p>
+    <div data-symfig="S2"></div>
     <a class="go" href="sym/s2.html">Open the S2 viewer</a></div>
-  <div class="card"><h4>S3: a twisted symmetry</h4>
+  <div class="card" id="s3"><h4>S3: a twisted symmetry</h4>
     <div class="m">f(z) = z² + λ/z</div>
     <p>Here f(&omega;z) = &omega;²f(z): the rotation commutes with f² but not with f. The three free critical points (the cube roots of &lambda;/2)
     are still related, but a free critical point of odd period n has rotated partners of period 2n. &infin; is a superattracting fixed point.</p>
     <p class="muted">55 PCF witnesses (1 of length 1, 1 of length 2, 15 of length 3, 38 of length 4; length = the shortest of the three free orbits).</p>
+    <div data-symfig="S3"></div>
     <a class="go" href="sym/s3.html">Open the S3 viewer</a></div>
 </div>
 
@@ -89,23 +100,48 @@ swapping them. On both, &sigma;(z) = &minus;z swaps the critical points in two p
 cuts out a curve on which the other pair &plusmn;q is free but tied together by &sigma;. There are infinitely many such curves;
 these pages show two of them.</p>
 <div class="cards">
-  <div class="card"><h4>E1: odd, fixing 0 and &infin;</h4>
+  <div class="card" id="e1"><h4>E1: odd, fixing 0 and &infin;</h4>
     <div class="m">f(z) = z((c−1)z² + c + 3)/(2(cz² + 1))</div>
     <p>&plusmn;1 are fixed critical points; the free pair &plusmn;q has q² = (c+3)/(c(c−1)). Here too z &#8614; 1/z conjugates the map at c to the map at (c+3)/(c&minus;1), so c is not a moduli coordinate; the viewer uses &sigma; = (c+3)/2 + 2c/(c&minus;1), the sum of the multipliers at the fixed points 0 and &infin;.
     At c = 0 the curve passes through the odd cubic polynomial of S1 with A = &minus;1/2.</p>
     <p class="muted">78 PCF witnesses (1 of length 1, 2 of length 2, 15 of length 3, 60 of length 4).</p>
+    <div data-symfig="E1"></div>
     <a class="go" href="sym/e1.html">Open the E1 viewer</a></div>
-  <div class="card"><h4>E2: odd, swapping 0 and &infin;</h4>
+  <div class="card" id="e2"><h4>E2: odd, swapping 0 and &infin;</h4>
     <div class="m">f(z) = ((3c+1)z² + 1 − c)/(2z(cz² + 1))</div>
     <p>&plusmn;1 are fixed critical points and {0, &infin;} is a 2-cycle. Here c is not a moduli coordinate: z &#8614; 1/z conjugates the map at c
     to the map at (1&minus;c)/(3c+1). The viewer uses the 2-cycle multiplier &rho; = &minus;(3c+1)/(c(c&minus;1)) instead.</p>
     <p class="muted">59 PCF witnesses (1 of length 1, 2 of length 2, 11 of length 3, 45 of length 4).</p>
+    <div data-symfig="E2"></div>
     <a class="go" href="sym/e2.html">Open the E2 viewer</a></div>
+</div>
+
+<h3>Three curves with four symmetries</h3>
+<p>On these three curves all four critical points are free, and the group V<sub>4</sub> = {z, &minus;z, 1/z, &minus;1/z} carries each of them to
+the others. They were found on 2026-12-21 and have no viewer yet.</p>
+<div class="cards">
+  <div class="card" id="v1"><h4>V1: four symmetries</h4>
+    <div class="m">h(z) = z(z² + a)/(az² + 1)</div>
+    <p>h commutes with all of V<sub>4</sub> = {z, &minus;z, 1/z, &minus;1/z}, and V<sub>4</sub> carries any critical point to the other three.</p>
+    <div data-symfig="V1"></div></div>
+  <div class="card" id="v2"><h4>V2: twisted, period 2</h4>
+    <div class="m">f(z) = (h(z) + 1)/(h(z) &minus; 1)</div>
+    <p>f(&minus;z) = 1/f(z) and f(1/z) = &minus;f(z): the symmetries &minus;z and 1/z trade places at each step, while &minus;1/z commutes with f. All of V<sub>4</sub> commutes with f<sup>2</sup>.</p>
+    <div data-symfig="V2"></div></div>
+  <div class="card" id="v3"><h4>V3: twisted, period 3</h4>
+    <div class="m">f(z) = i(h(z) + 1)/(h(z) &minus; 1)</div>
+    <p>The three symmetries take turns, &minus;z &#8594; &minus;1/z &#8594; 1/z &#8594; &minus;z. None of them commutes with f; all of them commute with f<sup>3</sup>.</p>
+    <div data-symfig="V3"></div></div>
 </div>
 
 <h3>What was checked, and what was not</h3>
 <ul>
-  <li>Exactly, in each family: the symmetry identity; the critical points and their local degrees; that the plane coordinate is a moduli
+  <li>The portraits: every relation drawn is an exact identity, checked by computer algebra and again to 60 digits at three random parameters per
+  curve. For all eight curves the quotient map g was computed exactly, and its portrait is the one named. These checks are RAW: no independent
+  verifier has repeated them.</li>
+  <li>The list is not complete: the two surfaces of odd maps contain infinitely many such curves, and E1 and E2 are two of them. It is also not
+  proved that every kind of symmetric curve is among the eight on this page.</li>
+  <li>Exactly, for S1, S2, S3, E1 and E2: the symmetry identity; the critical points and their local degrees; that the plane coordinate is a moduli
   coordinate, so each family is a curve and not a point; and one parameter at which the free critical orbit is real and escapes monotonically.
   So no relation that involves a free critical point (being preperiodic, or meeting another critical orbit) holds along the whole curve.
   Relations among the other critical points do hold identically: &infin; is a fixed critical point in S1 and S3, 0 &rarr; &infin; in S2,
@@ -123,5 +159,11 @@ these pages show two of them.</p>
 </ol>
 <p class="muted">Numbers and pictures on these pages are computed illustrations. The counts and the cards were checked on independent routes; the fractal pictures themselves were not compared pixel by pixel.</p>
 </main>
+<script src="data/symmetry_data.js"></script>
+<script src="js/portraits_layout.js"></script>
+<script src="js/portrait_svg.js"></script>
+<script src="js/symmetry_portrait.js"></script>
+<script src="js/symmetry_menu.js"></script>
+<script>SymmetryPortrait.fill("", true);</script>
 </body>
 </html>

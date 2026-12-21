@@ -80,6 +80,7 @@
   <div id="side"><div class="fhead"><b>Parameter line: S1: odd cubic polynomials</b><span class="hbtn"><button id="p-fold" title="fold this panel">&ndash;</button><button id="p-close" title="close this panel">&times;</button></span></div><div class="fbody">
   <div class="tierline">Counts verified on an independent route (verify/VERDICT.md).</div>
   <div class="sub">g(w) = A(w<sup>3</sup> &minus; 3w); parameter A &isin; &#8450; &minus; {0} (a moduli coordinate: distinct values give non-conjugate maps). σ(w) = −w commutes with g and swaps the free critical points ±1. A2 critical data (one critical point of local degree 3, two simple). Other critical points: ∞: fixed, local degree 3 (superattracting).</div>
+  <div data-symfig="S1"></div>
   <div class="sub">Colour of a parameter = fate of the free critical point +1 (the others follow by &sigma;). Click the plane for its dynamical plane; drag to pan, wheel to zoom. Dots: the 117 PCF parameters with a free critical orbit of length &le; 4 (click one for its card).</div>
   <div class="fgrid">
     <span>PCF witnesses</span><input type="checkbox" id="wd" checked>
@@ -103,5 +104,11 @@
 </div>
 </div>
 <script src="js/sym_viewer.js"></script>
+<script src="../data/symmetry_data.js"></script>
+<script src="../js/portraits_layout.js"></script>
+<script src="../js/portrait_svg.js"></script>
+<script src="../js/symmetry_portrait.js"></script>
+<script src="../js/symmetry_menu.js"></script>
+<script>SymmetryPortrait.fill("../");</script>
 </body>
 </html>

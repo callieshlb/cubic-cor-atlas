@@ -100,12 +100,12 @@
     { key: "merge", title: "Merge", notYet: !MV,
       desc: "the orbits of two or more critical points meet, f<sup>a</sup>(c<sub>i</sub>) = f<sup>b</sup>(c<sub>j</sub>), " +
         "and the orbit they share is infinite" },
-    { key: "symmetry", title: "Symmetry", notYet: true,
+    { key: "symmetry", title: "Symmetry",
       desc: "a Möbius map σ that commutes with f, or only with an iterate of f (a twisted symmetry), carries one critical " +
         "orbit onto another, σ(f<sup>n</sup>(c<sub>i</sub>)) = f<sup>n</sup>(c<sub>j</sub>) or a twisted version; neither orbit " +
         "has to be finite and they never have to meet" }
   ];
-  var gradeByKey = {};
+  var gradeByKey = {}, SYMN = window.SYMMETRY_DATA ? window.SYMMETRY_DATA.curves.length : 0;
   GRADES.forEach(function (g) { gradeByKey[g.key] = g; });
   function cyclesOf(next) {
     var seen = next.map(function () { return 0; }), out = [];
@@ -246,7 +246,7 @@
       b.onclick = function () { selectView(b.getAttribute("data-view")); };
     });
     /* grade row: counts are reduced portraits of this family or view */
-    var v = viewByKey[state.view], n = { all: v.shapeList.length, hyperbolic: 0, subhyperbolic: 0, merge: MV ? MV.listFor(v.key).length : null, symmetry: "5 curves" };
+    var v = viewByKey[state.view], n = { all: v.shapeList.length, hyperbolic: 0, subhyperbolic: 0, merge: MV ? MV.listFor(v.key).length : null, symmetry: SYMN + " curves" };
     v.shapeList.forEach(function (s) { n[gradeOf[s.id]]++; });
     var opts = [{ key: "all", title: "All grades" }].concat(GRADES);
     $("gradesel").innerHTML = '<span class="glabel">Grade:</span>' + opts.map(function (g) {
@@ -294,7 +294,7 @@
     } else {
       html += '<tr class="dim"><th>merge</th><td colspan="10" style="text-align:left">not yet enumerated</td></tr>';
     }
-    html += '<tr class="dim"><th>symmetry</th><td colspan="10" style="text-align:left">not yet enumerated as portraits (five example curves, list potentially incomplete: ' +
+    html += '<tr class="dim"><th>symmetry</th><td colspan="10" style="text-align:left">' + SYMN + ' curves drawn, not a complete list; not counted by M (' +
       '<a href="symmetric.html">symmetric curves</a>)</td></tr>';
     html += "</table></div>";
     html += '<p class="small">' + v.shapeList.length + " reduced portrait" + (v.shapeList.length === 1 ? "" : "s") + ".</p>" + note;
@@ -352,6 +352,35 @@
     });
   }
 
+  /* ---------- symmetry section (2026-12-21): the known curves from data/symmetry_data.js, then the types of symmetry ----------
+   * type table: runs/2026-12-15-symmetry-portraits, wording corrected after verify/VERDICT.md (abe4ea30, V1, V2, V4, V5) */
+  function symmetryHTML() {
+    var SD = window.SYMMETRY_DATA, SP = window.SymmetryPortrait, h;
+    if (!SD || !SP) return '<div class="status">The data file of the symmetric curves did not load.</div>';
+    SP.css();
+    h = '<div class="status"><b>Not a complete list.</b> ' + esc(SD.meta.status) + " In colour: the free critical points, whose orbits are infinite; one colour for " +
+      "points that the symmetry carries onto each other, with the relation written beside each. " + esc(SD.meta.tier) + "</div>";
+    h += '<div class="cards symcards">' + SD.curves.map(function (c) {
+      return '<div class="card mcard"><div class="id">' + (c.href ? '<a href="' + c.href + '">' + c.id + "</a>" : c.id) + ": " + esc(c.title) + "</div>" +
+        '<div class="line">' + esc(c.formula) + "</div>" + SP.figureHTML(c, "") + "</div>";
+    }).join("") + "</div>";
+    h += '<div class="scroll"><table class="counts symtab"><caption class="small" style="caption-side:top;text-align:left">types of symmetry ' +
+      "f ∘ σ = τ ∘ f of cubic maps, with the dimension of the locus in the moduli space of cubic maps (dimension 4). The orders and the " +
+      "dimensions were confirmed by an independent verifier on 2026-12-21</caption><tr><th>type</th><th>dimension</th><th>σ on the " +
+      "critical points</th><th>gives a relation between critical orbits</th><th>curves above</th></tr>" +
+      [["τ = σ of order 2, f fixes the fixed points of σ", "2", "two 2-cycles", "yes (period 1)", "S1, E1, V1, V2"],
+       ["τ = σ of order 2, f swaps the fixed points of σ", "2", "two 2-cycles", "yes (period 1)", "E2"],
+       ["τ = σ of order 3", "1", "one fixed, a 3-cycle", "yes (period 1)", "S2"],
+       ["τ = σ<sup>−1</sup> of order 3", "1", "one fixed, a 3-cycle", "yes (period 2)", "S3"],
+       ["order 2 or 3, τ sharing one fixed point with σ", "3 (order 2), 2 (order 3)", "", "no", ""],
+       ["order 2 or 3, τ and σ with disjoint fixed points", "4 (order 2), 3 (order 3)", "", "not in general; yes on some special curves (period 2 or 3) and at some special points", "V2, V3"],
+       ["maps α ∘ z<sup>3</sup> ∘ β (family B2)", "0 to 2", "", "any order; nothing else has order 4 or more", ""]].map(function (r) {
+        return "<tr><td>" + r.join("</td><td>") + "</td></tr>";
+      }).join("") + "</table></div>";
+    return h + '<p class="small">The two 2-cycles in the first two rows are for maps with four distinct critical points. On S1, σ fixes the critical point ' +
+      'of local degree 3 and swaps the other two. More on the <a href="symmetric.html">symmetric curves</a> page.</p>';
+  }
+
   /* ---------- gallery ---------- */
   function renderGallery() {
     var v = viewByKey[state.view];
@@ -364,7 +393,7 @@
       if (state.grade !== "all" && state.grade !== g.key) return;
       var list = g.key === "merge" && MV ? MV.listFor(v.key) : v.shapeList.filter(function (s) { return gradeOf[s.id] === g.key; });
       html += '<section class="gsec" id="g-' + g.key + '"><h2 class="gh">' + esc(g.title) +
-        ' <span class="gn">' + (g.key === "symmetry" ? "5 example curves, list potentially incomplete" :
+        ' <span class="gn">' + (g.key === "symmetry" ? SYMN + " curves drawn, not a complete list" :
           g.notYet ? "not yet enumerated" : list.length + " reduced portrait" + (list.length === 1 ? "" : "s") +
           (g.key === "merge" ? " (verified, combinatorial)" : "")) +
         '</span></h2><p class="gdef">' + g.desc + ".</p>";
@@ -393,37 +422,7 @@
         html += '<div class="status"><b>Not yet in this atlas.</b> Merge portraits have not been enumerated for the cubic ' +
           "families yet.</div>";
       } else if (g.key === "symmetry") {
-        html += '<div class="status"><b>Potentially incomplete.</b> Symmetry portraits have not been enumerated yet. Below are ' +
-          "the five example curves that have viewers, with the type of symmetry each one has, and the types of finite-order " +
-          "symmetry found so far for cubic maps. That classification is RAW: two independent routes agree on every row, but " +
-          "no verifier has checked it yet, and some cases are still open (the sub-loci with larger symmetry groups, and two " +
-          "possible exceptional kinds: families of Lattès-like maps, and maps commuting with an iterate that do not come from " +
-          "f itself).</div>";
-        html += '<div class="scroll"><table class="counts symtab"><caption class="small" style="caption-side:top;' +
-          'text-align:left">example curves (curves and their counts of postcritically finite maps independently checked; ' +
-          "symmetry type RAW)</caption><tr><th>curve</th><th>what it is</th><th>symmetry type</th><th>σ on the critical points</th></tr>" +
-          [["S1", "sym/s1.html", "odd cubic polynomials", "C2-I (σ = τ, f fixes the two fixed points of σ); degenerate polynomial stratum", "order 2"],
-           ["S2", "sym/s2.html", "a rotation of order 3", "C3-aut (σ = τ)", "fixes one, permutes the other three in a 3-cycle"],
-           ["S3", "sym/s3.html", "a twisted symmetry, commuting only with the second iterate", "C3-twist (τ = σ<sup>−1</sup>, period 2)",
-            "fixes one, permutes the other three in a 3-cycle"],
-           ["E1", "sym/e1.html", "odd maps", "C2-I", "two 2-cycles"],
-           ["E2", "sym/e2.html", "odd maps", "C2-II (σ = τ, f swaps the two fixed points of σ)", "two 2-cycles"]].map(function (r) {
-            return '<tr><th><a href="' + r[1] + '">' + r[0] + "</a></th><td>" + r[2] + "</td><td>" + r[3] + "</td><td>" + r[4] + "</td></tr>";
-          }).join("") + "</table></div>";
-        html += '<div class="scroll"><table class="counts symtab"><caption class="small" style="caption-side:top;' +
-          'text-align:left">types of finite-order symmetry f ∘ σ = τ ∘ f of cubic maps found so far (RAW), with the dimension of ' +
-          "the locus in the moduli space of cubic maps (dimension 4)</caption><tr><th>type</th><th>dimension</th><th>σ on the " +
-          "critical points</th><th>gives a relation between critical orbits</th></tr>" +
-          [["C2-I: τ = σ of order 2, f fixes the fixed points of σ", "2", "two 2-cycles", "yes (period 1)"],
-           ["C2-II: τ = σ of order 2, f swaps the fixed points of σ", "2", "two 2-cycles", "yes (period 1)"],
-           ["C3-aut: τ = σ of order 3", "1", "one fixed, a 3-cycle", "yes (period 1)"],
-           ["C3-twist: τ = σ<sup>−1</sup> of order 3", "1", "one fixed, a 3-cycle", "yes (period 2)"],
-           ["order 2 or 3, τ sharing one fixed point with σ", "3 (order 2), 2 (order 3)", "", "no"],
-           ["order 2 or 3, τ and σ with disjoint fixed points", "4 (order 2), 3 (order 3)", "", "no (every cubic map has three such pairs of order 2)"],
-           ["maps α ∘ z<sup>3</sup> ∘ β (family B2)", "0 to 2", "", "any order; nothing else has order 4 or more"]].map(function (r) {
-            return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td>" + r[3] + "</td></tr>";
-          }).join("") + "</table></div>";
-        html += '<p class="small">Viewers for the example curves: <a href="symmetric.html">symmetric curves</a>.</p>';
+        html += symmetryHTML();
       } else if (!list.length) {
         html += '<p class="small">none in this ' + (v.key === "poly3" ? "view" : v.key === "all" ? "list" : "family") + ".</p>";
       } else {

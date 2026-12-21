@@ -20,7 +20,13 @@
   var NOT_SHOWN = "Not checked, so not shown: the events at this place, F on the vertices, the types, the numerical necks.";
   var TIER_OF = { tree: "the place, the degeneration decision, the tree and N0", escape_no_N0: "the place and the degeneration decision",
                   limit: "the place and the degeneration decision", not_determined: "the place" };
-  var lastId = null;
+
+  /* A card is computed for one map of the curve (map_n, the representative); the other maps are s o f and can have another
+   * decision and tree. cur = the map on screen, noted at every draw. On any other map (or if it is unknown) only the place
+   * is shown (runs/2026-12-13-cards-all/member_check/MEMBER_REPORT.md; orchestrator's ruling of 2026-12-21). */
+  var cur = { id: null, n: null };
+  function onCardMap(mapN) { return cur.n !== null && String(cur.n) === String(mapN); }
+  function notThisMap(mapN) { return "computed for map no. " + mapN + " of this curve; not computed for this map"; }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -104,6 +110,7 @@
   }
   function cardHTML(it) {
     var pl = it.place, h = "<b>Puncture</b> " + esc(placeLine(it)) + "<br>";
+    if (!onCardMap(it.map_n)) return h + '<span class="cards-othermap">Puncture card: ' + esc(notThisMap(it.map_n)) + ".</span>";
     if (pl.status === "tree") {
       h += "<b>Degeneration:</b> escape ([f<sub>t</sub>] leaves every compact set of M<sub>3</sub>).<br>";
       h += "<b>Limit tree of V(N0), N0 = " + esc(pl.N0) + "</b>" + treeSVG(pl.tree);
@@ -153,13 +160,14 @@
       host.parentNode.insertBefore(box, host.nextSibling);
     }
     var n = items(d).length;
-    box.innerHTML = "<b>Puncture cards</b>: " + d.places.length + " places, " + n + " red dots; click a dot for its card. Tier: " +
-      esc(TIER) + ". " + esc(DOTS);
+    box.innerHTML = onCardMap(d.map_n)
+      ? "<b>Puncture cards</b>: " + d.places.length + " places, " + n + " red dots; click a dot for its card. Tier: " + esc(TIER) + ". " + esc(DOTS)
+      : "<b>Puncture cards</b>: " + d.places.length + " places, " + n + " red dots. The cards are " + esc(notThisMap(d.map_n)) + ". " + esc(DOTS);
   }
   function noteClass(ctx, api) {
-    var id = api && api.cls ? api.cls.id : null;
-    if (id === lastId) return;
-    lastId = id;
+    var id = api && api.cls ? api.cls.id : null, n = api && api.mem ? api.mem.n : null;
+    if (id === cur.id && n === cur.n) return;
+    cur.id = id; cur.n = n;
     if (pop) pop.style.display = "none";
     renderLine(id);
   }

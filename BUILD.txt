@@ -16,3 +16,4 @@ changed 2026-12-10: the rat_2 button of the top strip opens that site's k/n grid
 2026-12-21: puncture cards shown only on the map they were computed for (js/cards_release.js from atlas-cards-all d1431400).
 2026-12-21: progress counts from census.json (atlas-census-browser 8726dba0) plus B1-p0073: 591 / 182 / 69.
 2026-12-21: A2-p0055 torus viewer (a2-p0055/ from cubic-viewer-template a1e25bfe; RAW: verifier's claim W1, portrait and exact map, holds in its raw output at verify-g1-a2p0055 3e8c8fa2, written verdict pending); link on the home page.
+2026-12-21: A1-p0134 torus viewer (a1-p0134/ from atlas-torus-2 b3d4be2b, RAW, all gates of its builder pass, no independent check); A1-p0134 and A2-p0055 in the pending list of data/curves_data.js; progress 591 / 182 / 70.

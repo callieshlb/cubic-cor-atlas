@@ -209,6 +209,75 @@
   function toPlane(v, cv, x, y) { var w = cv.clientWidth, h = cv.clientHeight, sc = v.r / (h / 2); return [v.cx + (x - w / 2) * sc, v.cy - (y - h / 2) * sc]; }
   function toScreen(v, cv, z) { var w = cv.clientWidth, h = cv.clientHeight, sc = (h / 2) / v.r; return [w / 2 + (z[0] - v.cx) * sc, h / 2 - (z[1] - v.cy) * sc]; }
 
+  /* ---------- BEGIN sphere3d (runs/2026-12-15-sym-sphere3d; duplicated from the cubic viewer, atlas-sphere3d) ----------
+   * Each pane: a rotation R in PSU(2), plane point = R(chart point), R = {a, b}: R(u) = (a u - conj b) / (b u + conj a); and a 3D flag.
+   * Flat: chart point = the affine view (toPlane). 3D: orthographic sphere of radius rho CSS px at the pane centre, pixel q (|q| <= 1),
+   * chart point q / (1 + sqrt(1 - |q|^2)) (front 0, limb |c| = 1, back pole infinity). With R = id and 3D off every function below
+   * returns exactly what toPlane / toScreen return (the old path). Drawn and clicked overlay points: front-facing only, n_z >= 1e-6. */
+  function conj(a) { return [a[0], -a[1]]; }
+  var ROT_ID = function () { return { a: [1, 0], b: [0, 0] }; };
+  function rotIsId(R) { return R.b[0] === 0 && R.b[1] === 0 && R.a[0] === 1 && R.a[1] === 0; }
+  function rotNorm(R) { var n = Math.hypot(R.a[0], R.a[1], R.b[0], R.b[1]); return { a: [R.a[0] / n, R.a[1] / n], b: [R.b[0] / n, R.b[1] / n] }; }
+  function rotApplyH(R, U) { return [csub(cm(R.a, U[0]), cm(conj(R.b), U[1])), cadd(cm(R.b, U[0]), cm(conj(R.a), U[1]))]; }
+  function rotInvH(R, T) { return [cadd(cm(conj(R.a), T[0]), cm(conj(R.b), T[1])), csub(cm(R.a, T[1]), cm(R.b, T[0]))]; }
+  function rotCompose(R1, R2) { return rotNorm({ a: csub(cm(R1.a, R2.a), cm(conj(R1.b), R2.b)), b: cadd(cm(R1.b, R2.a), cm(conj(R1.a), R2.b)) }); }
+  var ROT_SWAP = { a: [0, 0], b: [0, 1] };
+  function affH(Z) { var n1 = cabs(Z[1]); if (n1 <= 1e-300 || n1 < 1e-14 * cabs(Z[0])) return null; return cdiv(Z[0], Z[1]); }
+  function sphereOf(u) { if (!u) return [0, 0, 1]; var r2 = u[0] * u[0] + u[1] * u[1]; return [2 * u[0] / (r2 + 1), 2 * u[1] / (r2 + 1), (r2 - 1) / (r2 + 1)]; }
+  function rotAxisAngle(n, th) { var c = Math.cos(th / 2), s = Math.sin(th / 2); return rotNorm({ a: [c, n[2] * s], b: [n[1] * s, n[0] * s] }); }
+  function rotTaking(p, q) {   // the rotation along the great circle taking p to q (null = infinity)
+    var P = sphereOf(p), Q = sphereOf(q), ax = [P[1] * Q[2] - P[2] * Q[1], P[2] * Q[0] - P[0] * Q[2], P[0] * Q[1] - P[1] * Q[0]];
+    var sn = Math.hypot(ax[0], ax[1], ax[2]), cs = P[0] * Q[0] + P[1] * Q[1] + P[2] * Q[2];
+    if (!(sn > 1e-300)) {
+      if (cs > 0) return ROT_ID();
+      var o = Math.abs(P[2]) < 0.9 ? [P[1], -P[0], 0] : [0, P[2], -P[1]], on = Math.hypot(o[0], o[1], o[2]);
+      return rotAxisAngle([o[0] / on, o[1] / on, o[2] / on], Math.PI);
+    }
+    return rotAxisAngle([ax[0] / sn, ax[1] / sn, ax[2] / sn], Math.atan2(sn, cs));
+  }
+  var SPH = { p: { R: ROT_ID(), s3: false, rho: 0 }, d: { R: ROT_ID(), s3: false, rho: 0 } }, SPH_NZ = 1e-6, SPH_BG = 17;
+  function sphKey(cv) { return cv === pc || cv === po ? "p" : "d"; }
+  function sphOld(k) { return !SPH[k].s3 && rotIsId(SPH[k].R); }
+  function sphRho(k, cv) { return SPH[k].rho || 0.46 * Math.min(cv.clientWidth, cv.clientHeight); }
+  /* the exact pick inverse: CSS pixel -> chart point (null off the sphere unless clamp) */
+  function sphChart(k, v, cv, x, y, clamp) {
+    if (!SPH[k].s3) return toPlane(v, cv, x, y);
+    var R0 = sphRho(k, cv), qx = (x - cv.clientWidth / 2) / R0, qy = (cv.clientHeight / 2 - y) / R0, r2 = qx * qx + qy * qy;
+    if (r2 > 1) { if (!clamp) return null; var r = Math.sqrt(r2); qx /= r; qy /= r; r2 = 1; }
+    var Z = Math.sqrt(Math.max(0, 1 - r2));
+    return [qx / (1 + Z), qy / (1 + Z)];
+  }
+  /* CSS pixel -> plane point: the old affine point when R = id and 3D off; else {h: homogeneous state} or null (off the sphere) */
+  function sphPremap(k, v, cv, x, y) {
+    if (sphOld(k)) return toPlane(v, cv, x, y);
+    var c = sphChart(k, v, cv, x, y);
+    if (!c) return null;
+    var T = rotApplyH(SPH[k].R, [c, [1, 0]]), m = Math.max(Math.abs(T[0][0]), Math.abs(T[0][1]), Math.abs(T[1][0]), Math.abs(T[1][1]));
+    return { h: [T[0][0] / m, T[0][1] / m, T[1][0] / m, T[1][1] / m] };
+  }
+  /* plane point (affine) -> CSS pixel: toScreen when R = id and 3D off; else through R^-1, null when hidden (3D back side, or at the
+   * chart's infinity) */
+  function sphScreen(k, v, cv, z) {
+    if (sphOld(k)) return toScreen(v, cv, z);
+    var c = rotIsId(SPH[k].R) ? z.slice() : affH(rotInvH(SPH[k].R, [z, [1, 0]]));
+    if (!c) return null;
+    if (!SPH[k].s3) return toScreen(v, cv, c);
+    var n = c[0] * c[0] + c[1] * c[1];
+    if (!((1 - n) / (1 + n) >= SPH_NZ)) return null;
+    var R0 = sphRho(k, cv);
+    return [cv.clientWidth / 2 + R0 * 2 * c[0] / (1 + n), cv.clientHeight / 2 - R0 * 2 * c[1] / (1 + n)];
+  }
+  /* the affine plane point under a CSS pixel (null: off the sphere or at infinity) */
+  function sphPoint(k, v, cv, x, y) { var q = sphPremap(k, v, cv, x, y); if (!q) return null; return q.h ? toZ(q.h) : q; }
+  function sphShade(ctx, k, cv) {
+    if (!SPH[k].s3) return;
+    var w = cv.clientWidth, h = cv.clientHeight, R0 = sphRho(k, cv), g = ctx.createRadialGradient(w / 2 - 0.35 * R0, h / 2 - 0.35 * R0, 0.1 * R0, w / 2, h / 2, R0);
+    g.addColorStop(0, "rgba(255,255,255,0.10)"); g.addColorStop(0.7, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.35)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(w / 2, h / 2, R0, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1; ctx.stroke();
+  }
+  /* ---------- END sphere3d geometry ---------- */
+
   // progressive renderer: coarse (step 4) then full, in time slices
   function makeRenderer(cv, viewObj, pixFate) {
     var token = 0;
@@ -221,8 +290,8 @@
         var t0 = performance.now(), stp = passes[pi];
         while (row < H && performance.now() - t0 < 24) {
           for (var x = 0; x < W; x += stp) {
-            var z = toPlane(viewObj, cv, (x + stp / 2) / dpr, (row + stp / 2) / dpr);
-            colourOf(pixFate(z), col);
+            var z = sphPremap(sphKey(cv), viewObj, cv, (x + stp / 2) / dpr, (row + stp / 2) / dpr);   // sphere3d
+            if (z) colourOf(pixFate(z), col); else { col[0] = col[1] = col[2] = SPH_BG; }
             for (var yy = row; yy < Math.min(row + stp, H); yy++) for (var xx = x; xx < Math.min(x + stp, W); xx++) {
               var o = (yy * W + xx) * 4; dat[o] = col[0]; dat[o + 1] = col[1]; dat[o + 2] = col[2]; dat[o + 3] = 255;
             }
@@ -238,6 +307,7 @@
     };
   }
   var renderP = makeRenderer(pc, pv, function (z) {
+    if (z.h) { z = toZ(z.h); if (!z) return { k: "none" }; }   // sphere3d: t = infinity -> undetermined
     if (Math.hypot(z[0], z[1]) < 1e-12) return { k: "none" };
     var keep = cSel; cSel = null;
     try {
@@ -246,21 +316,24 @@
       return r;
     } finally { cSel = keep; }
   });
-  var renderD = makeRenderer(dc, dv, function (z) { return fate(hz(z), par, Dn.N, Dn.delta, F.infAttracting(par)); });
+  var renderD = makeRenderer(dc, dv, function (z) { return fate(z.h ? z.h : hz(z), par, Dn.N, Dn.delta, F.infAttracting(par)); });
 
   /* ---------- overlays ---------- */
   function lenOf(w) { return w.minL; }
+  function pScr(z) { return sphScreen("p", pv, po, z); }   // sphere3d: where the overlays draw (and are clicked)
+  function dScr(z) { return sphScreen("d", dv, dov, z); }
   var LCOL = { 1: "#ffffff", 2: "#ffd23c", 3: "#ff6ad5", 4: "#3cf0ff" };
   function drawPO() {
     var ctx = po.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, po.width, po.height);
+    sphShade(ctx, "p", po);
     if (showP) D.punctures.forEach(function (q) {
-      var s = toScreen(pv, po, q.at); ctx.beginPath(); ctx.arc(s[0], s[1], 5, 0, 7); ctx.fillStyle = q.kind === "special" ? "#ff9f0a" : "#e0262b"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+      var s = pScr(q.at); if (!s) return; ctx.beginPath(); ctx.arc(s[0], s[1], 5, 0, 7); ctx.fillStyle = q.kind === "special" ? "#ff9f0a" : "#e0262b"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
     });
     if (showW) D.witnesses.forEach(function (w, i) {
-      var s = toScreen(pv, po, w.coord); ctx.beginPath(); ctx.arc(s[0], s[1], i === selW ? 5.5 : 3.6, 0, 7);
+      var s = pScr(w.coord); if (!s) return; ctx.beginPath(); ctx.arc(s[0], s[1], i === selW ? 5.5 : 3.6, 0, 7);
       ctx.fillStyle = LCOL[lenOf(w)] || "#fff"; ctx.fill(); ctx.lineWidth = i === selW ? 2 : 1; ctx.strokeStyle = "#000"; ctx.stroke();
     });
-    var s = toScreen(pv, po, par); ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s[0] - 7, s[1]); ctx.lineTo(s[0] + 7, s[1]); ctx.moveTo(s[0], s[1] - 7); ctx.lineTo(s[0], s[1] + 7); ctx.stroke();
+    var s = pScr(par); if (!s) return; ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s[0] - 7, s[1]); ctx.lineTo(s[0] + 7, s[1]); ctx.moveTo(s[0], s[1] - 7); ctx.lineTo(s[0], s[1] + 7); ctx.stroke();
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.stroke();
   }
   var CC = ["#ff3b30", "#34c759", "#0a84ff"];
@@ -272,18 +345,19 @@
   }
   function drawDO() {
     var ctx = dov.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, dov.width, dov.height);
+    sphShade(ctx, "d", dov);
     var fc = F.freeCrit(par);
     fc.forEach(function (c, i) {
       if (showOrb) {
         var pts = orbitPts(c, 60); ctx.strokeStyle = CC[i]; ctx.globalAlpha = 0.5; ctx.lineWidth = 1; ctx.beginPath();
-        var first = true; pts.forEach(function (z) { if (!z) { first = true; return; } var s = toScreen(dv, dov, z); if (first) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); first = false; }); ctx.stroke();
-        ctx.globalAlpha = 1; pts.forEach(function (z, k) { if (!z || k === 0) return; var s = toScreen(dv, dov, z); ctx.fillStyle = CC[i]; ctx.fillRect(s[0] - 1.5, s[1] - 1.5, 3, 3); });
+        var first = true; pts.forEach(function (z) { if (!z) { first = true; return; } var s = dScr(z); if (!s) { first = true; return; } if (first) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); first = false; }); ctx.stroke();
+        ctx.globalAlpha = 1; pts.forEach(function (z, k) { if (!z || k === 0) return; var s = dScr(z); if (!s) return; ctx.fillStyle = CC[i]; ctx.fillRect(s[0] - 1.5, s[1] - 1.5, 3, 3); });
       }
-      var s = toScreen(dv, dov, c); ctx.beginPath(); ctx.arc(s[0], s[1], 5, 0, 7); ctx.fillStyle = CC[i]; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+      var s = dScr(c); if (!s) return; ctx.beginPath(); ctx.arc(s[0], s[1], 5, 0, 7); ctx.fillStyle = CC[i]; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = "#fff"; ctx.font = "12px system-ui, sans-serif"; ctx.fillText(F.critNames[i], s[0] + 7, s[1] - 6);
     });
     F.otherCrit(par).forEach(function (o) {
-      if (o.inf) return; var s = toScreen(dv, dov, o.z); ctx.beginPath(); ctx.arc(s[0], s[1], 4, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
+      if (o.inf) return; var s = dScr(o.z); if (!s) return; ctx.beginPath(); ctx.arc(s[0], s[1], 4, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
       ctx.fillText(o.name + (ID === "S2" ? " (→∞)" : ""), s[0] + 7, s[1] + 14);
     });
   }
@@ -338,16 +412,38 @@
 
   /* ---------- interaction ---------- */
   function afterParam() { drawPO(); setStatus(); drawDO(); renderD(); }
+  /* sphere3d: plain drag pans (flat) or rotates (3D); ⌘/Ctrl-drag rotates; Shift-click rotates the point to the centre / front;
+   * wheel zooms (flat) or changes the sphere radius (3D). Plain flat gestures are the earlier code. */
   function attachPanZoom(cv, viewObj, redraw, onClick) {
-    var drag = null;
-    cv.addEventListener("pointerdown", function (e) { cv.setPointerCapture(e.pointerId); drag = { x: e.offsetX, y: e.offsetY, cx: viewObj.cx, cy: viewObj.cy, moved: false }; });
+    var drag = null, k = sphKey(cv);
+    cv.addEventListener("pointerdown", function (e) { cv.setPointerCapture(e.pointerId); drag = { x: e.offsetX, y: e.offsetY, cx: viewObj.cx, cy: viewObj.cy, moved: false,
+      rot: !!(e.metaKey || e.ctrlKey) || SPH[k].s3, shift: e.shiftKey, lx: e.offsetX, ly: e.offsetY }; });
     cv.addEventListener("pointermove", function (e) {
+      sphHover = k; sphCursor[k] = [e.offsetX, e.offsetY];
       if (!drag) return; var dx = e.offsetX - drag.x, dy = e.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-      if (drag.moved) { var sc = viewObj.r / (cv.clientHeight / 2); viewObj.cx = drag.cx - dx * sc; viewObj.cy = drag.cy + dy * sc; redraw(true); }
+      if (!drag.moved || drag.shift) return;
+      if (drag.rot) {   // trackball: the sphere point under the cursor follows it
+        var u0 = sphChart(k, viewObj, cv, drag.lx, drag.ly, true), u1 = sphChart(k, viewObj, cv, e.offsetX, e.offsetY, true);
+        drag.lx = e.offsetX; drag.ly = e.offsetY;
+        sphRotate(k, rotTaking(u1, u0), true);
+        return;
+      }
+      if (SPH[k].s3) return;
+      var sc = viewObj.r / (cv.clientHeight / 2); viewObj.cx = drag.cx - dx * sc; viewObj.cy = drag.cy + dy * sc; redraw(true);
     });
-    cv.addEventListener("pointerup", function (e) { if (drag && !drag.moved) onClick(e.offsetX, e.offsetY); else if (drag) redraw(false); drag = null; });
+    cv.addEventListener("pointerup", function (e) {
+      var d = drag; drag = null;
+      if (!d) return;
+      if (d.shift) { if (!d.moved) sphToCentre(k, e.offsetX, e.offsetY); return; }
+      if (!d.moved) { if (!SPH[k].s3 || sphChart(k, viewObj, cv, e.offsetX, e.offsetY)) onClick(e.offsetX, e.offsetY); }
+      else redraw(false);
+    });
+    cv.addEventListener("pointerleave", function () { if (sphHover === k) sphHover = null; });
+    cv.addEventListener("contextmenu", function (e) { if (e.ctrlKey || e.metaKey) e.preventDefault(); });
     cv.addEventListener("wheel", function (e) {
-      e.preventDefault(); var z = toPlane(viewObj, cv, e.offsetX, e.offsetY), f = Math.exp(e.deltaY * 0.0015);
+      e.preventDefault();
+      if (SPH[k].s3) { var m = Math.min(cv.clientWidth, cv.clientHeight); SPH[k].rho = Math.max(0.1 * m, Math.min(200 * m, sphRho(k, cv) * Math.exp(-e.deltaY * 0.0015))); redraw(false); return; }
+      var z = toPlane(viewObj, cv, e.offsetX, e.offsetY), f = Math.exp(e.deltaY * 0.0015);
       viewObj.r *= f; viewObj.cx = z[0] + (viewObj.cx - z[0]) * f; viewObj.cy = z[1] + (viewObj.cy - z[1]) * f; redraw(false);
     }, { passive: false });
   }
@@ -356,13 +452,15 @@
   var dTimer = null;
   function redrawD(fast) { drawDO(); clearTimeout(dTimer); dTimer = setTimeout(renderD, fast ? 120 : 0); }
   attachPanZoom(po, pv, redrawP, function (x, y) {
-    if (showW) { var best = -1, bd = 9; D.witnesses.forEach(function (w, i) { var s = toScreen(pv, po, w.coord), d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { selectWitness(best); return; } }
-    if (showP) { for (var k = 0; k < D.punctures.length; k++) { var s = toScreen(pv, po, D.punctures[k].at); if (Math.hypot(s[0] - x, s[1] - y) < 9) { punctureCard(D.punctures[k]); return; } } }
-    par = toPlane(pv, po, x, y); selW = -1; cSel = null; afterParam();
+    if (showW) { var best = -1, bd = 9; D.witnesses.forEach(function (w, i) { var s = pScr(w.coord); if (!s) return; var d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { selectWitness(best); return; } }
+    if (showP) { for (var k = 0; k < D.punctures.length; k++) { var s = pScr(D.punctures[k].at); if (s && Math.hypot(s[0] - x, s[1] - y) < 9) { punctureCard(D.punctures[k]); return; } } }
+    var np = sphPoint("p", pv, po, x, y); if (!np) return;   // sphere3d: off the sphere, or t = infinity
+    par = np; selW = -1; cSel = null; afterParam();
   });
   attachPanZoom(dov, dv, redrawD, function (x, y) {
-    var z = toPlane(dv, dov, x, y), f = fate(hz(z), par, 2000, 1e-9, F.infAttracting(par));
-    $("d-cursor").textContent = "z = " + fmtc(z) + "  fate: " + (f.k === "esc" ? "→ ∞ (" + f.n + ")" : f.k === "att" ? "→ " + (f.a ? "−1" : "+1") + " (" + f.n + ")" : f.k === "cyc" ? "attracting cycle, period " + f.p : "undetermined");
+    var q = sphPremap("d", dv, dov, x, y); if (!q) return;   // sphere3d: off the sphere
+    var z = q.h ? toZ(q.h) : q, f = fate(q.h ? q.h : hz(z), par, 2000, 1e-9, F.infAttracting(par));
+    $("d-cursor").textContent = "z = " + (z ? fmtc(z) : "∞") + "  fate: " + (f.k === "esc" ? "→ ∞ (" + f.n + ")" : f.k === "att" ? "→ " + (f.a ? "−1" : "+1") + " (" + f.n + ")" : f.k === "cyc" ? "attracting cycle, period " + f.p : "undetermined");
   });
   // the parameter pane's own canvas sits under the overlay; events go to the overlay
   po.style.pointerEvents = "auto";
@@ -380,6 +478,91 @@
   $("dit").oninput = function () { Dn.N = +this.value; $("ditv").textContent = this.value; redrawD(true); };
   $("home").onclick = function () { pv.cx = D.window[0]; pv.cy = D.window[1]; pv.r = D.window[2]; redrawP(false); };
   $("d-fit").onclick = function () { dv.cx = 0; dv.cy = 0; dv.r = D.dwindow; redrawD(false); };
+
+  /* ---------- BEGIN sphere3d UI: rotation, ∞ to centre, 3D, keys, buttons ---------- */
+  var sphHover = null, sphCursor = { p: null, d: null };
+  function sphPane(k) { return k === "p" ? { v: pv, cv: po, redraw: redrawP } : { v: dv, cv: dov, redraw: redrawD }; }
+  function sphCentre(k) { var P = sphPane(k); return SPH[k].s3 ? [0, 0] : [P.v.cx, P.v.cy]; }
+  function sphRotate(k, X, fast) {
+    var R = rotCompose(SPH[k].R, X);
+    SPH[k].R = rotIsId(R) ? ROT_ID() : R;
+    sphPane(k).redraw(!!fast); sphSync();
+  }
+  function sphToCentre(k, x, y) {
+    var P = sphPane(k), u = null;
+    if (k === "p") {   // snap to a witness or puncture within 9 px, as the clicks do
+      var best = null, bd = 9;
+      (showW ? D.witnesses.map(function (w) { return w.coord; }) : []).concat(showP ? D.punctures.map(function (q) { return q.at; }) : []).forEach(function (z) {
+        var s = pScr(z); if (!s) return; var d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; best = z; } });
+      if (best) u = rotIsId(SPH.p.R) ? best.slice() : affH(rotInvH(SPH.p.R, [best, [1, 0]]));
+    }
+    if (!u) u = sphChart(k, P.v, P.cv, x, y);
+    if (!u) return;
+    sphRotate(k, rotTaking(sphCentre(k), u));
+  }
+  function sphInfToCentre(k) { sphRotate(k, rotTaking(sphCentre(k), affH(rotInvH(SPH[k].R, [[1, 0], [0, 0]])))); }
+  function sphReset(k) { SPH[k].R = ROT_ID(); sphPane(k).redraw(false); sphSync(); }
+  function sphSwap(k) { var P = sphPane(k); P.v.cx = 0; P.v.cy = 0; sphRotate(k, ROT_SWAP); }
+  function sphSet3D(k, on) {
+    on = !!on; if (on === SPH[k].s3) return;
+    var P = sphPane(k);
+    if (on && (P.v.cx !== 0 || P.v.cy !== 0)) {   // the flat centre faces the viewer
+      var c = [P.v.cx, P.v.cy];
+      P.v.r = P.v.r / (1 + c[0] * c[0] + c[1] * c[1]); P.v.cx = 0; P.v.cy = 0;
+      SPH[k].R = rotCompose(SPH[k].R, rotTaking([0, 0], c));
+    }
+    SPH[k].s3 = on;
+    P.redraw(false); sphSync();
+  }
+  var SPH_KEYS = [["q", "reset the rotation of the pane under the cursor (the parameter pane if neither)"],
+    ["n", "swap 0 and ∞ of that pane's chart (u ↦ 1/u) and centre on the former ∞"], ["s", "3D sphere view on / off in that pane"],
+    ["?", "show / hide this list"], ["drag", "pan (3D view: rotate the sphere)"], ["⌘/Ctrl + drag", "rotate the sphere of the pane (the point under the cursor follows it)"],
+    ["Shift + click", "rotate the point (or dot) to the centre (3D view: to the front)"], ["wheel", "zoom (3D view: sphere larger or smaller)"],
+    ["buttons", "3D: sphere view; ∞ to centre: the parameter ∞ / z = ∞ to the centre; reset rotation: the original chart"]];
+  function sphHelp(show) {
+    var box = $("sph-help");
+    if (!box) {
+      box = document.createElement("div"); box.id = "sph-help";
+      box.setAttribute("style", "position:absolute;left:10px;bottom:62px;z-index:8;max-width:min(430px,calc(100% - 20px));background:rgba(250,250,248,.97);border:1px solid #bbb;" +
+        "border-radius:6px;padding:6px 10px;font-size:12px;color:#222;box-shadow:0 2px 10px rgba(0,0,0,.25);display:none");
+      box.innerHTML = "<b>Keys and mouse</b><table style=\"border-collapse:collapse;margin-top:4px\">" + SPH_KEYS.map(function (r) {
+        return "<tr><td style=\"padding:1px 8px 1px 0;white-space:nowrap;vertical-align:top\"><kbd>" + r[0] + "</kbd></td><td>" + r[1] + "</td></tr>"; }).join("") + "</table>";
+      $("view").appendChild(box);
+    }
+    box.style.display = (show === undefined ? box.style.display === "none" : show) ? "block" : "none";
+  }
+  function sphBars() {
+    [["p", $("view")], ["d", $("dpane")]].forEach(function (pr) {
+      var k = pr[0], bar = document.createElement("div");
+      bar.id = k + "-sph"; bar.className = "sph-bar";
+      bar.setAttribute("style", "position:absolute;left:8px;bottom:" + (k === "d" ? "26px" : "8px") + ";z-index:5;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px)");
+      var B = function (cls, txt, title) { return '<button type="button" class="' + cls + '" title="' + title + '" style="font-size:11.5px;padding:2px 7px;background:rgba(0,0,0,.55);color:#f2f2f2;border-color:rgba(255,255,255,.45)">' + txt + "</button>"; };
+      bar.innerHTML = B("sph-3d", "3D", "3D sphere view (key s)") + B("sph-inf", "∞ to centre", "rotate ∞ to the centre") + B("sph-reset", "reset rotation", "reset the rotation (key q)") + B("sph-q", "?", "keys and mouse (key ?)");
+      pr[1].appendChild(bar);
+      bar.querySelector(".sph-3d").onclick = function () { sphSet3D(k, !SPH[k].s3); };
+      bar.querySelector(".sph-inf").onclick = function () { sphInfToCentre(k); };
+      bar.querySelector(".sph-reset").onclick = function () { sphReset(k); };
+      bar.querySelector(".sph-q").onclick = function () { sphHelp(); };
+    });
+    sphSync();
+  }
+  function sphSync() {
+    ["p", "d"].forEach(function (k) {
+      var b = $(k + "-sph"); if (!b) return; var t = b.querySelector(".sph-3d");
+      t.setAttribute("aria-pressed", SPH[k].s3 ? "true" : "false");
+      t.style.background = SPH[k].s3 ? "#f2f2f2" : "rgba(0,0,0,.55)"; t.style.color = SPH[k].s3 ? "#111" : "#f2f2f2";
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    var tg = e.target && e.target.tagName;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (tg === "INPUT" && e.target.type !== "checkbox" && e.target.type !== "range" || tg === "SELECT" || tg === "TEXTAREA") return;
+    var k = sphHover || "p";
+    if (e.key === "q") sphReset(k); else if (e.key === "n") sphSwap(k); else if (e.key === "s") sphSet3D(k, !SPH[k].s3); else if (e.key === "?") sphHelp(); else return;
+    e.preventDefault();
+  });
+  sphBars();
+  /* ---------- END sphere3d UI ---------- */
 
   // witness list
   (function () {
@@ -425,5 +608,14 @@
   $("pitv").textContent = P.N; $("ditv").textContent = Dn.N;
   resize(); setStatus();
   $("load").style.display = "none";
-  window.__sym = { fate: fate, F: F, D: D, selectWitness: selectWitness, state: function () { return { par: par, selW: selW }; } };
+  window.__sym = { fate: fate, F: F, D: D, selectWitness: selectWitness, state: function () { return { par: par, selW: selW }; },
+    sphere: {   // sphere3d test hooks
+      state: function () { return JSON.parse(JSON.stringify({ R: SPH.p.R, D: SPH.d.R, s3: { p: SPH.p.s3, d: SPH.d.s3 }, rho: { p: sphRho("p", po), d: sphRho("d", dov) },
+        pv: pv, dv: dv, size: { p: [po.clientWidth, po.clientHeight], d: [dov.clientWidth, dov.clientHeight] }, par: par, done: { p: pc.dataset.done, d: dc.dataset.done } })); },
+      scr: function (k, z) { return k === "p" ? pScr(z) : dScr(z); },
+      pick: function (k, x, y) { var P = sphPane(k); return sphChart(k, P.v, P.cv, x, y); },
+      setView: function (k, v) { var P = sphPane(k); P.v.cx = v.cx; P.v.cy = v.cy; P.v.r = v.r; P.redraw(false); },
+      setRot: function (k, R) { SPH[k].R = rotNorm(R); sphPane(k).redraw(false); },
+      set3D: function (k, on) { sphSet3D(k, on); }
+    } };
 })();

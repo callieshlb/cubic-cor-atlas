@@ -74,7 +74,7 @@
   var ROWS = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7], [8, 8], [9, 9], [10, 10], [11, 15], [16, 20], [21, 30], [31, 1e9]];
   function rname(r) { return r[0] === r[1] ? String(r[0]) : r[1] > 1e8 ? "over " + (r[0] - 1) : r[0] + " to " + r[1]; }
   function genus(kind, x) { return kind === "pcf" ? x[2] : kind === "sym" ? x[3] : x[+document.querySelector("input[name=g]:checked").value]; }
-  function pick(kind, n, r) { return D[kind].filter(function (x) { var g = genus(kind, x); return x[1] === n && g >= r[0] && g <= r[1]; }); }
+  function pick(kind, n, r) { return D[kind].filter(function (x) { var g = genus(kind, x); return x[1] === n && g !== null && g >= r[0] && g <= r[1]; }); }
   /* one hue, light to dark, by the square root of the count */
   function shade(c) { var t = Math.min(1, Math.sqrt(c / 60)), a = [228, 236, 248], b = [31, 79, 163];
     return { bg: "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(",") + ")", ink: t > 0.62 ? "#fff" : "#2b2b2b" }; }
@@ -87,7 +87,7 @@
         return c ? '<td style="background:' + s.bg + ";color:" + s.ink + '"><button type="button" data-k="' + i + '" data-n="' + n + '" data-r="' + j + '" aria-pressed="false" aria-label="' + K.one + ", " + n + " marked points, genus " + rname(r) + ": " + c + '">' + c + "</button></td>" : "<td></td>";
       }).join(""); }).join("") + "</tr>";
     });
-    h += '<tr class="open"><th scope="row">genus open</th>' + KINDS.map(function (K, i) { return (i ? '<td class="gap"></td>' : "") + K.cols.map(function (n) { var o = K.k === "sym" ? 0 : D.open[K.k][n - 1]; return "<td>" + (o || "") + "</td>"; }).join(""); }).join("") + "</tr>";
+    h += '<tr class="open"><th scope="row">genus open</th>' + KINDS.map(function (K, i) { return (i ? '<td class="gap"></td>' : "") + K.cols.map(function (n) { var o = K.k === "sym" ? 0 : D.open[K.k === "merge" && document.getElementById("g-m3").checked ? "merge3" : K.k][n - 1]; return "<td>" + (o || "") + "</td>"; }).join(""); }).join("") + "</tr>";
     box.innerHTML = h + "</tbody></table>";
     if (sel) show(sel);
   }

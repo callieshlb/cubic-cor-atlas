@@ -23,6 +23,10 @@
  *   For k = 0, 1, ..., K: if chordal(Z_k, a_g) < th_g for a marked-cycle point (tested in global order),
  *   the orbit is captured at a_g at time k. (The start point is tested: a start at a_g is captured at
  *   time 0.) Otherwise, if k < K, Z_{k+1} = f(Z_k).
+ *   The capture must be confirmed (2026-12-22): the orbit goes on; at each further round of the cycle its distance to the
+ *   same a_g is taken: not < th_g: dropped, the search goes on from there; < r_g (confirmRadii): confirmed, and k, d and
+ *   the colour are those of the first contact (at most 8 rounds after the last step K).
+ *   (Near a puncture the basin of the cycle can be smaller than the disc of radius th_g; such orbits leave again.)
  *   Captured: phase = (pos - 1 - k) mod n (the rat2 rule "(j - 1 - t) mod n"; with the start tested at
  *   time 0 this gives the rat2 colours exactly: a start near a_pos gets phase pos - 1 there and here),
  *   palette entry = base(c) + phase, colour PALETTE[entry mod 9], shaded by the smooth capture time
@@ -214,6 +218,28 @@
     });
   }
 
+  /* Confirmation radii: one round of a cycle maps the chordal distance d to c d^m (leading term; m = 2^number of simple
+   * critical points in the cycle), c by the chain rule: spherical derivative at noncritical points, half its slope at critical
+   * ones. Below r_g = (1/(4 c))^(1/(m - 1)) one round divides d by 4 or more. crit[g]: the cycle point g is critical. */
+  function confirmRadii(co, cp, crit) {
+    var mul = cmul, sub = csub, add = function (p, q) { return [p[0] + q[0], p[1] + q[1]]; }, sc = function (s, p) { return [s * p[0], s * p[1]]; }, ab = function (p) { return Math.sqrt(p[0] * p[0] + p[1] * p[1]); };
+    var D = cp.map(function (p, g) {
+      if (!p.pt) return NaN;
+      var x = p.pt[0], y = p.pt[1], xx = mul(x, x), xy = mul(x, y), yy = mul(y, y);
+      function G(o) { return [add(add(mul(co[o + 1], yy), sc(2, mul(co[o + 2], xy))), sc(3, mul(co[o + 3], xx))), add(add(sc(3, mul(co[o], yy)), sc(2, mul(co[o + 1], xy))), mul(co[o + 2], xx))]; }
+      var n = G(0), d = G(4), N = ab(add(mul(n[0], x), mul(n[1], y))), Q = ab(add(mul(d[0], x), mul(d[1], y))), F2 = (N * N + Q * Q) / 9;
+      if (!crit[g]) return Math.log(ab(sub(mul(n[0], d[1]), mul(n[1], d[0]))) / 3 / F2);
+      function H(o) { return [add(sc(2, mul(co[o + 2], y)), sc(6, mul(co[o + 3], x))), add(sc(2, mul(co[o + 1], y)), sc(2, mul(co[o + 2], x))), add(sc(6, mul(co[o], y)), sc(2, mul(co[o + 1], x)))]; }
+      var a = H(0), b = H(4), W = [0, 1].map(function (i) { return sub(add(mul(a[i], d[1]), mul(n[0], b[i + 1])), add(mul(a[i + 1], d[0]), mul(n[1], b[i]))); });
+      return Math.log(ab(add(mul(W[0], [-y[0], y[1]]), mul(W[1], [x[0], -x[1]]))) / 6 / F2);
+    });
+    return cp.map(function (p, g) {
+      var L = 0, m = 1;
+      for (var i = 0, h = g; i < p.n; i++, h = g - p.pos + (p.pos + i) % p.n) { if (crit[h]) { L = D[h] + 2 * L; m *= 2; } else L += D[h]; }
+      return m > 1 ? Math.exp(-(L + Math.log(4)) / (m - 1)) : 0;
+    });
+  }
+
   /* phase and palette entry of a capture at the cycle point s at time k */
   function captureEntry(s, k) {
     var ph = ((s.pos - 1 - k) % s.n + s.n) % s.n;
@@ -235,7 +261,7 @@
     var coefs = opts.coefs || normalizeCoefs(coeffsAt(member, t));
     var cp = opts.cyclePts || cyclePoints(member, cls, t);
     var th = opts.th || thresholds(cp, delta);
-    return orbitFate(coefs, cp, th, Zstart, K, tolP);
+    return orbitFate(coefs, cp, th, Zstart, K, tolP, opts.ra || confirmRadii(coefs, cp, cp.map(function (p) { return !!cls.marked[p.i].critical; })));
   }
 
   function result(kind, k) {
@@ -243,7 +269,7 @@
              phase: -1, entry: -1, period: 0, tconv: -1 };
   }
 
-  function orbitFate(coefs, cp, th, Zstart, K, tolP) {
+  function orbitFate(coefs, cp, th, Zstart, K, tolP, ra) {
     var a = new Float64Array(16), cm = 0;
     for (var q = 0; q < 8; q++) { a[2 * q] = coefs[q][0]; a[2 * q + 1] = coefs[q][1]; cm = Math.max(cm, Math.abs(coefs[q][0]), Math.abs(coefs[q][1])); }
     if (!(cm > 0)) return result("degenerate", 0);
@@ -258,24 +284,28 @@
     if (!(nn > 0) || !isFinite(nn)) return result("degenerate", 0);
     // a start that is already of unit norm (e.g. an iterate returned by step) is not rescaled, so that
     // fate(f(Z)) follows exactly the orbit of fate(Z) shifted by one step
+    function caught() {
+      var s = cp[pj], ce = captureEntry(s, pk), r = result("cycle", pk);
+      r.index = r.cyc = s.cyc; r.i = s.i; r.g = pj; r.pos = s.pos; r.n = s.n;
+      r.ts = Math.max(pk - Math.log2(Math.max(1, Math.log(Math.max(pf, 1e-30)) / Math.log(th[pj]))), 0); r.d = pf; r.th = th[pj]; r.phase = ce.phase; r.entry = ce.entry;
+      return r;
+    }
     if (Math.abs(nn - 1) > 1e-12) { x1 /= nn; y1 /= nn; x2 /= nn; y2 /= nn; }
     var px1 = 0, py1 = 0, px2 = 0, py2 = 0, tconv = -1, st = new Float64Array(4);
-    for (var k = 0; k <= K; k++) {
-      for (j = 0; j < np; j++) {
+    var pk = -1, pj = 0, pf = 0;          // contact waiting to be confirmed: step, point, distance
+    for (var k = 0; k <= K || (pk >= 0 && k <= K + 8 * cp[pj].n); k++) {
+      if (pk >= 0 && (k - pk) % cp[pj].n === 0) {          // full rounds later: distance to the same point
+        var c4 = 4 * pj, cr0 = (x1 * P[c4 + 2] - y1 * P[c4 + 3]) - (x2 * P[c4] - y2 * P[c4 + 1]), ci0 = (x1 * P[c4 + 3] + y1 * P[c4 + 2]) - (x2 * P[c4 + 1] + y2 * P[c4]), dn = Math.sqrt(cr0 * cr0 + ci0 * ci0);
+        if (!(dn < th[pj])) pk = -1; else if (dn < ra[pj]) return caught(dn);
+      }
+      for (j = 0; j < np && pk < 0 && k <= K; j++) {
         if (!(th[j] > 0)) continue;
         var b = 4 * j;
         // chordal distance |z1 w2 - z2 w1| (both of unit norm)
         var re = (x1 * P[b + 2] - y1 * P[b + 3]) - (x2 * P[b] - y2 * P[b + 1]);
         var im = (x1 * P[b + 3] + y1 * P[b + 2]) - (x2 * P[b + 1] + y2 * P[b]);
         var d = Math.sqrt(re * re + im * im);
-        if (d < th[j]) {
-          var s = cp[j], ce = captureEntry(s, k);
-          var ts = k - Math.log2(Math.max(1, Math.log(Math.max(d, 1e-30)) / Math.log(th[j])));
-          var r = result("cycle", k);
-          r.index = r.cyc = s.cyc; r.i = s.i; r.g = j; r.pos = s.pos; r.n = s.n;
-          r.ts = Math.max(ts, 0); r.d = d; r.th = th[j]; r.phase = ce.phase; r.entry = ce.entry;
-          return r;
-        }
+        if (d < th[j]) { pk = k; pj = j; pf = d; if (d < ra[j]) return caught(d); }
       }
       if (k >= 2) {
         var cr = (x1 * px2 - y1 * py2) - (x2 * px1 - y2 * py1), ci = (x1 * py2 + y1 * px2) - (x2 * py1 + y2 * px1);
@@ -283,7 +313,7 @@
         if (tconv < 0 && dc < TCONV.inside) tconv = k - 1;
         if (tconv >= 0 && dc > TCONV.outside) tconv = -1;
       }
-      if (k < K) {
+      if (k < K || pk >= 0) {
         px1 = x1; py1 = y1; px2 = x2; py2 = y2;
         if (!stepScalar(a, x1, y1, x2, y2, st)) return result("degenerate", k + 1);
         x1 = st[0]; y1 = st[1]; x2 = st[2]; y2 = st[3];
@@ -403,7 +433,7 @@
     evalPoly: evalPoly, coeffsAt: coeffsAt, normalizeCoefs: normalizeCoefs, normalize: normalize,
     forms: forms, step: step, chordal: chordal, ratPoint: ratPoint, markedPoints: markedPoints,
     freeCritical: freeCritical, affine: affine, markedCycles: markedCycles, cycleStructure: cycleStructure,
-    cyclePoints: cyclePoints, thresholds: thresholds, captureEntry: captureEntry,
+    cyclePoints: cyclePoints, thresholds: thresholds, confirmRadii: confirmRadii, captureEntry: captureEntry,
     fate: fate, paramFate: paramFate, pointFate: pointFate, criticalFate: criticalFate, fateCode: fateCode,
     shadeT: shadeT, greyT: greyT, perColor: perColor, paletteColour: paletteColour, colourOf: colourOf,
     fitDyn: fitDyn, criticalOrbit: criticalOrbit, maxDegrees: maxDegrees

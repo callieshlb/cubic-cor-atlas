@@ -85,3 +85,13 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9845, disc off centre 0.9512, dynamical plane start 1.0000, off centre 0.9983; before: agreement: disc start 0.9845, disc off centre 0.9512, dynamical plane start 0.9991, off centre 0.9983.
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 5739b9216449e05d, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 4c8ddf5575cd99bb, data/chart_map.png cad0bc3dbfec4d1b, data/chart_meta.json a6d0c83455ead32d, data/conformal_data.js 837e14134d3d23b2, data/curve_data.js 09265b9249069303. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+
+## Repair, 2026-12-22 (capture rule with a hold)
+
+When an orbit comes within the radius of a marked cycle, the capture is accepted only if it stays inside at every round until its distance is below 1/(4c)^(1/(m-1)) (c, m: leading term of one round); if it leaves, the search goes on. The radius is an estimate, not proved. Changed files: index.html, js/cubic_core.js, js/dynpane.js.
+
+After the repair, settled points of seeds 41, 42, 43: 2 of 5023 wrong; wrong colour 0, wrong period 0, undecided although captured 1, undecided although a cycle of period up to 24 attracts 1. Second count, other code, seeds 61, 62, 63: 2 of 5104; 0, 0, 0, 2. The page before the repair at the same points as the first count: 4 wrong; right now where wrong before 2, the reverse 0. All judged with exact maps in 2000 bits.
+
+Largest error of the picture close to the 58 special places: 4.4e-04 (level 1e-3). Agreement of graphics card and processor in the four views: 0.9845, 0.9496, 1.0000, 0.9983.
+
+G1, G1s and G1t above were measured before the repair; G1t used a reference with the same fault.

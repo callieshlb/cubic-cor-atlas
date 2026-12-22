@@ -68,7 +68,7 @@
       "}"].join("\n"));
     L.push(colourLib());
     L.push("uniform vec2 uA[4]; uniform vec2 uB[4]; uniform vec2 uSa; uniform vec2 uSb;");
-    L.push("uniform vec4 uP[" + Math.max(nPts, 1) + "]; uniform float uTh[" + Math.max(nPts, 1) + "];");
+    L.push("uniform vec4 uP[" + Math.max(nPts, 1) + "]; uniform float uTh[" + Math.max(nPts, 1) + "]; uniform float uRa[" + Math.max(nPts, 1) + "];");
     L.push("void main() {");
     L.push("  vec2 a0 = uA[0], a1 = uA[1], a2 = uA[2], a3 = uA[3], b0 = uB[0], b1 = uB[1], b2 = uB[2], b3 = uB[3];");
     L.push("  vec2 z = uView.xy + gl_FragCoord.xy * uView.zw; float okZ;");
@@ -77,21 +77,24 @@
     L.push("  float kind = 0.0, kk = 0.0, ts = 0.0, ent = 0.0, per = 0.0, tconv = -1.0, okS = 1.0;");
     L.push("  bool done = false;");
     L.push("  if (okZ < 0.5) { kind = 1.0; done = true; }");
-    L.push("  vec4 Zp = Z;");
-    L.push("  for (int k = 0; k <= " + KMAX + "; k++) {");
+    L.push("  vec4 Zp = Z, pP = vec4(0.0); float pk = -1.0, pth = 0.0, pra = 0.0, pn = 1.0;");          // contact waiting to be confirmed (js/cubic_core.js)
+    L.push("  for (int k = 0; k <= " + (KMAX + 8 * pts.reduce(function (m, p) { return Math.max(m, p.n); }, 1)) + "; k++) {");
     L.push("    if (done) break;");
     L.push("    float kf = float(k);");
-    L.push("    if (kf > uK) break;");
+    L.push("    if (kf > uK && (pk < 0.0 || kf > uK + 8.0 * pn + 0.5)) break;");
+    L.push("    if (pk >= 0.0 && abs(fract((kf - pk) / pn + 0.5) - 0.5) * pn < 0.25) { float dp = chord(Z, pP);" +
+      " if (!(dp < pth)) pk = -1.0; else if (dp < pra) { done = true; kind = 3.0; kk = pk; } }");
+    L.push("    bool tst = !done && kf <= uK;");
     pts.forEach(function (p, j) {
       var phase = p.n === 1 ? "0.0" : "(" + glslFloat(p.pos - 1) + " - kf) - " + glslFloat(p.n) + " * floor(((" +
         glslFloat(p.pos - 1) + " - kf) + 0.5) / " + glslFloat(p.n) + ")";
-      L.push("    if (!done && th" + j + " > 0.0) { float dj = chord(Z, P" + j + "); if (dj < th" + j + ") { done = true; kind = 3.0; kk = kf;" +
+      L.push("    if (tst && pk < 0.0 && th" + j + " > 0.0) { float dj = chord(Z, P" + j + "); if (dj < th" + j + ") { pk = kf; pP = P" + j + "; pth = th" + j + "; pra = uRa[" + j + "]; pn = " + glslFloat(p.n) + "; if (dj < pra) { done = true; kind = 3.0; kk = kf; }" +
         " ent = " + glslFloat(p.base) + " + " + phase + "; ts = kf - log2(max(1.0, log(max(dj, 1e-30)) / log(th" + j + "))); } }");
     });
     L.push("    if (done) break;");
     L.push("    if (k >= 2) { float dc = chord(Z, Zp); if (tconv < 0.0 && dc < " + glslFloat(C.TCONV.inside) + ") tconv = kf - 1.0;" +
       " if (tconv >= 0.0 && dc > " + glslFloat(C.TCONV.outside) + ") tconv = -1.0; }");
-    L.push("    if (kf < uK) { Zp = Z; Z = stepf(Z, a0, a1, a2, a3, b0, b1, b2, b3, okS); if (okS < 0.5) { done = true; kind = 1.0; kk = kf + 1.0; } }");
+    L.push("    if (kf < uK || pk >= 0.0) { Zp = Z; Z = stepf(Z, a0, a1, a2, a3, b0, b1, b2, b3, okS); if (okS < 0.5) { done = true; kind = 1.0; kk = kf + 1.0; } }");
     L.push("  }");
     L.push("  if (!done) {");
     L.push("    kk = uK; vec4 W = Z;");
@@ -140,7 +143,7 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.error = "shader link error: " + gl.getProgramInfoLog(p); return; }
     this.prog = p; this.loc = {};
     var self = this;
-    ["uView", "uK", "uTolP", "uBands", "uFlat", "uA", "uB", "uP", "uTh", "uSa", "uSb"].forEach(function (n) {
+    ["uView", "uK", "uTolP", "uBands", "uFlat", "uA", "uB", "uP", "uTh", "uRa", "uSa", "uSb"].forEach(function (n) {
       self.loc[n] = gl.getUniformLocation(p, n) || gl.getUniformLocation(p, n + "[0]");
     });
     this.buf = gl.createBuffer();
@@ -166,6 +169,8 @@
       if (Z) { P[4 * j] = Z[0][0]; P[4 * j + 1] = Z[0][1]; P[4 * j + 2] = Z[1][0]; P[4 * j + 3] = Z[1][1]; T[j] = th[j]; }
     });
     gl.uniform4fv(this.loc.uP, P); gl.uniform1fv(this.loc.uTh, T);
+    var ra = C.confirmRadii(c, cp, cp.map(function (p) { return !!X.CLS.marked[p.i].critical; })), RA = new Float32Array(n); for (var q = 0; q < cp.length; q++) RA[q] = ra[q] || 0;
+    gl.uniform1fv(this.loc.uRa, RA);
     gl.uniform2f(this.loc.uSa, S.a[0], S.a[1]); gl.uniform2f(this.loc.uSb, S.b[0], S.b[1]);
   };
   Renderer.prototype.draw = function (w, h, x0, y0, dx, dy, s) {

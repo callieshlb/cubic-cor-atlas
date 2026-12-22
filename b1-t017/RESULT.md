@@ -90,8 +90,33 @@ Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_cor
 
 Other code, exact maps in 2000 bits, seeds 61, 62, 63, start view and whole area together: 11 of 5694 settled points wrong; wrong colour 0, wrong period 0, undecided although captured 0, undecided although a cycle of period up to 24 attracts 11. Counted on a copy of this page with the new capture rule; these points are undecided with both rules.
 
-## Newest count of the left picture of the live page, 2026-12-22 (RAW)
+## Count of the left picture before the repair below, 2026-12-22 (RAW)
 
 Page checker, own code, branch atlas-verify-pages, commit 0e46822d3, `runs/2026-12-22-verify-pages/` (DEFINITION.md, L_result.md, w_b1-t017.log); seeds 219, 217, 218. Whole area, 6700 points, clear-cut under moves of 1e-5: 172 of 6610 wrong (26.0 per 1000). Close to punctures (10^-1.5 to 10^-5 away, moves of 1e-9): 139 of 497. Dynamical plane, eight maps close to punctures where the page finds no attracting cycle (seed 221, R_result.md): 537 false captures at 1600 points. The registered level is 1 per 1000.
 
 Note, 2026-12-22 14:55 UTC: the newest count of the left picture left out 40 of the 6700 points as "no answer". The page checker found that its program works with 2000 bits, too few for the longest orbits of strongly expanding maps; those points are being judged again with 8000 bits. The numbers of wrong and of clear-cut points can only rise.
+
+## Repair, 2026-12-22 (page program only; charts, map and start view unchanged; RAW)
+
+Changed files: index.html, js/cubic_core.js, js/curve_core.js, js/dynpane.js (`builder/common_rules.py PAGEDIR SPEC H right`, atlas-hyp-pages 0a78ab5ba: root step limit 1e-4, rule H, merged cycle rule, repair of the right-hand picture near punctures).
+
+- A capture is accepted only inside a radius where one round contracts; the radius is an estimate, tested, not proved. A contact that is never confirmed stays undecided.
+- An undecided orbit gets a colour only if Newton's method finds an attracting cycle of period up to 24 with |m| < 0.9999; an estimate as well.
+
+Wrong of clear-cut points, DEFINITION.md of atlas-verify-pages (captures up to step 3000 count):
+
+| sample | before | after | no exact answer | newly wrong |
+|---|---|---|---|---|
+| whole area, 6700 points, neighbours at 1e-5 | 185 of 6655 | 16 of 6655 | 10 | 0 |
+| whole area, 2000 points, neighbours at 1e-9 | 75 of 1994 | 6 of 1994 | 5 | 0 |
+| near punctures, 500 points, neighbours at 1e-9 | 140 of 498 | 18 of 497 | 2 | 0 |
+
+Level, whole area at most 1 per 1000: **FAILED** (2.40). Log: `runs/2026-12-21-hyp-pages/diag/a57/x_b1-t017.log`.
+
+Tests on the repaired page: V1 errors 0; V2 0.9967, 0.9972, 1.0000, 1.0000; V3 largest relative F 8.5e-17; V4 largest difference 7.8e-16; GD settled points that differ 0 of 2025, 0 of 2023, 0 of 2016. Close-up test at all 20 special places (`diag/touch_sp_PAGE_SEED.log`), 200 points each, seeds 51 and 53: largest error of the map 9.1e-05, limit 1e-3. An earlier run used an incomplete list of places; these values are from the repeat at all of them. The final picture takes about 77 s instead of 41 s in a test browser without a graphics card; not measured on a graphics card. The first, coarse picture: 59 s, before 36 s; one picture while moving: 74 ms, before 68 ms. Level at most 10 % longer: **FAILED**.
+
+Right-hand picture (repair for maps near punctures, `builder/right_pane.py`): 12 near maps, 288 pixels: false captures 0 (live 27), right 248 (live 0), undecided 40; 2 main maps 48 of 48. Level 0 false captures: met.
+
+Surface (same data files before and after the repair): checked by a session that did not build it, atlas-verify-census-2 7ca7f3ef, `runs/2026-12-22-verify-surfaces/result.md`: side pairings, equation, boundary, markers, ring test of holomorphy: pass.
+
+G1, G1s and G1t above were measured before the repair.

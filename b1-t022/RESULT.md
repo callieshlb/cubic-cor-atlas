@@ -86,6 +86,31 @@ V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.94
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 5739b9216449e05d, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 0fb85d9a19b2056d, data/chart_map.png fd974d669985e4da, data/chart_meta.json 3e45c3a07cddde4e, data/conformal_data.js 64e07939094d1da5, data/curve_data.js 75aec64e0cdad93c. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
 
-## Correction of the count, 2026-12-22 (RAW)
+## Count of the left picture before the repair below, 2026-12-22 (RAW)
 
 65 of 4648 settled test points are wrong (13.98 per 1000; seeds 41 to 43; settled as in the release test): 59 show a marked colour without a certified capture by step 600, 1 shows another marked colour, 5 are undecided although attracted (period 1 or 3, multiplier 0.996 to 0.99988). 4 further points are certified later than step 600 with the colour shown and are not counted. The earlier 33 took a capture as real when the orbit stayed inside the radius for the next 20 returns, and left out undecided points. No file of the program is changed. All tests of the picture were made in a test browser that draws in software; a visitor's graphics card may round differently, so single very sensitive points can have another colour there. Data: runs/2026-12-22-hyp-batch-r/ruleH/count_old/diag/.
+
+## Repair, 2026-12-22 (page program only; charts, map and start view unchanged; RAW)
+
+Changed files: index.html, js/cubic_core.js, js/curve_core.js, js/dynpane.js (`builder/common_rules.py PAGEDIR SPEC H`, atlas-hyp-pages 0a78ab5ba: root step limit 1e-4, rule H, merged cycle rule).
+
+- A capture is accepted only inside a radius where one round contracts; the radius is an estimate, tested, not proved. A contact that is never confirmed stays undecided.
+- An undecided orbit gets a colour only if Newton's method finds an attracting cycle of period up to 24 with |m| < 0.9999; an estimate as well.
+
+Wrong of clear-cut points, DEFINITION.md of atlas-verify-pages (captures up to step 3000 count):
+
+| sample | before | after | no exact answer | newly wrong |
+|---|---|---|---|---|
+| whole area, 6700 points, neighbours at 1e-5 | 221 of 5744 | 22 of 5737 | 27 | 0 |
+| whole area, 2000 points, neighbours at 1e-9 | 77 of 1817 | 20 of 1816 | 4 | 1 |
+| near punctures, 500 points, neighbours at 1e-9 | 128 of 483 | 39 of 448 | 36 | 1 |
+
+Level, whole area at most 1 per 1000: **FAILED** (3.83). Log: `runs/2026-12-21-hyp-pages/diag/a57/x_b1-t022.log`. Causes of the two newly wrong points: index 1971 of the second sample, exact capture only at step 1544; index 2329 near a puncture, the exact orbit loses 89 bits before it stays at the marked cycle at step 192, 53 bits do not suffice, 100 do (`diag/a57/orbit_2329.log`).
+
+Tests on the repaired page: V1 errors 0; V2 0.9451, 0.9435, 0.9996, 1.0000; V3 largest relative F 2.0e-16; V4 largest difference 1.2e-15; GD settled points that differ 0 of 573, 0 of 2015, 0 of 1914. Close-up test at all 25 special places (`diag/touch_sp_PAGE_SEED.log`), 200 points each, seeds 51 and 53: largest error of the map 2.4e-04, limit 1e-3. An earlier run used an incomplete list of places; these values are from the repeat at all of them. The final picture takes about 104 s instead of 62 s in a test browser without a graphics card; not measured on a graphics card. The first, coarse picture: 65 s, before 51 s; one picture while moving: 118 ms, before 107 ms. Level at most 10 % longer: **FAILED**.
+
+Right-hand picture (Amendment 57, `runs/2026-12-21-hyp-pages/diag/a37/right57_b1-t022.log`): 360 pixels; false captures 187 (live 258), level 0: **FAILED**; wrong period 0 (live 3); undecided with an exact answer 17 (live 20); newly right 54, newly wrong 2 (cause: rounding of the single-precision arithmetic of this picture).
+
+Surface (same data files before and after the repair): checked by a session that did not build it, atlas-verify-census-2 7ca7f3ef, `runs/2026-12-22-verify-surfaces/result.md`: side pairings, equation, boundary, markers, ring test of holomorphy: the equation check as registered FAILED, all others pass. The equation check failed at 2 of 500 points (3.7e-3, level 1e-3), both where x is nearly zero; the nearest exact curve point is at most 7.7e-6 away. The page before has the same data.
+
+G1, G1s and G1t above were measured before the repair.

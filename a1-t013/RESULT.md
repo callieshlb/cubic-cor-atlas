@@ -100,10 +100,35 @@ G1, G1s and G1t above were measured before the repair; G1t used a reference with
 
 At these points the repair changes no colour. The page said 3 before the repair: the two counted as false captures are captured, only later than step 600. All tests of the picture were made in a test browser that draws in software; a visitor's graphics card may round differently, so single very sensitive points can have another colour there. No point is newly wrong. Counts by point: runs/2026-12-22-hyp-batch-r/ruleH/count/diag/old_mask_A1-t013.log.
 
-## Newest count of the left picture, 2026-12-22 (RAW)
+## Count of the left picture before the repair below, 2026-12-22 (RAW)
 
 Page checker, own code, `runs/2026-12-22-verify-pages/L_result.md` on branch atlas-verify-pages, commit c803ced9b; seed 209, 6700 points on the whole area, clear-cut under moves of 1e-5: 57 of 6613 wrong (8.6 per 1000): 49 shown as undecided although a cycle attracts or captures them, 8 with a wrong period. The registered level is 1 per 1000.
 
 Comparison of the definitions (atlas-hyp-pages 1cf7edf64, `runs/2026-12-21-hyp-pages/diag/a53/`, points of A1-t012, A1-t013, A1-t033): 148 of 157 wrong points were left out by the older count of settled points, 121 of them only because the answer changes between 600 and 6000 steps. At 18 of the 157 points two programs read different colours on the live page; explained: they draw in windows of different size, which rounds differently in single precision (atlas-verify-pages 825fcd7a0, two_readings.log). In the second setting: A1-t012 64, A1-t013 55, A1-t033 40 wrong; A1-t016 and A1-t025 not read there.
 
 Note, 2026-12-22 14:55 UTC: the newest count of the left picture left out 45 of the 6700 points as "no answer". The page checker found that its program works with 2000 bits, too few for the longest orbits of strongly expanding maps; those points are being judged again with 8000 bits. The numbers of wrong and of clear-cut points can only rise.
+
+## Repair, 2026-12-22 (page program only; charts, map and start view unchanged; RAW)
+
+Changed files: index.html, js/cubic_core.js, js/curve_core.js, js/dynpane.js (`builder/common_rules.py PAGEDIR SPEC H`, atlas-hyp-pages 0a78ab5ba: root step limit 1e-4, rule H, merged cycle rule).
+
+- A capture is accepted only inside a radius where one round contracts; the radius is an estimate, tested, not proved. A contact that is never confirmed stays undecided.
+- An undecided orbit gets a colour only if Newton's method finds an attracting cycle of period up to 24 with |m| < 0.9999; an estimate as well.
+
+Wrong of clear-cut points, DEFINITION.md of atlas-verify-pages (captures up to step 3000 count):
+
+| sample | before | after | no exact answer | newly wrong |
+|---|---|---|---|---|
+| whole area, 6700 points, neighbours at 1e-5 | 63 of 6670 | 24 of 6670 | 4 | 0 |
+| whole area, 2000 points, neighbours at 1e-9 | 20 of 1998 | 7 of 1998 | 0 | 0 |
+| near punctures, 500 points, neighbours at 1e-9 | 25 of 481 | 24 of 481 | 1 | 0 |
+
+Level, whole area at most 1 per 1000: **FAILED** (3.60). Log: `runs/2026-12-21-hyp-pages/diag/a53/count_final/lc_a1-t013.log`.
+
+Tests on the repaired page: V1 errors 0; V2 0.9967, 0.9967, 1.0000, 1.0000; V3 largest relative F 1.0e-16; V4 largest difference 9.2e-16; GD settled points that differ 0 of 2025, 0 of 2025, 0 of 2025. Close-up test at all 24 special places (`diag/touch_sp_PAGE_SEED.log`), 200 points each, seeds 51 and 53: largest error of the map 4.2e-05, limit 1e-3. An earlier run used an incomplete list of places; these values are from the repeat at all of them. The final picture takes about 54 s instead of 67 s in a test browser without a graphics card; not measured on a graphics card. The first, coarse picture: 43 s, before 63 s; one picture while moving: 67 ms, before 65 ms. Level at most 10 % longer: met.
+
+Right-hand picture (Amendment 57, `runs/2026-12-21-hyp-pages/diag/a37/right57_a1-t013_second.log`): 336 pixels; false captures 6 (live 6), level 0: **FAILED**; wrong period 0 (live 0); undecided with an exact answer 21 (live 21); newly right 0, newly wrong 0. One map left out: two sheets of the curve lie so close there that the exact map could not be assigned.
+
+Surface (same data files before and after the repair): checked by a session that did not build it, atlas-verify-census-2 7ca7f3ef, `runs/2026-12-22-verify-surfaces/result.md`: side pairings, equation, boundary, markers, ring test of holomorphy: pass.
+
+G1, G1s and G1t above were measured before the repair.

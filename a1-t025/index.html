@@ -93,7 +93,7 @@
 <div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><div class="chd"><b id="cardh"></b><button id="cardm" title="minimise this card">&ndash;</button><button id="cardx" title="close this card">&times;</button></div><div id="cardt"></div></div>
 <div id="side"><div class="fhead"><b>Parameter space: A1-t025</b><button id="p-fold" title="hide this panel">&ndash;</button></div><div class="fbody">
   <h1>A1-t025: conformal model, live dynamics</h1>
-  <div style="background:#fff3cd;border:1px solid #e0b84d;border-radius:4px;padding:5px 7px;margin:4px 0 8px;font-size:12px"><!--box--><b>RAW</b>: a numerical picture, not checked independently. <b>Count of the left picture (2026-12-22), 6700 points spread over the whole area:</b> <b>52 of 6681 points with a clear-cut colour are wrong (7.8 per 1000; the limit is 1 per 1000)</b>. 4 more points have no exact answer and are not counted. “Clear-cut” means: the exact answer stays the same when the point is moved by 0.00001 in the disk in four directions. How: captures were followed to step 3000; attracting cycles of period 1 to 24 were searched for in high precision, however slowly they attract. Counted with the page checker’s program by the session that makes these pages, so not independent. Kinds, from an earlier count that left some points out (33 of 6637 wrong): 28 shown as undecided although a cycle attracts or captures them, 5 with a wrong period. This is far more than the counts below say: those left out nearly all of these points, most of them because the answer still changes between 600 and 6000 steps. The last digits depend on the rounding of the graphics card. <b>Repaired, 2026-12-22:</b> a point no longer gets the colour of a marked cycle when its orbit only passes close to that cycle and leaves again. Test after the repair: <b>3 of 5804 points with a settled colour are wrong (0.5 per 1000)</b>: no wrong colour and no wrong period; all are shown as undecided, but an attracting cycle takes them, very slowly. A second count, by other code on a different sample: <b>3 of 5863 (0.5 per 1000)</b>: no wrong colour and no wrong period; all are shown as undecided, but an attracting cycle takes them, very slowly. At the same 5804 points the page before the repair is wrong at 3; the repair corrects none of them and makes no other point wrong. At these points the repair changes no colour. The page also said 3 before, but not the same three: the two counted as false captures are captured, only later than step 600, and two undecided points were not counted. The radius used to accept a capture is an estimate; in our tests it never accepted a false one on this curve, but this is not proved. All tests of the picture were made in a test browser that draws in software; a visitor's graphics card may round differently, so single very sensitive points can have another colour there. Failed: the comparison at all clear-cut points, made before the repair (4 of 5876 wrong). <b>Surface tested (2026-12-22, RAW), by a session that did not make it, with its own code:</b> the side pairings and the genus (2), the match along the sides, the positions of the 24 marked points and a test that the map from the disk to the curve is holomorphic, and the equation of the curve at 500 points: all passed. In a first run two of the tests failed, because the testing program read 6 of 45 charts with the wrong formula; repeated with the right one. This test says nothing about the colours. <details><summary>details</summary>The dynamical plane at the start is that of a map chosen by a fixed rule; with it the agreement of graphics card and processor in the four views is 99.7 %, 99.9 %, 100.0 %, 100.0 %. <!--/box--><!--old--><b>RAW</b>: numerical model, not checked independently, not a theorem. Genus 2. Portrait A1-p0069 (stratum A1): <!--name:v0 = 0-->v0<!--/name--> &rarr; <!--name:v0 = 0-->v0<!--/name-->, <!--name:v1 = 1-->v1<!--/name--> &rarr; <!--name:v3 = x-->v3<!--/name-->, <!--name:v2 = infinity-->v2<!--/name--> &rarr; <!--name:v4 = y-->v4<!--/name-->, <!--name:v3 = x-->v3<!--/name--> &rarr; <!--name:v3 = x-->v3<!--/name-->, <!--name:v4 = y-->v4<!--/name--> &rarr; <!--name:v5 = see num, den-->v5<!--/name-->, <!--name:v5 = see num, den-->v5<!--/name--> &rarr; <!--name:v0 = 0-->v0<!--/name-->; critical: <!--name:v0 = 0-->v0<!--/name-->, <!--name:v1 = 1-->v1<!--/name-->, <!--name:v2 = infinity-->v2<!--/name-->. Not every marked cycle is forced to attract. <span id="g1note">In a test, 4 of 5876 sample points had a different colour from the exact map (check G1, seeds 32, 31 and 35, level 0: FAILED). 4 of these 4 points lie where colours are finely mixed: the exact map has the colour shown here at one of 16 test points at most 0.0001 away. At points with a settled colour, a count added after a first result had been seen: 0 of 5804 (before the repair, against a reference with the same fault). In the dynamical planes of three sample maps, 0 of the 6075 points with a settled colour differed; 6075 points were tested (settled per map: 2025 of 2025, 2025 of 2025, 2025 of 2025).</span> A few undecided pixels may be shown as attracting. Check values are in RESULT.md of this curve.<!--/old--></details></div>
+  <div style="background:#fff3cd;border:1px solid #e0b84d;border-radius:4px;padding:5px 7px;margin:4px 0 8px;font-size:12px"><!--box--><b>RAW</b>: a numerical picture. The colours were counted by the builder with the counting program of the page checker. The surface was checked by a session that did not build it: side pairings, equation, boundary, markers and holomorphy. The maps were not checked independently. <b>Repaired, 2026-12-22, but still above the limit for wrong points.</b> <b>Left picture, whole area: 16 of 6681 clear-cut points are wrong, before the repair 52 (2.4 and 7.8 per 1000).</b> All 16 are shown as undecided although the exact map has an answer (7 of the wrong points are captured only after the 600 steps the page makes). No tested point of the left picture became wrong through the repair. <b>Close to the punctures (distances from 0.03 down to 0.00001)</b>: 0 of 499 clear-cut points are wrong, before the repair 11. If points very near a border between colours are counted too (whole area, neighbours only 0.000000001 away): 5 of 1996 clear-cut points are wrong, before the repair 19. At 4 further points of the whole area no exact answer was found; they are not counted. A point is clear-cut if the exact map there and at four neighbours, 0.00001 away in the disc (close to the punctures 0.000000001), gives the same answer for the orbit of the free critical point: caught by the same marked cycle in the same phase, or drawn to another attracting cycle of the same period, however slowly. <b>Right-hand picture, close to a puncture</b>: tested at 15 maps, 13 of them close to a puncture, 360 points: false colour of a marked cycle at 0 (before the repair 0), wrong period at 0 (before 24), undecided although the exact map has an answer at 2 (before 0). At 2 points it was right before and is undecided or wrong now: rounding of the graphics card: the processor finds the fixed point there. Where colours are mixed more finely than about 0.00001, the colour of a single point is not reliable: the stored surface is off by typically 0.0000059, measured near the special places, and by up to 0.000072 at single points there. Failed: the limit for wrong points in the left picture (1 per 1000; here 2.4); the comparison at all conditioned points, made before the repair (4 of 5876 wrong). <details><summary>details</summary>The colours were read in a test browser that draws without a graphics card; a real graphics card has not been tested. The radius used to accept a capture is an estimate, tested, not proved. In the dynamical planes of three sample maps, after the repair, 0 of the 6075 points with a settled colour differed from the exact map. The final picture takes about 60 s instead of 73 s in a test browser without a graphics card; not measured on a graphics card. The first, coarse picture: 49 s, before 68 s; one picture while moving: 72 ms, before 69 ms. The dynamical plane at the start is that of a map chosen by a fixed rule; in the four test views the test browser and the processor agree at 99.7 %, 99.9 %, 100.0 %, 100.0 % of the grid cells. <!--/box-->!--old--><b>RAW</b>: numerical model, not checked independently, not a theorem. Genus 2. Portrait A1-p0069 (stratum A1): <!--name:v0 = 0-->v0<!--/name--> &rarr; <!--name:v0 = 0-->v0<!--/name-->, <!--name:v1 = 1-->v1<!--/name--> &rarr; <!--name:v3 = x-->v3<!--/name-->, <!--name:v2 = infinity-->v2<!--/name--> &rarr; <!--name:v4 = y-->v4<!--/name-->, <!--name:v3 = x-->v3<!--/name--> &rarr; <!--name:v3 = x-->v3<!--/name-->, <!--name:v4 = y-->v4<!--/name--> &rarr; <!--name:v5 = see num, den-->v5<!--/name-->, <!--name:v5 = see num, den-->v5<!--/name--> &rarr; <!--name:v0 = 0-->v0<!--/name-->; critical: <!--name:v0 = 0-->v0<!--/name-->, <!--name:v1 = 1-->v1<!--/name-->, <!--name:v2 = infinity-->v2<!--/name-->. Not every marked cycle is forced to attract. <span id="g1note">Before the repair: in a test, 4 of 5876 sample points had a different colour from the exact map (check G1, seeds 32, 31 and 35, level 0: FAILED). 4 of these 4 points lie where colours are finely mixed: the exact map has the colour shown here at one of 16 test points at most 0.0001 away. At points with a settled colour, a count added after a first result had been seen: 0 of 5804 (before the repair, against a reference with the same fault).</span> A few undecided pixels may be shown as attracting. Check values are in RESULT.md of this curve.<!--/old--></details></div>
   <div class="sub">The compact curve of genus 2, uniformized: the disk is its universal cover, every tile is the same Dirichlet polygon, and the picture is conformal. The colours are computed afresh at every screen pixel from the map at that point. Drag to slide, click to choose a map, scroll to magnify. The right-hand pane draws the dynamical plane of the clicked map.</div>
   <div class="ctrl">
     <span>Tile edges</span><input type="checkbox" id="ed" checked>
@@ -132,7 +132,7 @@
     GPU, df64 (about 46 bits); while the view moves, and for the first picture, the iteration runs on the GPU, single precision (float32). The rule is that of the cubic atlas viewers: captured by a marked critical cycle (coloured by phase), attracted to another cycle (grey), undecided (near-black).
     On a click the point is moved onto the curve in double precision and the fate is computed again in double precision; if the point cannot be moved safely, the point box says so. The dynamical plane is drawn on the GPU, single precision (float32).</p>
     <p>The df64 (about 46-bit) arithmetic is borrowed from the FractalStream team&rsquo;s usage, under the <a href="js/LICENSE-fractalstream">BSD-3-Clause licence</a>.</p>
-    <p>Very deep zooms reach the limits of single precision and of the chart data. The period of an attracting cycle that is not marked can be wrong.</p>
+    <p>Very deep zooms reach the limits of single precision and of the chart data. The period of an attracting cycle that is not marked can be wrong. Points that would get a period of 2 or more, or that nearly return without a period, are followed 200 steps further with more digits in the dynamical plane before the period is decided. A return counts as an attracting cycle only if Newton’s method finds an attracting cycle close by. The quick picture while you move uses a simpler test. If the orbit of the free critical point is still undecided, its attracting cycle is searched for by Newton’s method: every other critical point is preperiodic, so a cycle with multiplier between 0 and 1 in modulus can attract only this one. Cycles with multiplier above 0.9999 in modulus are left undecided. Whether the cycle found attracts is a numerical estimate, tested, not proved.</p>
     <p>Dots: D (red): the limit of the map in these coordinates has degree less than 3, 11. C (orange): two marked points meet; the map keeps degree 3, 4. W (white): the free critical point meets a marked point; the map keeps degree 3, 9.</p>
   </details>
 </div></div>
@@ -235,10 +235,11 @@ vec3 hol(vec3 n0, vec3 n1, vec3 n2, vec3 n3){ n0 = normalize(n0); bool f = n0.z 
   vec2 W = cm(LW[1], cd(s1 - a, one + cm(ac, s1))) + cm(LW[2], cd(s2 - a, one + cm(ac, s2))) + cm(LW[3], cd(s3 - a, one + cm(ac, s3))), v = cd(W + a, one - cm(ac, W)); float r = dot(v, v), d = 1. + r;
   return f ? vec3(2.*v.x, -2.*v.y, 1. - r)/d : vec3(2.*v, r - 1.)/d; }
 // ---- the orbit in df64
-bool step64(inout vec4 z, inout vec4 w){
-  vec4 zz = df64_cmul(z, z), ww = df64_cmul(w, w), m0 = df64_cmul(ww, w), m1 = df64_cmul(z, ww), m2 = df64_cmul(zz, w), m3 = df64_cmul(zz, z);
-  z = df64_cadd(df64_cadd(df64_cmul(CO64[0], m0), df64_cmul(CO64[1], m1)), df64_cadd(df64_cmul(CO64[2], m2), df64_cmul(CO64[3], m3)));
-  w = df64_cadd(df64_cadd(df64_cmul(CO64[4], m0), df64_cmul(CO64[5], m1)), df64_cadd(df64_cmul(CO64[6], m2), df64_cmul(CO64[7], m3))); return unit64(z, w); }
+bool step64(inout vec4 z, inout vec4 w){          // the operations of the written-out form, in loops
+  vec4 g[3], m[4], r[2]; g[0] = df64_cmul(z, z); g[2] = df64_cmul(w, w); m[1] = df64_cmul(z, g[2]);
+  for (int j = 0; j < 3; j++) { vec4 t = df64_cmul(g[j == 0 ? 2 : 0], j == 2 ? z : w); m[j == 0 ? 0 : j + 1] = t; }
+  for (int o = 0; o < 2; o++) { vec4 q[4]; for (int j = 0; j < 4; j++) q[j] = df64_cmul(CO64[4*o + j], m[j]); r[o] = df64_cadd(df64_cadd(q[0], q[1]), df64_cadd(q[2], q[3])); }
+  z = r[0]; w = r[1]; return unit64(z, w); }
 // chordal distance; in df64 only where it can matter for a comparison with lim
 float ch64(vec4 a, vec4 b, vec4 c, vec4 d, float lim){ float e = chH(vec4(a.xz, b.xz), vec4(c.xz, d.xz)); if (e > 2.*lim + 1e-6) return e; return length(df64_csub(df64_cmul(a, d), df64_cmul(b, c)).xz); }
 ${CORE.glslCycle}
@@ -256,13 +257,20 @@ void radii32(vec4 P[NPT], out float ra[NPT]) { float L[NPT];
   for (int j = 0; j < NPT; j++) { float l = 0., m = 1.; int n = int(CN[j] + .5), p = int(CPOS[j] + .5);
     for (int i = 0; i < NPT; i++) { if (i >= n) break; int h = j - p + (p + i) % n; if (CCR[h] == 1) { l = L[h] + 2.*l; m *= 2.; } else l += L[h]; }
     ra[j] = m > 1.5 ? exp(-(l + log(4.))/(m - 1.)) : 0.; } }
-void radii64(vec4 A[NPT], vec4 B[NPT], out float ra[NPT]) { float L[NPT];
-  for (int j = 0; j < NPT; j++) { vec4 x = A[j], y = B[j], xx = df64_cmul(x, x), xy = df64_cmul(x, y), yy = df64_cmul(y, y);
-    vec4 nx = df64_cadd(df64_cadd(df64_cmul(CO64[1], yy), 2.*df64_cmul(CO64[2], xy)), df64_cadd(2.*df64_cmul(CO64[3], xx), df64_cmul(CO64[3], xx))), ny = df64_cadd(df64_cadd(df64_cadd(2.*df64_cmul(CO64[0], yy), df64_cmul(CO64[0], yy)), 2.*df64_cmul(CO64[1], xy)), df64_cmul(CO64[2], xx)); vec4 dx = df64_cadd(df64_cadd(df64_cmul(CO64[5], yy), 2.*df64_cmul(CO64[6], xy)), df64_cadd(2.*df64_cmul(CO64[7], xx), df64_cmul(CO64[7], xx))), dy = df64_cadd(df64_cadd(df64_cadd(2.*df64_cmul(CO64[4], yy), df64_cmul(CO64[4], yy)), 2.*df64_cmul(CO64[5], xy)), df64_cmul(CO64[6], xx));
-    float F = 2.*log(max(length(vec4(df64_cadd(df64_cmul(nx, x), df64_cmul(ny, y)).xz, df64_cadd(df64_cmul(dx, x), df64_cmul(dy, y)).xz)), 1e-30)/3.);
-    if (CCR[j] == 0) L[j] = log(max(length(df64_csub(df64_cmul(nx, dy), df64_cmul(ny, dx)).xz), 1e-37)/3.) - F;
-    else { vec4 nxx = 2.*df64_cadd(df64_cmul(CO64[2], y), df64_cadd(2.*df64_cmul(CO64[3], x), df64_cmul(CO64[3], x))), nxy = 2.*df64_cadd(df64_cmul(CO64[1], y), df64_cmul(CO64[2], x)), nyy = 2.*df64_cadd(df64_cadd(2.*df64_cmul(CO64[0], y), df64_cmul(CO64[0], y)), df64_cmul(CO64[1], x)); vec4 dxx = 2.*df64_cadd(df64_cmul(CO64[6], y), df64_cadd(2.*df64_cmul(CO64[7], x), df64_cmul(CO64[7], x))), dxy = 2.*df64_cadd(df64_cmul(CO64[5], y), df64_cmul(CO64[6], x)), dyy = 2.*df64_cadd(df64_cadd(2.*df64_cmul(CO64[4], y), df64_cmul(CO64[4], y)), df64_cmul(CO64[5], x));
-      L[j] = log(max(length(df64_csub(df64_cmul(df64_csub(df64_cadd(df64_cmul(nxy, dy), df64_cmul(nx, dyy)), df64_cadd(df64_cmul(nyy, dx), df64_cmul(ny, dxy))), vec4(x.xy, -x.zw)), df64_cmul(df64_csub(df64_cadd(df64_cmul(nxx, dy), df64_cmul(nx, dxy)), df64_cadd(df64_cmul(nxy, dx), df64_cmul(ny, dxx))), vec4(y.xy, -y.zw))).xz), 1e-37)/6.) - F; } }
+void radii64(vec4 A[NPT], vec4 B[NPT], out float ra[NPT]) { float L[NPT];          // the operations of the written-out form, in loops
+  for (int j = 0; j < NPT; j++) { vec4 e[2], g[3], G[4], H[6]; e[0] = A[j]; e[1] = B[j]; for (int i = 0; i < 3; i++) g[i] = df64_cmul(e[i == 2 ? 1 : 0], e[i == 0 ? 0 : 1]);
+    for (int o = 0; o < 2; o++) { vec4 q[6];          // first derivatives: G = nx, ny, dx, dy
+      for (int i = 0; i < 6; i++) q[i] = df64_cmul(CO64[4*o + (i < 3 ? i + 1 : i - 3)], g[2 - i % 3]);
+      G[2*o] = df64_cadd(df64_cadd(q[0], 2.*q[1]), df64_cadd(2.*q[2], q[2])); G[2*o + 1] = df64_cadd(df64_cadd(df64_cadd(2.*q[3], q[3]), 2.*q[4]), q[5]); }
+    vec4 f[2]; for (int o = 0; o < 2; o++) { vec4 q[2]; for (int i = 0; i < 2; i++) q[i] = df64_cmul(G[2*o + i], e[i]); f[o] = df64_cadd(q[0], q[1]); }
+    float F = 2.*log(max(length(vec4(f[0].xz, f[1].xz)), 1e-30)/3.);
+    if (CCR[j] == 0) L[j] = log(max(length(df64_csub(df64_cmul(G[0], G[3]), df64_cmul(G[1], G[2])).xz), 1e-37)/3.) - F;
+    else { for (int o = 0; o < 2; o++) { vec4 q[6];          // second derivatives: H = nxx, nxy, nyy, dxx, dxy, dyy
+        for (int i = 0; i < 6; i++) q[i] = df64_cmul(CO64[4*o + 2 - i/2 + i % 2], e[1 - i % 2]);
+        H[3*o] = 2.*df64_cadd(q[0], df64_cadd(2.*q[1], q[1])); H[3*o + 1] = 2.*df64_cadd(q[2], q[3]); H[3*o + 2] = 2.*df64_cadd(df64_cadd(2.*q[4], q[4]), q[5]); }
+      vec4 U[2]; for (int i = 0; i < 2; i++) { vec4 q[4]; for (int k = 0; k < 4; k++) q[k] = df64_cmul(k == 0 ? H[1 - i] : k == 1 ? G[0] : k == 2 ? H[2 - i] : G[1], k == 0 ? G[3] : k == 1 ? H[5 - i] : k == 2 ? G[2] : H[4 - i]);
+        U[i] = df64_cmul(df64_csub(df64_cadd(q[0], q[1]), df64_cadd(q[2], q[3])), vec4(e[i].xy, -e[i].zw)); }
+      L[j] = log(max(length(df64_csub(U[0], U[1]).xz), 1e-37)/6.) - F; } }
   for (int j = 0; j < NPT; j++) { float l = 0., m = 1.; int n = int(CN[j] + .5), p = int(CPOS[j] + .5);
     for (int i = 0; i < NPT; i++) { if (i >= n) break; int h = j - p + (p + i) % n; if (CCR[h] == 1) { l = L[h] + 2.*l; m *= 2.; } else l += L[h]; }
     ra[j] = m > 1.5 ? exp(-(l + log(4.))/(m - 1.)) : 0.; } }
@@ -270,6 +278,45 @@ const vec3 PAL[9] = vec3[9](vec3(42., 120., 214.), vec3(235., 104., 52.), vec3(2
   vec3(127., 63., 191.), vec3(160., 82., 45.), vec3(0., 150., 160.), vec3(110., 110., 30.));
 vec3 shadeB(vec3 c, float t){ float s = max(.3, min(1., 1. - .6*log(1. + t)/log(81.))); s *= .72 + .28*cos(.55*t); return (c*s + 20.*(1. - s))/255.; }
 vec3 greyB(float base, float t){ float v = base*(.78 + .22*cos(.5*t)) + 12.*(1. - exp(-.02*t)); return vec3(v)/255.; }
+#define C8N(i) CO64[i]
+#define C8D(i) CO64[4 + i]
+// one step of the map with its derivative in the unitary charts: V + t (-conj y : conj x) -> W + D t (-conj W2 : conj W1)
+vec4 cj64(vec4 a) { return vec4(a.xy, -a.zw); }
+vec4 sc3(vec4 a, vec2 q) { return vec4(df64_mul(a.xy, q), df64_mul(a.zw, q)); }
+vec4 t3(vec4 a) { return df64_cadd(a, 2.0*a); }
+bool stepD(inout vec4 x, inout vec4 y, inout vec4 D) {          // the operations of the written-out form, in loops: much less code to build
+  vec4 g[3], m[4], f[6], t[2], r[4]; g[0] = df64_cmul(x, x); g[1] = df64_cmul(x, y); g[2] = df64_cmul(y, y); t[0] = -cj64(y); t[1] = cj64(x);
+  for (int j = 0; j < 4; j++) m[j] = df64_cmul(g[j == 0 ? 2 : j == 1 ? 1 : 0], j == 3 ? x : y);
+  f[0] = g[2]; f[1] = 2.0*g[1]; f[2] = t3(g[0]); f[3] = t3(g[2]); f[4] = f[1]; f[5] = g[0];
+  for (int o = 0; o < 2; o++) { vec4 s = vec4(0.0), h = vec4(0.0), q[4];
+    for (int j = 0; j < 4; j++) q[j] = df64_cmul(o == 0 ? C8N(j) : C8D(j), m[j]);
+    r[o] = df64_cadd(df64_cadd(q[0], q[1]), df64_cadd(q[2], q[3]));
+    for (int i = 0; i < 2; i++) { vec4 z = vec4(0.0);
+      for (int j = 0; j < 3; j++) { int c = j + 1 - i; vec4 a = df64_cmul(o == 0 ? C8N(c) : C8D(c), f[3*i + j]); if (j == 0) z = a; else z = df64_cadd(z, a); }
+      z = df64_cmul(z, t[i]); if (i == 0) h = z; else h = df64_cadd(h, z); }
+    r[2 + o] = h; }
+  float l = length(vec4(r[0].xz, r[1].xz)); if (!(l > 1e-15)) return false; vec2 u = vec2(1.0/l, 0.0); for (int j = 0; j < 4; j++) r[j] = sc3(r[j], u);
+  vec2 q = df64_div(vec2(1.0, 0.0), df64_sqrt(df64_add(df64_cabs2(r[0]), df64_cabs2(r[1])))); x = sc3(r[0], q); y = sc3(r[1], q);
+  D = df64_cmul(D, sc3(df64_csub(df64_cmul(x, r[3]), df64_cmul(y, r[2])), q)); return true; }
+bool uni3(inout vec4 x, inout vec4 y) { vec2 q = df64_div(vec2(1.0, 0.0), df64_sqrt(df64_add(df64_cabs2(x), df64_cabs2(y)))); x = sc3(x, q); y = sc3(y, q); return true; }
+bool below1(vec4 D) { vec2 e = df64_sub(df64_cabs2(D), vec2(1.0, 0.0)); return e.x < 0.0 || (e.x == 0.0 && e.y < 0.0); }
+float dist5(vec4 x, vec4 y, vec4 v, vec4 w) { return length(df64_csub(df64_cmul(x, w), df64_cmul(y, v)).xz); }
+// period of the attracting cycle that Newton for f^p finds within reach of X : Y, 0 if none; x : y is a point of it
+int core6(vec4 X, vec4 Y, int p, float reach, out vec4 x, out vec4 y) {
+  uni3(X, Y); x = X; y = Y; vec4 v, w, D, bb = vec4(0.0); float far = 0.0, last = 1.0; bool ok = false;
+  for (int k = 0; k <= 13; k++) {          // Newton steps; after success one more round for the smallest divisor (one copy of the map step for both)
+    v = x; w = y; D = vec4(1.0, 0.0, 0.0, 0.0); vec4 f;
+    for (int i = 1; i <= p; i++) { if (!stepD(v, w, D)) return 0; if (i < p && !(ok && p % i == 0 && dist5(x, y, v, w) < 1e-7)) continue;
+      f = df64_cadd(df64_cmul(cj64(x), v), df64_cmul(cj64(y), w)); if (ok) { if (i == p && !(dist5(x, y, v, w) < 1e-7)) return 0; return length(df64_cdiv(D, df64_cmul(f, f)).xz) < 1.0 - 1e-4 ? i : 0; } }
+    if (!(length(f.xz) > 1e-3)) return 0;
+    vec4 a = df64_cdiv(df64_csub(df64_cmul(x, w), df64_cmul(y, v)), f), b = df64_cdiv(D, df64_cmul(f, f));
+    vec4 e = df64_csub(vec4(1.0, 0.0, 0.0, 0.0), b); float L = length(e.xz); if (!(L > 1e-12)) return 0;
+    float bend = k > 0 ? length(df64_csub(b, bb).xz)/max(last, 1e-20) : 0.0, h = length(a.xz)/L; bb = b;          // bend: how fast the multiplier changes; h: distance to the cycle
+    if (length(a.xz) < 1e-9 && last < 1e-8 && bend*h/L < 0.125 && length(b.xz) + 4.0*bend*h < 1.0 - 1e-4) { ok = true; continue; } if (k >= 12) return 0;
+    vec4 s = df64_cdiv(a, e); last = length(s.xz); far += last; if (!(far < reach)) return 0;
+    vec4 x1 = df64_csub(x, df64_cmul(s, cj64(y))); y = df64_cadd(y, df64_cmul(s, cj64(x))); x = x1; uni3(x, y);
+  }
+  return 0; }
 int rKind; float rEnt, rTs, rTc, rPer, rK;
 bool step32(inout vec4 Z){ float ok; Z = stepg(Z, ok); return ok > .5; }
 void orbit32(){          // fate of the free critical point: rKind 0 undecided, 1 degenerate, 2 another cycle (rPer), 3 captured (rEnt)
@@ -289,7 +336,7 @@ void orbit32(){          // fate of the free critical point: rKind 0 undecided, 
     if (it >= 2) { float dc = chH(Z, Zp); if (rTc < 0. && dc < 1e-3) rTc = kf - 1.; if (rTc >= 0. && dc > 1e-2) rTc = -1.; }
     if (it < maxIt || pj >= 0) { Zp = Z; if (!step32(Z)) { rKind = 1; rK = kf + 1.; return; } }
   }
-  rK = float(maxIt); rKind = 0; vec4 W = Z;
+  rK = float(maxIt); rKind = 0; if (pj >= 0) return; vec4 W = Z;
   for (int p = 1; p <= 24; p++) {
     if (!step32(W)) { rKind = 1; rK = 255.; return; }
     if (chH(Z, W) < tolP) { rKind = 2; rPer = float(p); return; } }
@@ -311,10 +358,15 @@ void orbit64(){          // fate of the free critical point: rKind 0 undecided, 
     if (it >= 2) { float dc = ch64(Za, Zb, Pa, Pb, 1e-3); if (rTc < 0. && dc < 1e-3) rTc = kf - 1.; if (rTc >= 0. && dc > 1e-2) rTc = -1.; }
     if (it < maxIt || pj >= 0) { Pa = Za; Pb = Zb; if (!step64(Za, Zb)) { rKind = 1; rK = kf + 1.; return; } }
   }
-  rK = float(maxIt); rKind = 0; vec4 Wa = Za, Wb = Zb;
-  for (int p = 1; p <= 24; p++) {
-    if (!step64(Wa, Wb)) { rKind = 1; rK = 255.; return; }
-    if (ch64(Za, Zb, Wa, Wb, tolP) < tolP) { rKind = 2; rPer = float(p); return; } }
+  rK = float(maxIt); rKind = 0; if (pj >= 0) return; vec4 Wa = Za, Wb = Zb; float ret[25];
+  int fail = 25;          // one call of the search for both uses: first the returns of the orbit in order, then the six best candidates
+  for (int p = 1; p <= 24; p++) { if (!step64(Wa, Wb)) { fail = p; break; } ret[p] = ch64(Za, Zb, Wa, Wb, 1.); }
+  for (int q = 1; q <= 30; q++) { int p = q; bool near = q <= 24;
+    if (near) { if (q >= fail || !(ret[q] < tolP)) continue; }
+    else { if (fail < 25) { rKind = 1; rK = 255.; return; } p = 1; for (int h = 2; h <= 24; h++) if (ret[h] < ret[p]) p = h; ret[p] = 9.0; }
+    vec4 x, y; int c = core6(Za, Zb, p, near ? 0.1 : 1.0, x, y); if (c == 0) continue;
+    if (!near && HASC) { for (int j = 0; j < NPT; j++) { vec4 a = A[j], b = B[j]; uni3(a, b); if (dist5(x, y, a, b) < 1e-4) c = 0; } if (c == 0) continue; }
+    rKind = 2; rPer = float(c); if (!near) rTc = -1.; return; }
 }
 vec3 liveColourU(int k, vec2 u){
   vec4 ctk = texelFetch(ctab, ivec2(2, k), 0); float RUk = ctk.x;

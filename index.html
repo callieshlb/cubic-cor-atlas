@@ -33,7 +33,7 @@
   #progress table { border-collapse:collapse; width:100%; font-size:13.5px; }
   #progress th { text-align:left; font-weight:600; padding:4px 10px 4px 0; vertical-align:middle; }
   #progress thead th { font-size:12.5px; font-weight:400; color:var(--muted); }
-  #progress td { padding:4px 10px 4px 0; width:27%; }
+  #progress td { padding:4px 14px 4px 0; width:41%; }
   #progress tr.tot th, #progress tr.tot td { border-top:1px solid var(--faint); padding-top:7px; }
   #progress tr.kind th { padding-top:12px; font-size:13.5px; }
   #progress tr.kind th .sub { display:block; }
@@ -41,6 +41,11 @@
   #progress .val { display:block; font-variant-numeric:tabular-nums; }
   #progress .track { display:block; height:8px; border-radius:4px; background:#dbe4f3; overflow:hidden; }
   #progress .fill { display:block; height:8px; border-radius:0 4px 4px 0; background:#1f4fa3; }
+  #progress .track.two { display:flex; }
+  #progress .track.two .fill { border-radius:0; flex:none; }
+  #progress .fill.raw { background:#7fa3dc; }
+  #progress .key { display:inline-block; width:10px; height:8px; margin:0 4px 0 2px; background:#1f4fa3; }
+  #progress .key.raw { background:#7fa3dc; }
 </style>
 </head>
 <body>
@@ -56,7 +61,7 @@
 </div>
 <main>
   <section id="progress" hidden></section>
-  <p class="known"><b>Known fault, 2026-12-22.</b> Some points in the pictures have a wrong colour: they are drawn as captured by a marked cycle, but the orbit only passes close to it and leaves again. This happens mostly near punctures. Ten pages with 0.1 to 5 % of such points say so at the top; the counts on these and the other pages of genus 1 and higher are lower bounds, because the test used there misses orbits that stay close to the cycle for many turns before they leave. In the curve browser a stricter test finds 29 wrong points among 435 053 in the start views of 148 maps (RAW); close to a puncture there are more. A stricter count of the other pages and a repair are under way. Equations, genus and portraits are not affected.</p>
+  <p class="known"><b>Known fault, 2026-12-22.</b> Some points in the pictures have a wrong colour: they are drawn as captured by a marked cycle, but the orbit only passes close to it and leaves again. This happens mostly near punctures. Ten pages with 0.1 to 5 % of such points say so at the top; the counts on these and the other pages of genus 1 and higher are lower bounds, because the test used there misses orbits that stay close to the cycle for many turns before they leave. In the curve browser a stricter test finds 29 wrong points among 435 053 in the start views of 148 maps (RAW); close to a puncture there are more. Eight pages of genus 2 and higher were repaired on 2026-12-22 (A1-t013, t016, t025, t033, B1-t016, t017, t019, t022); each gives its counts before and after. A stricter count of the other pages and their repair are under way. Equations, genus and portraits are not affected.</p>
   <p><a href="browser.html">Browse all 591 curves</a>: one tile per curve, with its genus and its viewer where one exists.</p>
   <p class="lead">Curves of cubic rational maps with prescribed critical orbit relations (COR), of postcritically
   finite (PCF) type.</p>
@@ -169,10 +174,16 @@
     return '<td title="' + k + " of " + n + " " + what + " (" + pct.toFixed(1) + '%)"><span class="val">' + k + " of " + n +
       '</span><span class="track"><span class="fill" style="width:' + pct.toFixed(2) + '%"></span></span></td>';
   }
-  function row(r, cls, what) {
-    return "<tr" + cls + '><th scope="row">' + r.P + "</th>" + cell(r.genus, r.curves, what) + cell(r.checked || 0, r.curves, what) + cell(r.viewer, r.curves, what) + "</tr>";
+  /* genus known, with the part checked independently as the darker start of the same bar */
+  function genusCell(k, c, n, what) {
+    var w = function (x) { return (100 * x / n).toFixed(2) + "%"; };
+    return '<td title="genus known: ' + k + " of " + n + " " + what + " (" + (100 * k / n).toFixed(1) + "%); checked independently: " + c + '"><span class="val">' + k + " of " + n +
+      ' <span class="sub">(' + c + ' checked)</span></span><span class="track two"><span class="fill" style="width:' + w(c) + '"></span><span class="fill raw" style="width:' + w(k - c) + '"></span></span></td>';
   }
-  function kind(name, sub) { return '<tr class="kind"><th scope="colgroup" colspan="4">' + name + ' <span class="sub">' + sub + "</span></th></tr>"; }
+  function row(r, cls, what) {
+    return "<tr" + cls + '><th scope="row">' + r.P + "</th>" + genusCell(r.genus, r.checked || 0, r.curves, what) + cell(r.viewer, r.curves, what) + "</tr>";
+  }
+  function kind(name, sub) { return '<tr class="kind"><th scope="colgroup" colspan="3">' + name + ' <span class="sub">' + sub + "</span></th></tr>"; }
   function group(rows, what) { return rows.map(function (r) { return row(r, "", what); }).join("") + row(total(rows), ' class="tot"', what); }
   if (K && K.pcfChecked) C.rows.forEach(function (r, i) { r.checked = K.pcfChecked[i]; });
   var h = kind("Postcritically finite relations: " + total(C.rows).curves + " curves", "All but one critical point have a finite orbit.") + group(C.rows, "curves");
@@ -183,7 +194,7 @@
       "The genus of the curve in the space of maps up to conjugacy was found by two methods and confirmed by an independent check. That the list is complete rests on the classification of symmetric curves.") + K.symmetry.map(function (r) { return row(r, "", "curves"); }).join("");
   }
   box.innerHTML = '<h2>Progress of the classification <span class="sub">(special curves with at most 5 marked points; counted ' + C.asOf + ")</span></h2>" + '<p style="margin:0 0 6px;font-size:13.5px"><a href="classification.html">Table of all curves by marked points and genus</a></p>' +
-    '<table><thead><tr><th scope="col">marked points</th><th scope="col">genus known</th><th scope="col">genus checked independently</th><th scope="col">viewer on this site</th></tr></thead><tbody>' + h + "</tbody></table>";
+    '<table><thead><tr><th scope="col">marked points</th><th scope="col">genus known (<span class="key"></span>checked, <span class="key raw"></span>not yet checked)</th><th scope="col">viewer on this site</th></tr></thead><tbody>' + h + "</tbody></table>";
   box.hidden = false;
 })();
 </script>

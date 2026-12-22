@@ -51,8 +51,33 @@
     L.push("}");
     return L.join("\n");
   }
-  function fragSource(prec) {
+  /* ---------- second period test: 200 more steps in double-single arithmetic (df64.js), only for points of period 2 and up and for undecided ones that nearly return ---------- */
+  var RULE3 = "// one step of the map with its derivative in the unitary charts: V + t (-conj y : conj x) -> W + D t (-conj W2 : conj W1)\nvec4 cj64(vec4 a) { return vec4(a.xy, -a.zw); }\nvec4 sc3(vec4 a, vec2 q) { return vec4(df64_mul(a.xy, q), df64_mul(a.zw, q)); }\nvec4 t3(vec4 a) { return df64_cadd(a, 2.0*a); }\nbool stepD(inout vec4 x, inout vec4 y, inout vec4 D) {          // the operations of the written-out form, in loops: much less code to build\n  vec4 g[3], m[4], f[6], t[2], r[4]; g[0] = df64_cmul(x, x); g[1] = df64_cmul(x, y); g[2] = df64_cmul(y, y); t[0] = -cj64(y); t[1] = cj64(x);\n  for (int j = 0; j < 4; j++) m[j] = df64_cmul(g[j == 0 ? 2 : j == 1 ? 1 : 0], j == 3 ? x : y);\n  f[0] = g[2]; f[1] = 2.0*g[1]; f[2] = t3(g[0]); f[3] = t3(g[2]); f[4] = f[1]; f[5] = g[0];\n  for (int o = 0; o < 2; o++) { vec4 s = vec4(0.0), h = vec4(0.0), q[4];\n    for (int j = 0; j < 4; j++) q[j] = df64_cmul(o == 0 ? C8N(j) : C8D(j), m[j]);\n    r[o] = df64_cadd(df64_cadd(q[0], q[1]), df64_cadd(q[2], q[3]));\n    for (int i = 0; i < 2; i++) { vec4 z = vec4(0.0);\n      for (int j = 0; j < 3; j++) { int c = j + 1 - i; vec4 a = df64_cmul(o == 0 ? C8N(c) : C8D(c), f[3*i + j]); if (j == 0) z = a; else z = df64_cadd(z, a); }\n      z = df64_cmul(z, t[i]); if (i == 0) h = z; else h = df64_cadd(h, z); }\n    r[2 + o] = h; }\n  float l = length(vec4(r[0].xz, r[1].xz)); if (!(l > 1e-15)) return false; vec2 u = vec2(1.0/l, 0.0); for (int j = 0; j < 4; j++) r[j] = sc3(r[j], u);\n  vec2 q = df64_div(vec2(1.0, 0.0), df64_sqrt(df64_add(df64_cabs2(r[0]), df64_cabs2(r[1])))); x = sc3(r[0], q); y = sc3(r[1], q);\n  D = df64_cmul(D, sc3(df64_csub(df64_cmul(x, r[3]), df64_cmul(y, r[2])), q)); return true; }\nbool uni3(inout vec4 x, inout vec4 y) { vec2 q = df64_div(vec2(1.0, 0.0), df64_sqrt(df64_add(df64_cabs2(x), df64_cabs2(y)))); x = sc3(x, q); y = sc3(y, q); return true; }\nbool below1(vec4 D) { vec2 e = df64_sub(df64_cabs2(D), vec2(1.0, 0.0)); return e.x < 0.0 || (e.x == 0.0 && e.y < 0.0); }\nfloat dist5(vec4 x, vec4 y, vec4 v, vec4 w) { return length(df64_csub(df64_cmul(x, w), df64_cmul(y, v)).xz); }\n// period of the attracting cycle that Newton for f^p finds within reach of X : Y, 0 if none; x : y is a point of it\nint core6(vec4 X, vec4 Y, int p, float reach, out vec4 x, out vec4 y) {\n  uni3(X, Y); x = X; y = Y; vec4 v, w, D, bb = vec4(0.0); float far = 0.0, last = 1.0; bool ok = false;\n  for (int k = 0; k <= 13; k++) {          // Newton steps; after success one more round for the smallest divisor (one copy of the map step for both)\n    v = x; w = y; D = vec4(1.0, 0.0, 0.0, 0.0); vec4 f;\n    for (int i = 1; i <= p; i++) { if (!stepD(v, w, D)) return 0; if (i < p && !(ok && p % i == 0 && dist5(x, y, v, w) < 1e-7)) continue;\n      f = df64_cadd(df64_cmul(cj64(x), v), df64_cmul(cj64(y), w)); if (ok) { if (i == p && !(dist5(x, y, v, w) < 1e-7)) return 0; return length(df64_cdiv(D, df64_cmul(f, f)).xz) < 1.0 - 1e-4 ? i : 0; } }\n    if (!(length(f.xz) > 1e-3)) return 0;\n    vec4 a = df64_cdiv(df64_csub(df64_cmul(x, w), df64_cmul(y, v)), f), b = df64_cdiv(D, df64_cmul(f, f));\n    vec4 e = df64_csub(vec4(1.0, 0.0, 0.0, 0.0), b); float L = length(e.xz); if (!(L > 1e-12)) return 0;\n    float bend = k > 0 ? length(df64_csub(b, bb).xz)/max(last, 1e-20) : 0.0, h = length(a.xz)/L; bb = b;          // bend: how fast the multiplier changes; h: distance to the cycle\n    if (length(a.xz) < 1e-9 && last < 1e-8 && bend*h/L < 0.125 && length(b.xz) + 4.0*bend*h < 1.0 - 1e-4) { ok = true; continue; } if (k >= 12) return 0;\n    vec4 s = df64_cdiv(a, e); last = length(s.xz); far += last; if (!(far < reach)) return 0;\n    vec4 x1 = df64_csub(x, df64_cmul(s, cj64(y))); y = df64_cadd(y, df64_cmul(s, cj64(x))); x = x1; uni3(x, y);\n  }\n  return 0; }\n// the same for a return at p of the orbit\nint cycle3(vec4 X, vec4 Y, int p) { vec4 x, y; return core6(X, Y, p, 0.1, x, y); }";
+  function second() {
+    return DF64.GLSL + [
+      "uniform vec2 uAl[4]; uniform vec2 uBl[4];",
+      "vec4 cd(vec2 hi, vec2 lo) { return vec4(hi.x, lo.x, hi.y, lo.y); }",
+      "#define C8N(i) cd(uA[i], uAl[i])\n#define C8D(i) cd(uB[i], uBl[i])\n" + RULE3,
+      "bool stepd(inout vec4 X, inout vec4 Y) {",
+      "  vec4 XX = df64_cmul(X, X), YY = df64_cmul(Y, Y), m0 = df64_cmul(YY, Y), m1 = df64_cmul(X, YY), m2 = df64_cmul(XX, Y), m3 = df64_cmul(XX, X);",
+      "  vec4 n = df64_cadd(df64_cadd(df64_cmul(cd(uA[0], uAl[0]), m0), df64_cmul(cd(uA[1], uAl[1]), m1)), df64_cadd(df64_cmul(cd(uA[2], uAl[2]), m2), df64_cmul(cd(uA[3], uAl[3]), m3)));",
+      "  vec4 d = df64_cadd(df64_cadd(df64_cmul(cd(uB[0], uBl[0]), m0), df64_cmul(cd(uB[1], uBl[1]), m1)), df64_cadd(df64_cmul(cd(uB[2], uBl[2]), m2), df64_cmul(cd(uB[3], uBl[3]), m3)));",
+      "  float r = length(vec4(n.x, n.z, d.x, d.z)); if (!(r > 1e-30)) return false; vec2 q = vec2(1.0 / r, 0.0);",
+      "  X = vec4(df64_mul(n.xy, q), df64_mul(n.zw, q)); Y = vec4(df64_mul(d.xy, q), df64_mul(d.zw, q)); return true;",
+      "}",
+      "void second(vec4 Z, inout float kind, inout float per) {",
+      "  vec4 X = vec4(Z.x, 0.0, Z.y, 0.0), Y = vec4(Z.z, 0.0, Z.w, 0.0); int n = kind > 1.5 && per < 1.5 ? 0 : 200; kind = 0.0; per = 0.0;",
+      "  for (int k = 0; k < n; k++) if (!stepd(X, Y)) { kind = 1.0; return; }",
+      "  vec4 V = X, W = Y;",
+      "  for (int p = 1; p <= " + C.PERIOD_MAX + "; p++) {",
+      "    if (!stepd(V, W)) { kind = 1.0; return; }",
+      "    vec4 e = df64_csub(df64_cmul(X, W), df64_cmul(Y, V)); if (length(e.xz) < uTolP) { int pc = cycle3(X, Y, p); if (pc > 0) { kind = 2.0; per = float(pc); return; } }",
+      "  }",
+      "}"].join("\n");
+  }
+  function fragSource(prec, two) {
     var pts = C.cycleStructure(MEMBER, CLS), nPts = pts.length, L = [];
+    if (two) L.push("#version 300 es\nprecision highp float; precision highp int; out vec4 oCol;\n#define gl_FragColor oCol");
     L.push("precision " + prec + " float;");
     L.push("uniform vec4 uView; uniform float uK; uniform float uTolP; uniform float uBands; uniform float uFlat;");
     L.push("vec2 cm(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }");
@@ -68,7 +93,8 @@
       "}"].join("\n"));
     L.push(colourLib());
     L.push("uniform vec2 uA[4]; uniform vec2 uB[4]; uniform vec2 uSa; uniform vec2 uSb;");
-    L.push("uniform vec4 uP[" + Math.max(nPts, 1) + "]; uniform float uTh[" + Math.max(nPts, 1) + "];");
+    L.push("uniform vec4 uP[" + Math.max(nPts, 1) + "]; uniform float uTh[" + Math.max(nPts, 1) + "]; uniform float uRa[" + Math.max(nPts, 1) + "];");
+    if (two) L.push(second());
     L.push("void main() {");
     L.push("  vec2 a0 = uA[0], a1 = uA[1], a2 = uA[2], a3 = uA[3], b0 = uB[0], b1 = uB[1], b2 = uB[2], b3 = uB[3];");
     L.push("  vec2 z = uView.xy + gl_FragCoord.xy * uView.zw; float okZ;");
@@ -77,29 +103,34 @@
     L.push("  float kind = 0.0, kk = 0.0, ts = 0.0, ent = 0.0, per = 0.0, tconv = -1.0, okS = 1.0;");
     L.push("  bool done = false;");
     L.push("  if (okZ < 0.5) { kind = 1.0; done = true; }");
-    L.push("  vec4 Zp = Z;");
-    L.push("  for (int k = 0; k <= " + KMAX + "; k++) {");
+    L.push("  vec4 Zp = Z, pP = vec4(0.0); float pk = -1.0, pth = 0.0, pra = 0.0, pn = 1.0;");          // contact waiting to be confirmed (js/cubic_core.js)
+    L.push("  for (int k = 0; k <= " + (KMAX + 8 * pts.reduce(function (m, p) { return Math.max(m, p.n); }, 1)) + "; k++) {");
     L.push("    if (done) break;");
     L.push("    float kf = float(k);");
-    L.push("    if (kf > uK) break;");
+    L.push("    if (kf > uK && (pk < 0.0 || kf > uK + 8.0 * pn + 0.5)) break;");
+    L.push("    if (pk >= 0.0 && abs(fract((kf - pk) / pn + 0.5) - 0.5) * pn < 0.25) { float dp = chord(Z, pP);" +
+      " if (!(dp < pth)) pk = -1.0; else if (dp < pra) { done = true; kind = 3.0; kk = pk; } }");
+    L.push("    bool tst = !done && kf <= uK;");
     pts.forEach(function (p, j) {
       var phase = p.n === 1 ? "0.0" : "(" + glslFloat(p.pos - 1) + " - kf) - " + glslFloat(p.n) + " * floor(((" +
         glslFloat(p.pos - 1) + " - kf) + 0.5) / " + glslFloat(p.n) + ")";
-      L.push("    if (!done && th" + j + " > 0.0) { float dj = chord(Z, P" + j + "); if (dj < th" + j + ") { done = true; kind = 3.0; kk = kf;" +
+      L.push("    if (tst && pk < 0.0 && th" + j + " > 0.0) { float dj = chord(Z, P" + j + "); if (dj < th" + j + ") { pk = kf; pP = P" + j + "; pth = th" + j + "; pra = uRa[" + j + "]; pn = " + glslFloat(p.n) + "; if (dj < pra) { done = true; kind = 3.0; kk = kf; }" +
         " ent = " + glslFloat(p.base) + " + " + phase + "; ts = kf - log2(max(1.0, log(max(dj, 1e-30)) / log(th" + j + "))); } }");
     });
     L.push("    if (done) break;");
     L.push("    if (k >= 2) { float dc = chord(Z, Zp); if (tconv < 0.0 && dc < " + glslFloat(C.TCONV.inside) + ") tconv = kf - 1.0;" +
       " if (tconv >= 0.0 && dc > " + glslFloat(C.TCONV.outside) + ") tconv = -1.0; }");
-    L.push("    if (kf < uK) { Zp = Z; Z = stepf(Z, a0, a1, a2, a3, b0, b1, b2, b3, okS); if (okS < 0.5) { done = true; kind = 1.0; kk = kf + 1.0; } }");
+    L.push("    if (kf < uK || pk >= 0.0) { Zp = Z; Z = stepf(Z, a0, a1, a2, a3, b0, b1, b2, b3, okS); if (okS < 0.5) { done = true; kind = 1.0; kk = kf + 1.0; } }");
     L.push("  }");
-    L.push("  if (!done) {");
-    L.push("    kk = uK; vec4 W = Z;");
+    L.push("  if (!done) kk = uK;");
+    L.push("  if (!done && pk < 0.0) {");          // a contact that never left without confirmation: undecided
+    L.push("    vec4 W = Z; float dm = 2.0;");
     L.push("    for (int p = 1; p <= " + C.PERIOD_MAX + "; p++) {");
     L.push("      W = stepf(W, a0, a1, a2, a3, b0, b1, b2, b3, okS);");
     L.push("      if (okS < 0.5) { kind = 1.0; break; }");
-    L.push("      if (chord(Z, W) < uTolP) { kind = 2.0; per = float(p); break; }");
+    L.push("      float dw = chord(Z, W); dm = min(dm, dw); if (dw < uTolP) { kind = 2.0; per = float(p); break; }");
     L.push("    }");
+    if (two) L.push("    if (kind > 1.5 || (kind < 0.5 && dm < 0.001)) second(Z, kind, per);");
     L.push("  }");
     L.push("  if (uFlat > 0.5) {");
     L.push("    float code = kind > 2.5 ? 32.0 + ent : kind > 1.5 ? 1.0 + per : kind > 0.5 ? 1.0 : 0.0;");
@@ -129,18 +160,22 @@
     this.prec = hp && hp.precision > 0 ? "highp" : "mediump";
     var vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
     this.maxDim = vp && vp[0] > 0 ? Math.min(vp[0], vp[1]) : 4096;
-    var vs = this.compile(gl.VERTEX_SHADER, VS);
-    if (!vs) return;
-    var fs = this.compile(gl.FRAGMENT_SHADER, fragSource(this.prec));
-    if (!fs) return;
-    var p = gl.createProgram();
-    gl.attachShader(p, vs); gl.attachShader(p, fs);
-    gl.bindAttribLocation(p, 0, "aPos");
-    gl.linkProgram(p);
+    var self0 = this, link = function (two) {          // two: with the second period test (WebGL2); without it if the card refuses that
+      var vs = self0.compile(gl.VERTEX_SHADER, two ? "#version 300 es\n" + VS.replace("attribute", "in") : VS), fs = vs && self0.compile(gl.FRAGMENT_SHADER, fragSource(self0.prec, two));
+      if (!fs) return null;
+      var q = gl.createProgram();
+      gl.attachShader(q, vs); gl.attachShader(q, fs);
+      gl.bindAttribLocation(q, 0, "aPos");
+      gl.linkProgram(q); return q;
+    };
+    var p = ver === 2 ? link(true) : null;
+    this.second = !!p && !!gl.getProgramParameter(p, gl.LINK_STATUS);
+    if (this.second) this.error = null; else { this.error = null; p = link(false); }
+    if (!p) return;
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.error = "shader link error: " + gl.getProgramInfoLog(p); return; }
     this.prog = p; this.loc = {};
     var self = this;
-    ["uView", "uK", "uTolP", "uBands", "uFlat", "uA", "uB", "uP", "uTh", "uSa", "uSb"].forEach(function (n) {
+    ["uView", "uK", "uTolP", "uBands", "uFlat", "uA", "uB", "uP", "uTh", "uRa", "uSa", "uSb", "uAl", "uBl"].forEach(function (n) {
       self.loc[n] = gl.getUniformLocation(p, n) || gl.getUniformLocation(p, n + "[0]");
     });
     this.buf = gl.createBuffer();
@@ -160,12 +195,15 @@
     var c = pre.coefs, A = new Float32Array(8), B = new Float32Array(8);
     for (var k = 0; k < 4; k++) { A[2 * k] = c[k][0]; A[2 * k + 1] = c[k][1]; B[2 * k] = c[4 + k][0]; B[2 * k + 1] = c[4 + k][1]; }
     gl.uniform2fv(this.loc.uA, A); gl.uniform2fv(this.loc.uB, B);
+    if (this.loc.uAl) { var lo = function (i) { var a = new Float32Array(8); for (var k = 0; k < 4; k++) for (var j = 0; j < 2; j++) a[2 * k + j] = c[i + k][j] - Math.fround(c[i + k][j]); return a; }; gl.uniform2fv(this.loc.uAl, lo(0)); gl.uniform2fv(this.loc.uBl, lo(4)); }
     var cp = pre.cyclePts, th = pre.th, n = Math.max(cp.length, 1), P = new Float32Array(4 * n), T = new Float32Array(n);
     cp.forEach(function (p, j) {
       var Z = p.pt;
       if (Z) { P[4 * j] = Z[0][0]; P[4 * j + 1] = Z[0][1]; P[4 * j + 2] = Z[1][0]; P[4 * j + 3] = Z[1][1]; T[j] = th[j]; }
     });
     gl.uniform4fv(this.loc.uP, P); gl.uniform1fv(this.loc.uTh, T);
+    var ra = C.confirmRadii(c, cp, cp.map(function (p) { return !!X.CLS.marked[p.i].critical; })), RA = new Float32Array(n); for (var q = 0; q < cp.length; q++) RA[q] = ra[q] || 0;
+    gl.uniform1fv(this.loc.uRa, RA);
     gl.uniform2f(this.loc.uSa, S.a[0], S.a[1]); gl.uniform2f(this.loc.uSb, S.b[0], S.b[1]);
   };
   Renderer.prototype.draw = function (w, h, x0, y0, dx, dy, s) {

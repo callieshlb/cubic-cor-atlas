@@ -86,8 +86,33 @@ V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.93
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 5739b9216449e05d, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 799056efbd6bbf2e, data/chart_map.png c677878984a67537, data/chart_meta.json 231fa787ba4f8462, data/conformal_data.js 4a60e04c6ca733ea, data/curve_data.js e960ebe7f1b74bf8. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
 
-## Newest count of the left picture of the live page, 2026-12-22 (RAW)
+## Count of the left picture before the repair below, 2026-12-22 (RAW)
 
 Page checker, own code, branch atlas-verify-pages, commit 0e46822d3, `runs/2026-12-22-verify-pages/` (DEFINITION.md, L_result.md, w_b1-t019.log); seeds 219, 217, 218. Whole area, 6700 points, clear-cut under moves of 1e-5: 123 of 5613 wrong (21.9 per 1000). Close to punctures (10^-1.5 to 10^-5 away, moves of 1e-9): 100 of 399. The registered level is 1 per 1000.
 
 Note, 2026-12-22 14:55 UTC: the newest count of the left picture left out 350 of the 6700 points as "no answer". The page checker found that its program works with 2000 bits, too few for the longest orbits of strongly expanding maps; those points are being judged again with 8000 bits. The numbers of wrong and of clear-cut points can only rise.
+
+## Repair, 2026-12-22 (page program only; charts, map and start view unchanged; RAW)
+
+Changed files: index.html, js/cubic_core.js, js/curve_core.js, js/dynpane.js (`builder/common_rules.py PAGEDIR SPEC H`, atlas-hyp-pages 0a78ab5ba: root step limit 1e-4, rule H, merged cycle rule).
+
+- A capture is accepted only inside a radius where one round contracts; the radius is an estimate, tested, not proved. A contact that is never confirmed stays undecided.
+- An undecided orbit gets a colour only if Newton's method finds an attracting cycle of period up to 24 with |m| < 0.9999; an estimate as well.
+
+Wrong of clear-cut points, DEFINITION.md of atlas-verify-pages (captures up to step 3000 count):
+
+| sample | before | after | no exact answer | newly wrong |
+|---|---|---|---|---|
+| whole area, 6700 points, neighbours at 1e-5 | 156 of 5650 | 10 of 5624 | 69 | 0 |
+| whole area, 2000 points, neighbours at 1e-9 | 69 of 1760 | 21 of 1755 | 18 | 1 |
+| near punctures, 500 points, neighbours at 1e-9 | 155 of 454 | 65 of 399 | 60 | 1 |
+
+Level, whole area at most 1 per 1000: **FAILED** (1.78). Log: `runs/2026-12-21-hyp-pages/diag/a57/x_b1-t019.log`. Causes of the two newly wrong points: index 780 of the second sample, rounding of the graphics card (`diag/a53/newly_wrong_780.log`: live shows 3 colours within 1e-8); index 2110 near a puncture, the curve step of the shader stops early (`diag/a53/pass_t019.log`).
+
+Tests on the repaired page: V1 errors 0; V2 0.9335, 0.9180, 0.9996, 0.8346 (level 0.9: **FAILED**, live the same view); V3 largest relative F 1.0e-16; V4 largest difference 8.9e-16; GD settled points that differ 0 of 892, 0 of 2006, 0 of 281. Close-up test at all 28 special places (`diag/touch_sp_PAGE_SEED.log`), 200 points each, seeds 51 and 53: largest error of the map 1.6e-04, limit 1e-3. An earlier run used an incomplete list of places; these values are from the repeat at all of them. The final picture takes about 110 s instead of 60 s in a test browser without a graphics card; not measured on a graphics card. The first, coarse picture: 66 s, before 49 s; one picture while moving: 152 ms, before 128 ms. Level at most 10 % longer: **FAILED**.
+
+Right-hand picture (Amendment 57, `runs/2026-12-21-hyp-pages/diag/a37/right57_b1-t019.log`): 360 pixels; false captures 29 (live 163), level 0: **FAILED**; wrong period 0 (live 22); undecided with an exact answer 5 (live 15); newly right 171, newly wrong 6 (cause: the page before the repair gave the colour of the marked cycle at the first contact, there rightly, close to punctures often falsely; the repaired page waits for a second sign, which rounding hides at these points).
+
+Surface (same data files before and after the repair): checked by a session that did not build it, atlas-verify-census-2 7ca7f3ef, `runs/2026-12-22-verify-surfaces/result.md`: side pairings, equation, boundary, markers, ring test of holomorphy: pass.
+
+G1, G1s and G1t above were measured before the repair.

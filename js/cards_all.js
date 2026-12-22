@@ -43,6 +43,9 @@
     if (n === undefined) n = cur.id === id ? cur.n : null;
     var base = CR.classes[id] ? { d: CR.classes[id], tier: CR.meta.tier, verified: true }
       : CA.classes[id] ? { d: CA.classes[id], tier: CA.classes[id].tier, verified: !!CA.classes[id].verified } : null;
+    var up = CM.updates && CM.updates[id];   // later decisions at single places of this card, each with its own tier (RAW)
+    if (base && up) base.d = { map_n: base.d.map_n, rep_note: base.d.rep_note, updated: Object.keys(up).length,
+                               places: base.d.places.map(function (p) { return up[p.factor] || p; }) };
     if (base && String(base.d.map_n) === String(n)) return base;
     var m = CM.classes[id] && CM.classes[id][String(n)];
     return m ? { d: { map_n: n, places: m.places }, tier: CM.meta.tier, verified: false } : base;
@@ -124,6 +127,7 @@
   }
   function tierLine(it) {
     var D = it.D, st = it.place.status;
+    if (it.place.tier) return "Tier: " + it.place.tier + ". " + DOTS;
     if (D.verified) return "Tier: " + D.tier + " (" + TIER_OF[st] + "). " + DOTS;
     return "Tier: " + D.tier + ". " + DOTS;
   }
@@ -241,7 +245,7 @@
     }
     var n = items(D).length;
     box.innerHTML = onCardMap(D.d.map_n)
-      ? "<b>Puncture cards</b>: " + D.d.places.length + " places, " + n + " red dots; click a dot for its card. Tier: " + esc(D.tier) + ". " + esc(DOTS)
+      ? "<b>Puncture cards</b>: " + D.d.places.length + " places, " + n + " red dots; click a dot for its card. Tier: " + esc(D.tier) + (D.d.updated ? ", except " + D.d.updated + (D.d.updated === 1 ? " place" : " places") + " marked RAW" : "") + ". " + esc(DOTS)
       : "<b>Puncture cards</b>: " + D.d.places.length + " places, " + n + " red dots. The cards are " + esc(notThisMap(D.d.map_n)) + ". " + esc(DOTS);
   }
   function noteClass(ctx, api) {

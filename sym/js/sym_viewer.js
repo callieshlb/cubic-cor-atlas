@@ -1,7 +1,8 @@
 /* Symmetric-curve viewer (S1, S2, S3, E1, E2, V1, V1b, V2, V2b, V3): genus-0 parameter line | splitter | dynamical plane.
    One shared script; the page sets window.SYM_ID and loads data/<id>_data.js (window.SYM_DATA).
    Maps are iterated in homogeneous coordinates (X : Y), normalised each step, so infinity is an
-   ordinary point. Fates: "esc" = converges to the attracting fixed point oo; "cyc p" = the orbit
+   ordinary point. The pictures are drawn by js/sym_gl.js (WebGL, or the same rule in double precision on the CPU);
+   the functions fate and fateV below give the status lines and are the reference of the tests. Fates: "esc" = converges to the attracting fixed point oo; "cyc p" = the orbit
    closes up to the capture radius with least period p <= 24; "none" = neither within the iterates. */
 (function () {
   "use strict";
@@ -266,21 +267,22 @@
     }
     return { k: "none" };
   }
-  var ATT = [[235, 120, 95], [95, 150, 235]];   // E1, E2: basins of +1 (warm) and -1 (cool), banded by arrival time
-  var CYC = [[230, 75, 60], [60, 140, 230], [70, 175, 90], [190, 90, 200], [240, 170, 40], [40, 180, 180], [160, 110, 70], [120, 120, 210]];
-  function colourOf(f, out) {
-    if (f.k === "esc") { var t = Math.log(f.n + 1) * 1.3; var v = 0.5 + 0.5 * Math.cos(t); out[0] = 205 + 40 * v; out[1] = 200 + 38 * v; out[2] = 175 + 55 * v; return; }
-    if (f.k === "att") { var b = 0.72 + 0.28 * Math.cos(Math.log(f.n + 1) * 2.2), A0 = ATT[f.a]; out[0] = A0[0] * b; out[1] = A0[1] * b; out[2] = A0[2] * b; return; }
-    if (f.k === "cyc") { var c = CYC[(f.p - 1) % CYC.length]; out[0] = c[0]; out[1] = c[1]; out[2] = c[2]; return; }
-    out[0] = 22; out[1] = 22; out[2] = 26;
-  }
-
   /* ---------- state ---------- */
   var $ = function (id) { return document.getElementById(id); };
   var par = D.start.slice();                     // current parameter
   var pv = { cx: D.window[0], cy: D.window[1], r: D.window[2] };   // param view: centre, half-height
+  /* start window of the parameter plane: [centre re, im, half-width, half-height] of the part that must be visible in the free area */
+  var HOME = { S1: [0, 0, 1.06, 0.62], S2: [0, 0, 1.03, 1.03], S3: [-0.12, 0, 0.6, 0.56], E1: [-1, 0, 7.6, 5], E2: [-1, 0, 10.6, 7], V1: [-0.3, 0, 3.9, 3.4], V1b: [-32.5, 0, 8.2, 7],
+    V2: [3.6, 0, 9, 8.8], V2b: [3.6, 0, 9, 8.8], V3: [1, 0, 10.5, 9.3] }[ID];
+  function homeView() {   // free area: below the panel header (44 px), above the buttons (40 px)
+    var w = po.clientWidth || 700, h = po.clientHeight || 700, top = 44, bot = 40, u = Math.max(HOME[2] / (w / 2 - 6), HOME[3] / (Math.max(60, h - top - bot) / 2));
+    pv.r = u * h / 2; pv.cx = HOME[0]; pv.cy = HOME[1] + u * (top - bot) / 2; resize.home = [pv.cx, pv.cy, pv.r].join();
+  }
   var dv = { cx: 0, cy: 0, r: 2 };
-  var P = { N: 300, delta: 1e-4 }, Dn = { N: 200, delta: 1e-4 };
+  var KD = SymGL.makeKernel(ID, function (x) { return x; });   // the drawing rule in double precision
+  var GL = /[?&]cpu\b/.test(window.location.search) ? null : new SymGL.Renderer(ID);
+  if (GL && !GL.ok) GL = null;
+  var P = { N: GL ? 2000 : 300 }, Dn = { N: GL ? 500 : 200 };   // iterates; without WebGL fewer
   var pc = $("pc"), po = $("po"), dc = $("dc"), dov = $("do");
   /* points of good reduction (data/puncture_kinds_data.js): off by default, hollow when the switch is on */
   var KIND = {}, showG = false, GKEY = "atlas-show-good-reduction";
@@ -288,8 +290,8 @@
   (function () { var c = ((window.PUNCTURE_KINDS || {}).curves || {})[ID]; if (c) c.maps.page.points.forEach(function (p) { KIND[p.name] = p.kind; }); })();
   function isGood(q) { return KIND[q.name] === "good"; }
   function shownP() { return D.punctures.filter(function (q) { return isGood(q) ? showG : showP; }); }
-  var showW = true, showP = true, showOrb = true, selW = -1;
-  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  var showW = true, showP = true, showOrb = false, selW = -1;
+  var dpr = GL ? Math.min(window.devicePixelRatio || 1, GL.maxDim / Math.max(window.innerWidth, window.innerHeight)) : Math.min(window.devicePixelRatio || 1, 1.5);
 
   function sizeCanvas(cv) { var r = cv.parentNode.getBoundingClientRect(); var w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height)); cv.style.width = w + "px"; cv.style.height = h + "px"; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); return [w, h]; }
   function toPlane(v, cv, x, y) { var w = cv.clientWidth, h = cv.clientHeight, sc = v.r / (h / 2); return [v.cx + (x - w / 2) * sc, v.cy - (y - h / 2) * sc]; }
@@ -364,49 +366,51 @@
   }
   /* ---------- END sphere3d geometry ---------- */
 
-  // progressive renderer: coarse (step 4) then full, in time slices
-  function makeRenderer(cv, viewObj, pixFate) {
-    var token = 0;
-    return function () {
-      var my = ++token, ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
-      var img = ctx.createImageData(W, H), dat = img.data, col = [0, 0, 0];
-      var passes = [6, 1], pi = 0, row = 0;
+  /* pictures: WebGL (sym_gl.js) at the full resolution of the device; the CPU, in double precision and in time slices, without WebGL and where
+   * the pixels are too small for single precision (pitch below 1.5e-7 of the size of the coordinates) */
+  var dynD = null;
+  function dynData() { return KD.dyn(par, F.cOf ? F.cOf(par) : null, F.freeCrit(par)[0]); }
+  function makeRenderer(k, cv, viewObj, iter) {
+    var token = 0, delay = null;
+    function pitch() { return viewObj.r / (cv.clientHeight / 2) * cv.clientWidth / cv.width; }
+    function deep() { return !SPH[k].s3 && pitch() < 1.5e-7 * Math.max(1, Math.abs(viewObj.cx), Math.abs(viewObj.cy)); }
+    function pixel(z, K) {
+      if (k === "d") return KD.dynPoint(dynD, z.h ? z.h : [z[0], z[1], 1, 0], K);
+      if (z.h) z = toZ(z.h);
+      return z ? KD.param(z, K) : { code: 0, ts: 0 };
+    }
+    function cpu() {
+      var my = ++token, ctx = cv.getContext("2d"), W = cv.width, H = cv.height, img = ctx.createImageData(W, H), dat = img.data, passes = [6, Math.ceil(dpr / 1.5)], pi = 0, row = 0;
       function slice() {
         if (my !== token) return;
-        var t0 = performance.now(), stp = passes[pi];
+        var t0 = performance.now(), stp = passes[pi], K = pi ? iter.N : Math.min(iter.N, 150);
         while (row < H && performance.now() - t0 < 24) {
           for (var x = 0; x < W; x += stp) {
-            var z = sphPremap(sphKey(cv), viewObj, cv, (x + stp / 2) / dpr, (row + stp / 2) / dpr);   // sphere3d
-            if (z) colourOf(pixFate(z), col); else { col[0] = col[1] = col[2] = SPH_BG; }
+            var z = sphPremap(sphKey(cv), viewObj, cv, (x + stp / 2) / dpr, (row + stp / 2) / dpr), col = [SPH_BG, SPH_BG, SPH_BG];   // sphere3d
+            if (z) { var f = pixel(z, K); col = SymGL.colourOf(ID, f.code, f.ts); }
             for (var yy = row; yy < Math.min(row + stp, H); yy++) for (var xx = x; xx < Math.min(x + stp, W); xx++) {
-              var o = (yy * W + xx) * 4; dat[o] = col[0]; dat[o + 1] = col[1]; dat[o + 2] = col[2]; dat[o + 3] = 255;
+              var o = (yy * W + xx) * 4; dat[o] = Math.round(col[0]); dat[o + 1] = Math.round(col[1]); dat[o + 2] = Math.round(col[2]); dat[o + 3] = 255;
             }
           }
           row += stp;
         }
-        ctx.putImageData(img, 0, 0);
+        if (pi || row >= H) ctx.putImageData(img, 0, 0);
         if (row >= H) { if (++pi >= passes.length) { cv.dataset.done = "1"; return; } row = 0; }
         requestAnimationFrame(slice);
       }
-      cv.dataset.done = "0";
       requestAnimationFrame(slice);
+    }
+    return function (moving) {
+      cv.dataset.done = "0"; clearTimeout(delay); token++;
+      if (k === "d") dynD = dynData();
+      if (!GL || deep()) { cv.dataset.by = "cpu"; if (GL) GL.cancel(k); delay = setTimeout(cpu, moving ? 120 : 0); return; }
+      cv.dataset.by = "webgl";
+      GL.request(k, cv, k === "p" ? "param" : "dyn", { cx: SPH[k].s3 ? 0 : viewObj.cx, cy: SPH[k].s3 ? 0 : viewObj.cy, pitch: pitch(), rho: SPH[k].s3 ? sphRho(k, cv) * cv.width / cv.clientWidth : 0,
+        R: SPH[k].R, id: rotIsId(SPH[k].R) }, dynD, iter.N, moving, function () { cv.dataset.done = "1"; });
     };
   }
-  var renderP = makeRenderer(pc, pv, function (z) {
-    if (z.h) { z = toZ(z.h); if (!z) return { k: "none" }; }   // sphere3d: t = infinity -> undetermined
-    if (F.v4) {
-      var kc = cSel, kk = kSel; cSel = null; kSel = null;
-      try { return fateV(hz(F.freeCrit(z)[0]), z, P.N, P.delta, true); } finally { cSel = kc; kSel = kk; }
-    }
-    if (Math.hypot(z[0], z[1]) < 1e-12) return { k: "none" };
-    var keep = cSel; cSel = null;
-    try {
-      var c0 = F.freeCrit(z)[0], r = fate(hz(c0), z, P.N, P.delta, F.infAttracting(z));
-      if (r.k === "att") r.a = 0;   // which of +-1 receives q depends on the branch of q (-q goes to the other): gauge, one colour
-      return r;
-    } finally { cSel = keep; }
-  });
-  var renderD = makeRenderer(dc, dv, function (z) { return fate(z.h ? z.h : hz(z), par, Dn.N, Dn.delta, F.infAttracting(par)); });
+  var renderP = makeRenderer("p", pc, pv, P), renderD = makeRenderer("d", dc, dv, Dn);
+  if (GL) GL.onlost = function () { GL = null; renderP(); renderD(); };
 
   /* ---------- overlays ---------- */
   function lenOf(w) { return w.minL; }
@@ -541,15 +545,13 @@
     cv.addEventListener("contextmenu", function (e) { if (e.ctrlKey || e.metaKey) e.preventDefault(); });
     cv.addEventListener("wheel", function (e) {
       e.preventDefault();
-      if (SPH[k].s3) { var m = Math.min(cv.clientWidth, cv.clientHeight); SPH[k].rho = Math.max(0.1 * m, Math.min(200 * m, sphRho(k, cv) * Math.exp(-e.deltaY * 0.0015))); redraw(false); return; }
+      if (SPH[k].s3) { var m = Math.min(cv.clientWidth, cv.clientHeight); SPH[k].rho = Math.max(0.1 * m, Math.min(200 * m, sphRho(k, cv) * Math.exp(-e.deltaY * 0.0015))); redraw(true); return; }
       var z = toPlane(viewObj, cv, e.offsetX, e.offsetY), f = Math.exp(e.deltaY * 0.0015);
-      viewObj.r *= f; viewObj.cx = z[0] + (viewObj.cx - z[0]) * f; viewObj.cy = z[1] + (viewObj.cy - z[1]) * f; redraw(false);
+      viewObj.r *= f; viewObj.cx = z[0] + (viewObj.cx - z[0]) * f; viewObj.cy = z[1] + (viewObj.cy - z[1]) * f; redraw(true);
     }, { passive: false });
   }
-  var pTimer = null;
-  function redrawP(fast) { drawPO(); clearTimeout(pTimer); pTimer = setTimeout(renderP, fast ? 120 : 0); }
-  var dTimer = null;
-  function redrawD(fast) { drawDO(); clearTimeout(dTimer); dTimer = setTimeout(renderD, fast ? 120 : 0); }
+  function redrawP(fast) { drawPO(); renderP(fast); }
+  function redrawD(fast) { drawDO(); renderD(fast); }
   attachPanZoom(po, pv, redrawP, function (x, y) {
     if (showW) { var best = -1, bd = 9; D.witnesses.forEach(function (w, i) { var s = pScr(w.coord); if (!s) return; var d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { selectWitness(best); return; } }
     for (var k = 0, Pk = shownP(); k < Pk.length; k++) { var s = pScr(Pk[k].at); if (s && Math.hypot(s[0] - x, s[1] - y) < 9) { punctureCard(Pk[k]); return; } }
@@ -566,17 +568,19 @@
 
   $("cardx").onclick = function () { $("card").style.display = "none"; };
   $("cardm").onclick = function () { $("card").classList.toggle("min"); };
-  $("p-fold").onclick = function () { $("side").classList.toggle("folded"); };
+  function foldSign() { $("p-fold").innerHTML = $("side").classList.contains("folded") ? "+" : "&ndash;"; }
+  $("p-fold").onclick = function () { $("side").classList.toggle("folded"); foldSign(); };
   $("p-close").onclick = function () { $("side").style.display = "none"; $("p-open").style.display = "block"; };
   $("p-open").onclick = function () { $("side").style.display = ""; $("p-open").style.display = "none"; };
-  $("d-fold").onclick = function () { $("d-panel").classList.toggle("folded"); };
+  function foldSignD() { $("d-fold").innerHTML = $("d-panel").classList.contains("folded") ? "+" : "&ndash;"; }
+  $("d-fold").onclick = function () { $("d-panel").classList.toggle("folded"); foldSignD(); };
   $("wd").onchange = function () { showW = this.checked; drawPO(); };
   $("pu").onchange = function () { showP = this.checked; drawPO(); };
   if ($("t-good")) { $("t-good").checked = showG; $("t-good").onchange = function () { showG = this.checked; try { window.localStorage.setItem(GKEY, showG ? "1" : "0"); } catch (e) { /* no storage */ } drawPO(); }; }
   $("d-orbit").onchange = function () { showOrb = this.checked; drawDO(); };
   $("pit").oninput = function () { P.N = +this.value; $("pitv").textContent = this.value; redrawP(true); };
   $("dit").oninput = function () { Dn.N = +this.value; $("ditv").textContent = this.value; redrawD(true); };
-  $("home").onclick = function () { pv.cx = D.window[0]; pv.cy = D.window[1]; pv.r = D.window[2]; redrawP(false); };
+  $("home").onclick = function () { homeView(); redrawP(false); };
   $("d-fit").onclick = function () { dv.cx = 0; dv.cy = 0; dv.r = D.dwindow; redrawD(false); };
 
   /* ---------- BEGIN sphere3d UI: rotation, ∞ to centre, 3D, keys, buttons ---------- */
@@ -676,13 +680,18 @@
     if (D.punctures.some(function (q) { return !isGood(q) && q.kind !== "special"; })) lg.push('<span class="sw" style="background:#e0262b"></span><span>puncture (the map degenerates)</span>');
     if (D.punctures.some(isGood)) lg.push('<span class="sw" style="border:1.5px dashed #7fd4ff;border-radius:50%;box-sizing:border-box"></span><span>point of good reduction (off by default; click for its card)</span>');
     if (D.punctures.some(function (q) { return q.kind === "special" && !isGood(q); })) lg.push('<span class="sw" style="background:#ff9f0a"></span><span>special point (click for its card)</span>');
+    var sw = function (code, txt) { lg.push('<span class="sw" style="background:rgb(' + SymGL.hueOf(ID, code).join(",") + ')"></span><span>' + txt + "</span>"); };
     if (F.attractors) {
-      lg.push('<span class="sw" style="background:rgb(235,120,95)"></span><span>parameter plane: the free pair ±q is captured by the fixed points ±1 (one goes to +1, the other to −1); dynamical plane: basin of +1. Bands: arrival time</span>');
-      lg.push('<span class="sw" style="background:rgb(95,150,235)"></span><span>dynamical plane only: basin of −1</span>');
+      sw(33, "parameter plane: the free pair \u00b1q is captured by the fixed points \u00b11 (one goes to +1, the other to \u22121); dynamical plane: basin of +1");
+      sw(34, "dynamical plane only: basin of \u22121");
     }
-    if (!F.v4) lg.push('<span class="sw" style="background:rgb(230,225,200)"></span><span>free critical orbit → ∞' + (ID === "E2" ? " (E2: the 2-cycle {0,∞} shows as a cycle of period 2)" : "") + ' (bands: escape time)</span>');
-    CYC.slice(0, 4).forEach(function (c, i) { lg.push('<span class="sw" style="background:rgb(' + c.join(",") + ')"></span><span>free critical orbit → attracting cycle of period ' + (i + 1) + (i === 3 ? " (further periods: further colours)" : "") + "</span>"); });
-    lg.push('<span class="sw" style="background:rgb(22,22,26)"></span><span>undetermined within the iterates</span>');
+    if (ID.charAt(0) === "S") sw(32, "free critical orbit \u2192 \u221e");
+    for (var pr = 1; pr <= 7; pr++) sw(pr, "free critical orbit \u2192 attracting cycle of period " + pr + (pr === 1 && ID === "E1" ? " (also the fixed point \u221e)" : pr === 2 && ID === "E2" ? " (also the 2-cycle {0, \u221e})" : ""));
+    sw(8, "the same, period 8 to 24");
+    lg.push("<span></span><span>Brightness and rings: how soon the orbit comes within 0.001 (chordal distance) of its cycle and stays there, counted in iterates; bright = soon, dark = late. " +
+      "Between two turns around the cycle the count is interpolated with the factor by which the last turn shrinks the distance; close to the cycle this factor is the absolute value of its multiplier. " +
+      "So a component is bright at its centre and dark at its edge, where the multiplier has absolute value 1.</span>");
+    lg.push('<span class="sw" style="background:rgb(18,18,18)"></span><span>undetermined within the iterates</span>');
     $("legend").innerHTML = lg.join("");
   })();
 
@@ -700,16 +709,19 @@
 
   function resize() {
     sizeCanvas(pc); sizeCanvas(po); sizeCanvas(dc); sizeCanvas(dov);
-    if (window.innerWidth < 900 && !resize.done) { $("side").classList.add("folded"); }
+    if (!resize.done) { $("side").classList.add("folded"); foldSign(); if (window.innerWidth < 900) { $("d-panel").classList.add("folded"); foldSignD(); } homeView(); }   // the panel starts folded, on a narrow window both
+    else if (resize.home === [pv.cx, pv.cy, pv.r].join()) homeView();   // start window not moved yet: fit it to the new size
     resize.done = true;
     drawPO(); drawDO(); renderP(); renderD();
   }
   var rT = null; window.addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(resize, 150); });
   dv.r = D.dwindow;
-  $("pitv").textContent = P.N; $("ditv").textContent = Dn.N;
+  $("pit").value = P.N; $("dit").value = Dn.N; $("pitv").textContent = P.N; $("ditv").textContent = Dn.N;
   resize(); setStatus();
+  if (window.ResizeObserver) new ResizeObserver(function () {   // the header can change its height after the first layout
+    var r = po.parentNode.getBoundingClientRect(); if (Math.round(r.width) !== po.clientWidth || Math.round(r.height) !== po.clientHeight) { clearTimeout(rT); rT = setTimeout(resize, 50); } }).observe(po.parentNode);
   $("load").style.display = "none";
-  window.__sym = { fate: fate, fateV: fateV, vOp: vOp, F: F, D: D, selectWitness: selectWitness, state: function () { return { par: par, selW: selW }; },
+  window.__sym = { KD: KD, gl: function () { return GL; }, dynData: dynData, render: { p: renderP, d: renderD }, fate: fate, fateV: fateV, vOp: vOp, F: F, D: D, selectWitness: selectWitness, state: function () { return { par: par, selW: selW }; },
     sphere: {   // sphere3d test hooks
       state: function () { return JSON.parse(JSON.stringify({ R: SPH.p.R, D: SPH.d.R, s3: { p: SPH.p.s3, d: SPH.d.s3 }, rho: { p: sphRho("p", po), d: sphRho("d", dov) },
         pv: pv, dv: dv, size: { p: [po.clientWidth, po.clientHeight], d: [dov.clientWidth, dov.clientHeight] }, par: par, done: { p: pc.dataset.done, d: dc.dataset.done } })); },

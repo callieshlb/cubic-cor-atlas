@@ -79,6 +79,7 @@
   <button id="p-open" title="show the parameter panel">Parameter panel</button>
   <div id="side"><div class="fhead"><b>Parameter line: V1: four symmetries</b><span class="hbtn"><button id="p-fold" title="fold this panel">&ndash;</button><button id="p-close" title="close this panel">&times;</button></span></div><div class="fbody">
   <div class="tierline">Curve, coordinate j and PCF parameters verified on an independent route (runs/2026-12-21-symmetry-tab/verify/VERDICT.md). Pictures and cards are RAW: not yet independently verified.</div>
+  <div class="tierline">Colours are drawn by the graphics card in single precision. In a test of 103186 clear-cut sample points over all ten curves, 1 had a wrong colour (E2, dynamical plane) and 7 were left undecided. RAW.</div>
   <div class="sub">f(z) = h = z(z<sup>2</sup> + a)/(az<sup>2</sup> + 1), a &ne; &plusmn;1. f<sub>a</sub> and f<sub>a&prime;</sub> are conjugate exactly when a&prime; = a or a&prime; = (3&minus;a)/(1+a). So a does not name a map one to one: two values of a give the same class. The plane coordinate is j = a + (3&minus;a)/(1+a) = (a<sup>2</sup>+3)/(a+1), one value for each class. The four critical points c&#8321;, &minus;c&#8321;, 1/c&#8321;, &minus;1/c&#8321; are all free, with a(c&#8321;<sup>4</sup> + 1) = (a<sup>2</sup> &minus; 3)c&#8321;<sup>2</sup>. f(&minus;z) = &minus;f(z), f(1/z) = 1/f(z), f(&minus;1/z) = &minus;1/f(z): all three symmetries commute with f. The four free critical points have orbits of the same type. NOT counted: the parameters where critical points merge (orange points).</div>
   <div data-symfig="V1"></div>
   <div class="sub">Colour of a parameter = the least period of an attracting cycle reached by one of the four critical points. A few undecided pixels may be shown as attracting. Click the plane for its dynamical plane; drag to pan, wheel to zoom. Dots: the 30 PCF parameters whose shortest critical orbit has length &le; 4 (click one for its card).</div>
@@ -86,7 +87,7 @@
     <span>PCF witnesses</span><input type="checkbox" id="wd" checked>
     <span>Punctures</span><input type="checkbox" id="pu" checked>
     <span>Also show points of potential good reduction</span><input type="checkbox" id="t-good">
-    <span>Iterates</span><span><input type="range" id="pit" min="50" max="2000" step="50" value="300"> <span id="pitv"></span></span>
+    <span>Iterates</span><span><input type="range" id="pit" min="50" max="2000" step="50" value="2000"> <span id="pitv"></span></span>
   </div>
   <div class="legend" id="legend"></div>
   <p style="margin:4px 0"><button id="home">Reset view</button></p>
@@ -97,14 +98,16 @@
 <div id="splitter" role="separator" title="drag to resize the panes"></div>
 <div id="dpane"><canvas id="dc"></canvas><canvas id="do"></canvas><div id="d-title">Dynamical plane of f(z) = h = z(z<sup>2</sup> + a)/(az<sup>2</sup> + 1) at the chosen parameter</div><div id="d-cursor"></div>
   <div id="d-panel"><div class="fhead"><b>Dynamical plane</b><button id="d-fold" title="show or hide the controls">&ndash;</button></div><div class="fbody"><div class="fgrid">
-    <span>iterates</span><span><input type="range" id="dit" min="50" max="2000" step="50" value="200"> <span id="ditv"></span></span>
-    <span>orbits</span><span><label><input type="checkbox" id="d-orbit" checked> free critical orbits</label></span>
+    <span>iterates</span><span><input type="range" id="dit" min="50" max="2000" step="50" value="500"> <span id="ditv"></span></span>
+    <span>orbits</span><span><label><input type="checkbox" id="d-orbit"> free critical orbits</label></span>
     <span>view</span><span><button id="d-fit">fit view</button></span>
   </div><div class="sub" style="margin:2px 0">Colours as in the parameter legend, for the orbit of each point z. Large dots: the free critical points.</div></div></div>
 </div>
 </div>
 </div>
 <script src="../data/puncture_kinds_data.js"></script>
+<script src="../js/cubic_core.js"></script>
+<script src="js/sym_gl.js"></script>
 <script src="js/sym_viewer.js"></script>
 <script src="../data/symmetry_data.js"></script>
 <script src="../js/portraits_layout.js"></script>
@@ -112,5 +115,6 @@
 <script src="../js/symmetry_portrait.js"></script>
 <script src="../js/symmetry_menu.js"></script>
 <script>SymmetryPortrait.fill("../");</script>
+<script src="js/portrait_card.js" data-curve="V1"></script>
 </body>
 </html>

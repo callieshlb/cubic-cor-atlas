@@ -12,13 +12,49 @@
   const UPP = { param: [1e-12, 0.01], dyn: [1e-13, 1] };      // units per CSS pixel, clamped
   const WHEEL_K = 0.0015, ZKEY = 1.6;
   const st = {
-    K: 2000, Kd: 600, delta: CC.CPU.delta, tolP: CC.CPU.tolP,
+    K: 2000, Kd: 600, delta: D.delta || CC.CPU.delta, tolP: CC.CPU.tolP,
     show: { punct: true, edges: false, orbit: false, bands: true, perCol: false },
     sel: null, selR: null, dynS: null, zClick: null, hoverPane: null, hoverTxt: '', msg: ''
   };
   const fmt = (v, n) => (Math.abs(v) < 5e-324 ? 0 : v).toPrecision(n || 10);
   const cfmt = (z, n) => z ? fmt(z[0], n) + (z[1] < 0 ? ' − ' : ' + ') + fmt(Math.abs(z[1]), n) + 'i' : '∞';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------------- honest punctures and points of potential good reduction ----------------
+   * D.kinds: one letter per entry of D.punctures: h honest puncture, g potential good reduction, u undecided (drawn as honest, with "?").
+   * Without D.kinds every listed point counts as a puncture. Only drawing, list and texts read this; series and capture use every point. */
+  const GOODKEY = 'atlas-show-good-reduction', kindOf = n => (D.kinds ? D.kinds[n - 1] : 'h'), nGood = D.punctures.filter(P => kindOf(P.n) === 'g').length;
+  st.show.good = false;
+  try { st.show.good = nGood > 0 && window.localStorage.getItem(GOODKEY) === '1'; } catch (e) { /* no storage: off */ }
+  const pname = n => (kindOf(n) === 'g' ? 'point of potential good reduction ' : 'puncture ') + n + (kindOf(n) === 'u' ? ' (undecided)' : '');
+  const listed = () => D.punctures.filter(P => kindOf(P.n) !== 'g' || st.show.good);
+  const kindNote = (n, src) => !D.kinds ? '' : (kindOf(n) === 'g'
+    ? 'Not a puncture of this map: in suitable coordinates the map keeps degree 3 here. The line above says what happens in the coordinates of this page.'
+    : kindOf(n) === 'u' ? 'Not decided whether the map keeps degree 3 here in suitable coordinates; shown as a puncture.'
+      : 'The map degenerates here in every choice of coordinates.') + ' This classification is RAW, not yet checked by an independent verifier. Position: ' + src + '.';
+  function goodRing(g, s) {
+    g.setLineDash([4, 2.3]);
+    for (const [c, w] of [['rgba(0,0,0,.85)', 4], ['#9fe0ff', 2.2]]) { g.beginPath(); g.arc(s[0], s[1], 6, 0, 2 * Math.PI); g.strokeStyle = c; g.lineWidth = w; g.stroke(); }
+    g.setLineDash([]);
+  }
+  function markPuncture(g, n, s) {
+    if (kindOf(n) === 'g') { goodRing(g, s); return; }
+    dot(g, s, 4, '#ff3030', '#000');
+    if (kindOf(n) === 'u') { g.font = 'bold 13px system-ui'; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText('?', s[0] + 6, s[1] - 5); g.fillStyle = '#fff'; g.fillText('?', s[0] + 6, s[1] - 5); }
+  }
+  function toggleGood() {
+    if (!nGood) return;
+    st.show.good = !st.show.good;
+    try { window.localStorage.setItem(GOODKEY, st.show.good ? '1' : '0'); } catch (e) { /* no storage */ }
+    syncControls(); renderList(); left.drawOverlay();
+  }
+  function kindControls() {      // the switch below "punctures", and the count in the list title
+    if (!nGood) return;
+    const lab = $('t-punct').closest('label'), l = document.createElement('label');
+    l.innerHTML = '<input type="checkbox" id="t-good"> also show points of potential good reduction <kbd>g</kbd>';
+    lab.after(document.createElement('br'), l); $('t-good').onchange = toggleGood;
+    const c = document.createElement('div'); c.className = 'note'; c.id = 'pcount'; $('plist').before(c);
+  }
 
   /* ---------------- worker pool ---------------- */
   const NW = Math.max(1, Math.min(8, navigator.hardwareConcurrency || 4));
@@ -165,11 +201,11 @@
     }
     this.markers = [];
     if (st.show.punct) {
-      for (const [kind, L, col] of [['puncture', D.punctures, '#ff3030'], ['critical', D.critpts, '#ffffff']])
+      for (const [kind, L, col] of [['puncture', listed(), '#ff3030'], ['critical', D.critpts, '#ffffff']])
         for (const P of L) for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) {
           const u = M.fromCoords(a, b), p = [P.u[0] + u[0], P.u[1] + u[1]], s = this.toScreen(p);
           if (!inb(s, 6)) continue;
-          dot(g, s, 4, col, '#000');
+          if (kind === 'puncture') markPuncture(g, P.n, s); else dot(g, s, 4, col, '#000');
           this.markers.push({ kind, n: P.n, u: p, px: s });
         }
     }
@@ -260,7 +296,7 @@
   /* ---------------- parameter selection, cards, status ---------------- */
   function nearestPuncture(u) {
     let best = null;
-    for (const P of D.punctures) { const d = M.tdist(u, P.u); if (!best || d < best.d) best = { n: P.n, d }; }
+    for (const P of listed()) { const d = M.tdist(u, P.u); if (!best || d < best.d) best = { n: P.n, d }; }
     return best;
   }
   function selectU(u, card) {
@@ -290,13 +326,13 @@
       ['X = ℘(u)', cfmt(r.X, 12)], ['Y = ℘′(u)', cfmt(r.Y, 12)], ['x = A', cfmt(r.x, 12)], ['y = c = g(1)', cfmt(r.y, 12)],
       ['|F(x, y)| / Σ|terms|', r.x ? CORE.Frel(r.x, r.y).toExponential(2) : '–'],
       ['fate', esc(CORE.fateText(f))], ['fate code', r.code + ' (iterates ' + st.K + ', δ ' + st.delta.toExponential(1) + ', period test ' + st.tolP.toExponential(0) + ')'],
-      ['nearest puncture', 'puncture ' + np.n + ', distance ' + np.d.toExponential(3) + ' on the torus']
+      ['nearest puncture', pname(np.n) + ', distance ' + np.d.toExponential(3) + ' on the torus']
     ];
     card('<b>Parameter</b><table>' + rows.map(q => '<tr><td>' + q[0] + '</td><td class="mono">' + q[1] + '</td></tr>').join('') +
          '</table><div class="note">The right pane shows the dynamical plane of this map. Double precision; not a theorem.</div>');
   }
   const placeList = kind => kind === 'critical' ? D.critpts : D.punctures;
-  const placeName = (kind, n) => (kind === 'critical' ? (D.critpts[n - 1].label || 'critical point in the marked cycle') + ' ' : 'puncture ') + n;
+  const placeName = (kind, n) => (kind === 'critical' ? (D.critpts[n - 1].label || 'critical point in the marked cycle') + ' ' + n : pname(n));
   const markedPt = n => D.critpts[n - 1] && D.critpts[n - 1].label === '\u22121 is a marked point';
   function showPlaceCard(kind, n) {
     const P = placeList(kind)[n - 1];
@@ -304,7 +340,7 @@
          '</td></tr></table><div class="note">' + (kind === 'critical'
            ? (markedPt(n) ? 'A point of the curve where −1 is a marked point: the free critical point −1 equals g(1) (N3, two routes). It is not a puncture: the map is defined there.'
                           : 'A point of the curve where the free critical point −1 lands on the marked cycle (N3, two routes). It is not a puncture: the map is defined there.')
-           : 'A place of the parameter curve where the map degenerates or marked points collide (N3, two routes).') +
+           : kindNote(n, 'N3, two routes') || 'A place of the parameter curve where the map degenerates or marked points collide (N3, two routes).') +
          '</div>');
   }
   // card: – minimises it to its title (+ expands it again), × closes it (Amendment 21; the pattern of site/x31/)
@@ -363,7 +399,7 @@
   function syncControls() {
     $('p-iter').value = st.K; $('p-iter-v').textContent = st.K; $('d-iter').value = st.Kd; $('d-iter-v').textContent = st.Kd;
     $('delta').value = Math.log10(st.delta); $('delta-v').textContent = st.delta.toExponential(2);
-    $('t-punct').checked = st.show.punct; $('t-edges').checked = st.show.edges; $('t-orbit').checked = st.show.orbit;
+    $('t-punct').checked = st.show.punct; if ($('t-good')) $('t-good').checked = st.show.good; $('t-edges').checked = st.show.edges; $('t-orbit').checked = st.show.orbit;
     $('t-bands').checked = st.show.bands; $('t-percol').checked = st.show.perCol;
   }
   $('p-iter').oninput = () => { st.K = +$('p-iter').value; syncControls(); clearTimeout(left.timer); left.timer = setTimeout(() => left.request(), 250); };
@@ -394,20 +430,22 @@
   function doGoto() {
     const g = parseGoto($('goto').value);
     if (!g) { $('goto-msg').textContent = 'Not understood: type "puncture 3", "critical 2" or "u = 0.3 + 0.2i".'; return; }
-    if (g.kind) { $('goto-msg').textContent = goPlace(g.kind, g.n) ? '' : 'There are punctures 1 to ' + D.punctures.length + ' and critical points 1 to ' + D.critpts.length + '.'; return; }
+    if (g.kind) { $('goto-msg').textContent = goPlace(g.kind, g.n) ? '' : 'The puncture numbers run from 1 to ' + D.punctures.length + ', the critical points 1 to ' + D.critpts.length + '.'; return; }
     $('goto-msg').textContent = ''; left.setView(g.u, left.upp); left.recentre(); left.moved(0); selectU(g.u);
   }
   $('goto-b').onclick = doGoto; $('goto').addEventListener('keydown', e => { if (e.key === 'Enter') doGoto(); });
+  const pcountText = () => (D.punctures.length - nGood) + ' punctures; ' + nGood + ' points of potential good reduction ' + (st.show.good ? 'also listed.' : 'not shown (switch above).') + ' The numbers are those of the full list.';
   function renderList() {
     const q = $('pfilter').value.trim().toLowerCase();
-    const rows = D.punctures.map(P => ['puncture', P]).concat(D.critpts.map(P => ['critical', P]));
+    if ($('pcount')) $('pcount').textContent = pcountText();
+    const rows = listed().map(P => ['puncture', P]).concat(D.critpts.map(P => ['critical', P]));
     $('plist').innerHTML = rows.filter(([k, P]) => !q || (placeName(k, P.n) + ' ' + P.desc).toLowerCase().includes(q))
       .map(([k, P]) => '<li data-k="' + k + '" data-n="' + P.n + '"' + (k === 'critical' ? ' class="crit"' : '') + '><b>' + placeName(k, P.n) + '</b>: ' + esc(P.desc) + '</li>').join('');
   }
   $('pfilter').oninput = renderList;
   $('plist').addEventListener('click', e => { const li = e.target.closest('li'); if (li) goPlace(li.dataset.k, +li.dataset.n); });
   const KEYS = [
-    ['k', 'punctures and critical points on / off', () => toggle('punct', 'ov')], ['d', 'tile edges on / off', () => toggle('edges', 'ov')],
+    ['k', 'punctures and critical points on / off', () => toggle('punct', 'ov')], ...(nGood ? [['g', 'points of potential good reduction on / off', toggleGood]] : []), ['d', 'tile edges on / off', () => toggle('edges', 'ov')],
     ['o', 'critical orbit on / off', () => toggle('orbit', 'ov')], ['w', 'escape-time bands on / off', () => toggle('bands')],
     ['p', 'other attracting cycles colored by period', () => toggle('perCol')],
     ['z', 'zoom in ×1.6 at the cursor', () => { const P = st.hoverPane; if (P && P.cursor) P.zoomBy(P.cursor, ZKEY, 'key'); }],
@@ -435,7 +473,8 @@
       '<div>' + sw([CC.GREY_OTHER, CC.GREY_OTHER, CC.GREY_OTHER]) + ' another attracting cycle (period ≤ 24; colored by period with <kbd>p</kbd>)</div>' +
       '<div>' + sw(CC.UNDECIDED) + ' undecided (no capture, no period found)</div>' +
       '<div>' + sw(CC.DEGENERATE) + ' degenerate map</div>' +
-      '<div><span class="sw" style="background:#ff3030;border-radius:50%"></span> puncture: an end or an interior puncture (list above)</div>' +
+      '<div><span class="sw" style="background:#ff3030;border-radius:50%"></span> puncture (list above)</div>' +
+      (nGood ? '<div><span class="sw" style="background:transparent;border:2px dashed #9fe0ff;border-radius:50%;box-sizing:border-box"></span> point of potential good reduction: not a puncture of this map (switch, off by default)</div>' : '') +
       '<div><span class="sw" style="background:#ffffff;border-radius:50%"></span> critical point −1 on the marked cycle {g²(1), g³(1)} (9 points), or −1 is a marked point, −1 = g(1) (3 points); not a puncture; list above</div>' +
       '<div class="note">Dynamical plane: white dots are the marked points on marked attracting cycles, grey dots the other marked points, yellow dots the critical orbit.</div>';
   })();
@@ -443,7 +482,7 @@
 
   /* ---------------- start ---------------- */
   setPanel(left.wrap.clientWidth < 560); setDPanel(right.wrap.clientWidth < 420);
-  syncControls(); renderList();
+  kindControls(); syncControls(); renderList();
   left.setView(initCtr(), initUpp());
   left.onResize = () => { if (!left.inited && left.W > 0) { left.inited = true; left.setView(initCtr(), initUpp()); } };
   left.onResize();

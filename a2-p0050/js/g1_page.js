@@ -18,6 +18,42 @@
   const cfmt = (z, n) => z ? fmt(z[0], n) + (z[1] < 0 ? ' − ' : ' + ') + fmt(Math.abs(z[1]), n) + 'i' : '∞';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  /* ---------------- honest punctures and points of potential good reduction ----------------
+   * D.kinds: one letter per entry of D.punctures: h honest puncture, g potential good reduction, u undecided (drawn as honest, with "?").
+   * Without D.kinds every listed point counts as a puncture. Only drawing, list and texts read this; series and capture use every point. */
+  const GOODKEY = 'atlas-show-good-reduction', kindOf = n => (D.kinds ? D.kinds[n - 1] : 'h'), nGood = D.punctures.filter(P => kindOf(P.n) === 'g').length;
+  st.show.good = false;
+  try { st.show.good = nGood > 0 && window.localStorage.getItem(GOODKEY) === '1'; } catch (e) { /* no storage: off */ }
+  const pname = n => (kindOf(n) === 'g' ? 'point of potential good reduction ' : 'puncture ') + n + (kindOf(n) === 'u' ? ' (undecided)' : '');
+  const listed = () => D.punctures.filter(P => kindOf(P.n) !== 'g' || st.show.good);
+  const kindNote = (n, src) => !D.kinds ? '' : (kindOf(n) === 'g'
+    ? 'Not a puncture of this map: in suitable coordinates the map keeps degree 3 here. The line above says what happens in the coordinates of this page.'
+    : kindOf(n) === 'u' ? 'Not decided whether the map keeps degree 3 here in suitable coordinates; shown as a puncture.'
+      : 'The map degenerates here in every choice of coordinates.') + ' This classification is RAW, not yet checked by an independent verifier. Position: ' + src + '.';
+  function goodRing(g, s) {
+    g.setLineDash([4, 2.3]);
+    for (const [c, w] of [['rgba(0,0,0,.85)', 4], ['#9fe0ff', 2.2]]) { g.beginPath(); g.arc(s[0], s[1], 6, 0, 2 * Math.PI); g.strokeStyle = c; g.lineWidth = w; g.stroke(); }
+    g.setLineDash([]);
+  }
+  function markPuncture(g, n, s) {
+    if (kindOf(n) === 'g') { goodRing(g, s); return; }
+    dot(g, s, 4, '#ff3030', '#000');
+    if (kindOf(n) === 'u') { g.font = 'bold 13px system-ui'; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText('?', s[0] + 6, s[1] - 5); g.fillStyle = '#fff'; g.fillText('?', s[0] + 6, s[1] - 5); }
+  }
+  function toggleGood() {
+    if (!nGood) return;
+    st.show.good = !st.show.good;
+    try { window.localStorage.setItem(GOODKEY, st.show.good ? '1' : '0'); } catch (e) { /* no storage */ }
+    syncControls(); renderList(); left.drawOverlay();
+  }
+  function kindControls() {      // the switch below "punctures", and the count in the list title
+    if (!nGood) return;
+    const lab = $('t-punct').closest('label'), l = document.createElement('label');
+    l.innerHTML = '<input type="checkbox" id="t-good"> also show points of potential good reduction <kbd>g</kbd>';
+    lab.after(document.createElement('br'), l); $('t-good').onchange = toggleGood;
+    const c = document.createElement('div'); c.className = 'note'; c.id = 'pcount'; $('plist').before(c);
+  }
+
   /* ---------------- worker pool ---------------- */
   const NW = Math.max(1, Math.min(8, navigator.hardwareConcurrency || 4));
   const pool = [], cbs = new Map();
@@ -163,10 +199,10 @@
     }
     this.markers = [];
     if (st.show.punct) {
-      for (const P of D.punctures) for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) {
+      for (const P of listed()) for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) {
         const u = M.fromCoords(a, b), p = [P.u[0] + u[0], P.u[1] + u[1]], s = this.toScreen(p);
         if (!inb(s, 6)) continue;
-        dot(g, s, 4, '#ff3030', '#000');
+        markPuncture(g, P.n, s);
         this.markers.push({ n: P.n, u: p, px: s });
       }
     }
@@ -257,7 +293,7 @@
   /* ---------------- parameter selection, cards, status ---------------- */
   function nearestPuncture(u) {
     let best = null;
-    for (const P of D.punctures) { const d = M.tdist(u, P.u); if (!best || d < best.d) best = { n: P.n, d }; }
+    for (const P of listed()) { const d = M.tdist(u, P.u); if (!best || d < best.d) best = { n: P.n, d }; }
     return best;
   }
   function selectU(u, card) {
@@ -287,15 +323,15 @@
       ['X = ℘(u)', cfmt(r.X, 12)], ['Y = ℘′(u)', cfmt(r.Y, 12)], ['x', cfmt(r.x, 12)], ['y', cfmt(r.y, 12)],
       ['|F(x, y)| / Σ|terms|', r.x ? CORE.Frel(r.x, r.y).toExponential(2) : '–'],
       ['fate', esc(CORE.fateText(f))], ['fate code', r.code + ' (iterates ' + st.K + ', δ ' + st.delta.toExponential(1) + ', period test ' + st.tolP.toExponential(0) + ')'],
-      ['nearest puncture', 'puncture ' + np.n + ', distance ' + np.d.toExponential(3) + ' on the torus']
+      ['nearest puncture', pname(np.n) + ', distance ' + np.d.toExponential(3) + ' on the torus']
     ];
     card('<b>Parameter</b><table>' + rows.map(q => '<tr><td>' + q[0] + '</td><td class="mono">' + q[1] + '</td></tr>').join('') +
          '</table><div class="note">The right pane shows the dynamical plane of this map. Double precision; not a theorem.</div>');
   }
   function showPunctureCard(n) {
     const P = D.punctures[n - 1];
-    card('<b>puncture ' + n + '</b><table><tr><td>u</td><td class="mono">' + cfmt(P.u, 12) + '</td></tr><tr><td>place</td><td>' + esc(P.desc) +
-         '</td></tr></table><div class="note">A place of the parameter curve where the map degenerates, or where the free critical point meets a marked point (N3, two routes).' +
+    card('<b>' + pname(n) + '</b><table><tr><td>u</td><td class="mono">' + cfmt(P.u, 12) + '</td></tr><tr><td>place</td><td>' + esc(P.desc) +
+         '</td></tr></table><div class="note">' + (kindNote(n, 'N3, two routes') || 'A place of the parameter curve where the map degenerates, or where the free critical point meets a marked point (N3, two routes).') +
          (D.local ? '' : ' Pixels very close to it are not reliable in double precision.') + '</div>');
   }
   function card(html) { $('card-body').innerHTML = html; $('card').hidden = false; }
@@ -348,7 +384,7 @@
   function syncControls() {
     $('p-iter').value = st.K; $('p-iter-v').textContent = st.K; $('d-iter').value = st.Kd; $('d-iter-v').textContent = st.Kd;
     $('delta').value = Math.log10(st.delta); $('delta-v').textContent = st.delta.toExponential(2);
-    $('t-punct').checked = st.show.punct; $('t-edges').checked = st.show.edges; $('t-orbit').checked = st.show.orbit;
+    $('t-punct').checked = st.show.punct; if ($('t-good')) $('t-good').checked = st.show.good; $('t-edges').checked = st.show.edges; $('t-orbit').checked = st.show.orbit;
     $('t-bands').checked = st.show.bands; $('t-percol').checked = st.show.perCol;
   }
   $('p-iter').oninput = () => { st.K = +$('p-iter').value; syncControls(); clearTimeout(left.timer); left.timer = setTimeout(() => left.request(), 250); };
@@ -379,19 +415,21 @@
   function doGoto() {
     const g = parseGoto($('goto').value);
     if (!g) { $('goto-msg').textContent = 'Not understood: type "puncture 3" or "u = 0.3 + 0.2i".'; return; }
-    if (g.punct !== undefined) { $('goto-msg').textContent = goPuncture(g.punct) ? '' : 'There are punctures 1 to ' + D.punctures.length + '.'; return; }
+    if (g.punct !== undefined) { $('goto-msg').textContent = goPuncture(g.punct) ? '' : 'The numbers run from 1 to ' + D.punctures.length + '.'; return; }
     $('goto-msg').textContent = ''; left.setView(g.u, left.upp); left.recentre(); left.moved(0); selectU(g.u);
   }
   $('goto-b').onclick = doGoto; $('goto').addEventListener('keydown', e => { if (e.key === 'Enter') doGoto(); });
+  const pcountText = () => (D.punctures.length - nGood) + ' punctures; ' + nGood + ' points of potential good reduction ' + (st.show.good ? 'also listed.' : 'not shown (switch above).') + ' The numbers are those of the full list.';
   function renderList() {
     const q = $('pfilter').value.trim().toLowerCase();
-    $('plist').innerHTML = D.punctures.filter(P => !q || ('puncture ' + P.n + ' ' + P.desc).toLowerCase().includes(q))
-      .map(P => '<li data-n="' + P.n + '"><b>puncture ' + P.n + '</b>: ' + esc(P.desc) + '</li>').join('');
+    if ($('pcount')) $('pcount').textContent = pcountText();
+    $('plist').innerHTML = listed().filter(P => !q || (pname(P.n) + ' ' + P.desc).toLowerCase().includes(q))
+      .map(P => '<li data-n="' + P.n + '"><b>' + pname(P.n) + '</b>: ' + esc(P.desc) + '</li>').join('');
   }
   $('pfilter').oninput = renderList;
   $('plist').addEventListener('click', e => { const li = e.target.closest('li'); if (li) goPuncture(+li.dataset.n); });
   const KEYS = [
-    ['k', 'punctures on / off', () => toggle('punct', 'ov')], ['d', 'tile edges on / off', () => toggle('edges', 'ov')],
+    ['k', 'punctures on / off', () => toggle('punct', 'ov')], ...(nGood ? [['g', 'points of potential good reduction on / off', toggleGood]] : []), ['d', 'tile edges on / off', () => toggle('edges', 'ov')],
     ['o', 'critical orbit on / off', () => toggle('orbit', 'ov')], ['w', 'escape-time bands on / off', () => toggle('bands')],
     ['p', 'other attracting cycles colored by period', () => toggle('perCol')],
     ['z', 'zoom in ×1.6 at the cursor', () => { const P = st.hoverPane; if (P && P.cursor) P.zoomBy(P.cursor, ZKEY, 'key'); }],
@@ -420,13 +458,14 @@
       '<div>' + sw(CC.UNDECIDED) + ' undecided (no capture, no period found)</div>' +
       '<div>' + sw(CC.DEGENERATE) + ' degenerate map</div>' +
       '<div><span class="sw" style="background:#ff3030;border-radius:50%"></span> puncture (list above)</div>' +
+      (nGood ? '<div><span class="sw" style="background:transparent;border:2px dashed #9fe0ff;border-radius:50%;box-sizing:border-box"></span> point of potential good reduction: not a puncture of this map (switch, off by default)</div>' : '') +
       '<div class="note">Dynamical plane: white dots are the marked points on marked attracting cycles, grey dots the other marked points, yellow dots the critical orbit.</div>';
   })();
   window.addEventListener('error', e => { st.msg = 'error: ' + e.message; status(); });
 
   /* ---------------- start ---------------- */
   setPanel((window.innerWidth || 1000) <= 900);
-  syncControls(); renderList();
+  kindControls(); syncControls(); renderList();
   left.setView(initCtr(), initUpp());
   left.onResize = () => { if (!left.inited && left.W > 0) { left.inited = true; left.setView(initCtr(), initUpp()); } };
   left.onResize();

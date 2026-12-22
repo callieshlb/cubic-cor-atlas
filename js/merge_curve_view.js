@@ -42,7 +42,11 @@
     R.classes.forEach(function (c) {
       var pub = (c.members || []).filter(function (m) { return !m.held; });
       (c.members || []).forEach(function (m) { if (m.held) { heldMember[c.id + "/" + m.n] = m; (heldOfClass[c.id] = heldOfClass[c.id] || []).push(m); } });
-      if (c.held || !pub.length) { heldClass[c.id] = c; return; }
+      if (c.held || !pub.length) {
+        heldClass[c.id] = c; var hl = document.getElementById("heldlist");
+        if (hl) { var li = document.createElement("li"); li.textContent = c.id + ": " + c.members[0].held_reason; hl.hidden = false; hl.querySelector("ul").appendChild(li); }
+        return;
+      }
       if (pub.length === c.members.length) { o.classes.push(c); return; }
       var d = {};
       for (k in c) d[k] = c[k];
@@ -1755,7 +1759,14 @@
     h += "<li>first common point: " + esc(c.root) + ". Critical points on the common orbit: " + g.times.map(function (q) { return esc(q[1].join(", ")) + (q[0] === 0 ? " " + step(0) : " " + (q[1].length > 1 ? "reach it " : "reaches it ") + step(q[0])); }).join("; ") +
       (eq.length ? " (equal times: " + eq.map(function (q) { return esc(q[1].join(" = ")); }).join(", ") + ")" : " (all times different)") + "</li>";
     h += "<li>marked cycles: " + (g.cycles.length ? g.cycles.map(function (y) { return esc(y.concat([y[0]]).join(" → ")); }).join("; ") : "none") + "</li>";
-    return h + (g.cycle_note ? "<li>" + esc(g.cycle_note) + "</li>" : "");
+    h += g.cycle_note ? "<li>" + esc(g.cycle_note) + "</li>" : "";
+    h += g.start_note ? "<li>" + esc(g.start_note) + "</li>" : "";
+    var wl = document.getElementById("warnline"), T = g.tested;
+    if (wl) { wl.hidden = !c.warning; wl.textContent = c.warning || ""; }
+    if (T) h += "<li>Tested: " + T.p[1] + " of " + T.p[0] + " settled points in the left picture and " + T.d[1] + " of " + T.d[0] + " in the right one had a wrong colour (random points of the start view, against a computation with 63 digits)." +
+      (T.p[2] + T.d[2] ? " Of these, " + (T.p[2] + T.d[2]) + " had a cycle but " + (T.p[2] + T.d[2] === 1 ? "was" : "were") + " shown as undecided." : "") +
+      (T.p[3] + T.d[3] ? " " + (T.p[4] + T.d[4]) + " of the " + (T.p[3] + T.d[3]) + " points undecided in both computations settle" + (T.p[4] + T.d[4] === 1 ? "s" : "") + " when ten times as many steps are allowed." : "") + "</li>";
+    return h;
   }
   function renderTier() {
     var tiers = (st.cls && st.cls.tiers) || (DATA.meta && DATA.meta.tiers), txt;

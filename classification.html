@@ -48,7 +48,7 @@
 <main>
 <h2>Special curves by marked points and genus</h2>
 <p>How many special curves of cubic rational maps have a given number of marked points and a given genus. Press a number to see which curves they are.</p>
-<p class="tierline">RAW: most genus values here have not been checked independently.</p>
+<p class="tierline" id="tierline">Genus values that have not been checked independently are RAW.</p>
 <fieldset><legend>Genus of merge curves:</legend>
   <label><input type="radio" name="g" id="g-named" value="2" checked> critical points named</label>
   <label><input type="radio" name="g" id="g-m3" value="3"> critical points that can be exchanged are not told apart</label>
@@ -103,15 +103,18 @@
       var li = document.createElement("li"), e = document.createElement(x[4] ? "a" : "span");
       e.textContent = x[0]; if (x[4]) e.href = x[4]; li.appendChild(e);
       if (r[0] !== r[1]) li.appendChild(document.createTextNode(", genus " + genus(K.k, x)));
+      if (x[5]) { var c = document.createElement("span"); c.className = "ok"; c.textContent = " \u2713"; c.title = "genus checked independently"; c.setAttribute("aria-label", "genus checked independently"); c.setAttribute("role", "img"); li.appendChild(c); }
       u.appendChild(li);
     });
     list.appendChild(u);
     var m = document.createElement("p"); m.className = "muted";
-    m.textContent = K.k === "sym" ? "The page Symmetric curves shows the ones that have a viewer." : "A link opens the viewer of the curve. The names are the numbers in the project's lists" + (K.k === "pcf" ? "; the same names are used in the portrait and curve pages." : ".");
+    m.textContent = (a.some(function (x) { return x[5]; }) ? "\u2713: the genus was checked independently; the others are RAW. " : "All genus values in this list are RAW. ") + (K.k === "sym" ? "The page Symmetric curves shows the ones that have a viewer." : "A link opens the viewer of the curve. The names are the numbers in the project's lists" + (K.k === "pcf" ? "; the same names are used in the portrait and curve pages." : "."));
     list.appendChild(m);
   }
   box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show({ k: +b.dataset.k, n: +b.dataset.n, r: +b.dataset.r }); });
   document.querySelectorAll("input[name=g]").forEach(function (i) { i.addEventListener("change", draw); });
+  document.getElementById("tierline").textContent = "Genus checked independently so far: " + ["pcf", "merge", "sym"].map(function (k, i) {
+    return D[k].filter(function (x) { return x[5]; }).length + " of " + D[k].length + " " + ["postcritically finite", "merge", "symmetric"][i] + " curves"; }).join(", ") + ". The other values are RAW; the checks are still running.";
   draw();
 })();
 </script>

@@ -31,7 +31,7 @@
     return P && P.filter(function (p) { return p.kind !== "good"; }).map(function (p) { return { kind: "honest puncture", tH: p.tH, name: p.name, undecided: p.kind === "undecided" }; });
   }
   function good(id, n) { return (points(id, n) || []).filter(function (p) { return p.kind === "good"; }); }
-  function show(s) { return String(s).replace(/\*\*/g, "^").replace(/\*/g, "").replace(/\bw3\b/g, "ω").replace(/\bI\b/g, "i"); }
+  function show(s) { return String(s).replace(/\bw3\b/g, "ω").replace(/\bI\b/g, "i").replace(/\*\*/g, "^").replace(/\*/g, ""); }
   function num(x) { return x.toPrecision(6).replace(/\.?0+$/, "").replace(/^-/, "−"); }
   function where(p) {
     if (p.tH[1][0] === 0 && p.tH[1][1] === 0) return "t = ∞";

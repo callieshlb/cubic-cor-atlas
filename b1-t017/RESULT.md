@@ -93,3 +93,5 @@ Other code, exact maps in 2000 bits, seeds 61, 62, 63, start view and whole area
 ## Newest count of the left picture of the live page, 2026-12-22 (RAW)
 
 Page checker, own code, branch atlas-verify-pages, commit 0e46822d3, `runs/2026-12-22-verify-pages/` (DEFINITION.md, L_result.md, w_b1-t017.log); seeds 219, 217, 218. Whole area, 6700 points, clear-cut under moves of 1e-5: 172 of 6610 wrong (26.0 per 1000). Close to punctures (10^-1.5 to 10^-5 away, moves of 1e-9): 139 of 497. Dynamical plane, eight maps close to punctures where the page finds no attracting cycle (seed 221, R_result.md): 537 false captures at 1600 points. The registered level is 1 per 1000.
+
+Note, 2026-12-22 14:55 UTC: the newest count of the left picture left out 40 of the 6700 points as "no answer". The page checker found that its program works with 2000 bits, too few for the longest orbits of strongly expanding maps; those points are being judged again with 8000 bits. The numbers of wrong and of clear-cut points can only rise.

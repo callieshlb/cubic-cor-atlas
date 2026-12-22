@@ -88,3 +88,5 @@ Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_cor
 ## Newest count of the left picture of the live page, 2026-12-22 (RAW)
 
 The page checker's program, unchanged, run by the session that builds the page: branch atlas-hyp-batch-p4-2, commit 2b2e1be6, `runs/2026-12-22-hyp-batch-r/lc/` (scripts/DEFINITION.md, lc_A1-p0137.log). Whole area, 6700 points, clear-cut under moves of 1e-5: 76 of 5298 wrong (14.35 per 1000); start view 68 of 1827; close to punctures (moves of 1e-9) 44 of 438. The registered level is 1 per 1000.
+
+Note, 2026-12-22 14:55 UTC: the newest count of the left picture left out 78 of the 6700 points as "no answer". The page checker found that its program works with 2000 bits, too few for the longest orbits of strongly expanding maps; those points are being judged again with 8000 bits. The numbers of wrong and of clear-cut points can only rise.

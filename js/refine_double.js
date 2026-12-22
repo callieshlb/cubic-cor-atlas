@@ -10,6 +10,9 @@
 (function (root) {
   "use strict";
   var MAX_WORKERS = 4, STRIP = 4;
+  /* two marked points closer than this (chordal): degenerate. The core and the graphics card use 1e-7; in double precision 1e-10 is safe on the merge
+   * curves (refine/LIMIT.md). null: the value of the core. */
+  var LIMIT = 1e-10;
 
   /* the loop; names such as TCONV and captureEntry are those of the core in the worker's scope */
   function fateLoop(a, cp, np, P, th, Z, K, tolP, st) {
@@ -85,7 +88,7 @@
   /* the fate at the parameter t: CubicCore.paramFate. prepare: a fate when it is known at once, otherwise null with a, P, th, Z written into w */
   function prepare(job, t, w) {
     var pts = markedPoints(job.cls, t), i, q;
-    if (minMarkedGap(pts) < PUNCT) return { kind: "degenerate", k: 0 };
+    if (minMarkedGap(pts) < PUNCT) return { kind: "degenerate", k: 0 };   // PUNCT = LIMIT in the worker
     var c = normalizeCoefs(coeffsAt(job.mem, t)), cm = 0, cp = job.struct, np = cp.length;
     for (q = 0; q < 8; q++) { w.a[2 * q] = c[q][0]; w.a[2 * q + 1] = c[q][1]; cm = Math.max(cm, Math.abs(c[q][0]), Math.abs(c[q][1])); }
     if (!(cm > 0)) return { kind: "degenerate", k: 0 };
@@ -193,7 +196,7 @@
   }
   function source(core) {
     var L = ['"use strict";'];
-    Object.keys(core).forEach(function (n) { L.push("var " + n + " = " + (typeof core[n] === "function" ? "(" + core[n].toString() + ")" : JSON.stringify(core[n])) + ";"); });
+    Object.keys(core).forEach(function (n) { L.push("var " + n + " = " + (n === "PUNCT" && LIMIT !== null ? String(LIMIT) : typeof core[n] === "function" ? "(" + core[n].toString() + ")" : JSON.stringify(core[n])) + ";"); });
     L.push("var PAIR = null, PAIR_KEY = null;");
     [fateLoop, stepScalar, prepare, pointOf, space, pairModule, pair, fatePair, strip].forEach(function (f) { L.push(f.toString()); });
     return L.join("\n");

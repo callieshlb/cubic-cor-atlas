@@ -25,13 +25,16 @@
     ] },
     { "class": "p5-A2-p0041", notes: [
       { id: "f32-start-view", text: F32, share: 1.2, source: SCAN }
+    ] },
+    { "class": "p5-A1-p0122", notes: [
+      { id: "sharpened-count", text: "After sharpening, counted by the page builder against exact arithmetic (orbits of 3000 steps, attracting cycles of period up to 24), RAW, not checked independently: map #5019: 0 of 1059 points with a clear exact answer wrong in the parameter picture, 0 of 1094 in the dynamical picture. Points without an exact answer are not counted. The page opens with t inside the largest shaded region, as far as possible from its border and from the punctures. An attracting cycle is found by a numerical estimate, tested, not proved. Before sharpening more colours are wrong.", source: "runs/2026-12-21-genus0-new/round2/refine/result.md" }
     ] }
   ];
   /* Orchestrator's decision, 2026-12-22 (HANDOVER.md, "Decision for the orchestrator"): every other class shows the deep-zoom note too, because the
    * verifier found wrong colours at deep zoom on classes without a failed gate (m4-B1-p0017: 46 % of all sampled points with df64, c10: 8 %). */
   var ALL = "At deep zoom, some colours can be wrong.", GEN = "runs/2026-12-13-df64/verify_item2/REPORT.md";
-  var PERIOD = "The period of an attracting cycle can be shown wrong, mostly as a multiple of the true one, and a slowly attracted point can be shown as undecided.", PER = "runs/2026-12-21-genus0-new/round2/live/result.md";
-  var P39 = PERIOD + " On the first map of this curve, about 7 of 100 clear-cut points of the left picture and 5 of 100 of the right one are wrong; with df64 on, 2 and 9 of 1000.";
+  var PERIOD = "The pictures sharpen to double precision when you stop moving. Before that, and with df64 on, the period of an attracting cycle can be shown wrong, mostly as a multiple of the true one, and a slowly attracted point can be shown as undecided.", PER = "runs/2026-12-21-genus0-new/round2/live/result.md";
+  var P39 = PERIOD + " On the first map of this curve, about 7 of 100 clear-cut points of the left picture and 5 of 100 of the right one are wrong before sharpening; with df64 on, 2 and 9 of 1000; after sharpening 0 of 917 points with an exact answer in the left picture and 0 of 923 in the right one (RAW).";
   var cls = (window.CUBIC_CURVES && window.CUBIC_CURVES.classes) || [];
   cls.forEach(function (c) {
     var e = window.PRECISION_NOTES.filter(function (x) { return x["class"] === c.id; })[0];

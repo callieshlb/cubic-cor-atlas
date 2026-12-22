@@ -1381,7 +1381,7 @@
       return f.period === 1 ? "dark grey: attracted to a fixed point that is not marked" :
         (mode !== "dyn" && st.show.perCol && C.PERPAL[f.period] ? "pastel" : "grey") + ": another attracting cycle, period " + f.period;
     }
-    if (f.kind === "degenerate") return f.puncture ? "dark red: too close to a puncture (two marked points within " + C.PUNCT + ")" :
+    if (f.kind === "degenerate") return f.puncture ? "dark red in single precision: too close to a puncture (two marked points within " + C.PUNCT + ")" :
       "dark red: degenerate (the map has lower degree here)";
     return "near-black: undecided";
   }
@@ -1779,9 +1779,10 @@
     if (wl) { wl.hidden = !c.warning; wl.textContent = c.warning || ""; }
     if (T && T.f) {
       h += "<li>Tested at random points of the start view, against a computation with 63 digits: " + T.f[1] + " of " + T.f[0] + " settled points in the left picture, after its refinement in double precision, and " + T.d[1] + " of " + T.d[0] + " in the right one (single precision) were wrong. " +
-        "Until the left picture has rested for a moment it shows the colours of the graphics card in single precision; about 2 of 1000 points are wrong then." +
+        "Until the left picture has rested for a moment it shows the colours of the graphics card in single precision; " + (g.first_fail && T.card !== undefined ? T.card + " of the same " + T.f[0] + " points were wrong then." : "about 2 of 1000 points are wrong then.") +
         (T.p[3] + T.d[3] ? " In an earlier sample, " + (T.p[4] + T.d[4]) + " of the " + (T.p[3] + T.d[3]) + " points undecided in both computations settle" + (T.p[4] + T.d[4] === 1 ? "s" : "") + " when ten times as many steps are allowed." : "") + "</li>";
-      if (T.disc) h += "<li>Dark red at a puncture: this is the rule “two marked points closer than 0.0000001: degenerate”, not a property of the maps there; it covers " + T.disc + (T.disc === 1 ? " pixel" : " pixels") + " of the start view (at a window of 1280 x 900).</li>";
+      if (g.first_fail) h += "<li>This curve was held back at first, because of the colours of the graphics card: " + esc(g.first_fail) + ". After the refinement it passed a new test (the count above).</li>";
+      if (T.disc) h += "<li>Dark red at a puncture: this is the rule “two marked points closer than 0.0000000001: degenerate”, not a property of the maps there; it covers " + T.disc + (T.disc === 1 ? " pixel" : " pixels") + " of the refined start view (at a window of 1280 x 900). Before the refinement the limit is 0.0000001, and the dark red spot is larger.</li>";
     }
     return h;
   }
@@ -1822,7 +1823,7 @@
     }
     html += "<li>" + sw(C.UNDECIDED) + "undecided within the iterates (Julia set, or beyond the iteration count)</li>";
     html += "<li>" + sw(C.DEGENERATE) + "degenerate (the degree of the map drops), or, in the parameter pane, too close to a puncture " +
-      "(two marked points within chordal distance " + C.PUNCT + ")</li>";
+      "(two marked points within chordal distance " + C.PUNCT + (c.merge && window.RefineDouble && !window.REFINE_DOUBLE_OFF && c.refine !== false ? "; after the refinement in double precision: 1e-10" : "") + ")</li>";
     html += '</ul><p class="small">Left: the orbit of ' + (c.merge ? "the common point w(t) = " + esc(c.root) + ", which is the common orbit of the merged critical points" : "the free critical point w(t)") + '. Right: the orbit of z. ' +
       "An orbit is captured by a marked-cycle point a when it comes within chordal distance δ·min(1, distance from a to the nearest " +
       "other marked point) of a (δ is the slider, default " + VIEWDEF.delta + "). The colour is the phase: a capture at a at time k " +

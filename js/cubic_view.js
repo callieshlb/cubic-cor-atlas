@@ -289,6 +289,7 @@
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, r: span / 2 };
   }
   function defaultT(c) {
+    if (c.t_open) return c.t_open.slice();   // centre of the largest coloured region of the opening view
     var w = c.window;
     return [w[0] + 0.6 * (w[1] - w[0]), w[2] + 0.62 * (w[3] - w[2])];
   }
@@ -714,12 +715,32 @@
 
   /* ---------- the two families: the parameter pane in the chart u (t = R(u)), the dynamical pane at the picked t ---------- */
   var pfC = null, dfC = null;
+  /* ---------- refinement of the resting pictures in double precision: js/refine_view.js, rule js/precise_core.js ---------- */
+  var prC = null;
+  function prFam() {
+    if (!prC || prC.mem !== st.mem || prC.cls !== st.cls) {
+      var c = {}; for (var k in st.cls) if (k !== "members") c[k] = st.cls[k];
+      prC = { mem: st.mem, cls: st.cls, fam: { mem: st.mem, cls: c }, id: st.cls.id + "/" + st.mem.n, F: window.PreciseCore ? new window.PreciseCore.Family(st.mem, st.cls) : null };
+    }
+    return prC;
+  }
+  /* CubicCore.familyAt; on a map with the data pord it is re-expanded near the punctures */
+  function famAt(T) { var q = st.mem && st.mem.pord ? prFam() : null; return q && q.F ? q.F.at(T) : C.familyAt(st.mem, st.cls, T); }
+  /* not with df64 on; the read-outs then use the rule of the refined picture too */
+  function refineOn() { return !!st.mem && !!window.RefineView && !window.RefineView.failed() && !DFS.on && !!prFam().F; }
+  function refineDraw(pane, sz, v) {
+    if (!window.RefineView) return;
+    var u = 2 * v.r / sz.m, s = pane.settings(), bw = Math.max(8, Math.round(sz.bw)), bh = Math.max(8, Math.round(sz.bh)), ok = refineOn() && !pane.coarse && !pane.cpu && !pane.lost && sz.w >= 8 && sz.h >= 8 && pane.wrap.offsetParent !== null, q = ok ? prFam() : null;
+    window.RefineView.update(pane, ok ? { fam: q.fam, id: q.id, w: sz.w, h: sz.h,
+      job: { mode: pane.mode, x0: v.cx - u * sz.w / 2, y1: v.cy + u * sz.h / 2, sph: pane.is3() ? { w: sz.w, h: sz.h, rho: pane.sphRho() } : null, R: pane.mode === "param" ? st.R : dynS(), T: pane.mode === "param" ? null : st.tH,
+             K: s.K, delta: s.delta, tolP: SH.tolP, bands: st.show.bands, perCol: pane.mode === "param" && st.show.perCol, nx: bw, ny: bh, dx: u * sz.w / bw, dy: u * sz.h / bh } } : null, dfSync);
+  }
   function pfam() {
     if (!pfC || pfC.mem !== st.mem || pfC.cls !== st.cls || pfC.R !== st.R) pfC = { mem: st.mem, cls: st.cls, R: st.R, f: C.rotateFamily(st.mem, st.cls, st.R) };
     return pfC.f;
   }
   function dfam() {
-    if (!dfC || dfC.mem !== st.mem || dfC.cls !== st.cls || dfC.tH !== st.tH) dfC = { mem: st.mem, cls: st.cls, tH: st.tH, f: C.familyAt(st.mem, st.cls, st.tH), pre: {} };
+    if (!dfC || dfC.mem !== st.mem || dfC.cls !== st.cls || dfC.tH !== st.tH) dfC = { mem: st.mem, cls: st.cls, tH: st.tH, f: famAt(st.tH), pre: {} };
     return dfC.f;
   }
   /* coefficients, cycle points and radii at the picked parameter, for a delta (cached) */
@@ -953,6 +974,7 @@
     var sz = this.size(), v = this.view();
     this.canvas.style.width = this.over.style.width = sz.w + "px";
     this.canvas.style.height = this.over.style.height = sz.h + "px";
+    refineDraw(this, sz, v);
     if (!this.cpu && this.renderer.prog && !this.lost) {
       var sc = this.coarse ? C.COARSE.scale : 1;
       var bw = Math.max(8, Math.round(sc * sz.bw)), bh = Math.max(8, Math.round(sc * sz.bh));
@@ -1331,7 +1353,7 @@
     var z = this.toPlane(p[0], p[1]), f, s = this.settings(), opts = { K: s.K, delta: s.delta, tolP: C.CPU.tolP }, txt;
     try {
       // the original family at t = R(u) (PARITY.md 6.1), so that the read-out is the core's fate at t itself
-      if (this.mode === "param") { var fa = C.familyAt(st.mem, st.cls, tOfU(z)); f = C.paramFate(fa.mem, fa.cls, fa.t, opts); }
+      if (this.mode === "param") { var ro = refineOn(), fa = famAt(tOfU(z)); if (ro) opts.tolP = SH.tolP; f = ro ? prFam().F.paramFate(tOfU(z), opts) : C.paramFate(fa.mem, fa.cls, fa.t, opts); }
       else f = dynFate(zOfV(z), s);
     } catch (e) { f = null; }
     if (!z) { $(this.key + "-cursor").textContent = ""; return; }   // sphere3d: off the sphere
@@ -1340,6 +1362,11 @@
     $(this.key + "-cursor").textContent = txt + (f ? "   ·   " + fateWords(f, this.mode) + " (double precision, K = " + s.K + ")" : "");
   };
   function dynFate(Z, s) {   // Z homogeneous
+    if (refineOn()) {
+      var q = prFam();
+      if (!q.D || q.D.tH !== st.tH || q.D.delta !== s.delta) q.D = { tH: st.tH, delta: s.delta, D: q.F.dyn(st.tH, s.delta) };
+      return q.F.dynFate(q.D.D, Z, { K: s.K, delta: s.delta, tolP: SH.tolP });
+    }
     var df = dfam(), pre = dynPre(s.delta);
     return C.fate(df.mem, df.cls, df.t, Z, { K: s.K, delta: s.delta, tolP: C.CPU.tolP, coefs: pre.coefs, cyclePts: pre.cyclePts, th: pre.th });
   }
@@ -1801,7 +1828,7 @@
     lines.push("marked: " + c.marked.map(function (q, i) { return q.name + " = " + (pts[i] ? fcx(C.affine(pts[i]), 6) : "0/0"); }).join(", ") +
       "   (portrait closes to " + res.toExponential(1) + ": largest chordal distance from f(a) to its marked image)");
     var w = C.freeCritical(df.cls, df.t), f = null;
-    try { f = C.paramFate(df.mem, df.cls, df.t, { K: sp.K, delta: sp.delta, tolP: C.CPU.tolP }); } catch (e) { f = null; }
+    try { f = refineOn() ? prFam().F.paramFate(st.tH, { K: sp.K, delta: sp.delta, tolP: SH.tolP }) : C.paramFate(df.mem, df.cls, df.t, { K: sp.K, delta: sp.delta, tolP: C.CPU.tolP }); } catch (e) { f = null; }
     lines.push("free critical point w(t) = " + (w ? fcx(C.affine(w), 6) : "0/0") + " · w(t): " + (f ? fateWords(f, "param") : "?") +
       " · iterates " + sp.K + " / " + sd.K + ", δ " + sp.delta.toExponential(0) + " / " + sd.delta.toExponential(0));
     if (st.clicked) lines.push("clicked z = " + fcx(st.clicked.z, 8) + ": " + (st.clicked.f ? fateWords(st.clicked.f, "dyn") : "?") +
@@ -2056,6 +2083,7 @@
     window.CubicView.state = snapshot;
     window.CubicView.gpuCodeAt = gpuCodeAt;
     window.CubicView.frameTime = frameTime;
+    window.CubicView.refine = function (which, codes) { return window.RefineView ? window.RefineView.info(which === "d" ? right : left, codes) : null; };
     window.CubicView.infList = function (which) { return JSON.parse(JSON.stringify(which === "d" ? dynInfList() : paramInfList())); };
     /* sphere3d test hooks: pick (CSS px -> chart point u / v, or null), toPix (chart point -> CSS px, or null), the
      * family's t / z of a chart point (homogeneous), and the flat-code read-back of a pane (3D, or flat with a given view) */
@@ -2219,7 +2247,7 @@
       var el = $(q[1]);
       if (!el) return;
       el.hidden = !q[0] || !!q[0].cpu;
-      el.textContent = DFS.on && q[2] && !q[0].is3() ? DF.LABELS.df64 : (DF ? DF.LABELS.f32 : "GPU, single precision (float32)");
+      el.textContent = DFS.on && q[2] && !q[0].is3() ? DF.LABELS.df64 : (q[0] && refineOn() && window.RefineView.label(q[0])) || (DF ? DF.LABELS.f32 : "GPU, single precision (float32)") + (q[0] && !q[0].cpu && refineOn() ? "; sharpens to double precision when you stop moving" : "");
     });
   }
   /* df64 Item 2: is this pane drawing with a df64 program (the clamp applies); a 3D sphere view is always float32 (Amendment 12) */

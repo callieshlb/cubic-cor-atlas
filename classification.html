@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curves by genus</title>
+<style>
+  :root { --ink:#2b2b2b; --muted:#6b6b6b; --faint:#d9d9d9; --bg:#f4f3ef; --blue:#1f4fa3; }
+  html, body { margin:0; font:14px/1.55 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  #top { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:6px 12px; min-height:38px; box-sizing:border-box;
+         border-bottom:1px solid var(--faint); background:#fafaf8; font-size:13px; }
+  #top h1 { font-size:15px; margin:0 8px 0 0; white-space:nowrap; }
+  #top h1 a { color:var(--ink); text-decoration:none; }
+  #top a.tab { padding:3px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; color:var(--ink); text-decoration:none; white-space:nowrap; }
+  #top a.tab:hover { background:#eef3ff; }
+  main { max-width:1120px; margin:0 auto; padding:16px 16px 48px; box-sizing:border-box; }
+  h2 { font-size:20px; margin:8px 0 4px; }
+  h3 { font-size:16px; margin:22px 0 4px; }
+  p { max-width:780px; margin:6px 0; }
+  .tierline { color:#a33; font-weight:600; font-size:13px; }
+  .muted { color:var(--muted); font-size:13px; }
+  fieldset { border:0; margin:10px 0 8px; padding:0; font-size:13.5px; }
+  fieldset legend { float:left; margin-right:10px; padding:0; }
+  fieldset label { margin-right:14px; }
+  .wrap { overflow-x:auto; background:#fff; border:1px solid var(--faint); border-radius:6px; padding:10px 14px 12px; }
+  table { border-collapse:separate; border-spacing:2px; font-size:13.5px; font-variant-numeric:tabular-nums; }
+  th { font-weight:400; color:var(--muted); font-size:12.5px; padding:3px 6px; text-align:center; }
+  th[scope=row] { text-align:right; color:var(--ink); font-size:13.5px; white-space:nowrap; }
+  th.kind { color:var(--ink); font-weight:600; font-size:14px; border-bottom:1px solid var(--faint); }
+  td { padding:0; width:50px; height:27px; text-align:center; background:#fafaf8; }
+  td.gap, th.gap { width:18px; background:none; border:0; }
+  td button { width:100%; height:27px; border:0; font:inherit; cursor:pointer; background:none; color:inherit; padding:0; }
+  td button:hover { outline:2px solid var(--blue); } td button[aria-pressed=true] { outline:2px solid var(--ink); }
+  td button:focus-visible { outline:3px solid #e08a00; }
+  tr.open td, tr.open th { border-top:1px solid var(--faint); }
+  tr.open td { background:none; color:var(--muted); }
+  #list ul { list-style:none; margin:8px 0 0; padding:0; columns:4 220px; column-gap:22px; }
+  #list li { break-inside:avoid; margin:2px 0; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1><a href="index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="portraits.html">Portraits</a>
+  <a class="tab" href="curves.html">Curves</a>
+  <a class="tab" href="symmetric.html">Symmetric curves</a>
+</div>
+<main>
+<h2>Special curves by marked points and genus</h2>
+<p>How many special curves of cubic rational maps have a given number of marked points and a given genus. Press a number to see which curves they are.</p>
+<p class="tierline">RAW: most genus values here have not been checked independently.</p>
+<fieldset><legend>Genus of merge curves:</legend>
+  <label><input type="radio" name="g" id="g-named" value="2" checked> critical points named</label>
+  <label><input type="radio" name="g" id="g-m3" value="3"> critical points that can be exchanged are not told apart</label>
+</fieldset>
+<div class="wrap" id="table"></div>
+<section id="list" aria-live="polite"></section>
+<h3>How to read the table</h3>
+<p>Each irreducible curve counts once. If a portrait gives two curves, both are counted, so the numbers can be larger than the numbers of portraits on the home page. The row "genus open" counts portraits, or groups of portraits with the same curve, whose genus is not known yet.</p>
+<p><b>Postcritically finite relations:</b> all but one critical point have a finite orbit. The marked points are all points of these finite orbits. The critical points are named.</p>
+<p><b>Merges:</b> two critical orbits run into each other. The marked points are counted up to and including the first common point.</p>
+<p><b>Symmetries:</b> a symmetry of the map ties critical points together. The genus is that of the curve in the space of maps up to conjugacy, without names for the critical points. Here 0 marked points means that nothing is asked beyond the symmetry. That this list is complete rests on the classification of symmetric curves.</p>
+<p class="muted">Two ways of counting: for some merge curves two critical points can be exchanged without changing the portrait. If they are told apart, the curve is a cover of the other one and its genus can be larger. Sources: site_tools/classification_data.py in the project repository.</p>
+</main>
+<script src="data/classification_data.js"></script>
+<script>
+(function () {
+  var D = window.CLASSIFICATION, box = document.getElementById("table"), list = document.getElementById("list"), sel = null;
+  if (!D) { box.textContent = "The data file could not be loaded."; return; }
+  var KINDS = [
+    { k: "pcf", name: "Postcritically finite relations", one: "Postcritically finite relations", cols: [1, 2, 3, 4, 5] },
+    { k: "merge", name: "Merges", one: "Merges", cols: [1, 2, 3, 4, 5] },
+    { k: "sym", name: "Symmetries", one: "Symmetries", cols: [0, 1, 2, 3, 4, 5] }];
+  var ROWS = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7], [8, 8], [9, 9], [10, 10], [11, 15], [16, 20], [21, 30], [31, 1e9]];
+  function rname(r) { return r[0] === r[1] ? String(r[0]) : r[1] > 1e8 ? "over " + (r[0] - 1) : r[0] + " to " + r[1]; }
+  function genus(kind, x) { return kind === "pcf" ? x[2] : kind === "sym" ? x[3] : x[+document.querySelector("input[name=g]:checked").value]; }
+  function pick(kind, n, r) { return D[kind].filter(function (x) { var g = genus(kind, x); return x[1] === n && g >= r[0] && g <= r[1]; }); }
+  /* one hue, light to dark, by the square root of the count */
+  function shade(c) { var t = Math.min(1, Math.sqrt(c / 60)), a = [228, 236, 248], b = [31, 79, 163];
+    return { bg: "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(",") + ")", ink: t > 0.62 ? "#fff" : "#2b2b2b" }; }
+  function draw() {
+    var h = '<table><thead><tr><td class="gap"></td>' + KINDS.map(function (K, i) { return (i ? '<td class="gap"></td>' : "") + '<th class="kind" scope="colgroup" colspan="' + K.cols.length + '">' + K.name + "</th>"; }).join("") +
+      '</tr><tr><th scope="col" style="text-align:right">genus \\ marked points</th>' + KINDS.map(function (K, i) { return (i ? '<td class="gap"></td>' : "") + K.cols.map(function (c) { return '<th scope="col">' + c + "</th>"; }).join(""); }).join("") + "</tr></thead><tbody>";
+    ROWS.forEach(function (r, j) {
+      h += '<tr><th scope="row">' + rname(r) + "</th>" + KINDS.map(function (K, i) { return (i ? '<td class="gap"></td>' : "") + K.cols.map(function (n) {
+        var c = pick(K.k, n, r).length, s = shade(c);
+        return c ? '<td style="background:' + s.bg + ";color:" + s.ink + '"><button type="button" data-k="' + i + '" data-n="' + n + '" data-r="' + j + '" aria-pressed="false" aria-label="' + K.one + ", " + n + " marked points, genus " + rname(r) + ": " + c + '">' + c + "</button></td>" : "<td></td>";
+      }).join(""); }).join("") + "</tr>";
+    });
+    h += '<tr class="open"><th scope="row">genus open</th>' + KINDS.map(function (K, i) { return (i ? '<td class="gap"></td>' : "") + K.cols.map(function (n) { var o = K.k === "sym" ? 0 : D.open[K.k][n - 1]; return "<td>" + (o || "") + "</td>"; }).join(""); }).join("") + "</tr>";
+    box.innerHTML = h + "</tbody></table>";
+    if (sel) show(sel);
+  }
+  function show(s) {
+    sel = s;
+    var K = KINDS[s.k], r = ROWS[s.r], a = pick(K.k, s.n, r);
+    box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.k === s.k && +b.dataset.n === s.n && +b.dataset.r === s.r)); });
+    a.sort(function (x, y) { return genus(K.k, x) - genus(K.k, y); });
+    list.textContent = "";
+    var t = document.createElement("h3"); t.textContent = K.one + ", " + s.n + " marked point" + (s.n === 1 ? "" : "s") + ", genus " + rname(r) + ": " + a.length; list.appendChild(t);
+    var u = document.createElement("ul");
+    a.forEach(function (x) {
+      var li = document.createElement("li"), e = document.createElement(x[4] ? "a" : "span");
+      e.textContent = x[0]; if (x[4]) e.href = x[4]; li.appendChild(e);
+      if (r[0] !== r[1]) li.appendChild(document.createTextNode(", genus " + genus(K.k, x)));
+      u.appendChild(li);
+    });
+    list.appendChild(u);
+    var m = document.createElement("p"); m.className = "muted";
+    m.textContent = K.k === "sym" ? "The page Symmetric curves shows the ones that have a viewer." : "A link opens the viewer of the curve. The names are the numbers in the project's lists" + (K.k === "pcf" ? "; the same names are used in the portrait and curve pages." : ".");
+    list.appendChild(m);
+  }
+  box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show({ k: +b.dataset.k, n: +b.dataset.n, r: +b.dataset.r }); });
+  document.querySelectorAll("input[name=g]").forEach(function (i) { i.addEventListener("change", draw); });
+  draw();
+})();
+</script>
+<script src="js/symmetry_menu.js"></script>
+</body>
+</html>

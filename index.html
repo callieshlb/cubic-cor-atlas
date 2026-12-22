@@ -56,7 +56,7 @@
 </div>
 <main>
   <section id="progress" hidden></section>
-  <p class="known"><b>Known fault, 2026-12-22.</b> Some points in the pictures have a wrong colour: they are drawn as captured by a marked cycle, but the orbit only passes close to it and leaves again. This happens mostly near punctures. Ten pages with 0.1 to 5 % of such points say so at the top. These counts, on every page, are lower bounds: near punctures some orbits stay close to the cycle for many turns before they leave, and the test used so far misses them. A stricter count of all pages and a repair are under way. Equations, genus and portraits are not affected.</p>
+  <p class="known"><b>Known fault, 2026-12-22.</b> Some points in the pictures have a wrong colour: they are drawn as captured by a marked cycle, but the orbit only passes close to it and leaves again. This happens mostly near punctures. Ten pages with 0.1 to 5 % of such points say so at the top; the counts on these and the other pages of genus 1 and higher are lower bounds, because the test used there misses orbits that stay close to the cycle for many turns before they leave. In the curve browser a stricter test finds 29 wrong points among 435 053 in the start views of 148 maps (RAW); close to a puncture there are more. A stricter count of the other pages and a repair are under way. Equations, genus and portraits are not affected.</p>
   <p><a href="browser.html">Browse all 591 curves</a>: one tile per curve, with its genus and its viewer where one exists.</p>
   <p class="lead">Curves of cubic rational maps with prescribed critical orbit relations (COR), of postcritically
   finite (PCF) type.</p>
@@ -174,7 +174,7 @@
     h += kind('<a href="symmetric.html">Symmetries</a>: ' + total(K.symmetry).curves + " curves", "A symmetry of the map ties critical points together. " +
       "RAW: genus by two methods that agree; an independent check is running.") + K.symmetry.map(function (r) { return row(r, "", "curves"); }).join("");
   }
-  box.innerHTML = '<h2>Progress of the classification <span class="sub">(special curves with at most 5 marked points; counted ' + C.asOf + ")</span></h2>" +
+  box.innerHTML = '<h2>Progress of the classification <span class="sub">(special curves with at most 5 marked points; counted ' + C.asOf + ")</span></h2>" + '<p style="margin:0 0 6px;font-size:13.5px"><a href="classification.html">Table of all curves by marked points and genus</a></p>' +
     '<table><thead><tr><th scope="col">marked points</th><th scope="col">genus known</th><th scope="col">viewer on this site</th></tr></thead><tbody>' + h + "</tbody></table>";
   box.hidden = false;
 })();

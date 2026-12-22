@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2-p0057 torus viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/g1.css">
+<!-- k/n menus of the site header, as on x04/ (links are prefixed with ../ ; A2-p0057 is in neither grid, so no cell is outlined) -->
+<script>window.KN_MENU_PREFIX = "../";</script>
+<script src="../data/portraits_data.js"></script>
+<script src="../data/curves_data.js"></script>
+<script src="../js/portraits_core.js"></script>
+<script src="../js/kn_menu.js"></script>
+</head>
+<body>
+<div id="top">
+  <h1><a href="../index.html" title="the atlas home page">Cubic PCF COR atlas</a> · curve A2-p0057 (genus 1)</h1>
+  <a class="tab" href="../portraits.html#A2-s07/2,2,1" title="this portrait in the gallery">Portraits</a>
+  <a class="tab" href="../curves.html">Curves</a>
+  <a class="tab" href="../draw.html">Draw</a>
+  <span class="tier">not yet checked by an independent verifier</span>
+  <span class="note"></span>
+</div>
+<div id="app">
+  <div id="panes">
+    <div class="pane" id="p-pane">
+      <div class="wrap" id="p-wrap"><canvas class="img" id="p-img"></canvas><canvas class="ov" id="p-ov"></canvas>
+        <div class="ptitle">Parameter torus C/Λ (u)</div>
+        <div class="card" id="card" hidden><button type="button" class="m" id="card-m" title="minimise this card" aria-label="minimise this card">–</button><button type="button" class="x" id="card-x" title="close this card" aria-label="close the card">×</button><div id="card-body"></div></div>
+        <aside class="fbox" id="panel"><div class="fhead"><b>Parameter torus: A2-p0057</b><button type="button" id="p-fold" aria-controls="p-body" aria-expanded="true" title="hide this panel (m)">&ndash;</button></div>
+        <div class="fbody" id="p-body">
+    <div class="box info" id="info">
+      <p><b>Numerical model, not a theorem.</b></p>
+      <p>Computed on the CPU in double precision (JavaScript float64), in Web Workers. No GPU is used on this page.</p>
+      <p><b>Twist-mate of <a href="../x22/index.html">X(2,2)</a> and <a href="../a2-p0055/index.html">A2-p0055</a>.</b> This page shares its torus with X(2,2) and A2-p0055: the three parameter curves are the same genus 1 curve.
+        The five marked points and the free critical point are also the same (in another coordinate for X(2,2)); the map on them is different, so the portrait and the colors are different.</p>
+      <p>Cubic rational maps f with five marked points v0, …, v4 and v1 → v3 → v0 → v2 → v4 → v4. Here v0 is critical of local degree 3, v1 is critical of local degree 2,
+        v4 is a fixed point, and w is the free critical point. In the coordinate used here v0 = 0, v1 = 1, v2 = y, v3 = x, v4 = ∞.</p>
+      <p>The left pane is the torus C/Λ, Λ = Z W<sub>1</sub> + Z W<sub>2</sub>, tiled by the lattice. A point u gives (X, Y) = (℘(u), ℘′(u)) on
+        E: Y² = 4X³ − 108X + 945, then the point (A, c) = ψ(X, Y) of X(2,2), then (x, y) = ι<sup>−1</sup>(A, c), then the fate of w under f, colored by the atlas rule.
+        With K = A(c − 1)(c + 2): x = −1/K and y = −1/(K(K + 1)²(A(c − 1)² + 1)). The map is f = s ∘ h, where h is the cubic of X(2,2) in this coordinate
+        and s(z) = x(z − y)/(z − x) swaps 0 with y and ∞ with x. u = 0 is a puncture where v0, v2, v3 and w meet.</p>
+      <p><b>Colors on this page.</b> Both marked critical points v0 and v1 are strictly preperiodic, so the marked cycle {v4} contains no marked critical point. The atlas rule captures orbits only at marked cycles that contain one,
+        so the capture colors of the other pages do not occur here and δ has no effect. Where w goes to v4, or to any other attracting fixed point, the pixel is dark grey. Near black means that no attracting cycle was found.
+        On this page a cycle is reported as attracting only if its multiplier is below 1 in modulus.
+        The marked fixed point v4 is not forced to attract: it attracts for some maps f and repels for others.</p>
+      <p><b>Beside some punctures single pixels can be wrong.</b> Within about 10<sup>−2</sup> of punctures 4 and 7, double precision cannot always follow the orbit of w. In the ring test described below, this page and a second computation gave different colours at 28 of 11520 points with 600 iterates and at 36 with 2000, all of them there. Where the two agree, both can still be wrong.</p>
+      <p>Status: the torus and ψ come from the X(2,2) page and ι comes from the A2-p0055 page; each was checked by one independent verifier. The map f and this page have not yet been checked by an independent verifier. The colour of a pixel is not certified. <span id="fs-sentence">In a 48 × 48 sample of the torus, none of the 2304 points changed colour when (x, y) was moved by about one part in 10<sup>12</sup> (at least 24 moves per point); this does not certify any pixel.</span>
+        Near 15 of the 18 punctures (the 13 ends of X(2,2), and the two interior punctures with y = ∞), where the double-precision formulas lose accuracy, the page uses exact local series.
+        In a ring test around every puncture and critical point, down to distance 10<sup>−6</sup>, the largest relative error of (x, y) was at most 1.7 × 10<sup>−11</sup>.</p>
+      <p class="note">The sample is the 48 × 48 grid of u; its colours use 600 iterates and δ = 10<sup>−5</sup>.</p>
+    </div>
+    <div class="box">
+      <div class="grid">
+        <span>parameter iterates</span><span><input type="range" id="p-iter" min="50" max="4000" step="50" aria-label="parameter iterates"> <span class="v" id="p-iter-v"></span></span>
+        <span>δ (relative)</span><span><input type="range" id="delta" min="-7" max="-1" step="0.25" aria-label="capture radius delta"> <span class="v" id="delta-v"></span></span>
+        <span>show</span><span>
+          <label><input type="checkbox" id="t-punct"> punctures and critical points <kbd>k</kbd></label><br>
+          <label><input type="checkbox" id="t-edges"> tile edges <kbd>d</kbd></label></span>
+        <span>colors</span><span>
+          <label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label><br>
+          <label><input type="checkbox" id="t-percol"> other cycles by period <kbd>p</kbd></label></span>
+        <span>view</span><span><button type="button" id="reset">reset view <kbd>r</kbd></button></span>
+      </div>
+    </div>
+    <div class="box">
+      <label for="goto"><b>Go to</b></label> <input type="text" id="goto" placeholder="puncture 3, critical 2, or u = 0.3 + 0.2i" aria-label="go to a puncture, a critical point or a value of u">
+      <button type="button" id="goto-b">go</button>
+      <div class="note" id="goto-msg"></div>
+    </div>
+    <div class="box">
+      <b>Punctures and critical points</b> <input type="search" id="pfilter" placeholder="search" aria-label="search the list">
+      <ul id="plist"></ul>
+    </div>
+    <div class="box" id="legend"></div>
+    <div class="box" id="keys"></div>
+        </div></aside>
+      </div>
+    </div>
+    <div class="pane" id="d-pane">
+      <div class="wrap" id="d-wrap"><canvas class="img" id="d-img"></canvas><canvas class="ov" id="d-ov"></canvas>
+        <div class="ptitle">Dynamical plane (z) of the selected map</div>
+        <aside class="fbox" id="d-panel"><div class="fhead"><b>Dynamical plane</b><button type="button" id="d-fold" aria-controls="d-body" aria-expanded="true" title="hide the controls">&ndash;</button></div>
+        <div class="fbody" id="d-body"><div class="grid">
+          <span>iterates</span><span><input type="range" id="d-iter" min="50" max="4000" step="50" aria-label="dynamical iterates"> <span class="v" id="d-iter-v"></span></span>
+          <span>show</span><span><label><input type="checkbox" id="t-orbit"> critical orbit <kbd>o</kbd></label></span>
+          <span>view</span><span><button type="button" id="fit">fit view <kbd>f</kbd></button></span>
+        </div></div></aside>
+      </div>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<script src="js/g1_data.js"></script>
+<script src="js/g1_math.js"></script>
+<script src="js/cubic_core.js"></script>
+<script src="js/core_a2p0057.js"></script>
+<script src="js/g1_fate.js"></script>
+<script src="js/g1_page.js"></script>
+</body>
+</html>

@@ -35,6 +35,9 @@
   #progress thead th { font-size:12.5px; font-weight:400; color:var(--muted); }
   #progress td { padding:4px 10px 4px 0; width:36%; }
   #progress tr.tot th, #progress tr.tot td { border-top:1px solid var(--faint); padding-top:7px; }
+  #progress tr.kind th { padding-top:12px; font-size:13.5px; }
+  #progress tr.kind th .sub { display:block; }
+  #progress td.txt { width:auto; color:var(--muted); font-size:12.5px; }
   #progress .val { display:block; font-variant-numeric:tabular-nums; }
   #progress .track { display:block; height:8px; border-radius:4px; background:#dbe4f3; overflow:hidden; }
   #progress .fill { display:block; height:8px; border-radius:0 4px 4px 0; background:#1f4fa3; }
@@ -131,29 +134,45 @@
   </div>
 
   <footer>Quadratic curves are in the <a href="https://callieshlb.github.io/per_n-viewer/">Per<sub>n</sub>(0) atlas</a>.
-  Page built 2026-12-09; curve counts changed 2026-12-11; torus viewers linked 2026-12-12; progress table, four torus viewers and the curve browser added 2026-12-21.</footer>
+  Page built 2026-12-09; curve counts changed 2026-12-11; torus viewers linked 2026-12-12; progress table, four torus viewers and the curve browser added 2026-12-21; merges and symmetries in the progress table 2026-12-22.</footer>
 </main>
 <script src="data/portraits_data.js"></script>
 <script src="data/curves_data.js"></script>
 <script src="js/portraits_core.js"></script>
 <script src="js/kn_menu.js"></script>
 <script src="data/progress_data.js"></script>
+<script src="data/progress_kinds_data.js"></script>
 <script>
-/* progress of the census (2026-12-21): data/progress_data.js */
+/* progress of the classification (2026-12-22): data/progress_data.js (PCF), data/progress_kinds_data.js (merges, symmetries) */
 (function () {
-  var C = window.CENSUS_PROGRESS, box = document.getElementById("progress");
+  var C = window.CENSUS_PROGRESS, K = window.CENSUS_KINDS, box = document.getElementById("progress");
   if (!C || !box) return;
-  var T = { P: "all", curves: 0, genus: 0, viewer: 0 };
-  C.rows.forEach(function (r) { T.curves += r.curves; T.genus += r.genus; T.viewer += r.viewer; });
-  function cell(k, n) {
+  function total(rows) {
+    var T = { P: "all", curves: 0, genus: 0, viewer: 0 };
+    rows.forEach(function (r) { T.curves += r.curves; T.genus += r.genus; T.viewer += r.viewer; });
+    return T;
+  }
+  function cell(k, n, what) {
     var pct = 100 * k / n;
-    return '<td title="' + k + " of " + n + " curves (" + pct.toFixed(1) + '%)"><span class="val">' + k + " of " + n +
+    return '<td title="' + k + " of " + n + " " + what + " (" + pct.toFixed(1) + '%)"><span class="val">' + k + " of " + n +
       '</span><span class="track"><span class="fill" style="width:' + pct.toFixed(2) + '%"></span></span></td>';
   }
-  function row(r, cls, name) { return "<tr" + cls + '><th scope="row">' + name + "</th>" + cell(r.genus, r.curves) + cell(r.viewer, r.curves) + "</tr>"; }
-  box.innerHTML = "<h2>Progress: " + T.curves + ' curves <span class="sub">(at most 5 postcritical points; counted ' + C.asOf + ")</span></h2>" +
-    '<table><thead><tr><th scope="col">postcritical points</th><th scope="col">genus known</th><th scope="col">viewer on this site</th></tr></thead><tbody>' +
-    C.rows.map(function (r) { return row(r, "", r.P); }).join("") + row(T, ' class="tot"', "all") + "</tbody></table>";
+  function row(r, cls, what) {
+    return "<tr" + cls + '><th scope="row">' + r.P + "</th>" + cell(r.genus, r.curves, what) + cell(r.viewer, r.curves, what) + "</tr>";
+  }
+  function kind(name, sub) { return '<tr class="kind"><th scope="colgroup" colspan="3">' + name + ' <span class="sub">' + sub + "</span></th></tr>"; }
+  function group(rows, what) { return rows.map(function (r) { return row(r, "", what); }).join("") + row(total(rows), ' class="tot"', what); }
+  var h = kind("Postcritically finite relations: " + total(C.rows).curves + " curves", "All but one critical point have a finite orbit.") + group(C.rows, "curves");
+  if (K) {
+    h += kind('<a href="portraits.html">Merges</a>: ' + total(K.merge).curves + " portraits", "Two critical orbits run into each other. Counted by portrait: " +
+      "a portrait can belong to one curve, to several, or to none. The search for the curves and their genus has begun.") + group(K.merge, "portraits");
+    var S = K.symmetry;
+    h += kind('<a href="symmetric.html">Symmetries</a>' + (S.curves ? ": " + S.curves + " curves" : ""), "A symmetry of the map ties critical points together.") +
+      '<tr><td class="txt" colspan="3">' + S.viewers + " curves have a viewer. " +
+      (S.curves ? "" : "How many there are with at most 5 marked points is being computed.") + "</td></tr>";
+  }
+  box.innerHTML = '<h2>Progress of the classification <span class="sub">(special curves with at most 5 marked points; counted ' + C.asOf + ")</span></h2>" +
+    '<table><thead><tr><th scope="col">marked points</th><th scope="col">genus known</th><th scope="col">viewer on this site</th></tr></thead><tbody>' + h + "</tbody></table>";
   box.hidden = false;
 })();
 </script>

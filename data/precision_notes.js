@@ -30,10 +30,14 @@
   /* Orchestrator's decision, 2026-12-22 (HANDOVER.md, "Decision for the orchestrator"): every other class shows the deep-zoom note too, because the
    * verifier found wrong colours at deep zoom on classes without a failed gate (m4-B1-p0017: 46 % of all sampled points with df64, c10: 8 %). */
   var ALL = "At deep zoom, some colours can be wrong.", GEN = "runs/2026-12-13-df64/verify_item2/REPORT.md";
+  var PERIOD = "The period of an attracting cycle can be shown wrong, mostly as a multiple of the true one, and a slowly attracted point can be shown as undecided.", PER = "runs/2026-12-21-genus0-new/round2/live/result.md";
+  var P39 = PERIOD + " On the first map of this curve, about 7 of 100 clear-cut points of the left picture and 5 of 100 of the right one are wrong; with df64 on, 2 and 9 of 1000.";
   var cls = (window.CUBIC_CURVES && window.CUBIC_CURVES.classes) || [];
   cls.forEach(function (c) {
     var e = window.PRECISION_NOTES.filter(function (x) { return x["class"] === c.id; })[0];
     if (!e) { e = { "class": c.id, notes: [] }; window.PRECISION_NOTES.push(e); }
     if (!e.notes.some(function (n) { return n.id === "deep-zoom"; })) e.notes.push({ id: "deep-zoom", text: ALL, source: GEN });
+    /* Orchestrator, 2026-12-22: count of two live classes (branch atlas-genus0-new 73c455a98, RAW); on load 123 of 1789 and 55 of 1199 clear-cut points of p5-A2-p0039 are wrong */
+    e.notes.push(c.id === "p5-A2-p0039" ? { id: "period", text: P39, source: PER } : { id: "period", text: PERIOD, source: PER });
   });
 })();

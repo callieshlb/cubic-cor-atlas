@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N16: odd maps swapping 0 and ∞, the critical points ±1 in one 4-cycle: symmetric curve viewer</title>
+<style>
+  :root { --ink:#2b2b2b; --muted:#6b6b6b; --faint:#d9d9d9; --bg:#f4f3ef; }
+  html, body { margin:0; height:100%; font:13px/1.4 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); overflow:hidden; }
+  body { display:flex; flex-direction:column; }
+  #top { flex:none; display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:6px 12px; min-height:38px; box-sizing:border-box;
+         border-bottom:1px solid var(--faint); background:#fafaf8; font-size:13px; }
+  #top h1 { font-size:15px; margin:0 8px 0 0; white-space:nowrap; }
+  #top h1 a { color:var(--ink); text-decoration:none; }
+  #top a.tab { padding:3px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; color:var(--ink); text-decoration:none; white-space:nowrap; }
+  #top a.tab:hover { background:#eef3ff; }
+  #top a.tab.current { background:var(--ink); color:#fff; border-color:var(--ink); }
+  #top .tier { margin-left:auto; color:#a33; font-size:12px; font-weight:600; white-space:normal; max-width:100%; }
+  #stage { position:relative; flex:1; min-height:0; }
+  #panes { position:absolute; inset:0; display:flex; }
+  #view { position:relative; flex:0 0 55%; min-width:0; min-height:0; cursor:grab; overflow:hidden; background:#111; }
+  #splitter { flex:0 0 7px; background:#d9d9d9; cursor:col-resize; touch-action:none; }
+  #splitter:hover { background:#bcbcbc; }
+  #dpane { position:relative; flex:1 1 0; min-width:0; min-height:0; overflow:hidden; background:#202020; }
+  @media (max-width:700px) { #panes { flex-direction:column; } #view { flex-basis:50%; } #splitter { flex-basis:7px; cursor:row-resize; } }
+  #pc, #po, #dc, #do { position:absolute; left:0; top:0; }
+  #po, #do { touch-action:none; }
+  #do { cursor:crosshair; }
+  #d-title { position:absolute; left:8px; top:6px; right:8px; color:#fff; font-size:12px; text-shadow:0 0 3px #000, 0 0 2px #000; pointer-events:none; }
+  #d-cursor { position:absolute; left:8px; bottom:6px; right:8px; color:#fff; font:11.5px ui-monospace, Menlo, monospace; text-shadow:0 0 3px #000, 0 0 2px #000;
+              pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #d-panel { position:absolute; right:6px; top:28px; max-width:250px; background:rgba(250,250,248,.95); border:1px solid #bbb; border-radius:6px; padding:3px 8px; font-size:12px; z-index:4; }
+  #d-panel.folded .fbody { display:none; }
+  #d-panel .fhead, #side > .fhead { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .fgrid { display:grid; grid-template-columns:auto 1fr; gap:3px 6px; align-items:center; margin:4px 0; }
+  input[type=range] { width:110px; }
+  #side { position:absolute; top:8px; right:8px; width:340px; max-width:calc(100% - 16px); max-height:calc(100% - 16px); overflow:auto; z-index:6;
+          background:rgba(250,250,248,.97); border:1px solid #bbb; border-radius:6px; padding:0 10px 8px; box-sizing:border-box; box-shadow:0 2px 10px rgba(0,0,0,.18); cursor:auto; }
+  #side > .fhead { position:sticky; top:0; z-index:1; background:rgba(250,250,248,.97); padding:5px 0 4px; margin-bottom:4px; border-bottom:1px solid var(--faint); }
+  #side.folded { width:auto; padding-bottom:0; overflow:hidden; }
+  #side.folded > .fhead { border-bottom:none; margin-bottom:0; }
+  #side.folded > .fbody { display:none; }
+  .hbtn { display:flex; gap:4px; }
+  #p-open { position:absolute; top:8px; right:8px; z-index:6; display:none; }
+  .sub { color:var(--muted); font-size:12px; margin:4px 0 8px; }
+  .tierline { color:#a33; font-weight:600; font-size:12px; margin:2px 0 6px; }
+  .info { font-family:ui-monospace, Menlo, monospace; font-size:11.5px; white-space:pre-wrap; background:#fff; border:1px solid var(--faint); padding:6px 8px; min-height:60px; overflow-x:auto; }
+  button { font:inherit; padding:2px 8px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; color:var(--ink); }
+  details summary { cursor:pointer; color:var(--muted); }
+  .legend { display:grid; grid-template-columns:14px 1fr; gap:2px 6px; font-size:11.5px; margin:4px 0 8px; }
+  .sw { width:12px; height:12px; border-radius:2px; display:inline-block; margin-top:2px; box-sizing:border-box; }
+  #load { position:absolute; left:20px; top:20px; color:#ccc; }
+  #card { position:absolute; left:10px; top:10px; max-width:min(460px, calc(100% - 20px)); max-height:60%; overflow:auto; background:rgba(255,255,255,.97); box-sizing:border-box;
+          border:1px solid #bbb; border-radius:6px; padding:8px 10px 8px; font:12px/1.45 ui-monospace, Menlo, monospace; white-space:pre-wrap;
+          display:none; box-shadow:0 2px 10px rgba(0,0,0,.3); z-index:7; color:#222; }
+  #card b { font-family:-apple-system, system-ui, sans-serif; font-size:13px; }
+  #card .chd { position:sticky; top:-8px; display:flex; align-items:flex-start; gap:8px; background:rgba(255,255,255,.97); margin:-8px -10px 4px; padding:6px 6px 2px 10px; }
+  #card .chd b { flex:1; }
+  #card .chd button { border:1px solid #ccc; background:#fff; font-size:14px; line-height:1; padding:1px 6px; cursor:pointer; border-radius:4px; }
+  #card.min #cardt { display:none; }
+  #wlist { max-height:200px; overflow:auto; border:1px solid var(--faint); background:#fff; font-size:12px; }
+  #wlist div { padding:2px 6px; cursor:pointer; border-bottom:1px solid #f0f0ec; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #wlist div:hover { background:#eef3ff; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; border:1px solid #000; margin-right:5px; vertical-align:-1px; }
+</style>
+<script src="data/n16_data.js"></script>
+</head>
+<body>
+<div id="top">
+  <h1><a href="../index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="../symmetric.html">Symmetric curves</a>
+  <a class="tab" href="s1.html">S1</a><a class="tab" href="s2.html">S2</a><a class="tab" href="s3.html">S3</a><a class="tab" href="e1.html">E1</a><a class="tab" href="e2.html">E2</a><a class="tab" href="v1.html">V1</a><a class="tab" href="v1b.html">V1b</a><a class="tab" href="v2.html">V2</a><a class="tab" href="v2b.html">V2b</a><a class="tab" href="v3.html">V3</a>
+  <span class="tier">RAW: not yet independently verified.</span>
+</div>
+<div id="stage">
+<div id="panes">
+<div id="view"><canvas id="pc"></canvas><canvas id="po"></canvas><div id="load">Loading&hellip;</div>
+  <div id="card"><div class="chd"><b id="cardh"></b><button id="cardm" title="minimise this card">&ndash;</button><button id="cardx" title="close this card">&times;</button></div><div id="cardt"></div></div>
+  <button id="p-open" title="show the parameter panel">Parameter panel</button>
+  <div id="side"><div class="fhead"><b>Parameter line: N16: odd maps swapping 0 and ∞, the critical points ±1 in one 4-cycle</b><span class="hbtn"><button id="p-fold" title="fold this panel">&ndash;</button><button id="p-close" title="close this panel">&times;</button></span></div><div class="fbody">
+  <div class="tierline">RAW: not yet independently verified.</div>
+  <div class="tierline">Colours: drawn by the graphics card in single precision. Test of 2000 seeded parameters (a 50 &times; 40 grid in the home window, seed 11) against a 60-digit reference, read back from the graphics card (software WebGL): 0 wrong colours, 13 left undecided where the reference has a cycle; the page's double-precision rule: 0 wrong, 12 undecided. Undecided in both: 45. At 42 further points the page shows a period although the reference found no attracting cycle within 4000 steps; they are not counted as wrong and not confirmed. Of the points left undecided where the reference has a cycle, the reference reaches it within the page's 2000 steps at 9 (graphics card) and 10 (double precision), 4.5 and 5.0 per 1000; at 60 digits the step of these chaotic orbits is not reliable. Count by the exact rule (clear-cut points, as on the other pages checked): 7500 fresh parameters (seeds 217 and 218), each with four neighbours 10<sup>&minus;5</sup> away, judged in ball arithmetic at 2500 bits, and at 8000 bits where the digits ran out: 3527 clear-cut, 0 wrong among them on the graphics card and 0 in double precision (0.0 per 1000); 2044 not clear-cut; 1929 without an answer (2420 before the 8000-bit pass). RAW.</div>
+  <div class="sub">f(z) = (5t<sup>2</sup>z<sup>2</sup> − t<sup>2</sup> − z<sup>2</sup> − 3)/(tz(3t<sup>2</sup>z<sup>2</sup> + t<sup>2</sup> + z<sup>2</sup> − 5)); maps f<sub>t</sub>, t &isin; &#8450; minus the punctures. In the normal form of type II, f = 2(Cz<sup>2</sup> + 1)/(v z((C&minus;1)z<sup>2</sup> + C + 3)), here v = t and C = (1 − 5t²)/(t² + 3). f<sub>t</sub> and f<sub>t&prime;</sub> are conjugate (by z &#8614; 1/z) when t&prime; = 1/t, so t &#8614; [f<sub>t</sub>] is 2:1 onto the curve in the moduli space (the picture is symmetric under t &#8614; t&prime;; apart from finitely many t, no other identifications). The free pair is &plusmn;q, q<sup>2</sup> = (C+3)/(C(C&minus;1)). The critical points &plusmn;1 have finite orbits: 1 → f(1), f(1) → −1, −1 → f³(1), f³(1) → 1. Counting convention: witnesses at a collision C = 3 (q = &plusmn;1) are counted and flagged on their cards; NOT counted: C = 0 and C = &minus;3 (the pair q merged at &infin; or 0). The end t = &infin; is a degenerate end as well. &sigma;(z) = &minus;z commutes with f. A C<sub>2</sub>-symmetric curve in the odd surface of type II, relation: odd maps swapping 0 and ∞, the critical points ±1 in one 4-cycle.</div>
+  <div data-symfig="N16"></div>
+  <div class="sub">Colour of a parameter = fate of the free critical point q (the other follows by &sigma;). A few undecided pixels may be shown as attracting. Click the plane for its dynamical plane; drag to pan, wheel to zoom. Dots: the 150 PCF parameters where &pi;(q) = q<sup>2</sup> has an orbit of length &le; 3 under g (w = z<sup>2</sup>), 2 of them at the collision C = 3 (click one for its card).</div>
+  <div class="fgrid">
+    <span>PCF witnesses</span><input type="checkbox" id="wd" checked>
+    <span>Punctures</span><input type="checkbox" id="pu" checked>
+    <span>Also show points of potential good reduction</span><input type="checkbox" id="t-good">
+    <span>Iterates</span><span><input type="range" id="pit" min="50" max="2000" step="50" value="2000"> <span id="pitv"></span></span>
+  </div>
+  <div class="legend" id="legend"></div>
+  <p style="margin:4px 0"><button id="home">Reset view</button></p>
+  <div class="info" id="info"></div>
+  <details style="margin-top:6px"><summary>List of the PCF witnesses</summary><div id="wlist"></div></details>
+  </div></div>
+</div>
+<div id="splitter" role="separator" title="drag to resize the panes"></div>
+<div id="dpane"><canvas id="dc"></canvas><canvas id="do"></canvas><div id="d-title">Dynamical plane of f(z) = (5t<sup>2</sup>z<sup>2</sup> − t<sup>2</sup> − z<sup>2</sup> − 3)/(tz(3t<sup>2</sup>z<sup>2</sup> + t<sup>2</sup> + z<sup>2</sup> − 5)) at the chosen parameter</div><div id="d-cursor"></div>
+  <div id="d-panel"><div class="fhead"><b>Dynamical plane</b><button id="d-fold" title="show or hide the controls">&ndash;</button></div><div class="fbody"><div class="fgrid">
+    <span>iterates</span><span><input type="range" id="dit" min="50" max="2000" step="50" value="500"> <span id="ditv"></span></span>
+    <span>orbits</span><span><label><input type="checkbox" id="d-orbit"> free critical orbits</label></span>
+    <span>view</span><span><button id="d-fit">fit view</button></span>
+  </div><div class="sub" style="margin:2px 0">Colours as in the parameter legend, for the orbit of each point z. Large dots: the free critical points.</div></div></div>
+</div>
+</div>
+</div>
+<script src="../data/puncture_kinds_data.js"></script>
+<script src="../js/cubic_core.js"></script>
+<script src="js/sym_gl.js"></script>
+<script src="js/sym_viewer.js"></script>
+<script src="../data/symmetry_data.js"></script>
+<script src="../js/portraits_layout.js"></script>
+<script src="../js/portrait_svg.js"></script>
+<script src="../js/symmetry_portrait.js"></script>
+<script src="../js/symmetry_menu.js"></script>
+<script>SymmetryPortrait.fill("../");</script>
+<script src="js/portrait_card.js" data-curve="N16"></script>
+</body>
+</html>

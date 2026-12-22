@@ -48,7 +48,7 @@
                                places: base.d.places.map(function (p) { return up[p.factor] || p; }) };
     if (base && String(base.d.map_n) === String(n)) return base;
     var m = CM.classes[id] && CM.classes[id][String(n)];
-    return m ? { d: { map_n: n, places: m.places }, tier: CM.meta.tier, verified: false } : base;
+    return m ? { d: { map_n: n, places: m.places, root: m.root }, tier: CM.meta.tier, verified: false } : base;
   }
   function dataOf(api) { return api && api.cls ? dataById(api.cls.id, api.mem ? api.mem.n : null) : null; }
   function items(D) {
@@ -138,10 +138,12 @@
       h += "<b>Degeneration:</b> escape ([f<sub>t</sub>] leaves every compact set of M<sub>3</sub>).<br>";
       h += "<b>Limit tree of V(N0), N0 = " + esc(pl.N0) + "</b>" + treeSVG(pl.tree);
       h += '<span class="cards-treetext">' + esc(treeText(pl.tree)) + "</span><br>";
-      h += '<span style="color:#555">V(N0): the marked points, the critical points (w included) and w<sub>1</sub>, …, w<sub>N0</sub> (w<sub>k</sub> = f<sup>k</sup>(w)); ' +
+      h += '<span style="color:#555">' + (CM.meta.merge   // merge_curve.html: w is identically a marked point (data/cards_merge_data.js)
+        ? "V(N0): the marked points and w<sub>1</sub>, …, w<sub>N0</sub> (w<sub>k</sub> = f<sup>k</sup>(w)). Here w is the root of the tree of marked points, " + esc(it.D.d.root) + ", and the free orbit starts at w<sub>1</sub> = f(" + esc(it.D.d.root) + "); "
+        : "V(N0): the marked points, the critical points (w included) and w<sub>1</sub>, …, w<sub>N0</sub> (w<sub>k</sub> = f<sup>k</sup>(w)); ") +
         "a mark labels the vertex where it leaves the tree; edge numbers: W, the edge length in units of ord<sub>s</sub>. " +
-        "Drawn with the vertex of c1 at the top. Marked-point names as in the curve’s representative map (the map marked “rep”)" +
-        (it.D.d.rep_note ? " " + esc(it.D.d.rep_note) : "") + ".</span><br>";
+        "Drawn with the vertex of c1 at the top." + (CM.meta.merge ? "" : " Marked-point names as in the curve’s representative map (the map marked “rep”)" +
+        (it.D.d.rep_note ? " " + esc(it.D.d.rep_note) : "") + ".") + "</span><br>";
     } else if (pl.status === "escape_no_N0") {
       h += "<b>Degeneration:</b> escape ([f<sub>t</sub>] leaves every compact set of M<sub>3</sub>).<br>";
       h += "tree not shown: N0 not found up to 6.<br>";

@@ -153,9 +153,11 @@
   function factsHtml(r) {
     var s = r.sources || {}, h = "<h2>" + esc(r.id) + "</h2>", d = [];
     if (r.status === "viewer") h += '<div class="pic">' + pic(r.portrait, { vertexLabels: true }) + "</div>";
-    if (under(r)) h += '<p class="flag">Under check: two records of this curve disagree. No value is shown.</p>';
+    if (under(r)) h += '<p class="flag">Under check: two records of this curve disagree. No genus is shown.</p>';
     (r.flags || []).forEach(function (f) { if (f !== "under check") h += '<p class="flag">' + esc(f) + (r.genus_not_counted ? ": genus " + esc(r.genus_not_counted.genus.join(" + ")) + " (" + esc(r.genus_not_counted.reason || r.genus_not_counted.tier) + ")" : "") + "</p>"; });
     d.push(["Status", r.status]);
+    if (r.blocked_by) d.push(["Blocked by", r.blocked_by]);
+    if (r.colour_risk) d.push(["Colour risk", r.colour_risk]);
     d.push(["Genus", r.genus ? r.genus.join(" + ") + (r.genus.length > 1 ? " (one number per component)" : "") : "not known"]);
     if (r.genus) d.push(["Tier", tierText(r) + (r.tier_note ? "; " + r.tier_note : "")]);
     d.push(["Components", !r.components ? "not determined" : r.components.geometric + (twoOf(r) ? r.components.over_Q === 1 ? ", exchanged by complex conjugation (1 over Q)" : ", each defined over Q" : "")]);

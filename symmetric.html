@@ -38,7 +38,7 @@
 </div>
 <main>
 <h2>The third kind: curves made by a symmetry</h2>
-<div class="tierline">Counts verified on an independent route: S1&ndash;S3 in verify/VERDICT.md, E1 and E2 in verify2/ and verify3/VERDICT.md. The viewer cards were audited against an independent recomputation (verify3/).</div>
+<div class="tierline">Counts verified on an independent route: S1&ndash;S3 in verify/VERDICT.md, E1 and E2 in verify2/ and verify3/VERDICT.md. The viewer cards were audited against an independent recomputation (verify3/). V1, V2 and V3 are RAW: not yet independently verified.</div>
 
 <p>A cubic rational map has four critical points (counted with multiplicity). A curve in the moduli space of cubic maps
 can be cut out by asking their orbits to satisfy relations. So far the atlas has two kinds of relation:</p>
@@ -118,20 +118,29 @@ these pages show two of them.</p>
 
 <h3>Three curves with four symmetries</h3>
 <p>On these three curves all four critical points are free, and the group V<sub>4</sub> = {z, &minus;z, 1/z, &minus;1/z} carries each of them to
-the others. They were found on 2026-12-21 and have no viewer yet.</p>
+the others. The viewers and their PCF parameters are RAW: not yet independently verified.</p>
 <div class="cards">
   <div class="card" id="v1"><h4>V1: four symmetries</h4>
     <div class="m">h(z) = z(z² + a)/(az² + 1)</div>
     <p>h commutes with all of V<sub>4</sub> = {z, &minus;z, 1/z, &minus;1/z}, and V<sub>4</sub> carries any critical point to the other three.</p>
-    <div data-symfig="V1"></div></div>
+    <p>The parameter a does not name a map one to one: a and (3&minus;a)/(1+a) give conjugate maps. The viewer uses j = (a² + 3)/(a + 1).</p>
+    <p class="muted">30 PCF witnesses (6 of length 3, 24 of length 4). RAW.</p>
+    <div data-symfig="V1"></div>
+    <a class="go" href="sym/v1.html">Open the V1 viewer</a></div>
   <div class="card" id="v2"><h4>V2: twisted, period 2</h4>
     <div class="m">f(z) = (h(z) + 1)/(h(z) &minus; 1)</div>
     <p>f(&minus;z) = 1/f(z) and f(1/z) = &minus;f(z): the symmetries &minus;z and 1/z trade places at each step, while &minus;1/z commutes with f. All of V<sub>4</sub> commutes with f<sup>2</sup>.</p>
-    <div data-symfig="V2"></div></div>
+    <p>The parameter a does not name a map one to one: a and (3&minus;a)/(1+a) give conjugate maps. The viewer uses j = (a² + 3)/(a + 1).</p>
+    <p class="muted">62 PCF witnesses by shortest critical orbit (1 of length 1, 1 of length 2, 14 of length 3, 46 of length 4). RAW.</p>
+    <div data-symfig="V2"></div>
+    <a class="go" href="sym/v2.html">Open the V2 viewer</a></div>
   <div class="card" id="v3"><h4>V3: twisted, period 3</h4>
     <div class="m">f(z) = i(h(z) + 1)/(h(z) &minus; 1)</div>
     <p>The three symmetries take turns, &minus;z &#8594; &minus;1/z &#8594; 1/z &#8594; &minus;z. None of them commutes with f; all of them commute with f<sup>3</sup>.</p>
-    <div data-symfig="V3"></div></div>
+    <p>The parameter a does not name a map one to one: a, (a&minus;3)/(a+1) and &minus;(a+3)/(a&minus;1) give conjugate maps. The viewer uses their sum j = (a³ &minus; 9a)/(a² &minus; 1).</p>
+    <p class="muted">144 PCF witnesses by shortest critical orbit (2 of length 1, 8 of length 2, 20 of length 3, 114 of length 4). RAW.</p>
+    <div data-symfig="V3"></div>
+    <a class="go" href="sym/v3.html">Open the V3 viewer</a></div>
 </div>
 
 <h3>What was checked, and what was not</h3>
@@ -146,6 +155,8 @@ the others. They were found on 2026-12-21 and have no viewer yet.</p>
   So no relation that involves a free critical point (being preperiodic, or meeting another critical orbit) holds along the whole curve.
   Relations among the other critical points do hold identically: &infin; is a fixed critical point in S1 and S3, 0 &rarr; &infin; in S2,
   and &plusmn;1 are fixed in E1 and E2.</li>
+  <li>For V1, V2 and V3: which parameters a give conjugate maps was computed exactly and again from the multipliers of fixed points and 2-cycles at
+  three random parameters. The PCF parameters come from exact polynomials for g and again from Newton's method on f with three seeds. RAW.</li>
   <li>The graph of &sigma; is mapped to itself by f&times;f in S1 and S2, and with period 2 in S3.</li>
   <li>Not here: the other curves cut from the C<sub>2</sub>-symmetric surfaces; only E1 and E2 are shown.</li>
 </ul>

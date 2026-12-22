@@ -1,4 +1,4 @@
-/* Symmetric-curve viewer (S1, S2, S3): genus-0 parameter line | splitter | dynamical plane.
+/* Symmetric-curve viewer (S1, S2, S3, E1, E2, V1, V2, V3): genus-0 parameter line | splitter | dynamical plane.
    One shared script; the page sets window.SYM_ID and loads data/<id>_data.js (window.SYM_DATA).
    Maps are iterated in homogeneous coordinates (X : Y), normalised each step, so infinity is an
    ordinary point. Fates: "esc" = converges to the attracting fixed point oo; "cyc p" = the orbit
@@ -134,6 +134,58 @@
     formula: "f(z) = ((3c+1)z\u00b2 + 1 \u2212 c)/(2z(cz\u00b2 + 1))",
     coord: "\u03c1"
   };
+  /* V1, V2, V3: f = u(h_a), h_a = z(z^2 + a)/(a z^2 + 1), u = z, (z+1)/(z-1), i(z+1)/(z-1); symmetries z, -z, 1/z, -1/z; free critical points
+   * c, -c, 1/c, -1/c with a(c^4 + 1) = (a^2 - 3)c^2. Plane coordinate j(a), one value per conjugacy class; cOf(j) = one a over j.
+   * phi: f(s z) = phi(s) f(z), on the indices 0..3 of z, -z, 1/z, -1/z. */
+  var kSel = null;   // the critical point c of a selected witness (fixes the order of the four)
+  function vOp(t, s) { return t === 0 ? s : t === 1 ? [-s[0], -s[1], s[2], s[3]] : t === 2 ? [s[2], s[3], s[0], s[1]] : [-s[2], -s[3], s[0], s[1]]; }
+  function vFam(u, phiInv, cOf, formula) {
+    var G = {
+      v4: true, phiInv: phiInv, cOf: function (p) { return cSel || cOf(p); },
+      step: function (s, p) {
+        var a0 = G._c[0], a1 = G._c[1], x0 = s[0], x1 = s[1], y0 = s[2], y1 = s[3];
+        var xx0 = x0 * x0 - x1 * x1, xx1 = 2 * x0 * x1, yy0 = y0 * y0 - y1 * y1, yy1 = 2 * y0 * y1;
+        var m0 = xx0 + a0 * yy0 - a1 * yy1, m1 = xx1 + a0 * yy1 + a1 * yy0, n0 = a0 * xx0 - a1 * xx1 + yy0, n1 = a0 * xx1 + a1 * xx0 + yy1;
+        var X0 = x0 * m0 - x1 * m1, X1 = x0 * m1 + x1 * m0, Y0 = y0 * n0 - y1 * n1, Y1 = y0 * n1 + y1 * n0;
+        if (u === 0) norm(s, X0, X1, Y0, Y1);
+        else if (u === 1) norm(s, X0 + Y0, X1 + Y1, X0 - Y0, X1 - Y1);
+        else norm(s, -(X1 + Y1), X0 + Y0, X0 - Y0, X1 - Y1);
+      },
+      infAttracting: function () { return false; },
+      freeCrit: function (p) {
+        var c = kSel;
+        if (!c) {
+          var a = G.cOf(p), b = cdiv(csub(cm(a, a), [3, 0]), [2 * a[0], 2 * a[1]]), q = csqrt(csub(cm(b, b), [1, 0])), x = cadd(b, q), x2 = csub(b, q);
+          c = csqrt(cabs(x) >= cabs(x2) ? x : x2);
+        }
+        var i = cdiv([1, 0], c); return [c, [-c[0], -c[1]], i, [-i[0], -i[1]]];
+      },
+      otherCrit: function () { return []; },
+      critNames: ["c\u2081", "\u2212c\u2081", "1/c\u2081", "\u22121/c\u2081"],
+      cols: ["#d55e00", "#56b4e9", "#f0e442", "#cc79a7"], dashes: [[], [7, 4], [2, 3], [9, 3, 2, 3]],
+      sigma: function (z) { return [-z[0], -z[1]]; },
+      sigmaName: "symmetries z \u21a6 \u2212z, 1/z, \u22121/z",
+      formula: formula, coord: "j"
+    };
+    return G;
+  }
+  function aV12(j) {   // a^2 - j a + 3 - j = 0
+    var q = csqrt(csub(cm(j, j), [12 - 4 * j[0], -4 * j[1]])), r1 = [(j[0] + q[0]) / 2, (j[1] + q[1]) / 2], r2 = [(j[0] - q[0]) / 2, (j[1] - q[1]) / 2];
+    return cabs(r1) <= cabs(r2) ? r1 : r2;
+  }
+  function aV3(j) {   // a^3 - j a^2 - 9 a + j = 0 (Cardano, two Newton steps)
+    var j2 = cm(j, j), j3 = cm(j2, j), P0 = [-9 - j2[0] / 3, -j2[1] / 3], h = [j3[0] / 27 + j[0], j3[1] / 27 + j[1]], P3 = cm(cm(P0, P0), P0);
+    var q = csqrt(cadd(cm(h, h), [P3[0] / 27, P3[1] / 27])), w = cadd(h, q), w2 = csub(h, q), t = ccbrt(cabs(w) >= cabs(w2) ? w : w2);
+    var a = cadd([j[0] / 3, j[1] / 3], cabs(t) > 0 ? csub(t, cdiv(P0, [3 * t[0], 3 * t[1]])) : [0, 0]);
+    for (var i = 0; i < 2; i++) {
+      var a2 = cm(a, a), v = cadd(csub(cm(a2, csub(a, j)), [9 * a[0], 9 * a[1]]), j), d = csub([3 * a2[0] - 9, 3 * a2[1]], cm([2 * j[0], 2 * j[1]], a));
+      if (cabs(d) > 1e-6) a = csub(a, cdiv(v, d));
+    }
+    return a;
+  }
+  FAM.V1 = vFam(0, [0, 1, 2, 3], aV12, "f(z) = h = z(z\u00b2 + a)/(az\u00b2 + 1)");
+  FAM.V2 = vFam(1, [0, 2, 1, 3], aV12, "f(z) = (h + 1)/(h \u2212 1), h = z(z\u00b2 + a)/(az\u00b2 + 1)");
+  FAM.V3 = vFam(2, [0, 2, 3, 1], aV3, "f(z) = i(h + 1)/(h \u2212 1), h = z(z\u00b2 + a)/(az\u00b2 + 1)");
   var F = FAM[ID];
   function norm(s, X0, X1, Y0, Y1) {
     var m = Math.max(Math.abs(X0), Math.abs(X1), Math.abs(Y0), Math.abs(Y1));
@@ -152,7 +204,31 @@
 
   var HIST = 26, ring = new Float64Array(HIST * 4);
   // fate of a start point: {k:"esc", n}, {k:"cyc", p}, {k:"none"}
+  /* V1 to V3: no point is special, so only cycles. The orbit of s(z) at time n is phi^n(s) applied to the orbit of z: with least = true the
+   * result is the least period among the orbits of z, -z, 1/z, -1/z (the same for every choice of critical point and of a over j). */
+  function fateV(start, p, N, delta, least) {
+    F._c = F.cOf(p);
+    var s = [start[0], start[1], start[2], start[3]], T = [0, 0, 0, 0], stop = N, i, o;
+    for (i = 0; i < stop; i++) {
+      F.step(s, p);
+      if (s[0] !== s[0]) return { k: "none" };
+      o = (i % HIST) * 4; ring[o] = s[0]; ring[o + 1] = s[1]; ring[o + 2] = s[2]; ring[o + 3] = s[3];
+      if (stop === N) {   // early end: back within 1e-12 of a saved iterate
+        var n0 = s[0] * T[2] - s[1] * T[3] - (T[0] * s[2] - T[1] * s[3]), n1 = s[0] * T[3] + s[1] * T[2] - (T[0] * s[3] + T[1] * s[2]);
+        if (i > 1 && n0 * n0 + n1 * n1 < 1e-24) stop = Math.min(N - 1, i + 1 + HIST);
+        else if ((i & (i - 1)) === 0) { T[0] = s[0]; T[1] = s[1]; T[2] = s[2]; T[3] = s[3]; }
+      }
+    }
+    var last = ((i - 1) % HIST) * 4, A = [ring[last], ring[last + 1], ring[last + 2], ring[last + 3]], back = [0, 1, 2, 3];
+    for (var q = 1; q < HIST - 1 && q < i; q++) {
+      o = (((i - 1 - q) % HIST) + HIST) % HIST * 4;
+      var B = [ring[o], ring[o + 1], ring[o + 2], ring[o + 3]];
+      for (var t = 0; t < 4; t++) { back[t] = F.phiInv[back[t]]; if ((least || t === 0) && chordal(vOp(t, A), vOp(back[t], B)) < delta) return { k: "cyc", p: q }; }
+    }
+    return { k: "none" };
+  }
   function fate(start, p, N, delta, infAtt) {
+    if (F.v4) return fateV(start, p, N, delta, false);
     if (F.cOf) F._c = F.cOf(p);
     var s = [start[0], start[1], start[2], start[3]];
     var escN = -1;
@@ -308,6 +384,10 @@
   }
   var renderP = makeRenderer(pc, pv, function (z) {
     if (z.h) { z = toZ(z.h); if (!z) return { k: "none" }; }   // sphere3d: t = infinity -> undetermined
+    if (F.v4) {
+      var kc = cSel, kk = kSel; cSel = null; kSel = null;
+      try { return fateV(hz(F.freeCrit(z)[0]), z, P.N, P.delta, true); } finally { cSel = kc; kSel = kk; }
+    }
     if (Math.hypot(z[0], z[1]) < 1e-12) return { k: "none" };
     var keep = cSel; cSel = null;
     try {
@@ -336,7 +416,7 @@
     var s = pScr(par); if (!s) return; ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s[0] - 7, s[1]); ctx.lineTo(s[0] + 7, s[1]); ctx.moveTo(s[0], s[1] - 7); ctx.lineTo(s[0], s[1] + 7); ctx.stroke();
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.stroke();
   }
-  var CC = ["#ff3b30", "#34c759", "#0a84ff"];
+  var CC = F.cols || ["#ff3b30", "#34c759", "#0a84ff"];
   function orbitPts(z0, n) {
     if (F.cOf) F._c = F.cOf(par);
     var s = hz(z0), out = [z0];
@@ -349,8 +429,8 @@
     var fc = F.freeCrit(par);
     fc.forEach(function (c, i) {
       if (showOrb) {
-        var pts = orbitPts(c, 60); ctx.strokeStyle = CC[i]; ctx.globalAlpha = 0.5; ctx.lineWidth = 1; ctx.beginPath();
-        var first = true; pts.forEach(function (z) { if (!z) { first = true; return; } var s = dScr(z); if (!s) { first = true; return; } if (first) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); first = false; }); ctx.stroke();
+        var pts = orbitPts(c, 60); ctx.strokeStyle = CC[i]; ctx.globalAlpha = F.dashes ? 0.8 : 0.5; ctx.lineWidth = 1; if (F.dashes) ctx.setLineDash(F.dashes[i]); ctx.beginPath();
+        var first = true; pts.forEach(function (z) { if (!z) { first = true; return; } var s = dScr(z); if (!s) { first = true; return; } if (first) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]); first = false; }); ctx.stroke(); ctx.setLineDash([]);
         ctx.globalAlpha = 1; pts.forEach(function (z, k) { if (!z || k === 0) return; var s = dScr(z); if (!s) return; ctx.fillStyle = CC[i]; ctx.fillRect(s[0] - 1.5, s[1] - 1.5, 3, 3); });
       }
       var s = dScr(c); if (!s) return; ctx.beginPath(); ctx.arc(s[0], s[1], 5, 0, 7); ctx.fillStyle = CC[i]; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -366,7 +446,8 @@
   function setStatus() {
     var fc = F.freeCrit(par), ia = F.infAttracting(par), lines = [];
     lines.push(F.coord + " = " + fmtc(par));
-    if (F.cOf) { var cc = F.cOf(par); lines.push("c = " + fmtc(cc) + (ID === "E2" ? "  (\u03c1 = multiplier of the 2-cycle {0,\u221e})" : "  (\u03c3 = f\u2032(0) + multiplier at \u221e)")); }
+    if (F.v4) lines.push("a = " + fmtc(F.cOf(par)) + "  (one of the values of a over this j)");
+    else if (F.cOf) { var cc = F.cOf(par); lines.push("c = " + fmtc(cc) + (ID === "E2" ? "  (\u03c1 = multiplier of the 2-cycle {0,\u221e})" : "  (\u03c3 = f\u2032(0) + multiplier at \u221e)")); }
     fc.forEach(function (c, i) {
       if (selW >= 0) { var tw = D.witnesses[selW].free[i]; lines.push(F.critNames[i] + " = " + fmtc(c) + "  PCF witness: type (" + tw[0] + "," + tw[1] + "), exact (see card); float iteration cannot follow a repelling cycle"); return; }
       var f = fate(hz(c), par, 2000, 1e-9, ia);
@@ -389,7 +470,7 @@
     L.push(F.coord + " = " + w.coord_str[0] + (w.coord_str[1][0] === "-" ? " - " + w.coord_str[1].slice(1) : " + " + w.coord_str[1]) + "i");
     L.push("orbit types (preperiod, period) of the free critical points:");
     w.free.forEach(function (t, j) { L.push("  " + F.critNames[j] + ": (" + t[0] + "," + t[1] + ")"); });
-    L.push((w.other.indexOf("\n") >= 0 ? "other critical points: " : "other critical point: ") + w.other);
+    if (w.other) L.push((w.other.indexOf("\n") >= 0 ? "other critical points: " : "other critical point: ") + w.other);
     if (w.extra) w.extra.forEach(function (x) { L.push(x); });
     L.push("");
     L.push("portrait (postcritical vertices v_j; f: v -> f(v); " + F.sigmaName.split("  ")[0] + "):");
@@ -398,13 +479,14 @@
       w.critv.forEach(function (cv) { if (cv.v === j) tags.push(cv.name); });
       L.push("  v" + j + " = " + (v === "oo" ? "∞" : fmtc(v)) + "  -> v" + w.edges[j] + (tags.length ? "   [" + tags.join(", ") + "]" : ""));
     });
-    L.push("sigma on vertices: " + cyclesOf(w.sigma));
+    if (w.sym) ["-", "1/", "-1/"].forEach(function (s) { L.push(({ "-": "z \u21a6 \u2212z", "1/": "z \u21a6 1/z", "-1/": "z \u21a6 \u22121/z" })[s] + " on vertices: " + cyclesOf(w.sym[s])); });
+    else L.push("sigma on vertices: " + cyclesOf(w.sigma));
     L.push("");
     L.push("source: " + D.source);
     return L.join("\n");
   }
   function selectWitness(i) {
-    selW = i; var w = D.witnesses[i]; par = w.coord.slice(); cSel = w.cpar ? w.cpar.slice() : null;
+    selW = i; var w = D.witnesses[i]; par = w.coord.slice(); cSel = w.cpar ? w.cpar.slice() : null; kSel = w.cc ? w.cc.slice() : null;
     openCard(D.short + " witness #" + (i + 1) + "  " + w.label, witnessCard(i));
     afterParam();
   }
@@ -455,7 +537,7 @@
     if (showW) { var best = -1, bd = 9; D.witnesses.forEach(function (w, i) { var s = pScr(w.coord); if (!s) return; var d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { selectWitness(best); return; } }
     if (showP) { for (var k = 0; k < D.punctures.length; k++) { var s = pScr(D.punctures[k].at); if (s && Math.hypot(s[0] - x, s[1] - y) < 9) { punctureCard(D.punctures[k]); return; } } }
     var np = sphPoint("p", pv, po, x, y); if (!np) return;   // sphere3d: off the sphere, or t = infinity
-    par = np; selW = -1; cSel = null; afterParam();
+    par = np; selW = -1; cSel = null; kSel = null; afterParam();
   });
   attachPanZoom(dov, dv, redrawD, function (x, y) {
     var q = sphPremap("d", dv, dov, x, y); if (!q) return;   // sphere3d: off the sphere
@@ -579,7 +661,7 @@
       lg.push('<span class="sw" style="background:rgb(235,120,95)"></span><span>parameter plane: the free pair ±q is captured by the fixed points ±1 (one goes to +1, the other to −1); dynamical plane: basin of +1. Bands: arrival time</span>');
       lg.push('<span class="sw" style="background:rgb(95,150,235)"></span><span>dynamical plane only: basin of −1</span>');
     }
-    lg.push('<span class="sw" style="background:rgb(230,225,200)"></span><span>free critical orbit → ∞' + (ID === "E2" ? " (E2: the 2-cycle {0,∞} shows as a cycle of period 2)" : "") + ' (bands: escape time)</span>');
+    if (!F.v4) lg.push('<span class="sw" style="background:rgb(230,225,200)"></span><span>free critical orbit → ∞' + (ID === "E2" ? " (E2: the 2-cycle {0,∞} shows as a cycle of period 2)" : "") + ' (bands: escape time)</span>');
     CYC.slice(0, 4).forEach(function (c, i) { lg.push('<span class="sw" style="background:rgb(' + c.join(",") + ')"></span><span>free critical orbit → attracting cycle of period ' + (i + 1) + (i === 3 ? " (further periods: further colours)" : "") + "</span>"); });
     lg.push('<span class="sw" style="background:rgb(22,22,26)"></span><span>undetermined within the iterates</span>');
     $("legend").innerHTML = lg.join("");
@@ -608,7 +690,7 @@
   $("pitv").textContent = P.N; $("ditv").textContent = Dn.N;
   resize(); setStatus();
   $("load").style.display = "none";
-  window.__sym = { fate: fate, F: F, D: D, selectWitness: selectWitness, state: function () { return { par: par, selW: selW }; },
+  window.__sym = { fate: fate, fateV: fateV, vOp: vOp, F: F, D: D, selectWitness: selectWitness, state: function () { return { par: par, selW: selW }; },
     sphere: {   // sphere3d test hooks
       state: function () { return JSON.parse(JSON.stringify({ R: SPH.p.R, D: SPH.d.R, s3: { p: SPH.p.s3, d: SPH.d.s3 }, rho: { p: sphRho("p", po), d: sphRho("d", dov) },
         pv: pv, dv: dv, size: { p: [po.clientWidth, po.clientHeight], d: [dov.clientWidth, dov.clientHeight] }, par: par, done: { p: pc.dataset.done, d: dc.dataset.done } })); },

@@ -89,4 +89,4 @@ fieldset label input:focus-visible + span { outline:3px solid var(--accent); out
   legend { margin-right:2px; }
   .grid { grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); }
 }
-@media (max-width:420px) { #top h1 { font-size:14px; } }
+@media (max-width:420px) { #top { gap:7px; } #top h1 { font-size:14px; flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; } #top > :not(h1):not(#kind) { flex:none; } }

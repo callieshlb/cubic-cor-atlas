@@ -29,3 +29,5 @@ changed 2026-12-10: the rat_2 button of the top strip opens that site's k/n grid
 2026-12-22: viewers of the symmetric curves V1, V2, V3 (sym/v1.html, v2.html, v3.html, sym/data/v*_data.js, sym/js/sym_viewer.js, symmetric.html, data/symmetry_data.js; atlas-symmetry-tab e628d793, RAW).
 2026-12-22: curve browser part 3b (atlas-census-browser 544a31d, RAW): 17 reducible curves with reasons, "blocked by" for the 52 curves with |P| = 4 and no viewer, phone layout; census.json at pin 1b70912b.
 2026-12-22: torus page A1-p0132 (a1-p0132/, genus 1, three marked circles 1, 2, 2; atlas-torus-2 92518347, RAW).
+2026-12-22: symmetric curves V1b and V2b (sym/v1b.html, v2b.html), ten curves in the Symmetry tab, S3 colour sentence (atlas-symmetry-tab d3b6f813, RAW).
+2026-12-22: census.json from atlas-census-browser 3c91e78: 18 reducible curves (B2-p0015 new), genus of A1-t024 and A1-t030 (RAW).

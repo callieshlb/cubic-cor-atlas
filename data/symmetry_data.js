@@ -10,7 +10,7 @@
 window.SYMMETRY_DATA = {
   meta: {
     date: "2026-12-21",
-    status: "Eight symmetric curves are drawn here. There are more: the odd cubic maps form two surfaces, and each contains infinitely many such curves (E1 and E2 are two of them). It is not proved that every kind of symmetric curve is among these eight.",
+    status: "Ten symmetric curves are drawn here, the ones known so far. There are more: the odd cubic maps form two surfaces, and each contains infinitely many such curves (E1 and E2 are two of them). It is not proved that every kind of symmetric curve is among these ten.",
     tier: "The relations drawn are exact identities, checked by computer algebra and again to 60 digits at three random parameters per curve. RAW: no independent verifier yet."
   },
   curves: [
@@ -43,7 +43,15 @@ window.SYMMETRY_DATA = {
       sigma: "z ↦ −z, 1/z, −1/z", rule: "f(−z) = −f(z), f(1/z) = 1/f(z)",
       finite: null, tails: [["id", "-", "1/", "-1/"]], phi: { "-": "-", "1/": "1/", "-1/": "-1/" }, fold: null,
       quotient: { pi: "(z² + z⁻²)/2", census: "A1-p0024", weights: [2, 2, 2, 1, 1, 1], next: [3, 4, 5, 3, 4, 5], href: "curve.html#c05/23" } },
+    { id: "V1b", title: "four symmetries, the second kind", formula: "−1/h, h = z(z² + a) / (az² + 1)", href: "sym/v1b.html", anchor: "v1b",
+      c1: "a(c₁⁴ + 1) = (a² − 3)c₁²", sigma: "z ↦ −z, 1/z, −1/z", rule: "f(−z) = −f(z), f(1/z) = 1/f(z)",
+      finite: null, tails: [["id", "-", "1/", "-1/"]], phi: { "-": "-", "1/": "1/", "-1/": "-1/" }, fold: null,
+      quotient: { pi: "(z² + z⁻²)/2", census: "A1-p0024", weights: [2, 2, 2, 1, 1, 1], next: [3, 4, 5, 3, 4, 5], href: "curve.html#c05/23" } },
     { id: "V2", title: "four symmetries, twisted with period 2", formula: "(h + 1)/(h − 1), h = z(z² + a) / (az² + 1)", href: "sym/v2.html", anchor: "v2",
+      c1: "a(c₁⁴ + 1) = (a² − 3)c₁²", sigma: "z ↦ −z, 1/z, −1/z", rule: "f(−z) = 1/f(z), f(1/z) = −f(z), f(−1/z) = −1/f(z)",
+      finite: null, tails: [["id", "-", "1/", "-1/"]], phi: { "-": "1/", "1/": "-", "-1/": "-1/" }, fold: null,
+      quotient: { pi: "(z² + z⁻²)/2", census: "A1-p0025", weights: [2, 2, 2, 1, 1, 1], next: [3, 4, 5, 3, 5, 4], href: "curve.html#c05/24" } },
+    { id: "V2b", title: "four symmetries, twisted with period 2, the second kind", formula: "−(h + 1)/(h − 1), h = z(z² + a) / (az² + 1)", href: "sym/v2b.html", anchor: "v2b",
       c1: "a(c₁⁴ + 1) = (a² − 3)c₁²", sigma: "z ↦ −z, 1/z, −1/z", rule: "f(−z) = 1/f(z), f(1/z) = −f(z), f(−1/z) = −1/f(z)",
       finite: null, tails: [["id", "-", "1/", "-1/"]], phi: { "-": "1/", "1/": "-", "-1/": "-1/" }, fold: null,
       quotient: { pi: "(z² + z⁻²)/2", census: "A1-p0025", weights: [2, 2, 2, 1, 1, 1], next: [3, 4, 5, 3, 5, 4], href: "curve.html#c05/24" } },

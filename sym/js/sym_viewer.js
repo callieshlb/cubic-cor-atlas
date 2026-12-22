@@ -1,4 +1,4 @@
-/* Symmetric-curve viewer (S1, S2, S3, E1, E2, V1, V2, V3): genus-0 parameter line | splitter | dynamical plane.
+/* Symmetric-curve viewer (S1, S2, S3, E1, E2, V1, V1b, V2, V2b, V3): genus-0 parameter line | splitter | dynamical plane.
    One shared script; the page sets window.SYM_ID and loads data/<id>_data.js (window.SYM_DATA).
    Maps are iterated in homogeneous coordinates (X : Y), normalised each step, so infinity is an
    ordinary point. Fates: "esc" = converges to the attracting fixed point oo; "cyc p" = the orbit
@@ -134,7 +134,7 @@
     formula: "f(z) = ((3c+1)z\u00b2 + 1 \u2212 c)/(2z(cz\u00b2 + 1))",
     coord: "\u03c1"
   };
-  /* V1, V2, V3: f = u(h_a), h_a = z(z^2 + a)/(a z^2 + 1), u = z, (z+1)/(z-1), i(z+1)/(z-1); symmetries z, -z, 1/z, -1/z; free critical points
+  /* V1, V2, V3, V1b, V2b: f = u(h_a), h_a = z(z^2 + a)/(a z^2 + 1), u = z, (z+1)/(z-1), i(z+1)/(z-1), -1/z, -(z+1)/(z-1) (u = 0..4 below); symmetries z, -z, 1/z, -1/z; free critical points
    * c, -c, 1/c, -1/c with a(c^4 + 1) = (a^2 - 3)c^2. Plane coordinate j(a), one value per conjugacy class; cOf(j) = one a over j.
    * phi: f(s z) = phi(s) f(z), on the indices 0..3 of z, -z, 1/z, -1/z. */
   var kSel = null;   // the critical point c of a selected witness (fixes the order of the four)
@@ -149,7 +149,9 @@
         var X0 = x0 * m0 - x1 * m1, X1 = x0 * m1 + x1 * m0, Y0 = y0 * n0 - y1 * n1, Y1 = y0 * n1 + y1 * n0;
         if (u === 0) norm(s, X0, X1, Y0, Y1);
         else if (u === 1) norm(s, X0 + Y0, X1 + Y1, X0 - Y0, X1 - Y1);
-        else norm(s, -(X1 + Y1), X0 + Y0, X0 - Y0, X1 - Y1);
+        else if (u === 2) norm(s, -(X1 + Y1), X0 + Y0, X0 - Y0, X1 - Y1);
+        else if (u === 3) norm(s, -Y0, -Y1, X0, X1);
+        else norm(s, -X0 - Y0, -X1 - Y1, X0 - Y0, X1 - Y1);
       },
       infAttracting: function () { return false; },
       freeCrit: function (p) {
@@ -186,6 +188,8 @@
   FAM.V1 = vFam(0, [0, 1, 2, 3], aV12, "f(z) = h = z(z\u00b2 + a)/(az\u00b2 + 1)");
   FAM.V2 = vFam(1, [0, 2, 1, 3], aV12, "f(z) = (h + 1)/(h \u2212 1), h = z(z\u00b2 + a)/(az\u00b2 + 1)");
   FAM.V3 = vFam(2, [0, 2, 3, 1], aV3, "f(z) = i(h + 1)/(h \u2212 1), h = z(z\u00b2 + a)/(az\u00b2 + 1)");
+  FAM.V1b = vFam(3, [0, 1, 2, 3], function (j) { return aV3(csqrt(j)); }, "f(z) = \u22121/h, h = z(z\u00b2 + a)/(az\u00b2 + 1)");   // j = the square of the coordinate of V3
+  FAM.V2b = vFam(4, [0, 2, 1, 3], aV12, "f(z) = \u2212(h + 1)/(h \u2212 1), h = z(z\u00b2 + a)/(az\u00b2 + 1)");
   var F = FAM[ID];
   function norm(s, X0, X1, Y0, Y1) {
     var m = Math.max(Math.abs(X0), Math.abs(X1), Math.abs(Y0), Math.abs(Y1));

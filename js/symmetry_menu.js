@@ -22,6 +22,7 @@
     "#top .sympanel svg { display:block; width:104px; height:46px; }",
     "#top .sympanel .sf { font-family:ui-monospace, Menlo, monospace; font-size:12px; overflow-wrap:anywhere; }",
     "#top .sympanel .sr { color:#636363; font-size:12px; }",
+    "#top .sympanel .symhd { padding:4px 6px 6px; color:#6b6b6b; font-size:12px; }",
     "#top .sympanel a.about { display:block; padding:8px 6px; color:#1f4fa3; }",
     "@media (max-width:700px) { #top { position:relative; } #top .symm { position:static; } #top .sympanel { left:8px; right:8px; top:100%; width:auto; max-width:none; } }"
   ].join("\n");
@@ -37,7 +38,7 @@
   function here(href) { return location.pathname.slice(-href.length - 1) === "/" + href; }
   function listHTML() {
     var SP = window.SymmetryPortrait;
-    return "<ul>" + window.SYMMETRY_DATA.curves.map(function (c) {
+    return '<div class="symhd">Symmetric curves known so far</div><ul>' + window.SYMMETRY_DATA.curves.map(function (c) {
       var href = c.href || "symmetric.html#" + c.anchor;
       return '<li><a href="' + BASE + href + '"' + (c.href && here(c.href) ? ' aria-current="page"' : "") + "><span>" + SP.svgOf(c, "small") + "</span><span><b>" + c.id + "</b> " + esc(c.title) +
         (c.href ? "" : ' <span class="sr">(no viewer yet)</span>') + '<br><span class="sf">' + esc(c.formula) + '</span><br><span class="sr">' + esc(SP.relationText(c)) + "</span></span></a></li>";

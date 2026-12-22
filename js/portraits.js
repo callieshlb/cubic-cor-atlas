@@ -294,7 +294,7 @@
     } else {
       html += '<tr class="dim"><th>merge</th><td colspan="10" style="text-align:left">not yet enumerated</td></tr>';
     }
-    html += '<tr class="dim"><th>symmetry</th><td colspan="10" style="text-align:left">' + SYMN + ' curves drawn, not a complete list; not counted by M (' +
+    html += '<tr class="dim"><th>symmetry</th><td colspan="10" style="text-align:left">' + SYMN + ' curves known so far, not a complete list; not counted by M (' +
       '<a href="symmetric.html">symmetric curves</a>)</td></tr>';
     html += "</table></div>";
     html += '<p class="small">' + v.shapeList.length + " reduced portrait" + (v.shapeList.length === 1 ? "" : "s") + ".</p>" + note;
@@ -369,11 +369,11 @@
       "dimensions were confirmed by an independent verifier on 2026-12-21</caption><tr><th>type</th><th>dimension</th><th>σ on the " +
       "critical points</th><th>gives a relation between critical orbits</th><th>curves above</th></tr>" +
       [["τ = σ of order 2, f fixes the fixed points of σ", "2", "two 2-cycles", "yes (period 1)", "S1, E1, V1, V2"],
-       ["τ = σ of order 2, f swaps the fixed points of σ", "2", "two 2-cycles", "yes (period 1)", "E2"],
+       ["τ = σ of order 2, f swaps the fixed points of σ", "2", "two 2-cycles", "yes (period 1)", "E2, V1, V1b, V2b"],
        ["τ = σ of order 3", "1", "one fixed, a 3-cycle", "yes (period 1)", "S2"],
        ["τ = σ<sup>−1</sup> of order 3", "1", "one fixed, a 3-cycle", "yes (period 2)", "S3"],
        ["order 2 or 3, τ sharing one fixed point with σ", "3 (order 2), 2 (order 3)", "", "no", ""],
-       ["order 2 or 3, τ and σ with disjoint fixed points", "4 (order 2), 3 (order 3)", "", "not in general; yes on some special curves (period 2 or 3) and at some special points", "V2, V3"],
+       ["order 2 or 3, τ and σ with disjoint fixed points", "4 (order 2), 3 (order 3)", "", "not in general; yes on some special curves (period 2 or 3) and at some special points", "V2, V2b, V3"],
        ["maps α ∘ z<sup>3</sup> ∘ β (family B2)", "0 to 2", "", "any order; nothing else has order 4 or more", ""]].map(function (r) {
         return "<tr><td>" + r.join("</td><td>") + "</td></tr>";
       }).join("") + "</table></div>";
@@ -393,7 +393,7 @@
       if (state.grade !== "all" && state.grade !== g.key) return;
       var list = g.key === "merge" && MV ? MV.listFor(v.key) : v.shapeList.filter(function (s) { return gradeOf[s.id] === g.key; });
       html += '<section class="gsec" id="g-' + g.key + '"><h2 class="gh">' + esc(g.title) +
-        ' <span class="gn">' + (g.key === "symmetry" ? SYMN + " curves drawn, not a complete list" :
+        ' <span class="gn">' + (g.key === "symmetry" ? SYMN + " curves known so far, not a complete list" :
           g.notYet ? "not yet enumerated" : list.length + " reduced portrait" + (list.length === 1 ? "" : "s") +
           (g.key === "merge" ? " (verified, combinatorial)" : "")) +
         '</span></h2><p class="gdef">' + g.desc + ".</p>";

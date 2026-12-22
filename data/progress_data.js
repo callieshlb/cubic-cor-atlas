@@ -4,4 +4,4 @@
 window.CENSUS_PROGRESS = {"asOf":"2026-12-22","rows":[
  {"P":"1 to 3","curves":32,"genus":32,"viewer":32},
  {"P":"4","curves":89,"genus":89,"viewer":61},
- {"P":"5","curves":470,"genus":438,"viewer":9}]};
+ {"P":"5","curves":470,"genus":439,"viewer":9}]};

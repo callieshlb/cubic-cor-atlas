@@ -303,6 +303,7 @@
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, r: span / 2 };
   }
   function defaultT(c) {
+    if (c.start) return c.start.slice();
     var w = c.window;
     return [w[0] + 0.6 * (w[1] - w[0]), w[2] + 0.62 * (w[3] - w[2])];
   }
@@ -990,8 +991,21 @@
     } else if (this.cpu) {
       this.renderCPU();
     }
+    if (this.mode === "param") fineUpdate(this);
     this.drawOverlay();
   };
+  /* the left picture again in double precision when the view is still (js/refine_double.js); st.cls.refine === false: off for this curve */
+  var fine = null;
+  function fineUpdate(p) {
+    if (!window.RefineDouble) return;
+    if (!fine) fine = window.__fine = window.RefineDouble.attach({ wrap: p.wrap, before: p.over, core: C, onLabel: function () { if (left) dfSync(); } });
+    if (p.fineCls !== st.cls) { p.fineCls = st.cls; fine.end(); }   // another curve: the workers are ended
+    if (p.coarse || st.cls.refine === false) { fine.update(null); p.fineWait = C.COARSE.idleMs; return; }
+    var sz = p.size(), v = p.view(), u = 2 * v.r / sz.m, s = p.drawSettings(), pf = pfam();
+    fine.update({ w: sz.bw, h: sz.bh, cssW: sz.w, cssH: sz.h, x0: v.cx - u * sz.w / 2, y0: v.cy - u * sz.h / 2, dx: u * sz.w / sz.bw, dy: u * sz.h / sz.bh, sph: p.is3() ? sphUniform(p, sz.bw, sz.bh) : null,
+      K: s.K, delta: s.delta, tolP: s.tolP, bands: s.bands, perCol: s.perCol, mem: { map: pf.mem.map, N: pf.mem.N, D: pf.mem.D }, cls: { marked: pf.cls.marked, w: pf.cls.w }, struct: C.cycleStructure(pf.mem, pf.cls) }, 300 - (p.fineWait || 0));
+    p.fineWait = 0;
+  }
   Pane.prototype.renderCPU = function () {
     var self = this, gen = ++this.cpuGen, sz = this.size(), v = this.view();
     var nx = CPU_RES, ny = Math.max(8, Math.round(CPU_RES * sz.h / sz.w));
@@ -1763,15 +1777,18 @@
     h += g.start_note ? "<li>" + esc(g.start_note) + "</li>" : "";
     var wl = document.getElementById("warnline"), T = g.tested;
     if (wl) { wl.hidden = !c.warning; wl.textContent = c.warning || ""; }
-    if (T) h += "<li>Tested: " + T.p[1] + " of " + T.p[0] + " settled points in the left picture and " + T.d[1] + " of " + T.d[0] + " in the right one had a wrong colour (random points of the start view, against a computation with 63 digits)." +
-      (T.p[2] + T.d[2] ? " Of these, " + (T.p[2] + T.d[2]) + " had a cycle but " + (T.p[2] + T.d[2] === 1 ? "was" : "were") + " shown as undecided." : "") +
-      (T.p[3] + T.d[3] ? " " + (T.p[4] + T.d[4]) + " of the " + (T.p[3] + T.d[3]) + " points undecided in both computations settle" + (T.p[4] + T.d[4] === 1 ? "s" : "") + " when ten times as many steps are allowed." : "") + "</li>";
+    if (T && T.f) {
+      h += "<li>Tested at random points of the start view, against a computation with 63 digits: " + T.f[1] + " of " + T.f[0] + " settled points in the left picture, after its refinement in double precision, and " + T.d[1] + " of " + T.d[0] + " in the right one (single precision) were wrong. " +
+        "Until the left picture has rested for a moment it shows the colours of the graphics card in single precision; about 2 of 1000 points are wrong then." +
+        (T.p[3] + T.d[3] ? " In an earlier sample, " + (T.p[4] + T.d[4]) + " of the " + (T.p[3] + T.d[3]) + " points undecided in both computations settle" + (T.p[4] + T.d[4] === 1 ? "s" : "") + " when ten times as many steps are allowed." : "") + "</li>";
+      if (T.disc) h += "<li>Dark red at a puncture: this is the rule “two marked points closer than 0.0000001: degenerate”, not a property of the maps there; it covers " + T.disc + (T.disc === 1 ? " pixel" : " pixels") + " of the start view (at a window of 1280 x 900).</li>";
+    }
     return h;
   }
   function renderTier() {
     var tiers = (st.cls && st.cls.tiers) || (DATA.meta && DATA.meta.tiers), txt;
     if (tiers && (tiers.formula || tiers.curve)) {
-      txt = [tiers.formula, tiers.curve].filter(Boolean).map(function (x) { x = String(x).trim(); return x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : "."); }).join(" ") + " Pictures are numerical illustrations in single precision.";
+      txt = [tiers.formula, tiers.curve].filter(Boolean).map(function (x) { x = String(x).trim(); return x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : "."); }).join(" ") + (st.cls.merge ? " Pictures are numerical illustrations: the left one in double precision once it rests, the right one in single precision." : " Pictures are numerical illustrations in single precision.");
     } else {
       txt = "Each map on this page satisfies its portrait (checked exactly, and numerically by an independent program). " +
         "That this family is the whole curve, its genus, and its punctures are taken from an earlier computation and are " +
@@ -2254,8 +2271,9 @@
     [[left, "p-prec", okP], [right, "d-prec", okD]].forEach(function (q) {
       var el = $(q[1]);
       if (!el) return;
-      el.hidden = !q[0] || !!q[0].cpu;
-      el.textContent = DFS.on && q[2] && !q[0].is3() ? DF.LABELS.df64 : (DF ? DF.LABELS.f32 : "GPU, single precision (float32)");
+      var fl = q[0] === left && fine ? fine.label() : null;
+      el.hidden = !q[0] || (!!q[0].cpu && !fl);
+      el.textContent = fl || (DFS.on && q[2] && !q[0].is3() ? DF.LABELS.df64 : (DF ? DF.LABELS.f32 : "GPU, single precision (float32)"));
     });
   }
   /* df64 Item 2: is this pane drawing with a df64 program (the clamp applies); a 3D sphere view is always float32 (Amendment 12) */

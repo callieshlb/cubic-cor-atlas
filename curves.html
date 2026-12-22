@@ -71,6 +71,14 @@
       <ul id="pending5"></ul>
     </div>
   </div>
+  <div id="pend6" hidden>
+    <div class="prose">
+      <h2 id="pend6-head">Curves of positive genus with six or more marked points, added 2026-12-22</h2>
+      <p>Portraits with at least six marked points whose curve has positive genus and has a viewer of its own. Where several
+      portraits lie on the same curve, all are listed and the viewer shows the dynamics of one of them.</p>
+      <ul id="pending6"></ul>
+    </div>
+  </div>
   <!-- p6 block (A1-p0438, RAW; runs/2026-12-17-p0438-page/REGISTRATION.md) -->
   <div id="p6" hidden>
     <div class="prose">
@@ -218,6 +226,11 @@
   if (pend5.length) {
     $("pending5").innerHTML = pend5.map(pendLi).join("");
     $("pend5").hidden = false;
+  }
+  var pend6 = (D.pending || []).filter(function (p) { return p.M >= 6; });
+  if (pend6.length) {
+    $("pending6").innerHTML = pend6.map(pendLi).join("");
+    $("pend6").hidden = false;
   }
 
   var p5 = D.classes.filter(isP5);

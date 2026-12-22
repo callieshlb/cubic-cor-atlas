@@ -282,6 +282,12 @@
   var dv = { cx: 0, cy: 0, r: 2 };
   var P = { N: 300, delta: 1e-4 }, Dn = { N: 200, delta: 1e-4 };
   var pc = $("pc"), po = $("po"), dc = $("dc"), dov = $("do");
+  /* points of good reduction (data/puncture_kinds_data.js): off by default, hollow when the switch is on */
+  var KIND = {}, showG = false, GKEY = "atlas-show-good-reduction";
+  try { showG = window.localStorage.getItem(GKEY) === "1"; } catch (e) { /* no storage: off */ }
+  (function () { var c = ((window.PUNCTURE_KINDS || {}).curves || {})[ID]; if (c) c.maps.page.points.forEach(function (p) { KIND[p.name] = p.kind; }); })();
+  function isGood(q) { return KIND[q.name] === "good"; }
+  function shownP() { return D.punctures.filter(function (q) { return isGood(q) ? showG : showP; }); }
   var showW = true, showP = true, showOrb = true, selW = -1;
   var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
@@ -410,8 +416,10 @@
   function drawPO() {
     var ctx = po.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, po.width, po.height);
     sphShade(ctx, "p", po);
-    if (showP) D.punctures.forEach(function (q) {
-      var s = pScr(q.at); if (!s) return; ctx.beginPath(); ctx.arc(s[0], s[1], 5, 0, 7); ctx.fillStyle = q.kind === "special" ? "#ff9f0a" : "#e0262b"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+    shownP().forEach(function (q) {
+      var s = pScr(q.at); if (!s) return;
+      if (isGood(q)) { ctx.setLineDash([3, 2.3]); [["rgba(0,0,0,.75)", 3.4], ["#7fd4ff", 1.6]].forEach(function (y) { ctx.beginPath(); ctx.arc(s[0], s[1], 5, 0, 7); ctx.strokeStyle = y[0]; ctx.lineWidth = y[1]; ctx.stroke(); }); ctx.setLineDash([]); return; }
+      ctx.beginPath(); ctx.arc(s[0], s[1], 5, 0, 7); ctx.fillStyle = q.kind === "special" ? "#ff9f0a" : "#e0262b"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
     });
     if (showW) D.witnesses.forEach(function (w, i) {
       var s = pScr(w.coord); if (!s) return; ctx.beginPath(); ctx.arc(s[0], s[1], i === selW ? 5.5 : 3.6, 0, 7);
@@ -494,7 +502,12 @@
     openCard(D.short + " witness #" + (i + 1) + "  " + w.label, witnessCard(i));
     afterParam();
   }
-  function punctureCard(q) { openCard((q.kind === "special" ? "Special point " : "Puncture ") + F.coord + " = " + q.name, q.text); }
+  function punctureCard(q) {
+    var g = isGood(q);
+    openCard((q.kind === "special" ? "Special point " : g ? "Point of good reduction " : "Puncture ") + F.coord + " = " + q.name,
+      (g ? "Not a puncture: in suitable coordinates the maps converge to a map of degree 3, so nothing degenerates here (RAW, not yet independently verified)." +
+        (ID === "S1" ? "\nWith w = z/√A the map is z³ − 3Az, which tends to z³. In the coordinate w itself:" : "") + "\n\n" : "") + q.text);
+  }
 
   /* ---------- interaction ---------- */
   function afterParam() { drawPO(); setStatus(); drawDO(); renderD(); }
@@ -539,7 +552,7 @@
   function redrawD(fast) { drawDO(); clearTimeout(dTimer); dTimer = setTimeout(renderD, fast ? 120 : 0); }
   attachPanZoom(po, pv, redrawP, function (x, y) {
     if (showW) { var best = -1, bd = 9; D.witnesses.forEach(function (w, i) { var s = pScr(w.coord); if (!s) return; var d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { selectWitness(best); return; } }
-    if (showP) { for (var k = 0; k < D.punctures.length; k++) { var s = pScr(D.punctures[k].at); if (s && Math.hypot(s[0] - x, s[1] - y) < 9) { punctureCard(D.punctures[k]); return; } } }
+    for (var k = 0, Pk = shownP(); k < Pk.length; k++) { var s = pScr(Pk[k].at); if (s && Math.hypot(s[0] - x, s[1] - y) < 9) { punctureCard(Pk[k]); return; } }
     var np = sphPoint("p", pv, po, x, y); if (!np) return;   // sphere3d: off the sphere, or t = infinity
     par = np; selW = -1; cSel = null; kSel = null; afterParam();
   });
@@ -559,6 +572,7 @@
   $("d-fold").onclick = function () { $("d-panel").classList.toggle("folded"); };
   $("wd").onchange = function () { showW = this.checked; drawPO(); };
   $("pu").onchange = function () { showP = this.checked; drawPO(); };
+  if ($("t-good")) { $("t-good").checked = showG; $("t-good").onchange = function () { showG = this.checked; try { window.localStorage.setItem(GKEY, showG ? "1" : "0"); } catch (e) { /* no storage */ } drawPO(); }; }
   $("d-orbit").onchange = function () { showOrb = this.checked; drawDO(); };
   $("pit").oninput = function () { P.N = +this.value; $("pitv").textContent = this.value; redrawP(true); };
   $("dit").oninput = function () { Dn.N = +this.value; $("ditv").textContent = this.value; redrawD(true); };
@@ -578,7 +592,7 @@
     var P = sphPane(k), u = null;
     if (k === "p") {   // snap to a witness or puncture within 9 px, as the clicks do
       var best = null, bd = 9;
-      (showW ? D.witnesses.map(function (w) { return w.coord; }) : []).concat(showP ? D.punctures.map(function (q) { return q.at; }) : []).forEach(function (z) {
+      (showW ? D.witnesses.map(function (w) { return w.coord; }) : []).concat(shownP().map(function (q) { return q.at; })).forEach(function (z) {
         var s = pScr(z); if (!s) return; var d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; best = z; } });
       if (best) u = rotIsId(SPH.p.R) ? best.slice() : affH(rotInvH(SPH.p.R, [best, [1, 0]]));
     }
@@ -659,8 +673,9 @@
     var cnt = {}; D.witnesses.forEach(function (w) { cnt[w.minL] = (cnt[w.minL] || 0) + 1; });
     var lg = [];
     [1, 2, 3, 4].forEach(function (L) { if (cnt[L]) lg.push('<span class="sw" style="background:' + LCOL[L] + ';border:1px solid #000"></span><span>PCF witness, shortest free orbit length ' + L + " (" + cnt[L] + ")</span>"); });
-    lg.push('<span class="sw" style="background:#e0262b"></span><span>puncture (the map degenerates)</span>');
-    if (D.punctures.some(function (q) { return q.kind === "special"; })) lg.push('<span class="sw" style="background:#ff9f0a"></span><span>special point (click for its card)</span>');
+    if (D.punctures.some(function (q) { return !isGood(q) && q.kind !== "special"; })) lg.push('<span class="sw" style="background:#e0262b"></span><span>puncture (the map degenerates)</span>');
+    if (D.punctures.some(isGood)) lg.push('<span class="sw" style="border:1.5px dashed #7fd4ff;border-radius:50%;box-sizing:border-box"></span><span>point of good reduction (off by default; click for its card)</span>');
+    if (D.punctures.some(function (q) { return q.kind === "special" && !isGood(q); })) lg.push('<span class="sw" style="background:#ff9f0a"></span><span>special point (click for its card)</span>');
     if (F.attractors) {
       lg.push('<span class="sw" style="background:rgb(235,120,95)"></span><span>parameter plane: the free pair ±q is captured by the fixed points ±1 (one goes to +1, the other to −1); dynamical plane: basin of +1. Bands: arrival time</span>');
       lg.push('<span class="sw" style="background:rgb(95,150,235)"></span><span>dynamical plane only: basin of −1</span>');

@@ -84,3 +84,7 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9185, disc off centre 0.9196, dynamical plane start 0.9935, off centre 0.9991; before: agreement: disc start 0.9185, disc off centre 0.9196, dynamical plane start 0.8273, off centre 0.9991.
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 5739b9216449e05d, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 92c88a3648bdd9d6, data/chart_map.png f2c0dcb8457eb20e, data/chart_meta.json 2dec266af45ea469, data/conformal_data.js fc2e7822fed769af, data/curve_data.js 085bd1926f615d8b. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+
+## Newest count of the left picture of the live page, 2026-12-22 (RAW)
+
+The page checker's program, unchanged, run by the session that builds the page: branch atlas-hyp-batch-p4-2, commit 2b2e1be6, `runs/2026-12-22-hyp-batch-r/lc/` (scripts/DEFINITION.md, lc_A1-p0137.log). Whole area, 6700 points, clear-cut under moves of 1e-5: 76 of 5298 wrong (14.35 per 1000); start view 68 of 1827; close to punctures (moves of 1e-9) 44 of 438. The registered level is 1 per 1000.

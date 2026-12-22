@@ -243,9 +243,10 @@
       box.setAttribute("style", "margin:6px 0;font:13px/1.45 system-ui");
       host.parentNode.insertBefore(box, host.nextSibling);
     }
-    var all = items(D), n = all.length, np = D.d.places.filter(function (pl) { return all.some(function (q) { return q.place === pl; }); }).length;
+    var all = items(D), n = all.length, np = D.d.places.filter(function (pl) { return all.some(function (q) { return q.place === pl; }); }).length,
+        nr = D.d.updated ? D.d.places.filter(function (pl) { return /RAW/.test(pl.tier || "") && all.some(function (q) { return q.place === pl; }); }).length : 0;   // later decisions on screen that are still RAW
     box.innerHTML = onCardMap(D.d.map_n)
-      ? "<b>Puncture cards</b>: " + np + " places, " + n + " red dots; click a dot for its card. Tier: " + esc(D.tier) + (D.d.updated ? ", except " + D.d.updated + (D.d.updated === 1 ? " place" : " places") + " marked RAW" : "") + ". " + esc(DOTS)
+      ? "<b>Puncture cards</b>: " + np + " places, " + n + " red dots; click a dot for its card. Tier: " + esc(D.tier) + (nr ? ", except " + nr + (nr === 1 ? " place" : " places") + " marked RAW" : "") + ". " + esc(DOTS)
       : "<b>Puncture cards</b>: " + np + " places, " + n + " red dots. The cards are " + esc(notThisMap(D.d.map_n)) + ". " + esc(DOTS);
   }
   function noteClass(ctx, api) {

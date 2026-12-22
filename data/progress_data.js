@@ -3,5 +3,5 @@
  * Written by runs/2026-12-21-census-browser/build_census.py from the rows of census.json; do not edit by hand. */
 window.CENSUS_PROGRESS = {"asOf":"2026-12-22","rows":[
  {"P":"1 to 3","curves":32,"genus":32,"viewer":32},
- {"P":"4","curves":89,"genus":88,"viewer":44},
+ {"P":"4","curves":89,"genus":88,"viewer":45},
  {"P":"5","curves":470,"genus":74,"viewer":9}]};

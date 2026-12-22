@@ -709,7 +709,7 @@
 
   function resize() {
     sizeCanvas(pc); sizeCanvas(po); sizeCanvas(dc); sizeCanvas(dov);
-    if (!resize.done) { $("side").classList.add("folded"); foldSign(); if (window.innerWidth < 900) { $("d-panel").classList.add("folded"); foldSignD(); } homeView(); }   // the panel starts folded, on a narrow window both
+    if (!resize.done) { $("side").classList.add("folded"); foldSign(); $("d-panel").classList.add("folded"); foldSignD(); homeView(); }   // both panels start folded
     else if (resize.home === [pv.cx, pv.cy, pv.r].join()) homeView();   // start window not moved yet: fit it to the new size
     resize.done = true;
     drawPO(); drawDO(); renderP(); renderD();

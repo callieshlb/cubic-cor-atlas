@@ -170,7 +170,7 @@
   var h = kind("Postcritically finite relations: " + total(C.rows).curves + " curves", "All but one critical point have a finite orbit.") + group(C.rows, "curves");
   if (K) {
     h += kind('<a href="portraits.html">Merges</a>: ' + total(K.merge).curves + " portraits", "Two critical orbits run into each other. Counted by portrait: " +
-      "a portrait can belong to one curve, to several, or to none. The search for the curves and their genus has begun.") + group(K.merge, "portraits");
+      "a portrait can belong to one curve, to several, or to none. The search for the curves and their genus is running. RAW: the genus values are not yet checked independently.") + group(K.merge, "portraits");
     h += kind('<a href="symmetric.html">Symmetries</a>: ' + total(K.symmetry).curves + " curves", "A symmetry of the map ties critical points together. " +
       "RAW: genus by two methods that agree; an independent check is running.") + K.symmetry.map(function (r) { return row(r, "", "curves"); }).join("");
   }

@@ -173,7 +173,7 @@
     h += kind('<a href="portraits.html">Merges</a>: ' + total(K.merge).curves + " portraits", "Two critical orbits run into each other. Counted by portrait: " +
       "a portrait can belong to one curve, to several, or to none. The search for the curves and their genus is running, and so is the independent check; values not yet checked are RAW.") + group(K.merge, "portraits");
     h += kind('<a href="symmetric.html">Symmetries</a>: ' + total(K.symmetry).curves + " curves", "A symmetry of the map ties critical points together. " +
-      "RAW: genus by two methods that agree; an independent check is running.") + K.symmetry.map(function (r) { return row(r, "", "curves"); }).join("");
+      "The genus of the curve in the space of maps up to conjugacy was found by two methods and confirmed by an independent check. That the list is complete rests on the classification of symmetric curves.") + K.symmetry.map(function (r) { return row(r, "", "curves"); }).join("");
   }
   box.innerHTML = '<h2>Progress of the classification <span class="sub">(special curves with at most 5 marked points; counted ' + C.asOf + ")</span></h2>" + '<p style="margin:0 0 6px;font-size:13.5px"><a href="classification.html">Table of all curves by marked points and genus</a></p>' +
     '<table><thead><tr><th scope="col">marked points</th><th scope="col">genus known</th><th scope="col">genus checked independently</th><th scope="col">viewer on this site</th></tr></thead><tbody>' + h + "</tbody></table>";

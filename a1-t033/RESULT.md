@@ -95,3 +95,15 @@ After the repair, settled points of seeds 41, 42, 43: 2 of 5023 wrong; wrong col
 Largest error of the picture close to the 58 special places: 4.4e-04 (level 1e-3). Agreement of graphics card and processor in the four views: 0.9845, 0.9496, 1.0000, 0.9983.
 
 G1, G1s and G1t above were measured before the repair; G1t used a reference with the same fault.
+
+## Right-hand picture near punctures (text added 2026-12-22, page program unchanged; RAW)
+
+Count of the page checker (atlas-verify-pages 8095c1668, `runs/2026-12-22-verify-pages/R_result.md`): the page in the test browser against the exact map; start map 0 of 200 pixels wrong; 10 maps at 1e-5 to 2e-2 from a puncture (seed 217), 200 pixels each: 278 of 2000 wrong (464 before the repair), of these 169 false captures by the marked cycle; repaired 197, newly wrong 12. By map: 166 false captures at the map whose smallest exact capture disc is 9e-13; 96 at a map where a fixed point attracts (55 undecided, 41 another answer). Not clear-cut 274 pixels. This concerns the right-hand picture only. Not checked: a real graphics card.
+
+## The 22 places D (text added 2026-12-22; RAW)
+
+Page checker (59bedc67), two tests, for the map drawn here: 19 are punctures in every choice of coordinates; D2, D16 and D21 keep degree 3 in suitable coordinates. The cards of the page still say "not yet decided".
+
+## Newest count of the left picture, 2026-12-22 (RAW, contradicts the counts above)
+
+Page checker, own code, `runs/2026-12-22-verify-pages/L_result.md` on branch atlas-verify-pages, commit e88ae0dea; seed 209, 6700 points on the whole area, clear-cut under moves of 1e-5: 40 of 5978 wrong (6.7 per 1000); undecided although a cycle attracts or captures 25, wrong period 7, another marked colour 8. The registered level is 1 per 1000. The definitions of a settled point have not been compared yet.

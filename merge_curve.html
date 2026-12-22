@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge curves: Cubic PCF COR atlas</title>
+<link rel="stylesheet" href="css/atlas.css">
+<link rel="stylesheet" href="css/viewer.css">
+<style>
+  main { max-width:none; padding:8px 12px 40px; }
+  .help { font-size:13px; color:var(--muted); }
+  /* inside a frame of draw.html (js/embed.js): one map, no site strip, no choice of curve */
+  html.embed #top, html.embed .noembed { display:none !important; }
+  html.embed main { max-width:none; padding:0 0 4px; }
+  html.embed footer { margin-top:14px; }
+  /* arithmetic label of each picture (df64 Item 2): absolutely placed, so the pane sizes do not change */
+  .pane-prec { position:absolute; left:8px; top:30px; z-index:2; font-size:11px; line-height:1.3; color:#eee; background:rgba(0,0,0,.45); padding:1px 5px; border-radius:3px; pointer-events:none; }
+  /* the df64 option stays hidden until it has passed on a real graphics card; curve.html?df64=1#c10 shows it for that test */
+  html:not(.df64) .df64-opt { display:none; }
+  .sph-br { flex-basis:100%; height:0; }
+  .sph-bar .pane-prec { position:static; }
+</style>
+<script>if (/[?&]df64=1(&|$)/.test(location.search)) document.documentElement.classList.add("df64");</script>
+<script src="js/embed.js"></script>
+</head>
+<body>
+<div id="top">
+  <h1><a href="index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="https://callieshlb.github.io/per_n-viewer/">rat<sub>2</sub>: Per<sub>n</sub>(0) atlas</a>
+  <a class="tab" href="portraits.html">Portraits</a>
+  <a class="tab current" href="curves.html" aria-current="page">Curves</a>
+  <a class="tab" href="draw.html">Draw</a>
+  <a class="tab" href="poly3.html">poly<sub>3</sub> table</a>
+  <span class="note">under construction</span>
+</div>
+<main>
+  <p class="small noembed" style="margin:0 0 6px"><b>Merge curves of genus 0 (RAW).</b> On a merge curve two or more critical orbits meet and then run on together as one infinite orbit. This common orbit is the free orbit of the pictures. <a href="portraits.html">Back to the portraits</a> (grade “merge”).</p>
+  <div class="warn" id="errbox" hidden></div>
+  <div class="controls">
+    <button type="button" class="nav noembed" id="prevcls" aria-label="previous curve">◀ previous</button>
+    <select class="noembed" id="clsel" aria-label="curve"></select>
+    <button type="button" class="nav noembed" id="nextcls" aria-label="next curve">next ▶</button>
+    <span class="noembed" id="members" style="display:none"></span>
+    <button type="button" class="nav" id="reset">reset view</button>
+  </div>
+  <div class="vsplit" id="vsplit">
+    <div class="vpane" id="p-pane">
+      <div class="pane-wrap" id="p-wrap"><canvas class="gl" id="p-gl"></canvas><canvas class="ov" id="p-ov"></canvas>
+        <div class="pane-title">Parameter plane (t)</div><div class="cursor" id="p-cursor"></div><div class="pane-prec" id="p-prec"></div></div>
+      <div class="fpanel folded" id="p-panel">
+        <div class="fhead"><span>Parameter plane</span><button type="button" class="fold" id="p-fold" aria-label="show or hide the parameter panel" aria-expanded="false">+</button></div>
+        <div class="fbody"><div class="fgrid">
+          <span>iterates</span><span><input type="range" id="p-iter" aria-label="iterates, parameter plane"> <span class="v" id="p-iter-v"></span></span>
+          <span>δ (rel.)</span><span><input type="range" id="p-delta" aria-label="capture radius delta, parameter plane"> <span class="v" id="p-delta-v"></span></span>
+          <span>show</span><span><label><input type="checkbox" id="t-markers"> markers <kbd>k</kbd></label><label><input type="checkbox" id="t-labels"> labels <kbd>l</kbd></label><br><label><input type="checkbox" id="t-good"> also show points of potential good reduction</label></span>
+          <span>colours</span><span><label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label><br><label><input type="checkbox" id="t-percol"> other cycles by period <kbd>p</kbd></label></span>
+          <span>sphere</span><span><button type="button" id="rot-reset">reset rotation <kbd>q</kbd></button><button type="button" id="rot-swap">0 ↔ ∞ <kbd>n</kbd></button></span>
+          <span>put at ∞</span><span><select id="p-inf" aria-label="put a labelled point of the parameter curve at infinity"></select></span>
+        </div></div>
+      </div>
+    </div>
+    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="drag to resize the panes"></div>
+    <div class="vpane" id="d-pane">
+      <div class="pane-wrap" id="d-wrap"><canvas class="gl" id="d-gl"></canvas><canvas class="ov" id="d-ov"></canvas>
+        <div class="pane-title">Dynamical plane (z) of f<sub>t</sub></div><div class="cursor" id="d-cursor"></div><div class="pane-prec" id="d-prec"></div></div>
+      <div class="fpanel dyn" id="d-panel">
+        <div class="fhead"><span>Dynamical plane</span><button type="button" class="fold" id="d-fold" aria-label="show or hide the dynamical panel" aria-expanded="true">–</button></div>
+        <div class="fbody"><div class="fgrid">
+          <span>iterates</span><span><input type="range" id="d-iter" aria-label="iterates, dynamical plane"> <span class="v" id="d-iter-v"></span></span>
+          <span>δ (rel.)</span><span><input type="range" id="d-delta" aria-label="capture radius delta, dynamical plane"> <span class="v" id="d-delta-v"></span></span>
+          <span>orbit of w</span><span><label><input type="checkbox" id="t-orbit"> common orbit <kbd>o</kbd></label></span>
+          <span>points</span><span><input type="number" id="orbit-n" min="1" max="2000" step="1" aria-label="number of points of the common orbit"></span>
+          <span>orbit mode</span><span><label><input type="checkbox" id="t-omode"> from a clicked point</label></span>
+          <span>steps</span><span><input type="number" id="orbit-k" min="1" max="200" step="1" aria-label="orbit mode: number of steps"></span>
+          <span>put at ∞</span><span><select id="d-inf" aria-label="put a labelled point of the dynamical plane at infinity"></select></span>
+          <span>view</span><span><button type="button" id="fit">fit view</button></span>
+          <span class="df64-opt">arithmetic</span><span class="df64-opt"><label><input type="checkbox" id="t-df64"> df64 (both pictures)</label><br><small>finer, but without a graphics card the page can freeze for minutes</small> <span class="v" id="df64-why" hidden></span></span>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <div id="tsel"></div>
+  <div class="lower">
+    <div class="box" id="info"></div>
+    <div>
+      <div class="status"><b>Status.</b> <span id="tier-text"></span></div>
+      <p class="small" id="prec-note" hidden></p>
+      <p class="help">Left picture: the parameter t, coloured by the fate of w(t), the first common point of the merged critical orbits; white rings mark the
+      honest punctures, the values of t where the map degenerates in every choice of coordinates (points where only marked points meet and
+      the map keeps degree 3 can be switched on in the panel); the cross marks the selected t. Right picture: the dynamical plane of the selected
+      map; white dots are the marked points on the marked attracting cycles, light grey dots the other marked points (names as in the
+      formula's normal form), the yellow dot is the common point w; the common orbit (o) draws its first iterates in yellow.
+      Points at infinity are not drawn; the status line under the pictures lists them. The right picture is re-fitted to the marked
+      points, w and 0 whenever t changes (“fit view” does it again). The parameter curve has genus 0, so t runs over a sphere: ⌘/Ctrl-drag
+      rotates it, and q, n and Shift-click turn it (t = ∞ becomes visible). The panels in the corners of the pictures fold with their
+      + / – buttons; the grey bar between the pictures resizes them.</p>
+      <div class="box"><b>Keys and mouse</b><div id="keys"></div></div>
+      <p class="small" id="datainfo"></p>
+      <p class="small">The df64 (about 46-bit) arithmetic is borrowed from the FractalStream team's usage, under the <a href="js/LICENSE-fractalstream">BSD-3-Clause licence</a>.</p>
+      <p class="small noembed"><a href="portraits.html">Portraits, grade “merge”</a> · <a href="curves.html">Curves of PCF relations</a></p>
+    </div>
+  </div>
+  <footer><span id="selfcheck">self-check: not run yet.</span> <span class="noembed">Home: <a href="index.html">Cubic PCF COR atlas</a>.</span></footer>
+</main>
+<script src="data/merge_curves_data.js"></script>
+<script src="data/portraits_data.js"></script>
+<script src="js/portraits_core.js"></script>
+<script src="js/kn_menu.js"></script>
+<script src="js/portraits_layout.js"></script>
+<script src="js/portrait_svg.js"></script>
+<script src="js/merge_curve_core.js"></script>
+<script src="js/merge_curve_portrait.js"></script>
+<script src="js/df64.js"></script>
+<script src="js/cubic_df64.js"></script>
+<script src="js/puncture_kinds.js"></script>
+<script src="js/merge_curve_view.js"></script>
+<script src="js/symmetry_menu.js"></script>
+</body>
+</html>

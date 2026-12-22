@@ -90,3 +90,15 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9884, disc off centre 0.9911, dynamical plane start 1.0000, off centre 1.0000; before: agreement: disc start 0.9884, disc off centre 0.9911, dynamical plane start 1.0000, off centre 1.0000.
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 82f49936151a5070, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 3180eda01e2444da, data/chart_map.png 5551274de630916c, data/chart_meta.json f47c984b91cc0715, data/conformal_data.js c90d1fbb2e3871d0, data/curve_data.js 4a9d143354f3c32c. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+
+## Repair, 2026-12-22 (capture rule with a hold)
+
+When an orbit comes within the radius of a marked cycle, the capture is accepted only if it stays inside at every round until its distance is below 1/(4c)^(1/(m-1)) (c, m: leading term of one round); if it leaves, the search goes on. The radius is an estimate, not proved. Changed files: index.html, js/cubic_core.js, js/dynpane.js.
+
+After the repair, settled points of seeds 41, 42, 43: 1 of 5641 wrong; wrong colour 0, wrong period 0, undecided although captured 0, undecided although a cycle of period up to 24 attracts 1. Second count, other code, seeds 61, 62, 63: 1 of 5536; 0, 0, 0, 1. The page before the repair at the same points as the first count: 5 wrong; right now where wrong before 4, the reverse 0. All judged with exact maps in 2000 bits.
+
+Largest error of the picture close to the 48 special places: 1.6e-04 (level 1e-3). Agreement of graphics card and processor in the four views: 0.9884, 0.9911, 1.0000, 1.0000.
+
+G1, G1s and G1t above were measured before the repair; G1t used a reference with the same fault.
+
+The page said 3 of 5634 here before the repair: an undecided point was not counted, and one more wrong point has a settled colour only under the new rule. All tests of the picture were made in a test browser that draws in software; a visitor's graphics card may round differently, so single very sensitive points can have another colour there. No point is newly wrong. Counts by point: runs/2026-12-22-hyp-batch-r/ruleH/count/diag/old_mask_A1-t016.log.

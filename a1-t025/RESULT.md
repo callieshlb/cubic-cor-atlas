@@ -91,3 +91,15 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9967, disc off centre 0.9989, dynamical plane start 1.0000, off centre 0.9996; before: agreement: disc start 0.9967, disc off centre 0.9989, dynamical plane start 1.0000, off centre 0.9996.
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 82f49936151a5070, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin ef1d755880741f0b, data/chart_map.png 1a82442fca094539, data/chart_meta.json 5e7c929643f46557, data/conformal_data.js 66faba8197fac4be, data/curve_data.js 6d3ead4a5ce294d6. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+
+## Repair, 2026-12-22 (capture rule with a hold)
+
+When an orbit comes within the radius of a marked cycle, the capture is accepted only if it stays inside at every round until its distance is below 1/(4c)^(1/(m-1)) (c, m: leading term of one round); if it leaves, the search goes on. The radius is an estimate, not proved. Changed files: index.html, js/cubic_core.js, js/dynpane.js.
+
+After the repair, settled points of seeds 41, 42, 43: 3 of 5804 wrong; wrong colour 0, wrong period 0, undecided although captured 0, undecided although a cycle of period up to 24 attracts 3. Second count, other code, seeds 61, 62, 63: 3 of 5863; 0, 0, 0, 3. The page before the repair at the same points as the first count: 3 wrong; right now where wrong before 0, the reverse 0. All judged with exact maps in 2000 bits.
+
+Largest error of the picture close to the 24 special places: 8.1e-05 (level 1e-3). Agreement of graphics card and processor in the four views: 0.9967, 0.9989, 1.0000, 0.9996.
+
+G1, G1s and G1t above were measured before the repair; G1t used a reference with the same fault.
+
+At these points the repair changes no colour. The page also said 3 before, but not the same three: the two counted as false captures are captured, only later than step 600, and two undecided points were not counted. All tests of the picture were made in a test browser that draws in software; a visitor's graphics card may round differently, so single very sensitive points can have another colour there. No point is newly wrong. Counts by point: runs/2026-12-22-hyp-batch-r/ruleH/count/diag/old_mask_A1-t025.log.

@@ -105,6 +105,8 @@ Scripts and numbers: atlas-hyp-pages, `runs/2026-12-21-hyp-pages/diag/a37/` (nea
 
 Count of the page checker (atlas-verify-pages 8095c1668, `runs/2026-12-22-verify-pages/R_result.md`): the page in the test browser against the exact map; start map 0 of 200 pixels wrong; 10 maps at 1e-5 to 2e-2 from a puncture (seed 217), 200 pixels each: 442 of 2000 wrong (426 before the repair), no false capture; repaired 1, newly wrong 17. 200 each at two maps where a fixed point attracts every pixel (309 undecided, 91 another period); the wrong answer there comes from the rounding of the coefficients to single precision. Not clear-cut 455 pixels. This concerns the right-hand picture only. Not checked: a real graphics card.
 
-## Newest count of the left picture, 2026-12-22 (RAW, contradicts the counts above)
+## Newest count of the left picture, 2026-12-22 (RAW, preliminary)
 
-Page checker, own code, `runs/2026-12-22-verify-pages/L_result.md` on branch atlas-verify-pages, commit e88ae0dea; seed 209, 6700 points on the whole area, clear-cut under moves of 1e-5: 68 of 5598 wrong (12.2 per 1000); undecided although a cycle attracts or captures 41, wrong period 8, another marked colour 19. The registered level is 1 per 1000. The definitions of a settled point have not been compared yet.
+Page checker, own code, `runs/2026-12-22-verify-pages/L_result.md` on branch atlas-verify-pages, commit c803ced9b; seed 209, 6700 points on the whole area, clear-cut under moves of 1e-5: 68 of 5598 wrong (12.2 per 1000): 41 shown as undecided although a cycle attracts or captures them, 8 with a wrong period, 19 with another marked colour than the exact one. The registered level is 1 per 1000.
+
+Comparison of the definitions (atlas-hyp-pages 1cf7edf64, `runs/2026-12-21-hyp-pages/diag/a53/`, points of A1-t012, A1-t013, A1-t033): 148 of 157 wrong points were left out by the older count of settled points, 121 of them only because the answer changes between 600 and 6000 steps. Open: at 18 of the 157 points the two programs read different colours on the live page.

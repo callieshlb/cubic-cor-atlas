@@ -104,6 +104,8 @@ Count of the page checker (atlas-verify-pages 8095c1668, `runs/2026-12-22-verify
 
 Page checker (59bedc67), two tests, for the map drawn here: 19 are punctures in every choice of coordinates; D2, D16 and D21 keep degree 3 in suitable coordinates. The cards of the page still say "not yet decided".
 
-## Newest count of the left picture, 2026-12-22 (RAW, contradicts the counts above)
+## Newest count of the left picture, 2026-12-22 (RAW, preliminary)
 
-Page checker, own code, `runs/2026-12-22-verify-pages/L_result.md` on branch atlas-verify-pages, commit e88ae0dea; seed 209, 6700 points on the whole area, clear-cut under moves of 1e-5: 40 of 5978 wrong (6.7 per 1000); undecided although a cycle attracts or captures 25, wrong period 7, another marked colour 8. The registered level is 1 per 1000. The definitions of a settled point have not been compared yet.
+Page checker, own code, `runs/2026-12-22-verify-pages/L_result.md` on branch atlas-verify-pages, commit c803ced9b; seed 209, 6700 points on the whole area, clear-cut under moves of 1e-5: 40 of 5978 wrong (6.7 per 1000): 25 shown as undecided although a cycle attracts or captures them, 7 with a wrong period, 8 with another marked colour than the exact one. The registered level is 1 per 1000.
+
+Comparison of the definitions (atlas-hyp-pages 1cf7edf64, `runs/2026-12-21-hyp-pages/diag/a53/`, points of A1-t012, A1-t013, A1-t033): 148 of 157 wrong points were left out by the older count of settled points, 121 of them only because the answer changes between 600 and 6000 steps. Open: at 18 of the 157 points the two programs read different colours on the live page.

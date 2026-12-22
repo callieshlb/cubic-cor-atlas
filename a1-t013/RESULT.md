@@ -100,6 +100,8 @@ G1, G1s and G1t above were measured before the repair; G1t used a reference with
 
 At these points the repair changes no colour. The page said 3 before the repair: the two counted as false captures are captured, only later than step 600. All tests of the picture were made in a test browser that draws in software; a visitor's graphics card may round differently, so single very sensitive points can have another colour there. No point is newly wrong. Counts by point: runs/2026-12-22-hyp-batch-r/ruleH/count/diag/old_mask_A1-t013.log.
 
-## Newest count of the left picture, 2026-12-22 (RAW, contradicts the counts above)
+## Newest count of the left picture, 2026-12-22 (RAW, preliminary)
 
-Page checker, own code, `runs/2026-12-22-verify-pages/L_result.md` on branch atlas-verify-pages, commit e88ae0dea; seed 209, 6700 points on the whole area, clear-cut under moves of 1e-5: 57 of 6613 wrong (8.6 per 1000); undecided although a cycle attracts or captures 49, wrong period 8, another marked colour 0. The registered level is 1 per 1000. The definitions of a settled point have not been compared yet.
+Page checker, own code, `runs/2026-12-22-verify-pages/L_result.md` on branch atlas-verify-pages, commit c803ced9b; seed 209, 6700 points on the whole area, clear-cut under moves of 1e-5: 57 of 6613 wrong (8.6 per 1000): 49 shown as undecided although a cycle attracts or captures them, 8 with a wrong period. The registered level is 1 per 1000.
+
+Comparison of the definitions (atlas-hyp-pages 1cf7edf64, `runs/2026-12-21-hyp-pages/diag/a53/`, points of A1-t012, A1-t013, A1-t033): 148 of 157 wrong points were left out by the older count of settled points, 121 of them only because the answer changes between 600 and 6000 steps. Open: at 18 of the 157 points the two programs read different colours on the live page.

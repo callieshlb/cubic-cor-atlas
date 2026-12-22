@@ -89,3 +89,7 @@ Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_cor
 ## Second count, 2026-12-22 (text only, the page is unchanged)
 
 Other code, exact maps in 2000 bits, seeds 61, 62, 63, start view and whole area together: 6 of 5649 settled points wrong; wrong colour 0, wrong period 0, undecided although captured 0, undecided although a cycle of period up to 24 attracts 6. Counted on a copy of this page with the new capture rule; these points are undecided with both rules.
+
+## Newest count of the left picture of the live page, 2026-12-22 (RAW)
+
+Page checker, own code, branch atlas-verify-pages, commit 0e46822d3, `runs/2026-12-22-verify-pages/` (DEFINITION.md, L_result.md, w_b1-t016.log); seeds 219, 217, 218. Whole area, 6700 points, clear-cut under moves of 1e-5: 104 of 6553 wrong (15.9 per 1000). Close to punctures (10^-1.5 to 10^-5 away, moves of 1e-9): 122 of 479. Dynamical plane, eight maps close to punctures where the page finds no attracting cycle (seed 221, R_result.md): 444 false captures at 1600 points. The registered level is 1 per 1000.

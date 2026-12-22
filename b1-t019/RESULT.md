@@ -85,3 +85,7 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9307, disc off centre 0.9135, dynamical plane start 0.9996, off centre 0.8346; before: agreement: disc start 0.9307, disc off centre 0.9135, dynamical plane start 1.0000, off centre 0.8346.
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 5739b9216449e05d, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 799056efbd6bbf2e, data/chart_map.png c677878984a67537, data/chart_meta.json 231fa787ba4f8462, data/conformal_data.js 4a60e04c6ca733ea, data/curve_data.js e960ebe7f1b74bf8. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+
+## Newest count of the left picture of the live page, 2026-12-22 (RAW)
+
+Page checker, own code, branch atlas-verify-pages, commit 0e46822d3, `runs/2026-12-22-verify-pages/` (DEFINITION.md, L_result.md, w_b1-t019.log); seeds 219, 217, 218. Whole area, 6700 points, clear-cut under moves of 1e-5: 123 of 5613 wrong (21.9 per 1000). Close to punctures (10^-1.5 to 10^-5 away, moves of 1e-9): 100 of 399. The registered level is 1 per 1000.

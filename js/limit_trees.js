@@ -32,7 +32,8 @@
   function items(api) {
     var d = memberData(api), out = [];
     if (!d) return out;
-    d.places.forEach(function (pl, i) { out.push({ kind: "limit tree", tH: pl.tH, place: pl, idx: i, api: api }); });
+    var PK = window.PunctureKinds;   // points of good reduction are left out (js/puncture_kinds.js)
+    d.places.forEach(function (pl, i) { if (!(PK && PK.hides(api.cls.id, api.mem.n, pl.tH))) out.push({ kind: "limit tree", tH: pl.tH, place: pl, idx: i, api: api }); });
     return out;
   }
   function near(a, b) {   // homogeneous points equal up to 1e-6 (chordal)

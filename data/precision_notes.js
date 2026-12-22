@@ -1,0 +1,39 @@
+/* Precision notes of curve.html, per class (df64 registration, Amendments 17 and 18 (cubic)). Each note has its own text; all notes of a class are
+ * shown, in this order, below the pictures.
+ * To remove a note, delete its line; a class without notes, or an empty list, shows nothing.
+ * Note "deep-zoom" (Amendment 19): a deep view of this class failed gate P-2X; shown in both arithmetics.
+ * Note "f32-start-view": cycle closure error above 1e-4 at more than 1 % of the 48 x 48 start-view grid; share = that percentage. */
+(function () {
+  var F32 = "In single precision, rounding can draw some captured points grey in parts of the starting view.";
+  var DEEP = "At deep zoom, some colours on this map can be wrong.";
+  var SCAN = "runs/2026-12-13-df64/item2/scan_c22917aa.txt";
+  window.PRECISION_NOTES = [
+    { "class": "c15", notes: [
+      { id: "f32-start-view", text: F32, share: 4.2, source: SCAN },
+      { id: "deep-zoom", text: DEEP, source: "runs/2026-12-13-df64/item2/P2X.log" },
+      { id: "disc", text: "The grey spot around t = \u22122 is wrong: rounding spoils the formula there; the exact map gives green.", source: "runs/2026-12-22-c15-disc/result.md" }
+    ] },
+    { "class": "p5-A2-p0044", notes: [
+      { id: "f32-start-view", text: F32, share: 3.4, source: SCAN },
+      { id: "deep-zoom", text: DEEP, source: "runs/2026-12-13-df64/item2/P2X.log" }
+    ] },
+    { "class": "c19", notes: [
+      { id: "f32-start-view", text: F32, share: 2.8, source: SCAN }
+    ] },
+    { "class": "m4-B1-p0017", notes: [
+      { id: "f32-start-view", text: F32, share: 2.4, source: SCAN }
+    ] },
+    { "class": "p5-A2-p0041", notes: [
+      { id: "f32-start-view", text: F32, share: 1.2, source: SCAN }
+    ] }
+  ];
+  /* Orchestrator's decision, 2026-12-22 (HANDOVER.md, "Decision for the orchestrator"): every other class shows the deep-zoom note too, because the
+   * verifier found wrong colours at deep zoom on classes without a failed gate (m4-B1-p0017: 46 % of all sampled points with df64, c10: 8 %). */
+  var ALL = "At deep zoom, some colours can be wrong.", GEN = "runs/2026-12-13-df64/verify_item2/REPORT.md";
+  var cls = (window.CUBIC_CURVES && window.CUBIC_CURVES.classes) || [];
+  cls.forEach(function (c) {
+    var e = window.PRECISION_NOTES.filter(function (x) { return x["class"] === c.id; })[0];
+    if (!e) { e = { "class": c.id, notes: [] }; window.PRECISION_NOTES.push(e); }
+    if (!e.notes.some(function (n) { return n.id === "deep-zoom"; })) e.notes.push({ id: "deep-zoom", text: ALL, source: GEN });
+  });
+})();

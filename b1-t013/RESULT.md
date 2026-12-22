@@ -73,3 +73,15 @@ Shortest distinct translation lengths: 1.59279, 2.59142, 2.87979, 3.18559, 3.618
 Total 0.6 MB (limit 10 MB). Seconds per stage: spec 1, cover 7, mono 1, metric 6, group 15, charts 5, page 1, browser 256, gate 116, gate31 119, gate35 112, gate41 105, gate42 100, gate43 105, gate-dyn 68. Peak memory of one process 1.8 GB.
 
 Notes from the spec: RAW. Written by runs/2026-12-21-hyp-specs/scripts/gen_specs.py. x = u, y = v of the source record.
+
+## Display patch (Amendment 14; map, orbit, charts and gates unchanged)
+
+Starting map: point 0.340507, 0.340507 of the disc, score 0.4264, 4 visible regions; 31 of 97 candidates admissible.
+
+Puncture kinds: 10 honest, 0 with good reduction (none).
+
+Old page against patched page, pixels that differ: parameter picture 0 of 535744, polygon picture 0 of 399424.
+
+V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9058, disc off centre 0.9113, dynamical plane start 0.9996, off centre 0.9991; before: agreement: disc start 0.9058, disc off centre 0.9113, dynamical plane start 0.9744, off centre 0.9991.
+
+Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 5739b9216449e05d, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 695d9640a9ff0f0b, data/chart_map.png 397bec14cecfa9fd, data/chart_meta.json b47454e20dcb60b7, data/conformal_data.js b1368d23d285e8ac, data/curve_data.js ff8b003c63c34ed5. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.

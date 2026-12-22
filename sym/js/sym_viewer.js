@@ -269,7 +269,8 @@
   }
   /* ---------- state ---------- */
   var $ = function (id) { return document.getElementById(id); };
-  var par = D.start.slice();                     // current parameter
+  var START = { V1b: [-25.8, 0.35], V3: [0.9, 8.6] };   // the start values of the data files have no attracting cycle on these two: a black dynamical plane
+  var par = (START[ID] || D.start).slice();                     // current parameter
   var pv = { cx: D.window[0], cy: D.window[1], r: D.window[2] };   // param view: centre, half-height
   /* start window of the parameter plane: [centre re, im, half-width, half-height] of the part that must be visible in the free area */
   var HOME = { S1: [0, 0, 1.06, 0.62], S2: [0, 0, 1.03, 1.03], S3: [-0.12, 0, 0.6, 0.56], E1: [-1, 0, 7.6, 5], E2: [-1, 0, 10.6, 7], V1: [-0.3, 0, 3.9, 3.4], V1b: [-32.5, 0, 8.2, 7],

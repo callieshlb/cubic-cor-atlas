@@ -1,0 +1,92 @@
+# A1-t016: page for the genus 4 curve (RAW)
+
+Status: **checks that decide about release passed; not released; FAILED and shown: G1, G1 seed 31, G1 seed 35**. Everything here is numerical and RAW: no independent verifier has seen it.
+
+Member A1-p0040 of A1-p0037, A1-p0040, A1-p0051, A1-p0052, stratum A1, tau [0, 3, 4, 1, 1]. x: t = parameter of the pencil g_t(z) = z^2*((2*t+3) - (t+2)*z)/(t*z + 1), f = mu o g_t (frame of A1-p0037: vertex 0 at 0, vertex 1 at 1, vertex 2 at infinity). y: position of vertex 3 (same frame).
+
+Command: `python3 builder/build.py specs/A1-t016.json --h 0.06`; builder commit 4453b2dfd + uncommitted changes; spec sha256 e2d959c19f9b4745. All walks complete. Seeds: base mesh 1, chart sample 3, check C1 11, browser points 21, spec check 5, gate 32, 31, 35 and, for release, 41, 42, 43.
+
+| check | level | raw value | ok |
+|---|---|---|---|
+| M1 | closed, chi = -6 | cover: V 28447, E 85359, F 56906, chi -6, bad edges 0, components 1, links ok True; final mesh: V 62851, E 188571, F 125714, chi -6, bad edges 0, components 1, links ok True | yes |
+| M2 | = 4; true; true | genus by Riemann-Hurwitz 4.0 (builder), 4.0 (separate code); transitive True; product of loops = loop at infinity True | yes |
+| M3 | all | 54 of 54 candidates equal | yes |
+| M4 | equal where given | computed {'drop': 19, 'collision': 0, 'w_meets': 29, 'total': 48}; spec {'drop': 19, 'collision': 0, 'w_meets': 29, 'total': 48} | yes |
+| U1 | < 1e-9 | 9.77e-15 (double), 3.12e-40 (160 bits) | yes |
+| U2 | < 1e-8 | -2.84e-13; area 37.699111843077 | yes |
+| U3 | < 1e-8; < 1e-6 | residual 3.13e-36; 13 vertex cycles, error 3.52e-35 | yes |
+| U4 | < 1e-8; 0; -6 | area difference -2.13e-13; 42 faces, 0 without partner; V - E + F = -6; circumradius 3.2240 | yes |
+| C1 | none; none; medians < 1e-4 | y: n 7985, median 3.7e-06, max 4.8e-05, over 1e-3: 0; x: n 7985, median 4.0e-06, max 8.9e-05, over 2e-3: 0 | yes |
+| C2 | max y <= 2e-3, x <= 5e-3 | y: n 166505, median 3.7e-06, max 6.5e-05; x: n 166505, median 4.0e-06, max 1.5e-04 | yes |
+| C3 | levels of C2 | rings 0-0.02, 0.02-0.05, 0.05-0.1: max y 1.0e-05, 2.2e-05, 3.0e-05; max x 1.5e-05, 2.3e-05, 4.4e-05 | yes |
+| C5 | <= 0.9; 0 | 0.8521; holes 0; 167 charts | yes |
+| P1 | < 1e-30 | closing errors 5.57e-81, 9.13e-80, 1.23e-79, 2.55e-79, 4.18e-80; failures none; hyperbolic member: yes | yes |
+| V1 | 0 | errors: 1280 x 800 0, 1920 x 1080 0; 390 x 844: dropped by the owner | yes |
+| V2 | >= 0.9 each | agreement: disc start 0.9884, disc off centre 0.9911, dynamical plane start 1.0000, off centre 1.0000 | yes |
+| V2s start view | raw, no level | 1689 of 1689 stable cells agree (1804 cells) | yes |
+| V2s off centre | raw, no level | 1712 of 1715 stable cells agree (1804 cells) | yes |
+| CC | raw; repair list if over 1e-4 on more than 1 % of the cells | stored marked points: max 2.2e-02, over 1e-4: 0.44 %, over 1e-3: 0.11 %; cycle used for captures: max 2.2e-02, over 1e-4: 0.39 %, over 1e-3: 0.11 % | yes |
+| V3 | < 1e-12 | largest relative F 1.2e-16 over 200 of 200 points; 0 points without a certain root step | yes |
+| V4 | <= 1e-9; all | largest difference 6.7e-16; same chart 200 of 200 | yes |
+| D1 | <= 10e6 | 2185074 bytes | yes |
+| G1 | 0 (seed 32) | 1 of 1906 conditioned points differ, 94 unconditioned; page data read in double: 2 | **NO** |
+| G1 seed 31 | 0 (seed 31) | 2 of 1905 conditioned points differ, 95 unconditioned; page data read in double: 3 | **NO** |
+| G1 seed 35 | 0 (seed 35) | 3 of 1901 conditioned points differ, 99 unconditioned; page data read in double: 2 | **NO** |
+| G1t seed 41 | 0; decides about release (Amendment 7, post hoc) | 0 of 1873 settled points differ (in double: 0); conditioned (G1) points left out: 13; G1 on this seed: 0 of 1886 | yes |
+| G1t seed 42 | 0; decides about release (Amendment 7, post hoc) | 0 of 1879 settled points differ (in double: 0); conditioned (G1) points left out: 13; G1 on this seed: 1 of 1892 | yes |
+| G1t seed 43 | 0; decides about release (Amendment 7, post hoc) | 0 of 1882 settled points differ (in double: 0); conditioned (G1) points left out: 20; G1 on this seed: 0 of 1902 | yes |
+| G1t, G1s seed 32 | raw, no level | G1t: 0 of 1881; G1s: 0 of 1891; left out: 25; conditioned points where a change of 1e-14 changes the reference: 0 | yes |
+| G1t, G1s seed 31 | raw, no level | G1t: 0 of 1885; G1s: 0 of 1891; left out: 20; conditioned points where a change of 1e-14 changes the reference: 0 | yes |
+| G1t, G1s seed 35 | raw, no level | G1t: 0 of 1887; G1s: 0 of 1889; left out: 14; conditioned points where a change of 1e-14 changes the reference: 0 | yes |
+| GD | raw, no level | dynamical pane against the exact map, seeds 41, 42, 43: settled points that differ 0 of 2009, 0 of 1680, 0 of 2022; conditioned 0 of 2009, 1 of 1688, 0 of 2022 | yes |
+| HP | all; G1t at most 1 in 1000 over its three seeds (Amendment 13) | 6 of 6 points that differ in G1 or G1t explained by error growth (hp_bad.py); G1t: 0 of 5634, G1: 6 of 5712 | yes |
+
+## C4 (raw table, no level): map coefficients and marked points at mesh vertices, page arithmetic against exact values
+
+| distance to a special place | n | median | 99 % | max | over 1e-2 |
+|---|---|---|---|---|---|
+| 0 to 0.02 | 15896 | 9.1e-06 | 3.8e-04 | 1.0e+00 | 4 |
+| 0.02 to 0.05 | 11652 | 8.4e-06 | 9.3e-01 | 9.4e-01 | 340 |
+| 0.05 to 0.1 | 14861 | 4.4e-06 | 9.0e-01 | 1.0e+00 | 225 |
+| 0.1 to 0.3 | 58118 | 5.3e-06 | 2.4e-04 | 9.8e-01 | 346 |
+| 0.3 to 99 | 65823 | 6.3e-06 | 5.8e-05 | 2.0e-04 | 0 |
+
+R1, relative residual of F in 420 bits at the point used (median, 99 %, max): stored point 1.6e-07, 9.8e-06, 2.6e-02; after the root step 1.7e-17, 8.6e-17, 2.1e-16.
+
+G1, conditioned points that differ (all seeds): vertex 61757 chart 44 settled 0 fails (iii) exact 32 GPU 34 CPU 34 time 40 smallest gap 6.5e-01; vertex 8942 chart 14 settled 0 fails (iii) exact 32 GPU 33 CPU 33 time 22 smallest gap 1.1e-01; vertex 939 chart 165 settled 0 fails (iii) exact 32 GPU 33 CPU 33 time 70 smallest gap 6.7e-01; vertex 16409 chart 103 settled 0 fails (iii) exact 32 GPU 33 CPU 32 time 24 smallest gap 6.4e-01; vertex 8942 chart 14 settled 0 fails (iii) exact 32 GPU 33 CPU 33 time 22 smallest gap 1.1e-01; vertex 40248 chart 53 settled 0 fails (iii) exact 33 GPU 34 CPU 34 time 38 smallest gap 6.2e-01; vertex 36038 chart 151 settled 0 fails (iii) exact 32 GPU 33 CPU 33 time 33 smallest gap 2.9e-01.
+
+## Places
+
+Sheets 3. Punctures: drop 19, collision 0, w_meets 29, total 48. 0/0 places: 5. Cycle types over the branch candidates that are not trivial: y = 0+0i: [2, 1]; y = -5.5357+0i: [2, 1]; y = -0.784928+0i: [2, 1]; y = 0.634637+0i: [2, 1]; y = -0.110471+0.263557i: [2, 1]; y = -0.110471-0.263557i: [2, 1]; y = 0.815663+0.279934i: [2, 1]; y = 0.815663-0.279934i: [2, 1]; y = 0.600278+0.627002i: [2, 1]; y = 0.600278-0.627002i: [2, 1]; y = 1.03752+0.951178i: [2, 1]; y = 1.03752-0.951178i: [2, 1].
+
+Shortest distinct translation lengths: 3.14474, 3.50802, 3.67525, 3.81209, 4.06019, 4.06250, 4.09886, 4.13500, 4.27129, 4.35639, 4.46012, 4.58539, 4.81364, 4.94655, 5.14420, 5.24656, 5.26604, 5.31062, 5.41972, 5.47276.
+
+## Data files and cost
+
+| file | bytes | sha256 |
+|---|---|---|
+| data/chart_grids.bin | 2052096 | 3180eda01e2444da |
+| data/chart_map.png | 33805 | 5551274de630916c |
+| data/chart_meta.json | 59581 | f47c984b91cc0715 |
+| data/conformal_data.js | 37783 | c90d1fbb2e3871d0 |
+| data/curve_data.js | 6399 | 4a9d143354f3c32c |
+
+Total 2.2 MB (limit 10 MB). Seconds per stage: spec 1, cover 27, mono 2, metric 71, group 173, charts 18, page 1, browser 188, gate 102, gate31 101, gate35 99, gate41 96, gate42 95, gate43 100, gate-dyn 53. Peak memory of one process 2.0 GB.
+
+Notes from the spec: RAW. Written by runs/2026-12-21-hyp-specs/scripts/gen_specs.py. x = t, y = x3 of the source record. Map = s o f, f the map of the representative A1-p0037, s = (a*z + b)/(c*z + d) with [a, b, c, d] = ['x*y**4 - 2*x*y**3 + x*y**2 + 2*y**4 - 3*y**3 + y', '-x*y**5 + 2*x*y**4 - 2*y**5 + 3*y**4', 'x*y**3 - 2*x*y**2 + x*y + 2*y**3 - 3*y**2 + 1', '-x*y**4 + 2*x*y**3 - x*y**2 - 2*y**4 + 3*y**3 - y']; labels representative -> member: {"0": 1, "1": 2, "2": 0, "3": 4, "4": 3}.
+
+## Second formula near touching sheets (REGISTRATION.md, Amendments 16, 17)
+
+In 21 of 167 charts the page stores (q, y) instead of (x, y): x = 1/(y*(q*y**2 + 2*y - 1)); x = q*(y - 1)**2 + y - 2. Largest error of the map in these charts at all mesh vertices, against 420-bit values: 3.1e-04. Extra seed 44: 0 of 1881 settled points wrong. Seam and close-up tests: diag/seam_A1-t016.log, diag/touch_A1-t016_51.log, _52.log. Values before the change: raw/A1-t016/before*.
+
+## Display patch (Amendment 14; map, orbit, charts and gates unchanged)
+
+Starting map: point -0.390903, -0.677064 of the disc, score 0.3961, 8 visible regions; 15 of 97 candidates admissible.
+
+Puncture kinds: 18 honest, 1 with good reduction (D19).
+
+Old page against patched page, pixels that differ: parameter picture 0 of 535744, polygon picture 0 of 399424.
+
+V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9884, disc off centre 0.9911, dynamical plane start 1.0000, off centre 1.0000; before: agreement: disc start 0.9884, disc off centre 0.9911, dynamical plane start 1.0000, off centre 1.0000.
+
+Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 82f49936151a5070, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 3180eda01e2444da, data/chart_map.png 5551274de630916c, data/chart_meta.json f47c984b91cc0715, data/conformal_data.js c90d1fbb2e3871d0, data/curve_data.js 4a9d143354f3c32c. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.

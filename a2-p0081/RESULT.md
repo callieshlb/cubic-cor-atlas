@@ -72,3 +72,15 @@ Shortest distinct translation lengths: 2.63055, 3.05368, 3.23841, 3.52385, 3.661
 | data/curve_data.js | 1470 | f5065fb2aaa2458a |
 
 Total 0.9 MB (limit 10 MB). Seconds per stage: spec 0, cover 20, mono 2, metric 42, group 169, charts 9, page 1, browser 213, gate 114, gate31 107, gate35 132, gate41 110, gate42 99, gate43 102, gate-dyn 72. Peak memory of one process 2.0 GB.
+
+## Display patch (Amendment 14; map, orbit, charts and gates unchanged)
+
+Starting map: point 0.124634, -0.465141 of the disc, score 0.4642, 7 visible regions; 32 of 97 candidates admissible.
+
+Puncture kinds: all 14 drop places honest (kinds.py).
+
+Old page against patched page, pixels that differ: parameter picture 0 of 535744, polygon picture 0 of 399424.
+
+V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9274, disc off centre 0.9024, dynamical plane start 0.9974, off centre 0.8958; before: agreement: disc start 0.9274, disc off centre 0.9024, dynamical plane start 0.9935, off centre 0.8958.
+
+Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 5739b9216449e05d, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 7df2965308c84396, data/chart_map.png c64a3141f2ac397a, data/chart_meta.json 25da4e72674e3914, data/conformal_data.js 653d3549bd6c9cf4, data/curve_data.js f5065fb2aaa2458a. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.

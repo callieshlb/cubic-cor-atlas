@@ -109,6 +109,8 @@
    * sentence (Q(i)), source ids, the puncture list, and puncture rings with a RAW card (overlay hook). Every function
    * here returns "" or does nothing for a class of any other batch, so other pages are unchanged. */
   function isP6(c) { return !!c && c.batch === "p6"; }
+  /* honest punctures and points of good reduction (js/puncture_kinds.js, data/puncture_kinds_data.js); null if not loaded */
+  function PK() { return window.PunctureKinds || null; }
   function p6Group(opt) {
     var p6 = DATA.classes.filter(isP6);
     return p6.length ? '<optgroup label="RAW, added 2026-12-17 (' + esc(p6[0].tier_short) + ')">' + p6.map(opt).join("") + "</optgroup>" : "";
@@ -151,7 +153,7 @@
     if (!isP6(c)) return [];
     return (c.punctures || []).map(function (p) {
       return { kind: "p6 puncture", p: p, tH: p.roots === "inf" ? [[1, 0], [0, 0]] : [p.roots[0].slice(), [1, 0]] };
-    });
+    }).filter(function (it) { return !(PK() && api.mem && PK().hides(c.id, api.mem.n, it.tH)); });   // points of good reduction: js/puncture_kinds.js
   }
   function p6Card(it) {
     var c = st.cls, p = it.p;
@@ -211,6 +213,9 @@
     dR: C.rotIdentity(), s3: { param: false, dyn: false }, rho: { param: 0, dyn: 0 }   // sphere3d: dynamical rotation D, 3D flags, radii (0 = default)
   };
   var notes = [];   // visible warnings (precision, fallback, errors)
+  /* df64 dynamical pane (runs/2026-12-13-df64 REGISTRATION v2 Item 1; js/cubic_df64.js): opt-in, f32 on load. override: a map
+   * given directly (test hook only), {mem, cls, struct, pre(delta)}; err: why df64 is unavailable (toggle disabled) */
+  var DF = window.CubicDF64, DFS = { on: false, err: null, override: null, tolP: C.CPU.tolP };
 
   function fatal(msg) {
     var el = document.getElementById("errbox");
@@ -554,6 +559,7 @@
   window.CubicView = { fragSource: fragSource, paramLayout: paramLayout, taylorShift: taylorShift, autLines: autLines,   // exposed for inspection / tests
                        addOverlay: addOverlay, KEYS: KEYS, MOUSE: MOUSE };
   p6Register();   // p6 hook
+  if (PK()) PK().attach(window.CubicView);
 
   /* uniform vec4 count of a fragment shader (for the budget check) */
   function uniformVectors(mode, mem, cls, sph) {
@@ -840,6 +846,7 @@
     this.key = key; this.mode = mode;
     this.canvas = $(key + "-gl"); this.over = $(key + "-ov"); this.wrap = $(key + "-wrap");
     this.renderer = new Renderer(this.canvas, mode);
+    if (this.renderer.ok) this.watchLoss();   // df64 Item 2: context loss and restore
     this.cpu = null; this.cpuGen = 0; this.pending = false; this.coarse = false; this.idleT = null;
     this.hist = []; this.zoomKind = null; this.zoomAt = 0; this.box = null; this.ptrs = {}; this.pinch = null; this.cursorPx = null;
     var self = this;
@@ -849,6 +856,19 @@
     this.bind();
     window.addEventListener("resize", function () { self.request(); });
   }
+  /* df64 Item 2: WEBGL_lose_context / a lost GPU: keep the context restorable; on restore rebuild the f32 renderer (same
+   * generator, same source) and the df64 programs, then draw again */
+  Pane.prototype.watchLoss = function () {
+    var self = this, cv = this.canvas;
+    cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); self.lost = true; });
+    cv.addEventListener("webglcontextrestored", function () {
+      self.lost = false; self.df = null; self.dfp = null;
+      self.renderer = new Renderer(self.canvas, self.mode); self.renderer.sph = self.is3();
+      var f = self.mode === "param" ? pfam() : (DFS.override ? DFS.override : { mem: st.mem, cls: st.cls });
+      if (!self.renderer.ok || !self.renderer.setMember(f.mem, f.cls)) { addNote("WebGL could not be restored (" + self.renderer.error + ")."); self.useCPU("the WebGL context was lost"); }
+      dfSync(); self.request();
+    });
+  };
   Pane.prototype.useCPU = function (why) {
     if (this.cpu) return;
     addNote("Pictures computed on the CPU at " + CPU_RES + " pixels across (" + why + ").");
@@ -933,7 +953,7 @@
     var sz = this.size(), v = this.view();
     this.canvas.style.width = this.over.style.width = sz.w + "px";
     this.canvas.style.height = this.over.style.height = sz.h + "px";
-    if (!this.cpu && this.renderer.prog) {
+    if (!this.cpu && this.renderer.prog && !this.lost) {
       var sc = this.coarse ? C.COARSE.scale : 1;
       var bw = Math.max(8, Math.round(sc * sz.bw)), bh = Math.max(8, Math.round(sc * sz.bh));
       if (this.canvas.width !== bw || this.canvas.height !== bh) { this.canvas.width = bw; this.canvas.height = bh; }
@@ -942,6 +962,10 @@
         s.sph = sphUniform(this, bw, bh);
         if (this.mode === "dyn") this.renderer.uploadDyn(dynPre(s.delta)); else this.renderer.uploadParam([0, 0]);
         this.renderer.draw(bw, bh, 0, 0, dx, dy, s);
+      } else if (this.mode === "dyn" && DFS.on && dfReady(this)) {
+        dfDraw(this, bw, bh, v.cx - u * sz.w / 2, v.cy - u * sz.h / 2, dx, dy, s);
+      } else if (this.mode === "param" && DFS.on && dfReadyP(this)) {
+        dfDrawP(this, bw, bh, -u * sz.w / 2, -u * sz.h / 2, dx, dy, s, [v.cx, v.cy]);
       } else if (this.mode === "dyn") {
         this.renderer.uploadDyn(dynPre(s.delta));
         this.renderer.draw(bw, bh, v.cx - u * sz.w / 2, v.cy - u * sz.h / 2, dx, dy, s);
@@ -1019,6 +1043,8 @@
   function dropPoints() {
     return ((st.mem && st.mem.drops || st.cls.drops || {}).roots || []).map(function (r) { return { kind: "degree drop", tH: [r.slice(), [1, 0]] }; });
   }
+  /* the rings: the honest punctures of this map (t = ∞ included); without that data, the degree-drop roots */
+  function ringPoints() { return (PK() && st.cls && st.mem && PK().honest(st.cls.id, st.mem.n)) || dropPoints(); }
   /* the nearest snap target within 12 px of (px, py): built-in rings and every overlay's points / hitTest */
   function snapParam(pane, px, py) {
     var api = overlayApi(pane), best = null, bd = SNAP_PX;
@@ -1029,7 +1055,7 @@
       var d = Math.sqrt((p[0] - px) * (p[0] - px) + (p[1] - py) * (p[1] - py));
       if (d <= bd) { bd = d; best = { item: item, tH: T, overlay: o }; }
     };
-    if (st.show.markers) dropPoints().forEach(function (d) { consider(d, d.tH, null); });
+    if (st.show.markers) ringPoints().forEach(function (d) { consider(d, d.tH, null); });
     overlays.forEach(function (o) {
       if (!overlayOn(o)) return;
       try {
@@ -1051,7 +1077,7 @@
     if (this.mode === "param") {
       var api = overlayApi(this);
       if (st.show.markers) {
-        dropPoints().forEach(function (d) {
+        ringPoints().forEach(function (d) {
           var p = api.toPix(d.tH);
           if (!inside(p)) return;
           ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.lineWidth = 3;
@@ -1178,6 +1204,12 @@
     if (this.is3()) { this.setRho(this.sphRho() * f); return; }   // sphere3d: the sphere radius
     var z = this.toPlane(p[0], p[1]), v = this.view(), sz = this.size(), lim = UPP[this.mode];
     var upp = 2 * v.r / sz.m, nu = Math.max(lim[0], Math.min(lim[1], upp / f)), s = nu / upp;
+    if (dfActive(this)) {     // df64 clamp at the new centre (absolute; parameter pane: t0), solved by fixed-point iteration
+      var nu0 = Math.min(lim[1], upp / f);
+      nu = nu0;
+      for (var it = 0; it < 4; it++) { s = nu / upp; nu = Math.max(DF.clampUpp([z[0] + (v.cx - z[0]) * s, z[1] + (v.cy - z[1]) * s]), nu0); }
+      s = nu / upp;
+    }
     this.pushZoom(kind);
     this.setView({ cx: z[0] + (v.cx - z[0]) * s, cy: z[1] + (v.cy - z[1]) * s, r: v.r * s });
     this.moved(); writeHash();
@@ -1187,6 +1219,7 @@
     var sz = this.size(), v = this.view(), lim = UPP[this.mode];
     var c = this.toPlane((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), upp = 2 * v.r / sz.m;
     var nu = Math.max(lim[0], Math.min(lim[1], upp * Math.max(Math.abs(b[0] - a[0]) / sz.w, Math.abs(b[1] - a[1]) / sz.h)));
+    if (dfActive(this)) nu = Math.max(DF.clampUpp(c), Math.min(lim[1], upp * Math.max(Math.abs(b[0] - a[0]) / sz.w, Math.abs(b[1] - a[1]) / sz.h)));
     this.pushZoom("box");
     this.setView({ cx: c[0], cy: c[1], r: nu * sz.m / 2 });
     this.moved(); writeHash();
@@ -1223,6 +1256,11 @@
         var lim = UPP[self.mode], sz = self.size(), pz = self.pinch;
         if (self.is3()) { self.setRho(pz.rho0 * Math.max(1, dist(a, b)) / pz.d0); return; }   // sphere3d
         var upp = Math.max(lim[0], Math.min(lim[1], 2 * pz.v0.r / sz.m * pz.d0 / Math.max(1, dist(a, b))));
+        if (dfActive(self)) {
+          var up0 = Math.min(lim[1], 2 * pz.v0.r / sz.m * pz.d0 / Math.max(1, dist(a, b)));
+          upp = up0;
+          for (var it = 0; it < 4; it++) upp = Math.max(DF.clampUpp([pz.z0[0] - (mid[0] - sz.w / 2) * upp, pz.z0[1] + (mid[1] - sz.h / 2) * upp]), up0);
+        }
         // the plane point under the first midpoint stays under the current midpoint
         self.setView({ cx: pz.z0[0] - (mid[0] - sz.w / 2) * upp, cy: pz.z0[1] + (mid[1] - sz.h / 2) * upp, r: upp * sz.m / 2 });
         self.pushZoom("pinch");
@@ -1353,6 +1391,7 @@
       addNote("WebGL could not draw this member (" + left.renderer.error + ").");
       left.useCPU("the shader failed");
     }
+    dfSync();
   }
   /* Shift-click: the point (or, parameter pane, the marker within 12 px) to the view centre (3D: the sphere front) */
   function rotateToCentre(pane, p) {
@@ -1444,6 +1483,8 @@
         '<button type="button" class="sph-inf" title="rotate ∞ to the centre">∞ to centre</button>' +
         '<button type="button" class="sph-reset" title="reset the rotation (key q)">reset rotation</button>';
       wrap.appendChild(bar);
+      var prec = $(pane.key + "-prec");   // the arithmetic label: second row of the bar, so it never lies under the buttons and the cards open below it
+      if (prec) { var br = document.createElement("span"); br.className = "sph-br"; bar.appendChild(br); bar.appendChild(prec); }
       bar.querySelector(".sph-3d").onclick = function () { set3D(pane, !pane.is3()); };
       bar.querySelector(".sph-inf").onclick = function () { infToCentre(pane); };
       bar.querySelector(".sph-reset").onclick = function () { resetRot(pane); };
@@ -1459,6 +1500,7 @@
       b.className = "sph-3d" + (pane.is3() ? " on" : "");
       Array.prototype.forEach.call(bar.querySelectorAll("button"), function (x) { x.disabled = !ok; });
     });
+    dfSync();   // df64 Item 2: the arithmetic labels follow the 3D flags
   }
   /* ---------- END sphere3d ---------- */
 
@@ -1536,6 +1578,17 @@
     if (tChanged) st.clicked = null;
   }
 
+  /* the precision notes of a class listed in data/precision_notes.js (Amendments 17, 18): the texts are in that file; a note removed there is gone here */
+  function renderPrecNote() {
+    var el = $("prec-note"), L = window.PRECISION_NOTES, t = [];
+    if (!el) return;
+    if (Array.isArray(L)) L.forEach(function (e) {
+      if (e && e["class"] === st.cls.id && Array.isArray(e.notes)) e.notes.forEach(function (n) { if (n && n.text) t.push(String(n.text)); });
+    });
+    el.textContent = t.join(" ");
+    el.hidden = !t.length;
+  }
+
   function setMember(mem) {
     st.mem = mem;
     [left, right].forEach(function (p) {
@@ -1548,11 +1601,13 @@
     });
     renderClassInfo();
     renderTier();
+    renderPrecNote();
     renderStatus();
     left.request(); right.request();
     selfCheck();
     writeHash();
     syncInf();
+    if (right) dfSync();
   }
 
   function setClass(cls, mem) {
@@ -1653,9 +1708,10 @@
     html += "<li>free critical point w(t) = " + esc(frat(c.w, "t")) + "</li>";
     html += "<li>marked positions: " + c.marked.map(function (q) { return esc(q.name) + " = " + esc(frat(q.pos, "t")); }).join(", ") + "</li>";
     var dr = m.drops || c.drops;
-    html += "<li>degree drops where " + esc(dr.poly) + " = 0" +
-      (dr.roots.length ? ": t = " + dr.roots.map(function (r) { return esc(fcx(r, 6)); }).join(", ") + " (white rings)" : "") +
-      (isAdded(c) ? " (from the computing session; not verified)" : "") + "</li>";
+    var kinds = PK() ? PK().factLines(c.id, m.n) : "";
+    html += "<li>" + (kinds ? "in this page’s coordinates the degree drops where " : "degree drops where ") + esc(dr.poly) + " = 0" +
+      (dr.roots.length ? ": t = " + dr.roots.map(function (r) { return esc(fcx(r, 6)); }).join(", ") + (kinds ? "" : " (white rings)") : "") +
+      (isAdded(c) ? " (from the computing session; not verified)" : "") + "</li>" + kinds;
     html += "</ul>";
     if (isAdded(c) && c.punctures && c.punctures.length) {
       html += '<details class="small"><summary>punctures and special parameters ' + (isP5(c) ? "computed for the site from the family (not verified)" :
@@ -1666,7 +1722,8 @@
         var where = p.value === "inf" ? "t = ∞" : p.value !== null ? "t = " + p.value :
           "roots of " + p.factor + (Array.isArray(p.roots) ? " (t ≈ " + p.roots.map(function (r) { return fcx(r, 5); }).join(", ") + ")" : "");
         html += "<li>" + esc(where.replace(/\*\*/g, "^").replace(/\*/g, "")) + ": " +
-          esc(events.length ? events.join("; ") : "no event (the family extends over this point)") + "</li>";
+          esc(events.length ? events.join("; ") : "no event (the family extends over this point)") +
+          esc(PK() ? PK().tag(c.id, m.n, p.roots === "inf" ? [[1, 0], [0, 0]] : [p.roots[0], [1, 0]]) : "") + "</li>";
       });
       html += "</ul><p>“w = c1”: the free critical point w meets the marked point c1; “c1 = p1”: two marked points meet; " +
         "“degree drops to k”: the limit map has degree k. Names as in the normal form above.</p></details>";
@@ -1719,9 +1776,10 @@
       "takes the colour of the point k steps before a on its cycle, so each basin component and its images have consistent colours. " +
       "Colours darken with the smooth capture time (counted in steps of the local degree 2 or 3 of the cycle's critical point); " +
       "escape-time bands (w) are on by default. A non-captured orbit is tested after the " +
-      "last iterate for a return within " + SH.tolP + " (" + C.CPU.tolP + " in the double-precision read-outs) after 1 to " + C.PERIOD_MAX +
+      "last iterate for a return within " + SH.tolP + " (" + C.CPU.tolP + " in the double-precision read-outs<span class=\"df64-opt\"> and with df64 on</span>) after 1 to " + C.PERIOD_MAX +
       " steps. Where capture takes many (~100+) steps, single precision cannot follow the orbit and the colour there is noise; the read-outs " +
-      "under the cursor and on the status line are computed in double precision.</p>";
+      "under the cursor and on the status line are computed in double precision. <span class=\"df64-opt\">The df64 toggle (dynamical panel) draws both pictures " +
+      "in df64 arithmetic (about 46 bits) instead; the label in each picture names the arithmetic in use.</span></p>";
     el.innerHTML = html;
   }
 
@@ -1874,6 +1932,7 @@
     $("t-bands").onchange = function () { toggle("bands"); };
     $("t-percol").onchange = function () { toggle("perCol"); };
     $("t-omode").onchange = function () { setOrbitMode(this.checked); };
+    if ($("t-df64")) $("t-df64").onchange = function () { dfSetOn(this.checked); };
     $("orbit-n").onchange = function () {
       var v = Math.round(+this.value);
       st.orbitN = isFinite(v) ? Math.max(1, Math.min(2000, v)) : 60; syncControls(); right.request();
@@ -2026,7 +2085,290 @@
       },
       fragSource: function (which, sph) { var p = which === "d" ? right : left, f = p.mode === "param" ? pfam() : { mem: st.mem, cls: st.cls }; return fragSource(p.mode, f.mem, f.cls, p.renderer.prec, sph); }
     };
+    dfSync();
+    window.__cvDf64 = dfHook();
     window.CubicView.ready = true;
+  }
+
+  /* ---------- df64 dynamical pane (Item 1): readiness, drawing, toggle, label, test hook ---------- */
+  function dfStruct() { return DFS.override ? DFS.override.struct : cycleInfo(st.mem, st.cls).pts; }
+  function dfPreOf(delta) { return DFS.override ? DFS.override.pre(delta) : dynPre(delta); }
+  function dfS() { return DFS.override ? C.rotIdentity() : dynS(); }
+  /* the df64 renderer of the dynamical pane, built on the pane's own WebGL2 context; false (DFS.err set) if unavailable */
+  function dfReady(p) {
+    if (!DF) { DFS.err = "js/cubic_df64.js did not load"; return false; }
+    if (p.cpu || !p.renderer.ok) { DFS.err = "the pane is drawn on the CPU"; return false; }
+    if (p.renderer.ver !== 2) { DFS.err = "df64 needs WebGL2; this browser gave WebGL1"; return false; }
+    if (!p.df) p.df = new DF.Renderer(p.renderer.gl);
+    if (!p.df.ok) { DFS.err = p.df.error; return false; }
+    if (!p.df.setStruct(dfStruct(), C, colourLib())) { DFS.err = p.df.error; return false; }
+    DFS.err = null;
+    return true;
+  }
+  function dfDraw(p, bw, bh, x0, y0, dx, dy, s) {
+    var u = DF.pack(dfPreOf(s.delta), dfS(), { x0: x0, y0: y0, dx: dx, dy: dy });
+    p.renderer.gl.bindFramebuffer(p.renderer.gl.FRAMEBUFFER, null);
+    p.df.draw(bw, bh, u, { K: s.K, tolP: DFS.tolP, bands: s.bands, perCol: s.perCol });
+  }
+  function dfLabels() {
+    var g = function (id) { var el = $(id); return el ? { text: el.textContent, hidden: !!el.hidden } : null; };
+    return { p: g("p-prec"), d: g("d-prec"), why: g("df64-why"), on: DFS.on, okP: !!DFS.okP, okD: !!DFS.okD, errP: DFS.errP, errD: DFS.err,
+             toggle: $("t-df64") ? { checked: $("t-df64").checked, disabled: $("t-df64").disabled } : null };
+  }
+  /* Item 2 test hook for the parameter pane (as the dynamical one: views set programmatically, flat, debug, echo, f32 rows) */
+  function pViewState() {
+    var p = left, sz = p.size(), v = p.view(), bw = Math.max(8, Math.round(sz.bw)), bh = Math.max(8, Math.round(sz.bh));
+    var u = 2 * v.r / sz.m, dx = u * sz.w / bw, dy = u * sz.h / bh;
+    return { w: sz.w, h: sz.h, m: sz.m, dpr: sz.dpr, bw: bw, bh: bh, u: u, t0: [v.cx, v.cy], x0: -u * sz.w / 2, y0: -u * sz.h / 2, dx: dx, dy: dy,
+             view: { cx: v.cx, cy: v.cy, r: v.r } };
+  }
+  function pHook() {
+    var arr = function (a) { return Array.prototype.slice.call(a); };
+    var packNow = function (o) {
+      var vs = pViewState(), lay = pLayout().lay, sh = pShifted(lay, vs.t0);
+      return { vs: vs, sh: sh, u: DF.packParam(lay, sh, vs, o.delta !== undefined ? o.delta : st.set.param.delta, { droplo: !!o.droplo }) };
+    };
+    return {
+      info: function () {
+        var ok = dfReadyP(left), L = pLayout();
+        return { df64ok: ok, err: DFS.errP, need: left.dfp ? left.dfp.need : null, maxVec: left.dfp ? left.dfp.maxVec : null, total: L.lay.total,
+                 polys: L.lay.polys.map(function (q) { return [q.off, q.len]; }), struct: L.struct, label: $("p-prec") ? $("p-prec").textContent : null,
+                 f32src: left.renderer.src || null, dfsrc: left.dfp ? left.dfp.src : null };
+      },
+      pin: function (w, h) {
+        var el = left.wrap;
+        el.style.right = "auto"; el.style.bottom = "auto"; el.style.width = w + "px"; el.style.height = h + "px";
+        var s = left.size();
+        return { w: s.w, h: s.h, bw: s.bw, bh: s.bh, dpr: s.dpr };
+      },
+      setView: function (v) { st.pview = { cx: v.cx, cy: v.cy, r: v.r }; left.coarse = false; return pViewState(); },
+      viewState: pViewState,
+      pack: function (o) {
+        var q = packNow(o || {}), u = q.u;
+        return { vs: q.vs, VX: arr(u.VX), VY: arr(u.VY), Delta: arr(u.Delta), Cf: arr(u.Cf), total: u.total, droplo: u.droplo, src: u.src,
+                 echo: arr(DF.echoArrayParam(u)) };
+      },
+      echo: function (o) {
+        if (!dfReadyP(left)) return { error: DFS.errP };
+        var q = packNow(o || {}), r = left.dfp.readEcho(q.u);
+        return r.error ? r : { out: arr(r.out), names: r.names, glError: r.glError, expect: arr(DF.echoArrayParam(q.u)), src: q.u.src };
+      },
+      flat: function (o) {
+        if (!dfReadyP(left)) return { error: DFS.errP };
+        var q = packNow(o), t0 = performance.now(), vs = q.vs;
+        var r = left.dfp[o.full ? "readFull" : "readPixelsAt"](o.pixels, vs.bw, vs.bh, q.u, { K: o.K, tolP: o.tolP, bands: false, perCol: false }, 1, o.chunk);
+        if (r.error) return r;
+        return { code: r.out.map(function (x) { return x.code; }), k: r.out.map(function (x) { return x.k; }), glError: r.glError,
+                 ms: performance.now() - t0, lost: left.renderer.gl.isContextLost(), vs: vs };
+      },
+      debug: function (o) {
+        if (!dfReadyP(left)) return { error: DFS.errP };
+        var q = packNow(o), vs = q.vs, r = left.dfp[o.full ? "readFull" : "readPixelsAt"](o.pixels, vs.bw, vs.bh, q.u, { K: 0, tolP: 0 }, 2, o.chunk || 4096);
+        return r.error ? r : { z: r.out, glError: r.glError, vs: vs };
+      },
+      f32rows: function (o) {
+        var p = left, gl = p.renderer.gl, vs = pViewState();
+        var tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, vs.bw, vs.bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        var fb = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        p.renderer.uploadParam(vs.t0);
+        gl.enable(gl.SCISSOR_TEST);
+        var rows = [], px = new Uint8Array(4 * vs.bw);
+        o.rows.forEach(function (r) {
+          gl.scissor(0, r, vs.bw, 1);
+          p.renderer.draw(vs.bw, vs.bh, vs.x0, vs.y0, vs.dx, vs.dy, { K: o.K, delta: o.delta, tolP: o.tolP, bands: false, perCol: false, flat: true });
+          gl.readPixels(0, r, vs.bw, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          var c = [], k = [];
+          for (var i = 0; i < vs.bw; i++) { c.push(px[4 * i]); k.push(px[4 * i + 1]); }
+          rows.push({ row: r, code: c, k: k });
+        });
+        gl.disable(gl.SCISSOR_TEST);
+        var err = gl.getError();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tex);
+        return { rows: rows, glError: err, vs: vs, f32src: p.renderer.src };
+      }
+    };
+  }
+  function dfLabel() { return DFS.on ? DF.LABELS.df64 : (DF ? DF.LABELS.f32 : "GPU, single precision (float32)"); }
+  /* cheap availability check (no compile): the script, WebGL2, and the uniform budget of the df64 program for this member */
+  function dfAvail(p) {
+    if (!DF) { DFS.err = "js/cubic_df64.js did not load"; return false; }
+    if (p.cpu || !p.renderer.ok) { DFS.err = "the pane is drawn on the CPU"; return false; }
+    if (p.renderer.ver !== 2) { DFS.err = "df64 needs WebGL2; this browser gave WebGL1"; return false; }
+    var need = DF.uniformVectors(dfStruct().length);
+    if (need > p.renderer.maxVec) { DFS.err = "the df64 program needs " + need + " fragment uniform vectors; the device allows " + p.renderer.maxVec; return false; }
+    DFS.err = null;
+    return true;
+  }
+  function dfSync() {
+    var cb = $("t-df64"), why = $("df64-why");
+    var okD = !!right && (DFS.on ? dfReady(right) : dfAvail(right));
+    var okP = !!left && (DFS.on ? dfReadyP(left) : dfAvailP(left));
+    DFS.okD = okD; DFS.okP = okP;
+    if (!okD && !okP && DFS.on) DFS.on = false;
+    var rs = [];
+    if (!okP) rs.push("parameter pane: " + DFS.errP);
+    if (!okD) rs.push("dynamical pane: " + DFS.err);
+    if (cb) { cb.checked = DFS.on; cb.disabled = !okD && !okP; cb.title = rs.length ? "df64 unavailable (" + rs.join("; ") + ")" : ""; }
+    if (why) { why.textContent = rs.length ? "df64 unavailable (" + rs.join("; ") + ")" : ""; why.hidden = !rs.length; }
+    [[left, "p-prec", okP], [right, "d-prec", okD]].forEach(function (q) {
+      var el = $(q[1]);
+      if (!el) return;
+      el.hidden = !q[0] || !!q[0].cpu;
+      el.textContent = DFS.on && q[2] && !q[0].is3() ? DF.LABELS.df64 : (DF ? DF.LABELS.f32 : "GPU, single precision (float32)");
+    });
+  }
+  /* df64 Item 2: is this pane drawing with a df64 program (the clamp applies); a 3D sphere view is always float32 (Amendment 12) */
+  function dfActive(p) { return !!DFS.on && !!DF && !p.is3() && (p.mode === "param" ? !!DFS.okP : !!DFS.okD); }
+  /* ---------- df64 parameter pane (Item 2) ---------- */
+  function pLayout() { var pf = pfam(); return { lay: paramLayout(pf.mem, pf.cls), struct: cycleInfo(pf.mem, pf.cls).pts }; }
+  function dfAvailP(p) {
+    if (!DF) { DFS.errP = "js/cubic_df64.js did not load"; return false; }
+    if (p.cpu || !p.renderer.ok) { DFS.errP = "the pane is drawn on the CPU"; return false; }
+    if (p.renderer.ver !== 2) { DFS.errP = "df64 needs WebGL2; this browser gave WebGL1"; return false; }
+    var need = DF.pUniformVectors(pLayout().lay);
+    if (need > p.renderer.maxVec) { DFS.errP = "the df64 program needs " + need + " fragment uniform vectors; the device allows " + p.renderer.maxVec; return false; }
+    DFS.errP = null;
+    return true;
+  }
+  function dfReadyP(p) {
+    if (!dfAvailP(p)) return false;
+    if (!p.dfp) p.dfp = new DF.Renderer(p.renderer.gl);
+    if (!p.dfp.ok) { DFS.errP = p.dfp.error; return false; }
+    var L = pLayout();
+    if (!p.dfp.setParam(L.lay, L.struct, C, colourLib())) { DFS.errP = p.dfp.error; return false; }
+    DFS.errP = null;
+    return true;
+  }
+  /* the Taylor coefficients about t0 of every layout polynomial, in uC order (as Renderer.uploadParam, float64) */
+  function pShifted(lay, t0) {
+    var out = new Array(lay.total);
+    lay.polys.forEach(function (q) { taylorShift(q.coeffs, t0).forEach(function (c, k) { out[q.off + k] = c; }); });
+    return out;
+  }
+  function dfDrawP(p, bw, bh, x0, y0, dx, dy, s, t0) {
+    var lay = pLayout().lay, u = DF.packParam(lay, pShifted(lay, t0), { x0: x0, y0: y0, dx: dx, dy: dy }, s.delta);
+    p.renderer.gl.bindFramebuffer(p.renderer.gl.FRAMEBUFFER, null);
+    p.dfp.draw(bw, bh, u, { K: s.K, tolP: DFS.tolP, bands: s.bands, perCol: s.perCol });
+  }
+  function dfSetOn(on) {
+    DFS.on = !!on;
+    dfSync();
+    if (right) right.request();
+    if (left) left.request();
+  }
+  /* the view state of the dynamical pane exactly as Pane.render computes it (full quality) */
+  function dfViewState() {
+    var p = right, sz = p.size(), v = p.view(), bw = Math.max(8, Math.round(sz.bw)), bh = Math.max(8, Math.round(sz.bh));
+    var u = 2 * v.r / sz.m, dx = u * sz.w / bw, dy = u * sz.h / bh;
+    return { w: sz.w, h: sz.h, m: sz.m, dpr: sz.dpr, bw: bw, bh: bh, u: u, x0: v.cx - u * sz.w / 2, y0: v.cy - u * sz.h / 2, dx: dx, dy: dy,
+             view: { cx: v.cx, cy: v.cy, r: v.r } };
+  }
+  /* test hook (REGISTRATION Item 1): views set programmatically, flat codes, debug buffers, the uniform echo, the f32 control */
+  function dfHook() {
+    var arr = function (a) { return Array.prototype.slice.call(a); };
+    var packNow = function (o) { var vs = dfViewState(); return { vs: vs, u: DF.pack(dfPreOf(o.delta !== undefined ? o.delta : st.set.dyn.delta), dfS(), vs, { droplo: !!o.droplo }) }; };
+    return {
+      labels: DF ? DF.LABELS : null,
+      info: function () {
+        var gl = right.renderer.gl, dbg = gl && gl.getExtension("WEBGL_debug_renderer_info");
+        var ok = dfReady(right);
+        return { webgl: right.renderer.ver, renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : null, dpr: window.devicePixelRatio,
+                 df64ok: ok, err: DFS.err, need: right.df ? right.df.need : null, maxVec: right.df ? right.df.maxVec : null,
+                 cbf: !!(right.df && right.df.cbf), df64sha: window.DF64 ? window.DF64.GLSL_SHA256 : null, label: dfLabel(),
+                 labelShown: $("d-prec") ? $("d-prec").textContent : null, f32src: right.renderer.src || null, dfsrc: right.df ? right.df.src : null };
+      },
+      pin: function (w, h) {
+        var el = right.wrap;
+        el.style.right = "auto"; el.style.bottom = "auto"; el.style.width = w + "px"; el.style.height = h + "px";
+        var s = right.size();
+        return { w: s.w, h: s.h, bw: s.bw, bh: s.bh, dpr: s.dpr };
+      },
+      setDf64: function (on) { dfSetOn(on); return { on: DFS.on, label: dfLabel(), err: DFS.err, errP: DFS.errP, labels: dfLabels() }; },
+      labels: dfLabels,
+      /* Item 2: the parameter t of the dynamical pane (selectT: the dynamical view is re-fitted), and the parameter-pane hook */
+      setT: function (t) { selectT([[t[0], t[1]], [1, 0]]); return { tH: st.tH, dview: copyView(st.dview) }; },
+      state: snapshot,
+      P: pHook(),
+      /* map given directly: {tau, marked: [{name, critical, weight}], coefs: 8 complex (as CubicCore.coeffsAt), pts: marked
+       * points (homogeneous, by marked index)}; null restores the page's member */
+      setOverride: function (o) {
+        if (!o) { DFS.override = null; right.renderer.setMember(st.mem, st.cls); dfReady(right); return null; }
+        var mem = { map: o.tau.slice(), N: [], D: [], n: "override" }, cls = { marked: o.marked.map(function (m) { return { name: m.name, critical: m.critical, weight: m.weight }; }) };
+        var cache = {}, coefs = C.normalizeCoefs(o.coefs);
+        DFS.override = { mem: mem, cls: cls, struct: C.cycleStructure(mem, cls), pre: function (delta) {
+          var key = String(delta);
+          if (!cache[key]) {
+            var cp = C.cycleStructure(mem, cls).map(function (s) { return { pt: o.pts[s.i], cyc: s.cyc, i: s.i, pos: s.pos, n: s.n, base: s.base, g: s.g, entry: s.entry, e: s.e }; });
+            cp.all = o.pts;
+            cache[key] = { coefs: coefs, cyclePts: cp, th: C.thresholds(cp, delta) };
+          }
+          return cache[key];
+        } };
+        st.dinf = null;
+        var okF = right.renderer.setMember(mem, cls), okD = dfReady(right);
+        return { f32: okF, df64: okD, err: DFS.err, struct: DFS.override.struct };
+      },
+      setView: function (v) { st.dview = { cx: v.cx, cy: v.cy, r: v.r }; right.coarse = false; return dfViewState(); },
+      viewState: dfViewState,
+      pre: function (delta) { var p = dfPreOf(delta); return JSON.parse(JSON.stringify({ coefs: p.coefs, th: p.th, pts: p.cyclePts.map(function (c) { return c.pt; }) })); },
+      /* the packed uniforms (exactly as uploaded) */
+      pack: function (o) {
+        var q = packNow(o || {}), u = q.u;
+        return { vs: q.vs, VX: arr(u.VX), VY: arr(u.VY), Sa: arr(u.Sa), Sb: arr(u.Sb), A: arr(u.A), B: arr(u.B), P1: arr(u.P1), P2: arr(u.P2), Th: arr(u.Th),
+                 np: u.np, droplo: u.droplo, src: u.src, echo: arr(DF.echoArray(u)) };
+      },
+      echo: function (o) {
+        if (!dfReady(right)) return { error: DFS.err };
+        var q = packNow(o || {}), r = right.df.readEcho(q.u);
+        return r.error ? r : { out: arr(r.out), names: r.names, glError: r.glError, expect: arr(DF.echoArray(q.u)), src: q.u.src };
+      },
+      /* o = {pixels: [[col, row]], K, tolP, delta, droplo, chunk}; mode 1 flat (codes, k) */
+      flat: function (o) {
+        if (!dfReady(right)) return { error: DFS.err };
+        var q = packNow(o), t0 = performance.now(), vs = q.vs;
+        var r = right.df[o.full ? "readFull" : "readPixelsAt"](o.pixels, vs.bw, vs.bh, q.u, { K: o.K, tolP: o.tolP, bands: false, perCol: false }, 1, o.chunk);
+        if (r.error) return r;
+        return { code: r.out.map(function (x) { return x.code; }), k: r.out.map(function (x) { return x.k; }), glError: r.glError,
+                 ms: performance.now() - t0, lost: right.renderer.gl.isContextLost(), vs: vs };
+      },
+      /* mode 2: the point z of each pixel, (re.hi, re.lo, im.hi, im.lo) */
+      debug: function (o) {
+        if (!dfReady(right)) return { error: DFS.err };
+        var q = packNow(o), vs = q.vs, r = right.df[o.full ? "readFull" : "readPixelsAt"](o.pixels, vs.bw, vs.bh, q.u, { K: 0, tolP: 0 }, 2, o.chunk || 4096);
+        return r.error ? r : { z: r.out, glError: r.glError, vs: vs };
+      },
+      /* the unmodified float32 program of the pane, flat output, on whole rows of the buffer (scissor); o = {rows, K, tolP, delta} */
+      f32rows: function (o) {
+        var p = right, gl = p.renderer.gl, vs = dfViewState(), pre = dfPreOf(o.delta);
+        var tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, vs.bw, vs.bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        var fb = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        p.renderer.uploadDyn(pre);
+        gl.enable(gl.SCISSOR_TEST);
+        var rows = [], px = new Uint8Array(4 * vs.bw);
+        o.rows.forEach(function (r) {
+          gl.scissor(0, r, vs.bw, 1);
+          p.renderer.draw(vs.bw, vs.bh, vs.x0, vs.y0, vs.dx, vs.dy, { K: o.K, delta: o.delta, tolP: o.tolP, bands: false, perCol: false, flat: true });
+          gl.readPixels(0, r, vs.bw, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          var c = [], k = [];
+          for (var i = 0; i < vs.bw; i++) { c.push(px[4 * i]); k.push(px[4 * i + 1]); }
+          rows.push({ row: r, code: c, k: k });
+        });
+        gl.disable(gl.SCISSOR_TEST);
+        var err = gl.getError();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tex);
+        return { rows: rows, glError: err, vs: vs, f32src: p.renderer.src };
+      }
+    };
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

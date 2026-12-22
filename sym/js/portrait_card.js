@@ -15,6 +15,7 @@
   box.innerHTML = '<div class="fhead"><b>Portrait of ' + id + '</b><button id="pcard-fold" title="show or hide the portrait">&ndash;</button></div><div class="fbody">' +
     window.SymmetryPortrait.svgOf(cv, "full") + "</div>";
   ["pointerdown", "mousedown", "click", "dblclick", "wheel", "touchstart"].forEach(function (e) { box.addEventListener(e, function (x) { x.stopPropagation(); }, { passive: true }); });
+  if (id === "S2" || id === "S3") { box.style.right = box.style.bottom = "auto"; box.style.left = box.style.top = "8px"; }   // no PCF dot under the card there
   view.appendChild(box);
   var b = document.getElementById("pcard-fold");
   b.onclick = function () { b.textContent = box.classList.toggle("folded") ? "+" : "\u2013"; };

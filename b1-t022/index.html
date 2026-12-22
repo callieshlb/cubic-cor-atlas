@@ -74,6 +74,7 @@
 </style>
 <script src="data/conformal_data.js"></script>
 <script src="data/curve_data.js"></script>
+<script src="data/display.js"></script>
 <script src="js/cubic_core.js"></script>
 <script src="js/df64.js"></script>
 <script src="js/curve_core.js"></script>
@@ -92,7 +93,7 @@
 <div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><div class="chd"><b id="cardh"></b><button id="cardm" title="minimise this card">&ndash;</button><button id="cardx" title="close this card">&times;</button></div><div id="cardt"></div></div>
 <div id="side"><div class="fhead"><b>Parameter space: B1-t022</b><button id="p-fold" title="hide this panel">&ndash;</button></div><div class="fbody">
   <h1>B1-t022: conformal model, live dynamics</h1>
-  <div style="background:#fff3cd;border:1px solid #e0b84d;border-radius:4px;padding:5px 7px;margin:4px 0 8px;font-size:12px"><b>RAW</b>: numerical model, not checked independently, not a theorem. Genus 2. Portrait B1-p0040 (stratum B1): v0 &rarr; v2, v1 &rarr; v3, v2 &rarr; v0, v3 &rarr; v4, v4 &rarr; v0; critical: v0, v1. <span id="g1note">In a test, 28 of 4811 sample points had a different colour from the exact map (check G1, seeds 32, 31 and 35, level 0: FAILED). 24 of these 28 points lie where colours are finely mixed: the exact map has the colour shown here at one of 16 test points at most 0.0001 away. At points with a settled colour, a count added after a first result had been seen: 0 of 4648. In the dynamical planes of three sample maps, 0 of the 4502 points with a settled colour differed; 6075 points were tested, and the other points say nothing (settled per map: 573 of 2025, 2015 of 2025, 1914 of 2025).</span> A few undecided pixels may be shown as attracting. Check values are in RESULT.md of this curve.</div>
+  <div style="background:#fff3cd;border:1px solid #e0b84d;border-radius:4px;padding:5px 7px;margin:4px 0 8px;font-size:12px"><!--box--><b>RAW</b>: a numerical picture, not checked independently; in the release test none of 4648 points with a settled colour was wrong. Failed: the comparison at all clear-cut points (28 of 4811 wrong). <details><summary>details</summary>The dynamical plane at the start is that of a map chosen by a fixed rule; with it the agreement of graphics card and processor in the four views is 94.5 %, 94.3 %, 100.0 %, 100.0 %. <!--/box--><!--old--><b>RAW</b>: numerical model, not checked independently, not a theorem. Genus 2. Portrait B1-p0040 (stratum B1): v0 &rarr; v2, v1 &rarr; v3, v2 &rarr; v0, v3 &rarr; v4, v4 &rarr; v0; critical: v0, v1. <span id="g1note">In a test, 28 of 4811 sample points had a different colour from the exact map (check G1, seeds 32, 31 and 35, level 0: FAILED). 24 of these 28 points lie where colours are finely mixed: the exact map has the colour shown here at one of 16 test points at most 0.0001 away. At points with a settled colour, a count added after a first result had been seen: 0 of 4648. In the dynamical planes of three sample maps, 0 of the 4502 points with a settled colour differed; 6075 points were tested, and the other points say nothing (settled per map: 573 of 2025, 2015 of 2025, 1914 of 2025).</span> A few undecided pixels may be shown as attracting. Check values are in RESULT.md of this curve.<!--/old--></details></div>
   <div class="sub">The compact curve of genus 2, uniformized: the disk is its universal cover, every tile is the same Dirichlet polygon, and the picture is conformal. The colours are computed afresh at every screen pixel from the map at that point. Drag to slide, click to choose a map, scroll to magnify. The right-hand pane draws the dynamical plane of the clicked map.</div>
   <div class="ctrl">
     <span>Tile edges</span><input type="checkbox" id="ed" checked>
@@ -535,10 +536,11 @@ function drawOverlay0() {
 const MKCOL = { drop: '#e8173a', collision: '#ff9a1f', w_meets: '#ffffff', regular: '#9aa0a6' };
 function markerShown(m) { return m.kind === 'regular' ? opt.mk : m.reduction === 'good_reduction' ? opt.gr : opt.pu; }
 // at rest the picture is first drawn with the orbit in single precision, then again strip by strip with the orbit in df64 (one strip per frame, so that no single draw takes long)
-const NSTRIP = 24; let STRIP = NSTRIP;
+const NSTRIP = 24; let STRIP = NSTRIP, FIRST = false, SST = 1, TF = 0;      // SST: strips per frame (1, 1/2, ... 1/16); STRIP < 0: first picture, single precision, in strips
 function refine() {
-  const GH = cv.height, y0 = Math.floor(GH*(NSTRIP - 1 - STRIP)/NSTRIP), y1 = Math.floor(GH*(NSTRIP - STRIP)/NSTRIP); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, cv.width, y1 - y0); gl.uniform1i(U('prec'), 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.uniform1i(U('prec'), 0); gl.disable(gl.SCISSOR_TEST); STRIP++;
+  const tn = performance.now(), d = TF ? tn - TF : 80; TF = tn; if (d > 120) SST = Math.max(1/16, SST/2); else if (d < 40) SST = Math.min(1, SST*2);
+  const a = STRIP < 0 ? STRIP + NSTRIP : STRIP, n = Math.min(SST, NSTRIP - a), GH = cv.height, y0 = Math.floor(GH*(NSTRIP - a - n)/NSTRIP), y1 = Math.floor(GH*(NSTRIP - a)/NSTRIP); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, cv.width, y1 - y0); gl.uniform1i(U('prec'), STRIP < 0 ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.uniform1i(U('prec'), 0); gl.disable(gl.SCISSOR_TEST); STRIP += n;
 }
 window.__x04refined = () => !dirty && !interacting && STRIP >= NSTRIP;
 function render() {
@@ -550,7 +552,7 @@ function render() {
   gl.uniform1i(U('edges'), opt.ed && zoom < EDGE_Z ? 1 : 0);   // review item 2: at zoom >= EDGE_Z the overlay draws the edges in double
   setW0();
   gl.uniform1i(U('live'), liveMode); gl.uniform1i(U('maxIt'), interacting ? Math.min(pit, 120) : pit); gl.uniform1f(U('delta'), delta);
-  gl.uniform1i(U('prec'), 0); gl.drawArrays(gl.TRIANGLES, 0, 3); STRIP = interacting || liveMode !== 1 ? NSTRIP : 0;
+  gl.uniform1i(U('prec'), 0); TF = 0; if (FIRST && !interacting && liveMode === 1) STRIP = -NSTRIP; else { gl.drawArrays(gl.TRIANGLES, 0, 3); STRIP = interacting || liveMode !== 1 ? NSTRIP : 0; } FIRST = false;
   const t0_ = performance.now(), tk = [V.a, V.b, V.c, V.d, zoom, W_, H_].join();
   if (tk !== TILEKEY) { tiles = enumerateTiles(); TILEKEY = tk; TILEN++;
     for (const t of tiles) { const c0 = ap(t.W, [0, 0]); t.px = (1 - cabs2(c0))*Rpx*zoom; } }   // review item 6: px ~ the tile's size on screen
@@ -564,7 +566,24 @@ function loop(t) {
   else if (STRIP < NSTRIP && ready === 1 && !glLost) refine();
   requestAnimationFrame(loop);
 }
-function start() { if (ready < 1) return; document.getElementById('load')?.remove(); resize(); makeMini(); resize(); pickAt([0, 0]); requestAnimationFrame(loop); }
+// start without a freeze: the first draw (it prepares the shader, long without a graphics card) goes to an off-screen buffer and is polled; the polygon picture and the first picture are drawn in slices
+const gpuDone = g => new Promise(r => { if (g.isContextLost()) return r(); const f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); const q = () => { if (g.isContextLost() || g.getSyncParameter(f, g.SYNC_STATUS) === g.SIGNALED) { g.deleteSync(f); r(); } else setTimeout(q, 4); }; setTimeout(q, 0); });
+function offscreen(g, n) { const rb = g.createRenderbuffer(), fb = g.createFramebuffer(); g.bindRenderbuffer(g.RENDERBUFFER, rb); g.renderbufferStorage(g.RENDERBUFFER, g.RGBA8, n, n); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, rb); g.viewport(0, 0, n, n);
+  return () => { g.bindFramebuffer(g.FRAMEBUFFER, null); g.deleteFramebuffer(fb); g.deleteRenderbuffer(rb); }; }
+async function miniSlices() {      // makeMini in slices, off-screen
+  interacting = false; gl.uniform2f(U('res'), MS, MS); gl.uniform2f(U('ctr'), MS/2, MS/2); gl.uniform1f(U('Rpx'), MS*0.47); gl.uniform1f(U('zoom'), 1); gl.uniform1f(U('lineW'), 1);
+  gl.uniform2f(U('Va'), 1, 0); gl.uniform2f(U('Vb'), 0, 0); gl.uniform2f(U('Vc'), 0, 0); gl.uniform2f(U('Vd'), 1, 0); gl.uniform1i(U('useW'), 0); gl.uniform1i(U('edges'), 0); gl.uniform1i(U('live'), 1); gl.uniform1i(U('flatOut'), 0);
+  gl.uniform1i(U('maxIt'), 300); gl.uniform1f(U('delta'), 1e-3);
+  let free = offscreen(gl, 1); gl.drawArrays(gl.TRIANGLES, 0, 3); free(); await gpuDone(gl); if (gl.isContextLost()) return false;
+  free = offscreen(gl, MS); gl.enable(gl.SCISSOR_TEST);
+  for (let y = 0, h = 32; y < MS;) { const t = performance.now(), n = Math.min(h, MS - y); gl.scissor(0, y, MS, n); gl.drawArrays(gl.TRIANGLES, 0, 3); y += n; await gpuDone(gl); if (gl.isContextLost()) return false; const d = performance.now() - t; if (d > 120 && h > 4) h >>= 1; else if (d < 40) h *= 2; }
+  gl.disable(gl.SCISSOR_TEST); const px = new Uint8Array(4*MS*MS); gl.readPixels(0, 0, MS, MS, gl.RGBA, gl.UNSIGNED_BYTE, px); free();
+  miniImg = document.createElement('canvas'); miniImg.width = miniImg.height = MS; const c = miniImg.getContext('2d'), im = c.createImageData(MS, MS); for (let y = 0; y < MS; y++) im.data.set(px.subarray(4*MS*(MS - 1 - y), 4*MS*(MS - y)), 4*MS*y); c.putImageData(im, 0, 0); return true;
+}
+async function start() { if (ready < 1) return; const ld = document.getElementById('load'); if (ld) ld.textContent = 'Preparing the picture… (without a graphics card this can take a minute)';
+  while (!(await miniSlices())) while (glLost || gl.isContextLost()) await new Promise(r => setTimeout(r, 200));
+  const R = window.HypDyn && window.HypDyn.pane() && window.HypDyn.pane().renderer; if (R && R.ok && R.gl.fenceSync && !R.lost) { const free = offscreen(R.gl, 1); R.draw(1, 1, 0, 0, 1, 1, { K: 1, tolP: 1, bands: false, flat: true }); free(); await gpuDone(R.gl); }
+  ld?.remove(); resize(); FIRST = true; dirty = true; pickAt(window.DISPLAY.start); requestAnimationFrame(loop); }
 let down = null, last = null, moved = 0, downId = null;   // one pointer drives a drag (a second finger is ignored)
 cv.addEventListener('pointerdown', e => { if (e.button !== 0 || (down && e.pointerId !== downId)) return; downId = e.pointerId; down = [e.clientX, e.clientY]; last = screenToDisk(e.clientX, e.clientY); moved = 0; cv.setPointerCapture(e.pointerId); view.classList.add('drag'); anim = null; });
 cv.addEventListener('pointermove', e => {

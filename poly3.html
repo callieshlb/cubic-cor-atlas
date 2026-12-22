@@ -172,7 +172,7 @@
           <div class="fbody"><div class="fgrid">
             <span>iterates</span><span><input type="range" id="p-iter" aria-label="iterates, parameter plane"> <span class="v" id="p-iter-v"></span></span>
             <span>δ (rel.)</span><span><input type="range" id="p-delta" aria-label="capture radius delta, parameter plane"> <span class="v" id="p-delta-v"></span></span>
-            <span>show</span><span><label><input type="checkbox" id="t-markers"> markers <kbd>k</kbd></label><label><input type="checkbox" id="t-labels"> labels <kbd>l</kbd></label></span>
+            <span>show</span><span><label><input type="checkbox" id="t-markers"> markers <kbd>k</kbd></label><label><input type="checkbox" id="t-labels"> labels <kbd>l</kbd></label><br><label><input type="checkbox" id="t-good"> also show points of potential good reduction</label></span>
             <span>colours</span><span><label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label><br><label><input type="checkbox" id="t-percol"> other cycles by period <kbd>p</kbd></label></span>
             <span>sphere</span><span><button type="button" id="rot-reset">reset rotation <kbd>q</kbd></button><button type="button" id="rot-swap">0 ↔ ∞ <kbd>n</kbd></button></span>
           <span>put at ∞</span><span><select id="p-inf" aria-label="put a labelled point of the parameter curve at infinity"></select></span>
@@ -232,6 +232,8 @@
 <script src="data/cards_all_data.js"></script>
 <script src="data/cards_maps_data.js"></script>
 <script src="js/cards_all.js"></script>
+<script src="data/puncture_kinds_data.js"></script>
+<script src="js/puncture_kinds.js"></script>
 <script src="js/poly3.js"></script>
 <script src="js/symmetry_menu.js"></script>
 </body>

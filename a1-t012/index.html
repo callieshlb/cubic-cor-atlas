@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A1-t012: conformal model, live dynamics</title>
+<style>
+  :root { --ink:#2b2b2b; --muted:#6b6b6b; --faint:#d9d9d9; --bg:#f4f3ef; }
+  html, body { margin:0; height:100%; font:13px/1.4 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); overflow:hidden; }
+  /* the site strip, as in css/atlas.css (owner, 2026-12-12: the page needs a way back) */
+  body { display:flex; flex-direction:column; }
+  #top { flex:none; display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:6px 12px; min-height:38px; box-sizing:border-box;
+         border-bottom:1px solid var(--faint); background:#fafaf8; font-size:13px; }
+  #top h1 { font-size:15px; margin:0 8px 0 0; white-space:nowrap; }
+  #top h1 a { color:var(--ink); text-decoration:none; }
+  #top a.tab { padding:3px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; color:var(--ink); text-decoration:none; white-space:nowrap; }
+  #top a.tab:hover { background:#eef3ff; }
+  #top a.tab.current { background:var(--ink); color:#fff; border-color:var(--ink); }
+  #top .note { margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap; }
+  #stage { position:relative; flex:1; min-height:0; }
+  #panes { position:absolute; inset:0; display:flex; }   /* disk | splitter | dynamical pane; the side panel floats in the disk pane (2026-12-12) */
+  #view { position:relative; flex:0 0 55%; min-width:0; cursor:grab; overflow:hidden; }
+  #splitter { flex:0 0 7px; background:#d9d9d9; cursor:col-resize; touch-action:none; }
+  #splitter:hover { background:#bcbcbc; }
+  #dpane { position:relative; flex:1 1 0; min-width:0; overflow:hidden; background:#202020; }
+  #d-gl, #d-ov { position:absolute; left:0; top:0; }
+  #d-ov { touch-action:none; cursor:crosshair; }
+  #d-title { position:absolute; left:8px; top:6px; color:#fff; font-size:12px; text-shadow:0 0 3px #000, 0 0 2px #000; pointer-events:none; }
+  #d-cursor { position:absolute; left:8px; bottom:6px; right:8px; color:#fff; font:11.5px ui-monospace, Menlo, monospace; text-shadow:0 0 3px #000, 0 0 2px #000;
+              pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #d-panel { position:absolute; right:6px; top:28px; max-width:290px; background:rgba(250,250,248,.95); border:1px solid #bbb; border-radius:6px; padding:3px 8px; font-size:12px; }
+  #d-panel.folded .fbody { display:none; }
+  #d-panel .fhead { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  #d-panel .fgrid { display:grid; grid-template-columns:auto 1fr; gap:3px 6px; align-items:center; margin:4px 0; }
+  #d-panel input[type=range] { width:110px; }
+  #load { max-width:80%; }
+  /* bundle 1b: stacked panes below 700 px */
+  @media (max-width:700px) { #panes { flex-direction:column; } #splitter { cursor:row-resize; } #d-panel { max-width:220px; } }
+  #view.drag { cursor:grabbing; }
+  #gl, #ov { position:absolute; inset:0; width:100%; height:100%; }
+  #gl { touch-action:none; }
+  #ov { pointer-events:none; }
+  /* the parameter-space panel: a collapsible box in the top-right corner of the disk pane (owner, 2026-12-12), like #d-panel */
+  #side { position:absolute; top:8px; right:8px; width:340px; max-width:calc(100% - 16px); max-height:calc(100% - 16px); overflow:auto; z-index:6;
+          background:rgba(250,250,248,.97); border:1px solid #bbb; border-radius:6px; padding:0 10px 8px; box-sizing:border-box; box-shadow:0 2px 10px rgba(0,0,0,.18); cursor:auto; }
+  #side > .fhead { position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center; gap:10px;
+                   background:rgba(250,250,248,.97); padding:5px 0 4px; margin-bottom:4px; border-bottom:1px solid var(--faint); }
+  #side.folded { width:auto; padding-bottom:0; overflow:hidden; }
+  #side.folded > .fhead { border-bottom:none; margin-bottom:0; }
+  #side.folded > .fbody { display:none; }
+  h1 { font-size:15px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:12px; margin-bottom:8px; }
+  .ctrl { display:grid; grid-template-columns:auto 1fr; gap:4px 8px; align-items:center; margin:8px 0; }
+  .info { font-family:ui-monospace, Menlo, monospace; font-size:12px; white-space:pre-wrap; background:#fff; border:1px solid var(--faint); padding:6px 8px; min-height:92px; }
+  button { font:inherit; padding:2px 8px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
+  button:disabled { color:#aaa; cursor:default; }
+  details summary { cursor:pointer; color:var(--muted); }
+  .legend { display:grid; grid-template-columns:14px 1fr; gap:2px 6px; font-size:11.5px; margin:4px 0 8px; }
+  .sw { width:12px; height:12px; border-radius:2px; display:inline-block; margin-top:2px; }
+  #mini { width:316px; height:316px; display:block; border:1px solid var(--faint); background:#fff; cursor:crosshair; }
+  #load { position:absolute; left:20px; top:20px; color:var(--muted); }
+  #card { position:absolute; left:10px; top:10px; max-width:min(460px, 70%); max-height:60%; overflow:auto; background:rgba(255,255,255,.97);
+          border:1px solid #bbb; border-radius:6px; padding:8px 10px 8px; font:12px/1.45 ui-monospace, Menlo, monospace; white-space:pre-wrap;
+          display:none; box-shadow:0 2px 10px rgba(0,0,0,.3); z-index:5; color:#222; }
+  #card b { font-family:-apple-system, system-ui, sans-serif; font-size:13px; }
+  #card .chd { position:sticky; top:-8px; display:flex; align-items:flex-start; gap:8px; background:rgba(255,255,255,.97); margin:-8px -10px 4px; padding:6px 6px 2px 10px; }
+  #card .chd b { flex:1; }
+  #card .chd button { border:1px solid #ccc; background:#fff; font-size:14px; line-height:1; padding:1px 6px; cursor:pointer; border-radius:4px; }
+  #card.min #cardt { display:none; }
+  #card.min .chd { margin-bottom:-6px; }
+  #mlist { max-height:240px; overflow:auto; border:1px solid var(--faint); background:#fff; font-size:12px; }
+  #mlist div { padding:2px 6px; cursor:pointer; border-bottom:1px solid #f0f0ec; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #mlist div:hover { background:#eef3ff; }
+</style>
+<script src="data/conformal_data.js"></script>
+<script src="data/curve_data.js"></script>
+<script src="data/display.js"></script>
+<script src="js/cubic_core.js"></script>
+<script src="js/df64.js"></script>
+<script src="js/curve_core.js"></script>
+<script src="js/dynpane.js"></script>
+</head>
+<body>
+<div id="top">
+  <h1><a href="../index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="../portraits.html">Portraits</a>
+  <a class="tab" href="../curves.html">Curves</a>
+  <a class="tab current" href="index.html" aria-current="page">A1-t012</a>
+  <span class="note">RAW</span>
+</div>
+<div id="stage">
+<div id="panes">
+<div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><div class="chd"><b id="cardh"></b><button id="cardm" title="minimise this card">&ndash;</button><button id="cardx" title="close this card">&times;</button></div><div id="cardt"></div></div>
+<div id="side"><div class="fhead"><b>Parameter space: A1-t012</b><button id="p-fold" title="hide this panel">&ndash;</button></div><div class="fbody">
+  <h1>A1-t012: conformal model, live dynamics</h1>
+  <div style="background:#fff3cd;border:1px solid #e0b84d;border-radius:4px;padding:5px 7px;margin:4px 0 8px;font-size:12px"><!--box--><b>RAW</b>: a numerical picture, not checked independently; in the release test none of 4939 points with a settled colour was wrong. Failed: the comparison at all clear-cut points (23 of 5048 wrong). <details><summary>details</summary>The dynamical plane at the start is that of a map chosen by a fixed rule; with it the agreement of graphics card and processor in the four views is 95.0 %, 94.2 %, 100.0 %, 100.0 %. <!--/box--><!--old--><b>RAW</b>: numerical model, not checked independently, not a theorem. Genus 2. Portrait A1-p0059 (stratum A1): <!--name:v0 = infinity-->v0<!--/name--> &rarr; <!--name:v1 = 0-->v1<!--/name-->, <!--name:v1 = 0-->v1<!--/name--> &rarr; <!--name:v3 = y-->v3<!--/name-->, <!--name:v2 = 1-->v2<!--/name--> &rarr; <!--name:v4 = see num, den-->v4<!--/name-->, <!--name:v3 = y-->v3<!--/name--> &rarr; <!--name:v2 = 1-->v2<!--/name-->, <!--name:v4 = see num, den-->v4<!--/name--> &rarr; <!--name:v2 = 1-->v2<!--/name-->; critical: <!--name:v0 = infinity-->v0<!--/name-->, <!--name:v1 = 0-->v1<!--/name-->, <!--name:v2 = 1-->v2<!--/name-->. <span id="g1note">In a test, 23 of 5048 sample points had a different colour from the exact map (check G1, seeds 32, 31 and 35, level 0: FAILED). 23 of these 23 points lie where colours are finely mixed: the exact map has the colour shown here at one of 16 test points at most 0.0001 away. At points with a settled colour, a count added after a first result had been seen: 0 of 4939. In the dynamical planes of three sample maps, 0 of the 5825 points with a settled colour differed; 6075 points were tested, and the other points say nothing (settled per map: 2025 of 2025, 1959 of 2025, 1841 of 2025).</span> A few undecided pixels may be shown as attracting. Check values are in RESULT.md of this curve.<!--/old--></details></div>
+  <div class="sub">The compact curve of genus 2, uniformized: the disk is its universal cover, every tile is the same Dirichlet polygon, and the picture is conformal. The colours are computed afresh at every screen pixel from the map at that point. Drag to slide, click to choose a map, scroll to magnify. The right-hand pane draws the dynamical plane of the clicked map.</div>
+  <div class="ctrl">
+    <span>Tile edges</span><input type="checkbox" id="ed" checked>
+    <span>Edge numbers</span><input type="checkbox" id="lt">
+    <span>Punctures</span><input type="checkbox" id="pu" checked title="places of the compact curve where the limit is not a realisation of the portrait; click one for its card">
+    <span title="places where the page's formula degenerates or marked points meet, while the map itself keeps degree 3 in suitable coordinates (hollow marks)">Points of good reduction</span><input type="checkbox" id="gr">
+    <span>0/0 places</span><input type="checkbox" id="mk" title="places where the formula for the map is 0/0 in (x, y) but the limit is a realisation (grey)">
+    <span>Marker labels</span><input type="checkbox" id="ml">
+  </div>
+  <div class="ctrl">
+    <span>Colouring</span><select id="cmode"><option value="1" selected>live dynamics (per pixel)</option><option value="2">plain surface (no dynamics)</option></select>
+    <span>Parameter iterates</span><span><input type="range" id="pit" min="50" max="3000" step="50" value="600"> <span id="pitv">600</span></span>
+    <span>Capture radius &delta;</span><span><input type="range" id="del" min="-5" max="-1" step="0.25" value="-3"> <span id="delv">1e-3</span> (relative)</span>
+  </div>
+  <div class="legend" id="legend"></div>
+  <p><button id="base" title="the base tile at zoom 1">Base tile</button> <button id="home">Recentre on the base tile</button> <button id="zout">Reset zoom</button></p>
+  <p style="margin:2px 0 6px"><label><input type="checkbox" id="mv" onchange="window.X04MOVE = this.checked"> move to clicked point</label></p>
+  <p style="margin:4px 0"><b>Go to</b> <input id="goto" list="gotolist" size="22" placeholder="a label, for example D1">
+    <button id="gobtn">Go</button><br><span id="gomsg" class="sub"></span></p>
+  <datalist id="gotolist"></datalist>
+  <details open><summary><b>Punctures and 0/0 places</b> (click a row, or a dot in the picture)</summary>
+    <input id="mfilter" size="30" placeholder="filter" style="margin:4px 0">
+    <div id="mlist"></div></details>
+  <p style="margin:6px 0 2px"><b>Where you are</b> <span class="sub">(the Dirichlet polygon; red cross = view centre; click to jump)</span></p>
+  <canvas id="mini" width="632" height="632"></canvas>
+  <p style="margin:8px 0 2px"><b>Point</b></p>
+  <div class="info" id="info">Click anywhere in the disk.</div>
+  <p style="margin:8px 0 2px"><b>Dynamical plane</b> <span class="sub">(right-hand pane; white dots: marked points, with a ring if critical; yellow: the free critical point)</span></p>
+  <div class="info" id="d-status" style="min-height:40px"></div>
+  <div class="sub" id="d-self">self-check: not run yet.</div>
+  <details><summary>What this is, and what is exact</summary>
+    <p>The hyperbolic metric was computed on a mesh of the curve (discrete conformal equivalence, Bobenko&ndash;Pinkall&ndash;Springborn), the surface developed into the disk, and its
+    Fuchsian group read off from the side pairings. The tile is the Dirichlet polygon of that group about a base point: faces with the same number and colour are glued. Corners of the same colour are one point of the surface.</p>
+    <p><b>Coordinates:</b> x: t = parameter of the pencil g_t(z) = z^2*((2*t+3) - (t+2)*z)/(t*z + 1), f = mu o g_t (frame of A1-p0033: vertex 0 at 0, vertex 1 at 1, vertex 2 at infinity); y: position of vertex 3 (same frame).</p>
+    <p><b>Live colouring:</b> each pixel&rsquo;s point is located in one of 134 conformal charts, which store x and y. The point is moved onto the curve and the map is formed from it. At rest this and the iteration of the free critical point run on the
+    GPU, df64 (about 46 bits); while the view moves, and for the first picture, the iteration runs on the GPU, single precision (float32). The rule is that of the cubic atlas viewers: captured by a marked critical cycle (coloured by phase), attracted to another cycle (grey), undecided (near-black).
+    On a click the point is moved onto the curve in double precision and the fate is computed again in double precision; if the point cannot be moved safely, the point box says so. The dynamical plane is drawn on the GPU, single precision (float32).</p>
+    <p>The df64 (about 46-bit) arithmetic is borrowed from the FractalStream team&rsquo;s usage, under the <a href="js/LICENSE-fractalstream">BSD-3-Clause licence</a>.</p>
+    <p>Very deep zooms reach the limits of single precision and of the chart data. The period of an attracting cycle that is not marked can be wrong.</p>
+    <p>Dots: D (red): the limit of the map in these coordinates has degree less than 3, 14. W (white): the free critical point meets a marked point; the map keeps degree 3, 20.</p>
+  </details>
+</div></div>
+</div>
+<div id="splitter" role="separator" aria-orientation="vertical" title="drag to resize the panes"></div>
+<div id="dpane"><canvas id="d-gl"></canvas><canvas id="d-ov"></canvas><div id="d-title">Dynamical plane of the chosen map</div><div id="d-cursor"></div>
+  <div id="d-panel"><div class="fhead"><b>Dynamical plane</b><button id="d-fold" title="show or hide the controls">&ndash;</button></div><div class="fbody"><div class="fgrid">
+    <span>iterates</span><span><input type="range" id="d-iter" aria-label="iterates, dynamical plane"> <span id="d-iter-v"></span></span>
+    <span>&delta; (rel.)</span><span><input type="range" id="d-delta" aria-label="capture radius, dynamical plane"> <span id="d-delta-v"></span></span>
+    <span>show</span><span><label><input type="checkbox" id="d-mk"> marked points</label> <label><input type="checkbox" id="d-bands"> bands</label></span>
+    <span>free orbit</span><span><label><input type="checkbox" id="d-orbit"> critical orbit</label> <input type="number" id="d-orbitn" min="1" max="2000" style="width:58px"> points</span>
+    <span>orbit mode</span><span><label><input type="checkbox" id="d-omode"> from a clicked point</label> <input type="number" id="d-omodek" min="1" max="200" style="width:48px"> steps</span>
+    <span>put at &infin;</span><span><select id="d-inf" aria-label="put a marked point at infinity"></select></span>
+    <span>view</span><span><button id="d-fit">fit view</button></span>
+  </div></div></div>
+</div>
+</div>
+</div>
+<script>
+'use strict';
+const T = window.CF, TAU = 2*Math.PI, NF = T.faces.length;
+const cx = (re, im = 0) => [re, im];
+const cmul = (a, b) => [a[0]*b[0] - a[1]*b[1], a[0]*b[1] + a[1]*b[0]];
+const cdiv = (a, b) => { const d = b[0]*b[0] + b[1]*b[1]; return [(a[0]*b[0] + a[1]*b[1])/d, (a[1]*b[0] - a[0]*b[1])/d]; };
+const cadd = (a, b) => [a[0] + b[0], a[1] + b[1]], csub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const cabs2 = a => a[0]*a[0] + a[1]*a[1];
+const csqrt = a => { const r = Math.hypot(a[0], a[1]), t = Math.atan2(a[1], a[0])/2, s = Math.sqrt(r); return [s*Math.cos(t), s*Math.sin(t)]; };
+const M = (a, b, c, d) => ({ a, b, c, d });
+const ap = (m, z) => cdiv(cadd(cmul(m.a, z), m.b), cadd(cmul(m.c, z), m.d));
+function norm(m) { const s = csqrt(csub(cmul(m.a, m.d), cmul(m.b, m.c))); return M(cdiv(m.a, s), cdiv(m.b, s), cdiv(m.c, s), cdiv(m.d, s)); }
+const comp = (m, n) => norm(M(cadd(cmul(m.a, n.a), cmul(m.b, n.c)), cadd(cmul(m.a, n.b), cmul(m.b, n.d)),
+                              cadd(cmul(m.c, n.a), cmul(m.d, n.c)), cadd(cmul(m.c, n.b), cmul(m.d, n.d))));
+const inv = m => M(m.d, [-m.b[0], -m.b[1]], [-m.c[0], -m.c[1]], m.a);
+const I2 = M(cx(1), cx(0), cx(0), cx(1));
+const Mq = q => norm(M(cx(1), q, [q[0], -q[1]], cx(1)));
+const hdist = (z, w) => Math.acosh(1 + 2*cabs2(csub(z, w))/((1 - cabs2(z))*(1 - cabs2(w))));
+// faces: Klein half-plane k.u <= t, fold map g^-1; neighbour tile across face a is g_a(D)
+const FG = T.faces.map(f => M([f.gi[0], f.gi[1]], [f.gi[2], f.gi[3]], [f.gi[4], f.gi[5]], [f.gi[6], f.gi[7]]));
+const FGf = FG.map(inv);
+function violMax(z) { const s = 1 + cabs2(z), k = [2*z[0]/s, 2*z[1]/s]; let best = -1e9, bi = -1;
+  for (let a = 0; a < NF; a++) { const f = T.faces[a], v = k[0]*f.u[0] + k[1]*f.u[1] - f.t; if (v > best) { best = v; bi = a; } } return [best, bi]; }
+function fold(z) { for (let it = 0; it < 500; it++) { const [v, a] = violMax(z); if (v <= 1e-12) return z; z = ap(FG[a], z); } return z; }
+const hue = (h, s = .62, l = .52) => { const f = n => { const k = (n + h*12) % 12, a = s*Math.min(l, 1 - l); return l - a*Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; };
+const PAIRC = Array.from({ length: T.nPairs }, (_, i) => hue((i*0.61803398875) % 1));
+const CYCC = Array.from({ length: T.nCycles }, (_, i) => hue((i*0.61803398875 + 0.3) % 1, .75, .6));
+const css = c => `rgb(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)})`;
+// ---------- WebGL ----------
+const view = document.getElementById('view'), cv = document.getElementById('gl'), ov = document.getElementById('ov'), g2 = ov.getContext('2d');
+const gl = cv.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+function loadMsg(s) { const el = document.getElementById('load'); if (el) { el.textContent = s; el.style.color = '#8a1c1c'; } }   // review item 4
+if (!gl) loadMsg('This page needs WebGL2, which this browser does not provide (or has turned off), so the disk cannot be drawn.');
+let glLost = false;   // review item 5: the GL state is rebuilt by glSetup / glData / glTex after a context restore
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); glLost = true; });
+cv.addEventListener('webglcontextrestored', () => { glSetup(); if (META) glData(); glLost = false; resize(); dirty = true; });
+const MAXF = 1024;      // loop bound only; face data live in the texture faceT (E93)
+const VS = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+const FS = `#version 300 es
+precision highp float; precision highp int;
+${DF64.GLSL}
+uniform vec2 res, ctr; uniform float Rpx, zoom, lineW; uniform vec2 Va, Vb, Vc, Vd; uniform int nF;
+uniform highp sampler2D faceT;
+uniform int edges; uniform vec3 bg;
+uniform highp isampler2DArray charts; uniform int NCH; uniform highp sampler2D cmapT; uniform highp sampler2D ptab; uniform highp sampler2D ctab;
+uniform int SS; uniform float mapSize;  uniform int live; uniform int maxIt; uniform float delta; uniform float tolP;
+uniform vec2 Wa, Wb, Wc, Wd; uniform int k0; uniform int useW; uniform int flatOut; uniform int prec; uniform float foldTol;
+out vec4 o;
+vec2 cm(vec2 a, vec2 b){ return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x); }
+vec2 cd(vec2 a, vec2 b){ return vec2(a.x*b.x + a.y*b.y, a.y*b.x - a.x*b.y)/dot(b, b); }
+vec4 FA(int a){ return texelFetch(faceT, ivec2(0, a), 0); }
+vec4 FB(int a){ return texelFetch(faceT, ivec2(1, a), 0); }
+vec4 FC(int a){ return texelFetch(faceT, ivec2(2, a), 0); }
+vec3 hue(float h){ vec3 k = mod(vec3(0., 8., 4.) + h*12., 12.); return .52 - .62*.48*clamp(min(k - 3., 9. - k), -1., 1.); }
+
+vec4 gF(int k, int ix, int iy){ return vec4(texelFetch(charts, ivec3(clamp(ix, 0, SS - 1), clamp(iy, 0, SS - 1), k), 0))/32767.; }
+vec3 liveColourU(int k, vec2 u);
+vec3 liveColour(vec2 z){
+  vec2 mt = vec2(.5 + .5*z.x, .5 - .5*z.y)*mapSize; ivec2 mi = clamp(ivec2(mt), ivec2(0), ivec2(int(mapSize) - 1));
+  vec4 cmv = texelFetch(cmapT, mi, 0);
+  int pidx = int(cmv.r*255. + .5) + 256*int(cmv.g*255. + .5);
+  vec4 pa = texelFetch(ptab, ivec2(0, pidx), 0), pb = texelFetch(ptab, ivec2(1, pidx), 0), pc = texelFetch(ptab, ivec2(2, pidx), 0);
+  int k = int(pc.x + .5);
+  vec2 u = cd(cm(pa.xy, z) + pa.zw, cm(pb.xy, z) + pb.zw);
+  return liveColourU(k, u);
+}
+${CORE.glsl}
+vec4 nrm4(vec4 Z){ float m = max(max(abs(Z.x), abs(Z.y)), max(abs(Z.z), abs(Z.w))); if (!(m > 1e-30)) return vec4(0.); Z /= m; return Z/length(Z); }
+float chH(vec4 Z, vec4 W){ return length(cm(Z.xy, W.zw) - cm(Z.zw, W.xy)); }
+vec4 stepg(vec4 Z, out float okS){
+  vec2 z1 = Z.xy, z2 = Z.zw, z1s = cm(z1, z1), z2s = cm(z2, z2), m0 = cm(z2s, z2), m1 = cm(z1, z2s), m2 = cm(z1s, z2), m3 = cm(z1s, z1);
+  vec4 W = vec4(cm(CO[0], m0) + cm(CO[1], m1) + cm(CO[2], m2) + cm(CO[3], m3), cm(CO[4], m0) + cm(CO[5], m1) + cm(CO[6], m2) + cm(CO[7], m3));
+  float l = length(W); okS = l > 1e-30 ? 1. : 0.; return l > 1e-30 ? W/l : vec4(0.); }
+// a cell is read by the complex cubic through its corners 0, 1, -i, 1 - i (LW: Lagrange weights at t); unit vectors in the Moebius chart centred at the first corner
+vec2 LW[4];
+void lagr(vec2 tt){ vec2 t = vec2(tt.x, -tt.y), a = t, b = t - vec2(1., 0.), c = t + vec2(0., 1.), d = t - vec2(1., -1.);
+  LW[0] = cd(cm(cm(b, c), d), cm(cm(vec2(-1., 0.), vec2(0., 1.)), vec2(-1., 1.))); LW[1] = cd(cm(cm(a, c), d), cm(vec2(1., 1.), vec2(0., 1.)));
+  LW[2] = cd(cm(cm(a, b), d), cm(cm(vec2(0., -1.), vec2(-1., -1.)), vec2(-1., 0.))); LW[3] = cd(cm(cm(a, b), c), cm(cm(vec2(1., -1.), vec2(0., -1.)), vec2(1., 0.))); }
+vec2 st(vec3 n, bool f){ return f ? vec2(n.x, -n.y)/(1. + n.z) : n.xy/(1. - n.z); }
+vec3 hol(vec3 n0, vec3 n1, vec3 n2, vec3 n3){ n0 = normalize(n0); bool f = n0.z > 0.; vec2 a = st(n0, f), ac = vec2(a.x, -a.y), one = vec2(1., 0.), s1 = st(normalize(n1), f), s2 = st(normalize(n2), f), s3 = st(normalize(n3), f);
+  vec2 W = cm(LW[1], cd(s1 - a, one + cm(ac, s1))) + cm(LW[2], cd(s2 - a, one + cm(ac, s2))) + cm(LW[3], cd(s3 - a, one + cm(ac, s3))), v = cd(W + a, one - cm(ac, W)); float r = dot(v, v), d = 1. + r;
+  return f ? vec3(2.*v.x, -2.*v.y, 1. - r)/d : vec3(2.*v, r - 1.)/d; }
+// ---- the orbit in df64
+bool step64(inout vec4 z, inout vec4 w){
+  vec4 zz = df64_cmul(z, z), ww = df64_cmul(w, w), m0 = df64_cmul(ww, w), m1 = df64_cmul(z, ww), m2 = df64_cmul(zz, w), m3 = df64_cmul(zz, z);
+  z = df64_cadd(df64_cadd(df64_cmul(CO64[0], m0), df64_cmul(CO64[1], m1)), df64_cadd(df64_cmul(CO64[2], m2), df64_cmul(CO64[3], m3)));
+  w = df64_cadd(df64_cadd(df64_cmul(CO64[4], m0), df64_cmul(CO64[5], m1)), df64_cadd(df64_cmul(CO64[6], m2), df64_cmul(CO64[7], m3))); return unit64(z, w); }
+// chordal distance; in df64 only where it can matter for a comparison with lim
+float ch64(vec4 a, vec4 b, vec4 c, vec4 d, float lim){ float e = chH(vec4(a.xz, b.xz), vec4(c.xz, d.xz)); if (e > 2.*lim + 1e-6) return e; return length(df64_csub(df64_cmul(a, d), df64_cmul(b, c)).xz); }
+${CORE.glslCycle}
+const vec3 PAL[9] = vec3[9](vec3(42., 120., 214.), vec3(235., 104., 52.), vec3(27., 175., 122.), vec3(237., 161., 0.), vec3(232., 123., 164.),
+  vec3(127., 63., 191.), vec3(160., 82., 45.), vec3(0., 150., 160.), vec3(110., 110., 30.));
+vec3 shadeB(vec3 c, float t){ float s = max(.3, min(1., 1. - .6*log(1. + t)/log(81.))); s *= .72 + .28*cos(.55*t); return (c*s + 20.*(1. - s))/255.; }
+vec3 greyB(float base, float t){ float v = base*(.78 + .22*cos(.5*t)) + 12.*(1. - exp(-.02*t)); return vec3(v)/255.; }
+int rKind; float rEnt, rTs, rTc, rPer, rK;
+bool step32(inout vec4 Z){ float ok; Z = stepg(Z, ok); return ok > .5; }
+void orbit32(){          // fate of the free critical point: rKind 0 undecided, 1 degenerate, 2 another cycle (rPer), 3 captured (rEnt)
+  vec4 P[NPT]; float th[NPT]; for (int j = 0; j < NPT; j++) { P[j] = nrm4(CP[CI[j]]); }
+  ownCycle(P);
+  for (int j = 0; j < NPT; j++) { float m = 1.; for (int h = 0; h < NPT; h++) if (h != j) m = min(m, chH(P[j], P[h])); th[j] = HASC ? delta*m : 0.; }
+  vec4 Z = nrm4(CP[IFREE]), Zp = Z; rTc = -1.; rK = 0.;
+  for (int it = 0; it <= 6000; it++) {
+    if (it > maxIt) break;
+    float kf = float(it); rK = kf;
+    for (int j = 0; j < NPT; j++) {
+      float dj = chH(Z, P[j]);
+      if (th[j] > 0. && dj < th[j]) { float ent = CPOS[j] - 1. - kf; rEnt = CB[j] + ent - CN[j]*floor((ent + .5)/CN[j]); rTs = kf - log2(max(1., log(max(dj, 1e-30))/log(th[j]))); rKind = 3; return; } }
+    if (it >= 2) { float dc = chH(Z, Zp); if (rTc < 0. && dc < 1e-3) rTc = kf - 1.; if (rTc >= 0. && dc > 1e-2) rTc = -1.; }
+    if (it < maxIt) { Zp = Z; if (!step32(Z)) { rKind = 1; rK = kf + 1.; return; } }
+  }
+  rK = float(maxIt); rKind = 0; vec4 W = Z;
+  for (int p = 1; p <= 24; p++) {
+    if (!step32(W)) { rKind = 1; rK = 255.; return; }
+    if (chH(Z, W) < tolP) { rKind = 2; rPer = float(p); return; } }
+}
+void orbit64(){          // fate of the free critical point: rKind 0 undecided, 1 degenerate, 2 another cycle (rPer), 3 captured (rEnt)
+  vec4 A[NPT]; vec4 B[NPT]; float th[NPT]; for (int j = 0; j < NPT; j++) { A[j] = CPA[CI[j]]; B[j] = CPB[CI[j]]; }
+  ownCycle64(A, B);
+  for (int j = 0; j < NPT; j++) { float m = 1.; for (int h = 0; h < NPT; h++) if (h != j) m = min(m, ch64(A[j], B[j], A[h], B[h], 0.)); th[j] = HASC ? delta*m : 0.; }
+  vec4 Za = CPA[IFREE], Zb = CPB[IFREE], Pa = Za, Pb = Zb; rTc = -1.; rK = 0.;
+  for (int it = 0; it <= 6000; it++) {
+    if (it > maxIt) break;
+    float kf = float(it); rK = kf;
+    for (int j = 0; j < NPT; j++) {
+      float dj = ch64(Za, Zb, A[j], B[j], th[j]);
+      if (th[j] > 0. && dj < th[j]) { float ent = CPOS[j] - 1. - kf; rEnt = CB[j] + ent - CN[j]*floor((ent + .5)/CN[j]); rTs = kf - log2(max(1., log(max(dj, 1e-30))/log(th[j]))); rKind = 3; return; } }
+    if (it >= 2) { float dc = ch64(Za, Zb, Pa, Pb, 1e-3); if (rTc < 0. && dc < 1e-3) rTc = kf - 1.; if (rTc >= 0. && dc > 1e-2) rTc = -1.; }
+    if (it < maxIt) { Pa = Za; Pb = Zb; if (!step64(Za, Zb)) { rKind = 1; rK = kf + 1.; return; } }
+  }
+  rK = float(maxIt); rKind = 0; vec4 Wa = Za, Wb = Zb;
+  for (int p = 1; p <= 24; p++) {
+    if (!step64(Wa, Wb)) { rKind = 1; rK = 255.; return; }
+    if (ch64(Za, Zb, Wa, Wb, tolP) < tolP) { rKind = 2; rPer = float(p); return; } }
+}
+vec3 liveColourU(int k, vec2 u){
+  vec4 ctk = texelFetch(ctab, ivec2(2, k), 0); float RUk = ctk.x;
+  vec2 f = vec2((u.x + RUk)/(2.*RUk), (RUk - u.y)/(2.*RUk))*float(SS - 1);
+  vec2 i0f = clamp(floor(f), vec2(0.), vec2(float(SS - 2))); int ix = int(i0f.x), iy = int(i0f.y); lagr(f - i0f); int kx = k + NCH;
+  vec3 nyv = hol(gF(k, ix, iy).xyz, gF(k, ix + 1, iy).xyz, gF(k, ix, iy + 1).xyz, gF(k, ix + 1, iy + 1).xyz), nxv = hol(gF(kx, ix, iy).xyz, gF(kx, ix + 1, iy).xyz, gF(kx, ix, iy + 1).xyz, gF(kx, ix + 1, iy + 1).xyz);
+  mapXY(nyv, nxv);
+  float mx = 0.; for (int q = 0; q < 8; q++) mx = max(mx, max(abs(CO[q].x), abs(CO[q].y)));
+  if (!(mx > 1e-30)) rKind = 1; else if (prec == 1 || flatOut == 1) orbit64(); else orbit32();
+  if (flatOut == 1) return vec3(rKind == 3 ? 32. + rEnt : rKind == 2 ? 1. + rPer : float(rKind), min(rK, 255.), 0.)/255.;
+  return rKind == 3 ? shadeB(PAL[int(rEnt + .5) % 9], max(rTs, 0.)) : rKind == 1 ? vec3(85., 20., 20.)/255. : rKind == 0 ? vec3(18.)/255. : rPer < 1.5 ? greyB(85., max(rTc, 0.)) : greyB(163., rK);
+}
+void main(){
+  vec2 s = (gl_FragCoord.xy - ctr)/(Rpx*zoom);
+  float r2 = dot(s, s);
+  if (r2 >= 1.) { o = vec4(bg, 1.); return; }
+  vec2 z = cd(cm(Va, s) + Vb, cm(Vc, s) + Vd);
+  bool ok = false;
+  for (int it = 0; it < 120; it++) {
+    vec2 k = 2.*z/(1. + dot(z, z)); float best = foldTol; int bi = -1;
+    for (int a = 0; a < ${MAXF}; a++) { if (a >= nF) break; float v = dot(k, FA(a).xy) - FA(a).z; if (v > best) { best = v; bi = a; } }
+    if (bi < 0) { ok = true; break; }
+    z = cd(cm(FB(bi).xy, z) + FB(bi).zw, cm(FC(bi).xy, z) + FC(bi).zw);
+  }
+  if (flatOut == 2) { o = vec4(ok ? 0. : 1., 0., 0., 1.); return; }   // test output: fold not converged (review item 2)
+  float zz = dot(z, z);
+  float pxh = 2./((1. - r2)*Rpx*zoom);
+  vec3 col;
+  vec2 u0 = cd(cm(Wa, s) + Wb, cm(Wc, s) + Wd);
+  bool usedW = false;
+  if (live == 2) col = vec3(.94, .93, .90);                 // plain surface: no dynamics (user request 2026-11-09)
+  else if (live == 1 && useW == 1 && length(u0) < .95*texelFetch(ctab, ivec2(2, k0), 0).x) { col = liveColourU(k0, u0); usedW = true; }
+  else col = liveColour(z);
+  if (edges == 1) {
+    float bestd = 1e9; float bp = 0.;
+    for (int a = 0; a < ${MAXF}; a++) {
+      if (a >= nF) break;
+      float t = FA(a).z, rm = t/(1. + sqrt(1. - t*t)), Dc = (1. + rm*rm)/(2.*rm), rho = (1. - rm*rm)/(2.*rm);
+      vec2 C = Dc*FA(a).xy; float d = asinh(abs(dot(z - C, z - C) - rho*rho)/(rho*(1. - zz)));
+      if (d < bestd) { bestd = d; bp = FA(a).w; }
+    }
+    float wh = lineW*pxh*clamp(4.*(1. - r2), .3, 1.);
+    float a1 = clamp((wh - bestd)/pxh + .5, 0., 1.), ad = clamp((wh*1.9 - bestd)/pxh + .5, 0., 1.);
+    col = mix(col, vec3(.08), ad*.85); col = mix(col, hue(fract(bp*0.61803398875)), a1);
+  }
+  if (flatOut == 1) { o = vec4(col, 1.); return; }
+  if (!ok && !usedW) col = mix(col, bg, .6);   // review item 2: the centre-chart pixels do not depend on the fold
+  col = mix(col, bg, smoothstep(.992, 1., sqrt(r2)));
+  o = vec4(col, 1.);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+let prog = null;
+const U = n => gl.getUniformLocation(prog, n);
+function glSetup() {
+prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+gl.uniform1i(U('nF'), NF);
+{ const ft = new Float32Array(NF*12);       // E93: face data texture (3 x NF texels: [u, t, pair], gi[0..3], gi[4..7])
+  T.faces.forEach((f, a) => ft.set([f.u[0], f.u[1], f.t, f.pair, f.gi[0], f.gi[1], f.gi[2], f.gi[3], f.gi[4], f.gi[5], f.gi[6], f.gi[7]], 12*a));
+  const fT = gl.createTexture(); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, fT);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 3, NF, 0, gl.RGBA, gl.FLOAT, ft);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.uniform1i(U('faceT'), 6); gl.activeTexture(gl.TEXTURE0); }
+gl.uniform3fv(U('bg'), new Float32Array([0xf4/255, 0xf3/255, 0xef/255]));
+gl.uniform1f(U('foldTol'), 1e-6);
+}
+if (gl) glSetup();
+let ready = 0, CH = null, CHG = null, CHM = null, MI = null, MIERR = "", META = null;
+const LEG = CORE.STRUCT.map(s => [`rgb(${CubicCore.PALETTE[s.entry % 9].join(',')})`, `captured by the marked cycle (${CORE.STRUCT.filter(q => q.cyc === s.cyc).map(q => CORE.D.names[q.i]).join(' ')})` + (s.n > 1 ? `, phase ${s.entry - s.base}` : '')])
+  .concat([['#555555', 'attracted to a fixed point that is not marked and critical'], ['#a3a3a3', 'attracted to another cycle'], ['#121212', 'undecided'], ['#551414', 'degenerate']]);
+document.getElementById('legend').innerHTML = LEG.map(([c, t]) => `<span class="sw" style="background:${c}"></span><span>${t}</span>`).join('');
+let liveMode = 1, pit = 600, delta = 1e-3, interacting = false, idleT = null;
+document.getElementById('cmode').onchange = e => { liveMode = +e.target.value; dirty = true; };
+document.getElementById('pit').oninput = e => { pit = +e.target.value; document.getElementById('pitv').textContent = pit; dirty = true; };
+document.getElementById('del').oninput = e => { delta = Math.pow(10, +e.target.value); document.getElementById('delv').textContent = delta.toExponential(0); dirty = true; };
+function poke() { interacting = true; clearTimeout(idleT); idleT = setTimeout(() => { interacting = false; dirty = true; }, 220); }
+function glData() {        // bundle 1a (review item 5): chart / placement / map / oval textures and uniforms, re-run after a context restore
+  const meta = META;
+  const t3 = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t3);
+  { const n2 = meta.S*meta.S, L2 = new Int16Array(2*meta.NC*n2*4); for (let k = 0; k < meta.NC; k++) for (let t = 0; t < n2; t++) { const b = (k*n2 + t)*6, oy = (k*n2 + t)*4, ox = ((meta.NC + k)*n2 + t)*4; L2[oy] = CHG[b]; L2[oy + 1] = CHG[b + 1]; L2[oy + 2] = CHG[b + 2]; L2[ox] = CHG[b + 3]; L2[ox + 1] = CHG[b + 4]; L2[ox + 2] = CHG[b + 5]; } gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA16I, meta.S, meta.S, 2*meta.NC, 0, gl.RGBA_INTEGER, gl.SHORT, L2); }
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const pt = new Float32Array(meta.placements.length*12);
+  meta.placements.forEach((p, i) => { pt.set(p.M.slice(0, 4), 12*i); pt.set(p.M.slice(4, 8), 12*i + 4); pt[12*i + 8] = p.chart; });
+  const t4 = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t4);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 3, meta.placements.length, 0, gl.RGBA, gl.FLOAT, pt);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const ctb = new Float32Array(meta.NC*12);
+  meta.charts.forEach((c, i) => { ctb.set([0, 0, 0, 0, 0, 0, 0, 0, c.RU, 0, 0, 0], 12*i); });
+  const t5 = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t5);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 3, meta.NC, 0, gl.RGBA, gl.FLOAT, ctb);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const t6 = gl.createTexture(); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, t6);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, meta.mapSize, meta.mapSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(CHM.buffer));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const PX = CORE.polyTex, t7 = gl.createTexture(); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, t7); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, PX.w, PX.h, 0, gl.RGBA, gl.FLOAT, PX.data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.uniform1i(U('polyT'), 5); gl.uniform1ui(U('uZero'), 0);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1i(U('charts'), 1); gl.uniform1i(U('ptab'), 2); gl.uniform1i(U('ctab'), 3); gl.uniform1i(U('cmapT'), 4);
+  gl.uniform1i(U('SS'), meta.S); gl.uniform1i(U('NCH'), meta.NC); gl.uniform1f(U('mapSize'), meta.mapSize);
+  gl.uniform1f(U('tolP'), 1e-5); gl.uniform1i(U('flatOut'), 0);
+}
+(async () => {
+  if (!gl) return;
+  const need = async (u, kind) => { let r; try { r = await fetch(u); } catch (e) { throw new Error(`${u}: network error (${e.message})`); }
+    if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`);
+    try { return kind === 'json' ? await r.json() : await r.arrayBuffer(); } catch (e) { throw new Error(`${u}: reading failed (${e.message})`); } };
+  const img = new Image(); img.src = 'data/chart_map.png';
+  let meta, buf;
+  try {
+    [meta, buf] = await Promise.all([need('data/chart_meta.json', 'json'), need('data/chart_grids.bin', 'buf'),
+      img.decode().catch(() => { throw new Error('data/chart_map.png: the image could not be loaded'); })]);
+    const w1 = meta.NC*meta.S*meta.S*12;
+    if (buf.byteLength !== w1) throw new Error(`data/chart_grids.bin has ${buf.byteLength} bytes, expected ${w1}`);
+  } catch (e) { loadMsg('The chart data could not be loaded, so the disk cannot be coloured. ' + e.message + '. Reloading the page may help.'); return; }
+  // all GL work below is synchronous (no await), so the mesh-texture onload never sees another active unit
+  CH = meta; META = meta; CHG = new Int16Array(buf); MI = { items: T.markers };
+  setTimeout(buildList, 0);
+  document.getElementById('gotolist').innerHTML = MI.items.map(it => `<option value="${it.label}">${it.title}</option>`).join('');
+  const cmc = document.createElement('canvas'); cmc.width = cmc.height = meta.mapSize; const cmx = cmc.getContext('2d');
+  cmx.drawImage(img, 0, 0); CHM = cmx.getImageData(0, 0, meta.mapSize, meta.mapSize).data;
+  glData();
+  ready++; start();
+})();
+// ---------- view ----------
+let V = I2, zoom = 1, tiles = [], dirty = true, anim = null;
+const opt = { ed: true, lt: false, mk: false, ml: false, pu: true, gr: false };
+['ed', 'lt', 'mk', 'ml', 'pu', 'gr'].forEach(k => { document.getElementById(k).onchange = e => { opt[k] = e.target.checked; dirty = true; }; });
+let W_ = 0, H_ = 0, Rpx = 1, dpr = 1, CX_ = 0;   // CX_: x of the disk centre (device px), the middle of the width the open box leaves
+/* rat2 disc-page sizing (2026-12-12): the picture is sized and centred in Wv = W - (box open ? 340 + 8 : 0) CSS px, so the
+   open box never covers it and folding the box gives the width back; on a pane too narrow for both, Wv >= min(W, 160). */
+function sideOpen() { const sd = document.getElementById('side'); return !!sd && !sd.classList.contains('folded'); }
+/* the card sits top-left in the disk pane, inside Wv; where the box would cover it (narrow panes), it moves below the box */
+function placeCard(wv) { const cd = document.getElementById('card'), sd = document.getElementById('side'); if (!cd) return;
+  const mw = Math.max(160, Math.min(460, wv - 20)); let top = 10;
+  if (sd) { const v = view.getBoundingClientRect(), b = sd.getBoundingClientRect(); if (b.left - v.left < 10 + mw + 4) top = Math.round(b.bottom - v.top + 6); }
+  cd.style.boxSizing = 'border-box'; cd.style.maxWidth = mw + 'px'; cd.style.top = top + 'px';
+  cd.style.maxHeight = Math.max(80, Math.min(0.6*view.clientHeight, view.clientHeight - top - 10)) + 'px'; }
+function resize() { dpr = window.devicePixelRatio || 1; W_ = view.clientWidth*dpr; H_ = view.clientHeight*dpr;
+  const w = view.clientWidth, wv = Math.max(Math.min(w, 160), w - (sideOpen() ? 348 : 0));
+  CX_ = wv*dpr/2;
+  placeCard(wv);
+  cv.width = ov.width = W_; cv.height = ov.height = H_; Rpx = 0.48*Math.min(wv*dpr, H_); gl.viewport(0, 0, W_, H_); dirty = true; }
+window.addEventListener('resize', resize);
+// V is kept an exact disc isometry [[a, b], [conj b, conj a]]: rounding in comp() otherwise grows like eps*e^D with the
+// distance D panned and breaks the view after a few long drags (robustness review 2026-12-12; fix as on rat2)
+const cconj = z => [z[0], -z[1]];
+function su11(m) { const a = [(m.a[0] + m.d[0])/2, (m.a[1] - m.d[1])/2], b = [(m.b[0] + m.c[0])/2, (m.b[1] - m.c[1])/2];
+  return norm(M(a, b, cconj(b), cconj(a))); }
+function reduceView() { V = su11(V); for (let it = 0; it < 500; it++) { const [v, a] = violMax(ap(V, cx(0))); if (v <= 1e-12) break; V = su11(comp(FG[a], V)); } }
+function screenToDisk(ex, ey) { const r = cv.getBoundingClientRect(); return [((ex - r.left)*dpr - CX_)/(Rpx*zoom), -((ey - r.top)*dpr - H_/2)/(Rpx*zoom)]; }
+const diskToScreen = s => [CX_ + s[0]*Rpx*zoom, H_/2 - s[1]*Rpx*zoom];
+const RD = Math.max(...T.faces.map(f => 2*Math.atanh(Math.hypot(...f.P))));
+function enumerateTiles() {
+  const c0 = ap(V, cx(0)), Vi = inv(V);
+  const vis = Math.min(0.995, Math.hypot(Math.max(CX_, W_ - CX_), H_/2)/(Rpx*zoom)), Rmax = 2*Math.atanh(vis) + RD;
+  const out = [{ g: I2, W: Vi }], seen = new Set(['0,0']), q = [I2];
+  while (q.length && out.length < 3000) {
+    const g = q.shift();
+    for (let a = 0; a < NF; a++) {
+      const h = comp(g, FGf[a]), z = ap(h, cx(0));
+      if (hdist(z, c0) > Rmax) continue;
+      const key = Math.round(z[0]*1e9) + ',' + Math.round(z[1]*1e9);
+      if (seen.has(key)) continue; seen.add(key); out.push({ g: h, W: comp(Vi, h) }); q.push(h);
+    }
+  }
+  return out;
+}
+let TILEKEY = '', TILEN = 0, RING = null;
+const EDGE_Z = 30;                                  // review item 2: edges in double on the overlay from this zoom on
+function drawEdgesDouble(TL) {                     // the face edges of the visible tiles in double (s coordinates), parametrised by hyperbolic
+  // arclength in the chart phi(w) = (w - z1)/(1 - conj(z1) w), where the edge is the segment [0, |w2|] e of a diameter; only the part
+  // within the screen's hyperbolic radius is sampled (cosh d(0, gamma(tau)) = cosh d(0, foot) cosh(tau - tau_foot))
+  const rho = Math.min(0.999999, Math.hypot(Math.max(CX_, W_ - CX_), H_/2)/(Rpx*zoom) + 8/(Rpx*zoom)), Ch = Math.cosh(2*Math.atanh(rho)), sc = Rpx*zoom, P = [];
+  for (const t of TL) for (let a = 0; a < NF; a++) {
+    const z1 = ap(t.W, T.faces[a].P), z2 = ap(t.W, T.faces[a].Q), cz1 = [z1[0], -z1[1]];
+    const phi = w => cdiv(csub(w, z1), csub([1, 0], cmul(cz1, w))), phiI = w => cdiv(cadd(w, z1), cadd([1, 0], cmul(cz1, w)));
+    const w2 = phi(z2), L2 = Math.hypot(w2[0], w2[1]); if (!(L2 > 0) || !(L2 < 1)) continue;
+    const e = [w2[0]/L2, w2[1]/L2], q = cmul([-z1[0], -z1[1]], [e[0], -e[1]]);   // the origin in phi coordinates, rotated so that e = 1
+    const q2 = cabs2(q), s1 = 1 + q2, aF = q[0] === 0 ? 0 : 2*q[0]/(s1 + Math.sqrt(Math.max(0, s1*s1 - 4*q[0]*q[0])));   // the foot on the real axis
+    const tauF = 2*Math.atanh(aF), dF = Math.acosh(Math.max(1, 1 + 2*((q[0] - aF)*(q[0] - aF) + q[1]*q[1])/((1 - q2)*(1 - aF*aF))));
+    if (Math.cosh(dF) > Ch) continue;
+    const tm = Math.acosh(Ch/Math.cosh(dF)), lo = Math.max(0, tauF - tm), hi = Math.min(2*Math.atanh(L2), tauF + tm); if (!(hi > lo)) continue;
+    const n = Math.max(2, Math.min(4000, Math.ceil(sc*(hi - lo)/6))), pts = [];
+    for (let i = 0; i <= n; i++) { const r = Math.tanh((lo + (hi - lo)*i/n)/2); pts.push(phiI([r*e[0], r*e[1]])); }
+    P.push([pts.map(diskToScreen), css(PAIRC[T.faces[a].pair])]);
+  }
+  for (const [w, colr] of [[5.7, null], [3, 1]]) for (const [q, c] of P) {
+    g2.beginPath(); q.forEach((p, i) => i ? g2.lineTo(p[0], p[1]) : g2.moveTo(p[0], p[1]));
+    g2.strokeStyle = colr ? c : 'rgba(20,20,20,.85)'; g2.lineWidth = w*dpr; g2.stroke(); }
+  return P.length;
+}
+function drawOverlay() {
+  g2.clearRect(0, 0, W_, H_);
+  const tilesAll = tiles; tiles = tiles.filter((t, i) => i === 0 || !(t.px < 1));   // review item 6: tiles under 1 px skipped
+  try { drawOverlay0(); } finally { tiles = tilesAll; }
+}
+function drawOverlay0() {
+  if (opt.ed && zoom >= EDGE_Z) window.__x04edges = drawEdgesDouble(tiles);
+  if (RING) { const age = performance.now() - RING.t; RING.n = (RING.n || 0) + 1;   // review item 7: a ring at the point after Go to when markers are hidden, at least max(1.5 s, 3 frames)
+    if (age < 1500 || RING.n <= 3) { const p = diskToScreen(ap(tiles[0].W, RING.p)); g2.lineWidth = 3*dpr; g2.strokeStyle = 'rgba(0,0,0,.8)';
+      g2.beginPath(); g2.arc(p[0], p[1], 16*dpr, 0, TAU); g2.stroke(); g2.lineWidth = 1.6*dpr; g2.strokeStyle = '#ffffff'; g2.stroke();
+      setTimeout(() => { dirty = true; }, 120); } else RING = null; }
+  const fs = Math.round(13*dpr);
+  if (opt.ed) {                                  // corners, coloured by the point of the surface they are
+    for (const t of tiles) for (let a = 0; a < NF; a++) {
+      const s = ap(t.W, T.faces[a].P), sc = 1 - cabs2(s); if (sc < 0.03) continue;
+      const p = diskToScreen(s); if (p[0] < -10 || p[1] < -10 || p[0] > W_ + 10 || p[1] > H_ + 10) continue;
+      const r = Math.max(2*dpr, Math.min(6*dpr, 7*dpr*sc*Math.sqrt(zoom)));
+      g2.fillStyle = css(CYCC[T.vcls[a]]); g2.strokeStyle = '#141414'; g2.lineWidth = 1.2*dpr;
+      g2.beginPath(); g2.arc(p[0], p[1], r, 0, TAU); g2.fill(); g2.stroke();
+    }
+  }
+  if (opt.lt && opt.ed) {
+    g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    const done = new Set();
+    for (const t of tiles) for (let a = 0; a < NF; a++) {
+      const s = ap(t.W, T.faces[a].mid), sc = 1 - cabs2(s); if (sc < 0.12) continue;
+      const key = Math.round(s[0]*2000) + ',' + Math.round(s[1]*2000); if (done.has(key)) continue; done.add(key);
+      const p = diskToScreen(s); if (p[0] < -20 || p[1] < -20 || p[0] > W_ + 20 || p[1] > H_ + 20) continue;
+      const r = Math.max(7*dpr, Math.min(11*dpr, 13*dpr*sc*Math.sqrt(zoom)));
+      g2.fillStyle = css(PAIRC[T.faces[a].pair]); g2.strokeStyle = '#141414'; g2.lineWidth = 1.5*dpr;
+      g2.beginPath(); g2.arc(p[0], p[1], r, 0, TAU); g2.fill(); g2.stroke();
+      g2.fillStyle = '#141414'; g2.font = `700 ${Math.round(r*1.05)}px system-ui`; g2.fillText(String(T.faces[a].pair + 1), p[0], p[1] + 0.5*dpr);
+    }
+  }
+  if (opt.mk || opt.pu || opt.gr) {
+    g2.textAlign = 'left'; g2.textBaseline = 'middle';
+    for (const t of tiles) for (const m of T.markers) {
+      if (!markerShown(m)) continue;
+      const s = ap(t.W, m.p), sc = 1 - cabs2(s); if (sc < 0.02) continue;
+      const p = diskToScreen(s); if (p[0] < -10 || p[1] < -10 || p[0] > W_ + 10 || p[1] > H_ + 10) continue;
+      const r = Math.max(1.5*dpr, Math.min(7*dpr, 7*dpr*sc*Math.pow(zoom, 0.35)));
+      g2.fillStyle = MKCOL[m.type]; g2.strokeStyle = '#141414'; g2.lineWidth = 1.2*dpr;
+      g2.beginPath(); g2.arc(p[0], p[1], r, 0, TAU);
+      if (m.reduction === 'good_reduction') { g2.lineWidth = Math.max(1, r*.5); g2.stroke(); g2.strokeStyle = MKCOL[m.type]; g2.lineWidth = Math.max(.7, r*.28); g2.stroke(); } else { g2.fill(); g2.stroke(); }          // hollow: the map keeps degree 3
+      if (m.reduction === 'undecided' && r > 4*dpr) { g2.font = `700 ${Math.round(r*1.4)}px system-ui`; g2.fillStyle = '#fff'; g2.textAlign = 'center'; g2.fillText('?', p[0], p[1] + .5*dpr); g2.textAlign = 'left'; }
+      if (opt.ml && r > 4*dpr) {
+        g2.font = `600 ${fs}px system-ui`; g2.lineWidth = 3*dpr; g2.strokeStyle = 'rgba(0,0,0,.85)'; g2.strokeText(m.label, p[0] + r + 3*dpr, p[1]);
+        g2.fillStyle = '#ffffff'; g2.fillText(m.label, p[0] + r + 3*dpr, p[1]);
+      }
+    }
+  }
+}
+const MKCOL = { drop: '#e8173a', collision: '#ff9a1f', w_meets: '#ffffff', regular: '#9aa0a6' };
+function markerShown(m) { return m.kind === 'regular' ? opt.mk : m.reduction === 'good_reduction' ? opt.gr : opt.pu; }
+// at rest the picture is first drawn with the orbit in single precision, then again strip by strip with the orbit in df64 (one strip per frame, so that no single draw takes long)
+const NSTRIP = 24; let STRIP = NSTRIP, FIRST = false, SST = 1, TF = 0;      // SST: strips per frame (1, 1/2, ... 1/16); STRIP < 0: first picture, single precision, in strips
+function refine() {
+  const tn = performance.now(), d = TF ? tn - TF : 80; TF = tn; if (d > 120) SST = Math.max(1/16, SST/2); else if (d < 40) SST = Math.min(1, SST*2);
+  const a = STRIP < 0 ? STRIP + NSTRIP : STRIP, n = Math.min(SST, NSTRIP - a), GH = cv.height, y0 = Math.floor(GH*(NSTRIP - a - n)/NSTRIP), y1 = Math.floor(GH*(NSTRIP - a)/NSTRIP); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, cv.width, y1 - y0); gl.uniform1i(U('prec'), STRIP < 0 ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.uniform1i(U('prec'), 0); gl.disable(gl.SCISSOR_TEST); STRIP += n;
+}
+window.__x04refined = () => !dirty && !interacting && STRIP >= NSTRIP;
+function render() {
+  const q = interacting ? 0.34 : 1, GW = Math.max(1, Math.round(W_*q)), GH = Math.max(1, Math.round(H_*q));   // low-res while moving
+  if (cv.width !== GW || cv.height !== GH) { cv.width = GW; cv.height = GH; }
+  gl.viewport(0, 0, GW, GH);
+  gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), CX_*GW/W_, GH/2); gl.uniform1f(U('Rpx'), Rpx*q); gl.uniform1f(U('zoom'), zoom); gl.uniform1f(U('lineW'), 1.5*dpr*q);
+  gl.uniform2f(U('Va'), ...V.a); gl.uniform2f(U('Vb'), ...V.b); gl.uniform2f(U('Vc'), ...V.c); gl.uniform2f(U('Vd'), ...V.d);
+  gl.uniform1i(U('edges'), opt.ed && zoom < EDGE_Z ? 1 : 0);   // review item 2: at zoom >= EDGE_Z the overlay draws the edges in double
+  setW0();
+  gl.uniform1i(U('live'), liveMode); gl.uniform1i(U('maxIt'), interacting ? Math.min(pit, 120) : pit); gl.uniform1f(U('delta'), delta);
+  gl.uniform1i(U('prec'), 0); TF = 0; if (FIRST && !interacting && liveMode === 1) STRIP = -NSTRIP; else { gl.drawArrays(gl.TRIANGLES, 0, 3); STRIP = interacting || liveMode !== 1 ? NSTRIP : 0; } FIRST = false;
+  const t0_ = performance.now(), tk = [V.a, V.b, V.c, V.d, zoom, W_, H_].join();
+  if (tk !== TILEKEY) { tiles = enumerateTiles(); TILEKEY = tk; TILEN++;
+    for (const t of tiles) { const c0 = ap(t.W, [0, 0]); t.px = (1 - cabs2(c0))*Rpx*zoom; } }   // review item 6: px ~ the tile's size on screen
+  const t1_ = performance.now(); drawOverlay(); const t2_ = performance.now(); drawMini();
+  window.__x04ovms = { tiles: t1_ - t0_, overlay: t2_ - t1_, enumerations: TILEN };
+}
+function loop(t) {
+  if (anim) { const k = Math.min(1, (t - anim.t0)/anim.dur), e = k < .5 ? 2*k*k : 1 - 2*(1 - k)*(1 - k), dd = (e - anim.done)*anim.d;
+    V = comp(V, Mq([anim.u[0]*Math.tanh(dd/2), anim.u[1]*Math.tanh(dd/2)])); anim.done = e; reduceView(); dirty = true; poke(); if (k >= 1) anim = null; }
+  if (dirty && ready === 1 && !glLost) { render(); dirty = false; }
+  else if (STRIP < NSTRIP && ready === 1 && !glLost) refine();
+  requestAnimationFrame(loop);
+}
+// start without a freeze: the first draw (it prepares the shader, long without a graphics card) goes to an off-screen buffer and is polled; the polygon picture and the first picture are drawn in slices
+const gpuDone = g => new Promise(r => { if (g.isContextLost()) return r(); const f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); const q = () => { if (g.isContextLost() || g.getSyncParameter(f, g.SYNC_STATUS) === g.SIGNALED) { g.deleteSync(f); r(); } else setTimeout(q, 4); }; setTimeout(q, 0); });
+function offscreen(g, n) { const rb = g.createRenderbuffer(), fb = g.createFramebuffer(); g.bindRenderbuffer(g.RENDERBUFFER, rb); g.renderbufferStorage(g.RENDERBUFFER, g.RGBA8, n, n); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, rb); g.viewport(0, 0, n, n);
+  return () => { g.bindFramebuffer(g.FRAMEBUFFER, null); g.deleteFramebuffer(fb); g.deleteRenderbuffer(rb); }; }
+async function miniSlices() {      // makeMini in slices, off-screen
+  interacting = false; gl.uniform2f(U('res'), MS, MS); gl.uniform2f(U('ctr'), MS/2, MS/2); gl.uniform1f(U('Rpx'), MS*0.47); gl.uniform1f(U('zoom'), 1); gl.uniform1f(U('lineW'), 1);
+  gl.uniform2f(U('Va'), 1, 0); gl.uniform2f(U('Vb'), 0, 0); gl.uniform2f(U('Vc'), 0, 0); gl.uniform2f(U('Vd'), 1, 0); gl.uniform1i(U('useW'), 0); gl.uniform1i(U('edges'), 0); gl.uniform1i(U('live'), 1); gl.uniform1i(U('flatOut'), 0);
+  gl.uniform1i(U('maxIt'), 300); gl.uniform1f(U('delta'), 1e-3);
+  let free = offscreen(gl, 1); gl.drawArrays(gl.TRIANGLES, 0, 3); free(); await gpuDone(gl); if (gl.isContextLost()) return false;
+  free = offscreen(gl, MS); gl.enable(gl.SCISSOR_TEST);
+  for (let y = 0, h = 32; y < MS;) { const t = performance.now(), n = Math.min(h, MS - y); gl.scissor(0, y, MS, n); gl.drawArrays(gl.TRIANGLES, 0, 3); y += n; await gpuDone(gl); if (gl.isContextLost()) return false; const d = performance.now() - t; if (d > 120 && h > 4) h >>= 1; else if (d < 40) h *= 2; }
+  gl.disable(gl.SCISSOR_TEST); const px = new Uint8Array(4*MS*MS); gl.readPixels(0, 0, MS, MS, gl.RGBA, gl.UNSIGNED_BYTE, px); free();
+  miniImg = document.createElement('canvas'); miniImg.width = miniImg.height = MS; const c = miniImg.getContext('2d'), im = c.createImageData(MS, MS); for (let y = 0; y < MS; y++) im.data.set(px.subarray(4*MS*(MS - 1 - y), 4*MS*(MS - y)), 4*MS*y); c.putImageData(im, 0, 0); return true;
+}
+async function start() { if (ready < 1) return; const ld = document.getElementById('load'); if (ld) ld.textContent = 'Preparing the picture… (without a graphics card this can take a minute)';
+  while (!(await miniSlices())) while (glLost || gl.isContextLost()) await new Promise(r => setTimeout(r, 200));
+  const R = window.HypDyn && window.HypDyn.pane() && window.HypDyn.pane().renderer; if (R && R.ok && R.gl.fenceSync && !R.lost) { const free = offscreen(R.gl, 1); R.draw(1, 1, 0, 0, 1, 1, { K: 1, tolP: 1, bands: false, flat: true }); free(); await gpuDone(R.gl); }
+  ld?.remove(); resize(); FIRST = true; dirty = true; pickAt(window.DISPLAY.start); requestAnimationFrame(loop); }
+let down = null, last = null, moved = 0, downId = null;   // one pointer drives a drag (a second finger is ignored)
+cv.addEventListener('pointerdown', e => { if (e.button !== 0 || (down && e.pointerId !== downId)) return; downId = e.pointerId; down = [e.clientX, e.clientY]; last = screenToDisk(e.clientX, e.clientY); moved = 0; cv.setPointerCapture(e.pointerId); view.classList.add('drag'); anim = null; });
+cv.addEventListener('pointermove', e => {
+  if (!down || e.pointerId !== downId) return; const s = screenToDisk(e.clientX, e.clientY);
+  moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1]));
+  if (cabs2(s) < 0.995 && cabs2(last) < 0.995) { V = comp(V, comp(Mq(last), inv(Mq(s)))); reduceView(); dirty = true; poke(); }
+  last = s;
+});
+const endDrag = e => { if (down && e.pointerId === downId) { down = null; view.classList.remove('drag'); } };
+cv.addEventListener('pointercancel', endDrag); cv.addEventListener('lostpointercapture', endDrag);
+cv.addEventListener('pointerup', e => {
+  if (!down || e.pointerId !== downId) return; view.classList.remove('drag'); down = null; if (moved > 4) return;
+  const s = screenToDisk(e.clientX, e.clientY); if (cabs2(s) >= 0.999) return;
+  inspect(fold(ap(V, s)), 12*dpr*2/((1 - cabs2(s))*Rpx*zoom));      // pick radius: 12 screen pixels
+  const r = Math.hypot(s[0], s[1]); if (r > 1e-9 && window.X04MOVE) anim = { t0: performance.now(), dur: 450, u: [s[0]/r, s[1]/r], d: 2*Math.atanh(r), done: 0 };
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.min(2000, Math.max(1, zoom*Math.exp(-e.deltaY*0.0015))); dirty = true; poke(); }, { passive: false });
+document.getElementById('home').onclick = () => { V = I2; anim = null; dirty = true; };
+document.getElementById('zout').onclick = () => { zoom = 1; dirty = true; };
+let pick = null;
+const fm = v => (Math.abs(v) < 1e-12 ? 0 : v).toPrecision(6), cs = (re, im) => `${fm(re)} ${im < 0 ? '−' : '+'} ${fm(Math.abs(im))}i`;
+function gotoMarker(text) {          // E93: centre the view on a polynomial (by angle) or a puncture (by name)
+  const msg = document.getElementById('gomsg'); if (!MI) { msg.textContent = MIERR || 'data still loading'; return; }
+  const t = text.trim().toLowerCase();
+  let i = MI.items.findIndex(it => it.label.toLowerCase() === t);
+  if (i < 0) i = MI.items.findIndex(it => t.length > 0 && it.label.toLowerCase().includes(t));
+  if (i < 0) { msg.textContent = `not found: "${text}" `; return; }
+  const mk = T.markers[i]; V = Mq(mk.p); anim = null; reduceView(); dirty = true;
+  inspect(mk.p, Infinity); if (!opt.mk) { RING = { p: mk.p, t: performance.now() }; dirty = true; }
+  msg.textContent = `centred on ${MI.items[i].title}`;
+}
+document.getElementById('gobtn').onclick = () => gotoMarker(document.getElementById('goto').value);
+document.getElementById('goto').addEventListener('keydown', e => { if (e.key === 'Enter') gotoMarker(e.target.value); });
+window.__x04grid = function (n) {
+  const out = { n, cells: 0, agree: 0, skipped: 0, mism: [] };
+  interacting = false; gl.uniform1i(U('flatOut'), 1);
+  const q = 1, GW = cv.width, GH = cv.height;
+  gl.viewport(0, 0, GW, GH); gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), CX_*GW/W_, GH/2); gl.uniform1f(U('Rpx'), Rpx); gl.uniform1f(U('zoom'), zoom); gl.uniform1i(U('edges'), 0);
+  gl.uniform2f(U('Va'), ...V.a); gl.uniform2f(U('Vb'), ...V.b); gl.uniform2f(U('Vc'), ...V.c); gl.uniform2f(U('Vd'), ...V.d);
+  gl.uniform1i(U('useW'), 0); gl.uniform1i(U('live'), 1); gl.uniform1i(U('maxIt'), pit); gl.uniform1f(U('delta'), delta);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const px = new Uint8Array(4);
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+    const s = [-0.85 + 1.7*(a + 0.5)/n, -0.85 + 1.7*(b + 0.5)/n]; if (cabs2(s) >= 0.85*0.85) { out.skipped++; continue; }
+    const fx = Math.round(CX_*GW/W_ + s[0]*Rpx*zoom - 0.5), fy = Math.round(GH/2 + s[1]*Rpx*zoom - 0.5);
+    gl.readPixels(fx, fy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const sd = [(fx + 0.5 - CX_*GW/W_)/(Rpx*zoom), (fy + 0.5 - GH/2)/(Rpx*zoom)];
+    const p = fold(ap(V, sd)), L = chartLookupRaw(p); if (!L) { out.skipped++; continue; }
+    const MM = CORE.ownCycle(CORE.mapRaw(L)), f = CORE.fate(MM, pit, delta, 1e-5), code = CORE.fateCode(f);
+    out.cells++; if (code === px[0]) out.agree++; else if (out.mism.length < 30) out.mism.push({ s: sd, gpu: px[0], cpu: code, kgpu: px[1], kcpu: f.k });
+  }
+  gl.uniform1i(U('flatOut'), 0); dirty = true; return out;
+};
+window.__x04cells = function (n) {          // on the cells of __x04grid: V2s (agreement where the CPU code is stable at distance 1e-4) and CC (closure of the marked cycles, stored points and own cycle, single-precision values)
+  const r = { cells: 0, stable: 0, stable_agree: 0 }, C = CubicCore, f32 = Z => C.normalize(Z).map(z => z.map(Math.fround)), at = p => CORE.mapRaw(chartLookupRaw(fold(p))), code = p => CORE.fateCode(CORE.fate(CORE.ownCycle(at(p)), pit, delta, 1e-5)), ST = CORE.STRUCT, stored = [], own = [], px = new Uint8Array(4), GW = cv.width, GH = cv.height;
+  window.__x04grid(1); gl.uniform1i(U('flatOut'), 1); gl.uniform1i(U('useW'), 0); gl.uniform1i(U('edges'), 0); gl.drawArrays(gl.TRIANGLES, 0, 3); const L = [];
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const s = [-0.85 + 1.7*(a + 0.5)/n, -0.85 + 1.7*(b + 0.5)/n]; if (cabs2(s) >= 0.85*0.85) continue; const fx = Math.round(CX_*GW/W_ + s[0]*Rpx*zoom - 0.5), fy = Math.round(GH/2 + s[1]*Rpx*zoom - 0.5); gl.readPixels(fx, fy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); L.push([[(fx + 0.5 - CX_*GW/W_)/(Rpx*zoom), (fy + 0.5 - GH/2)/(Rpx*zoom)], px[0]]); }
+  gl.uniform1i(U('flatOut'), 0); dirty = true;
+  const clos = (m, P) => { const co = CORE.norm8(m.coefs).map(z => z.map(Math.fround)); let w = 0; ST.forEach((s, j) => { const t = ST.findIndex(q => q.cyc === s.cyc && q.pos === (s.pos + 1) % s.n), A = P[s.i], B = P[ST[t].i]; if (!A || !B) return; let g = 1; P.forEach((Q, i) => { if (Q && i !== ST[t].i) g = Math.min(g, C.chordal(B, Q)); }); const F = C.step(co, A); w = Math.max(w, F && g > 0 ? C.chordal(F, B)/g : 1); }); return w; };
+  for (const [s, g] of L) { const p = ap(V, s), c = code(p); r.cells++; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].every(d => code(ap(V, ap(Mq(s), [d[0]*5e-5, d[1]*5e-5]))) === c)) { r.stable++; if (c === g) r.stable_agree++; }
+    if (ST.length) { const m = at(p), P = m.pts.slice(0, CORE.M).map(q => q && f32(q)), o = CORE.ownCycle(m), Q = P.slice(); if (o.cyc) ST.forEach((q, j) => { Q[q.i] = f32(o.cyc[j]); }); stored.push(clos(m, P)); own.push(clos(m, Q)); } }
+  const sum = E => E.length ? { max: Math.max(...E), over_1e4: E.filter(e => e > 1e-4).length/E.length, over_1e3: E.filter(e => e > 1e-3).length/E.length } : null; r.CC = { stored: sum(stored), own: sum(own) }; return r; };
+function setW0() {             // E93: chart of the view centre, composed with the view (double), for unfolded pixels near the centre
+  gl.uniform1i(U('useW'), 0);
+  if (!CH || !CHM) return;
+  const c = ap(V, [0, 0]), S = CH.mapSize, mx_ = Math.min(S - 1, Math.max(0, Math.floor((.5 + .5*c[0])*S))), my_ = Math.min(S - 1, Math.max(0, Math.floor((.5 - .5*c[1])*S)));
+  const o = 4*(my_*S + mx_); if (CHM[o + 3] === 0) return;
+  const P = CH.placements[CHM[o] + 256*CHM[o + 1]]; if (!P) return;
+  const Mp = M([P.M[0], P.M[1]], [P.M[2], P.M[3]], [P.M[4], P.M[5]], [P.M[6], P.M[7]]), W = comp(Mp, V);
+  gl.uniform2f(U('Wa'), ...W.a); gl.uniform2f(U('Wb'), ...W.b); gl.uniform2f(U('Wc'), ...W.c); gl.uniform2f(U('Wd'), ...W.d);
+  gl.uniform1i(U('k0'), P.chart); gl.uniform1i(U('useW'), 1);
+}
+function chartLookupRaw(p) { return chartLookup(p); }
+function chartLookup(p) {
+  if (!CH || !CHM) return null;
+  const S = CH.mapSize, mx_ = Math.min(S - 1, Math.max(0, Math.floor((.5 + .5*p[0])*S))), my_ = Math.min(S - 1, Math.max(0, Math.floor((.5 - .5*p[1])*S)));
+  const o = 4*(my_*S + mx_), idx = CHM[o] + 256*CHM[o + 1], P = CH.placements[idx]; if (!P) return null;
+  const Mp = M([P.M[0], P.M[1]], [P.M[2], P.M[3]], [P.M[4], P.M[5]], [P.M[6], P.M[7]]), u = ap(Mp, p), k = P.chart, NS = CH.S, RU = CH.charts[P.chart].RU;
+  const cj = q => [q[0], -q[1]], one = [1, 0], NODE = [[0, 0], [1, 0], [0, -1], [1, -1]];
+  const at = (s) => { const fx = (u[0] + RU)/(2*RU)*(s - 1), fy = (RU - u[1])/(2*RU)*(s - 1), ix = Math.min(s - 2, Math.max(0, Math.floor(fx))), iy = Math.min(s - 2, Math.max(0, Math.floor(fy))), t = [fx - ix, -(fy - iy)];          // cell, Lagrange weights
+    return { ix, iy, w: NODE.map((n, k) => NODE.reduce((p, m, l) => l === k ? p : cmul(p, cdiv(csub(t, m), csub(n, m))), one)) }; };
+  const cor = (G, s, wd, z, o, m, A) => [0, 1, 2, 3].map(e => { const b = ((z*s + A.iy + (e >> 1))*s + A.ix + (e & 1))*wd + o; return Array.from(G.subarray(b, b + m), v => v/32767); });
+  const sph = (G, s, wd, z, o, A) => { const n = cor(G, s, wd, z, o, 3, A).map(v => { const l = Math.hypot(...v); return v.map(c => c/l); }), f = n[0][2] > 0, st = n.map(v => f ? [v[0]/(1 + v[2]), -v[1]/(1 + v[2])] : [v[0]/(1 - v[2]), v[1]/(1 - v[2])]), a = st[0];
+    let W = [0, 0]; for (let e = 1; e < 4; e++) W = cadd(W, cmul(A.w[e], cdiv(csub(st[e], a), cadd(one, cmul(cj(a), st[e]))))); const v = cdiv(cadd(W, a), csub(one, cmul(cj(a), W))), r = cabs2(v), d = 1 + r; return f ? [2*v[0]/d, -2*v[1]/d, (1 - r)/d] : [2*v[0]/d, 2*v[1]/d, (r - 1)/d]; };
+  const A = at(NS), L = { k, ny: sph(CHG, NS, 6, k, 0, A), nx: sph(CHG, NS, 6, k, 3, A) };
+  return L;
+}
+let LASTFATE = null, LASTPT = null;
+const cz = z => isFinite(z[0]) && isFinite(z[1]) ? cs(z[0], z[1]) : 'infinity';
+function pickAt(p) {             // the map at p: point box, fate, dynamical pane
+  const L = chartLookup(p); if (!L) return null;
+  const Q = CORE.mapClick(L), f = CORE.fate(CORE.ownCycle(Q), pit, delta, 1e-7); LASTFATE = f; LASTPT = { x: Q.x, y: Q.y, Frel: Q.Frel, exact: Q.exact, move: Q.move, dmap: Q.dmap, k: L.k };
+  const txt = `x  ${cz(Q.x)}\ny  ${cz(Q.y)}\n|F(x, y)| / sum|terms|  ${Q.Frel.toExponential(2)}\n` + (Q.exact ? `chart ${L.k}; moved onto the curve by ${Q.move.toExponential(1)}` : `chart ${L.k}; the root step is not certain (approximate)`) + `\nfree critical point: ${CORE.fateText(f)}`;
+  document.getElementById('info').textContent = txt;
+  if (window.HypDyn) window.HypDyn.setMap({ coefs: Q.coefs, pts: Q.pts, label: `x = ${cz(Q.x)}, y = ${cz(Q.y)}` + (Q.exact ? '' : ' (approximate)') });
+  return txt;
+}
+function inspect(p, rpick) {
+  let best = null, bd = Infinity;
+  for (const m of T.markers) { if (rpick !== Infinity && !markerShown(m)) continue; const d = hdist(p, m.p); if (d < bd) { bd = d; best = m; } }
+  const hit = best && rpick && bd < rpick, go = rpick === Infinity;
+  if (hit && go && best.type === 'drop') { if (window.HypDyn) window.HypDyn.hold(`${best.title}: the limit map has degree < 3, so the dynamical plane keeps the previous map.`); document.getElementById('info').textContent = best.title; }
+  const txt = hit && go && best.type === 'drop' ? '' : pickAt(p);
+  if (hit) showCard(`${best.title}\n${best.lines.join('\n')}` + (go ? '' : `\n(clicked ${bd.toFixed(4)} from the place; the dynamical pane shows the clicked point)`)); else showCard('Point\n' + txt);
+}
+function showCard(text) {
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;'), L = text.split('\n');
+  document.getElementById('cardh').textContent = L[0];
+  document.getElementById('cardt').innerHTML = esc(L.slice(1).join('\n'));
+  const cd = document.getElementById('card'); cd.style.display = 'block'; cd.classList.remove('min'); setMinBtn(false);
+}
+function setMinBtn(m) { const b = document.getElementById('cardm'); b.innerHTML = m ? '+' : '&ndash;'; b.title = m ? 'expand this card' : 'minimise this card'; }
+document.getElementById('cardx').onclick = () => { document.getElementById('card').style.display = 'none'; };
+document.getElementById('cardm').onclick = () => { const cd = document.getElementById('card'); cd.classList.toggle('min'); setMinBtn(cd.classList.contains('min')); };
+function buildList() {
+  if (!MI) { if (MIERR) document.getElementById('mlist').textContent = MIERR; return; }
+  const q = document.getElementById('mfilter').value.trim().toLowerCase(), box = document.getElementById('mlist');
+  box.innerHTML = '';
+  MI.items.forEach((it, i) => {
+    const sum = it.lines[0] || '';
+    const all = (it.title + ' ' + it.lines.join(' ')).toLowerCase();
+    if (q && !all.includes(q)) return;
+    const d = document.createElement('div'); d.textContent = it.title + ' \u2014 ' + sum; d.title = it.lines.join('\n');
+    d.onclick = () => gotoIndex(i); box.appendChild(d);
+  });
+}
+document.getElementById('mfilter').addEventListener('input', buildList);
+function gotoIndex(i) {
+  const mk = T.markers[i]; V = Mq(mk.p); anim = null; reduceView(); dirty = true;
+  inspect(mk.p, Infinity); if (!opt.mk) { RING = { p: mk.p, t: performance.now() }; dirty = true; }
+  document.getElementById('gomsg').textContent = `centred on ${MI.items[i].title}`;
+}
+const mini = document.getElementById('mini'), mx = mini.getContext('2d'), MS = mini.width;
+const m2s = z => [MS/2 + z[0]*MS*0.47, MS/2 - z[1]*MS*0.47];
+function faceArc(a, move) {
+  const f = T.faces[a], t = f.t, rm = t/(1 + Math.sqrt(1 - t*t)), Dc = (1 + rm*rm)/(2*rm), rho = (1 - rm*rm)/(2*rm);
+  const C = [Dc*f.u[0], Dc*f.u[1]], t0 = Math.atan2(f.P[1] - C[1], f.P[0] - C[0]); let t1 = Math.atan2(f.Q[1] - C[1], f.Q[0] - C[0]);
+  if (t1 - t0 > Math.PI) t1 -= TAU; if (t0 - t1 > Math.PI) t1 += TAU;
+  for (let i = 0; i <= 24; i++) { const th = t0 + (t1 - t0)*i/24, q = m2s([C[0] + rho*Math.cos(th), C[1] + rho*Math.sin(th)]);
+    if (i === 0 && move) mx.moveTo(q[0], q[1]); else mx.lineTo(q[0], q[1]); }
+}
+let miniImg = null;
+function makeMini() {          // the polygon picture: one GPU render of the base tile
+  if (!gl) return; interacting = false; cv.width = cv.height = MS; gl.viewport(0, 0, MS, MS); gl.uniform2f(U('res'), MS, MS); gl.uniform2f(U('ctr'), MS/2, MS/2); gl.uniform1f(U('Rpx'), MS*0.47); gl.uniform1f(U('zoom'), 1); gl.uniform1f(U('lineW'), 1);
+  gl.uniform2f(U('Va'), 1, 0); gl.uniform2f(U('Vb'), 0, 0); gl.uniform2f(U('Vc'), 0, 0); gl.uniform2f(U('Vd'), 1, 0); gl.uniform1i(U('useW'), 0); gl.uniform1i(U('edges'), 0); gl.uniform1i(U('live'), 1); gl.uniform1i(U('flatOut'), 0);
+  gl.uniform1i(U('maxIt'), 300); gl.uniform1f(U('delta'), 1e-3); gl.drawArrays(gl.TRIANGLES, 0, 3); miniImg = document.createElement('canvas'); miniImg.width = miniImg.height = MS; miniImg.getContext('2d').drawImage(cv, 0, 0);
+}
+function drawMini() {
+  if (!miniImg) return;
+  mx.clearRect(0, 0, MS, MS); mx.save(); mx.beginPath();
+  for (let a = 0; a < NF; a++) faceArc(a, a === 0); mx.closePath(); mx.clip();
+  mx.drawImage(miniImg, 0, 0); mx.restore();
+  for (let a = 0; a < NF; a++) { mx.beginPath(); faceArc(a, true); mx.strokeStyle = css(PAIRC[T.faces[a].pair]); mx.lineWidth = 6; mx.stroke(); }
+  for (let a = 0; a < NF; a++) { const q = m2s(T.faces[a].P); mx.fillStyle = css(CYCC[T.vcls[a]]); mx.strokeStyle = '#141414'; mx.lineWidth = 2;
+    mx.beginPath(); mx.arc(q[0], q[1], 6, 0, TAU); mx.fill(); mx.stroke(); }
+  const c = m2s(ap(V, cx(0)));
+  const cross = (w, colr) => { mx.strokeStyle = colr; mx.lineWidth = w; mx.beginPath(); mx.moveTo(c[0] - 20, c[1]); mx.lineTo(c[0] + 20, c[1]); mx.moveTo(c[0], c[1] - 20); mx.lineTo(c[0], c[1] + 20); mx.stroke(); };
+  cross(11, '#ffffff'); cross(5, '#e8173a');
+}
+mini.addEventListener('click', e => {
+  const r = mini.getBoundingClientRect(), k = MS/r.width;
+  const z = [((e.clientX - r.left)*k - MS/2)/(MS*0.47), -((e.clientY - r.top)*k - MS/2)/(MS*0.47)];
+  if (cabs2(z) >= 1) return; const f = fold(z); V = Mq(f); anim = null; reduceView(); inspect(f); dirty = true;
+});
+</script>
+<script>
+'use strict';
+/* bundle 1a: the dynamical pane and the splitter (fraction of the width for the disk, clamped to [0.15, 0.85], as cubic_view.js) */
+HypDyn.init();
+(function () { const sp = document.getElementById('splitter'), pn = document.getElementById('panes'), vw = document.getElementById('view'); let on = false;
+  function setSplit(f) { f = Math.max(0.15, Math.min(0.85, f)); vw.style.flexBasis = (100*f) + '%'; window.dispatchEvent(new Event('resize')); }
+  sp.addEventListener('pointerdown', e => { on = true; try { sp.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } e.preventDefault(); });
+  sp.addEventListener('pointermove', e => { if (!on) return; const r = pn.getBoundingClientRect(); setSplit(getComputedStyle(pn).flexDirection === 'column' ? (e.clientY - r.top)/r.height : (e.clientX - r.left)/r.width); });
+  const off = () => { on = false; }; sp.addEventListener('pointerup', off); sp.addEventListener('pointercancel', off); sp.addEventListener('lostpointercapture', off);
+  window.X04Split = setSplit; })();
+</script>
+<script>
+/* fold the parameter-space panel (–/+); folded at first when the window is narrower than 900 px, as on the rat2 disc pages.
+   Folding or unfolding re-sizes the picture (it lives in the width the open box leaves). */
+(function () { var s = document.getElementById('side'), b = document.getElementById('p-fold');
+  function set(f) { s.classList.toggle('folded', f); b.innerHTML = f ? '+' : '&ndash;'; b.title = f ? 'show this panel' : 'hide this panel';
+    window.dispatchEvent(new Event('resize')); }
+  b.addEventListener('click', function () { set(!s.classList.contains('folded')); });
+  if (window.innerWidth < 900) set(true); })();
+</script>
+<script>
+'use strict';
+/* Zoom history (rat2 INJECT "E96: zoom history"): Cmd/Ctrl + click undoes the last zoom or unzoom (wheel, z / x, Shift-drag box, Reset zoom,
+   Base tile, pinch); a run of wheel events is one step. Capture phase: the viewer's own handlers do not see these events. */
+(function () { let hist = [], lastCont = 0, on = false;
+  window.x04pushView = function (cont) { const now = Date.now(); if (cont && now - lastCont < 600) { lastCont = now; return; } if (cont) lastCont = now; hist.push([V, zoom]); if (hist.length > 200) hist.shift(); };
+  window.x04undoZoom = function () { const h = hist.pop(); if (!h) return false; V = h[0]; zoom = h[1]; anim = null; lastCont = 0; dirty = true; poke(); return true; };
+  window.x04histLen = () => hist.length;
+  cv.addEventListener('wheel', () => { x04pushView(true); }, true);
+  document.getElementById('zout').addEventListener('click', () => { x04pushView(false); }, true);
+  document.getElementById('base').onclick = () => { x04pushView(false); V = I2; zoom = 1; anim = null; dirty = true; };
+  cv.addEventListener('pointerdown', e => { if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.button !== 0) return; e.stopImmediatePropagation(); e.preventDefault(); on = true; }, true);
+  cv.addEventListener('pointerup', e => { if (!on) return; e.stopImmediatePropagation(); on = false; x04undoZoom(); }, true);
+  cv.addEventListener('contextmenu', e => { if (e.ctrlKey) e.preventDefault(); });
+  window.addEventListener('keydown', e => { const t = e.target; if ((t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'range') || t.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'z' && e.key !== 'x')) return;
+    x04pushView(false); zoom = Math.min(2000, Math.max(1, zoom*(e.key === 'z' ? 1.6 : 1/1.6))); dirty = true; poke(); }); })();
+/* Shift + drag = zoom to the rectangle; Cmd/Ctrl + Shift + click = zoom out x2 (rat2 INJECT "E96: Shift + drag"). */
+(function () { let r0 = null; const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;border:1.5px dashed #fff;outline:1px dashed #000;pointer-events:none;display:none;z-index:8'; view.appendChild(box);
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => { if (!e.shiftKey || e.button !== 0) return; e.stopImmediatePropagation(); r0 = pos(e).concat([e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } }, true);
+  cv.addEventListener('pointermove', e => { if (!r0) return; e.stopImmediatePropagation(); const p = pos(e); box.style.display = 'block';
+    box.style.left = Math.min(r0[0], p[0]) + 'px'; box.style.top = Math.min(r0[1], p[1]) + 'px'; box.style.width = Math.abs(p[0] - r0[0]) + 'px'; box.style.height = Math.abs(p[1] - r0[1]) + 'px'; }, true);
+  const fin = e => { if (!r0) return; e.stopImmediatePropagation(); const p = pos(e), rw = Math.abs(p[0] - r0[0]), rh = Math.abs(p[1] - r0[1]), a = r0; r0 = null; box.style.display = 'none';
+    if (e.type !== 'pointerup') return;
+    if (rw < 8 && rh < 8 && (e.metaKey || e.ctrlKey)) { x04pushView(false); zoom = Math.max(1, zoom/2); dirty = true; poke(); return; }
+    if (rw < 8 || rh < 8) return;
+    const s = screenToDisk((a[2] + e.clientX)/2, (a[3] + e.clientY)/2); if (cabs2(s) >= 0.98) return; const r = cv.getBoundingClientRect();
+    x04pushView(false); V = comp(V, Mq(s)); anim = null; reduceView(); zoom = Math.min(2000, zoom/Math.max(rw/r.width, rh/r.height)); dirty = true; };
+  cv.addEventListener('pointerup', fin, true); cv.addEventListener('pointercancel', fin, true); })();
+/* Pinch on the disk (two touch pointers): zoom about the disk centre, as the wheel; one history step per pinch. */
+(function () { const P = new Map(); let pz = null;
+  const dist = () => { const [a, b] = [...P.values()]; return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+  cv.addEventListener('pointerdown', e => { P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 2) { e.stopImmediatePropagation(); down = null; view.classList.remove('drag'); x04pushView(false); pz = { d0: dist(), z0: zoom }; } }, true);
+  cv.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pz && P.size === 2) { e.stopImmediatePropagation(); zoom = Math.min(2000, Math.max(1, pz.z0*dist()/pz.d0)); dirty = true; poke(); } }, true);
+  const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (pz) { e.stopImmediatePropagation(); if (P.size < 2) { pz = null; down = null; } } };
+  cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', up, true); })();
+/* Hotkeys (rat2 INJECT "E96 hotkeys", the keys that exist here): l labels, k markers, d tile edges, n edge numbers, + / - iterates. */
+(function () { const K = { l: 'ml', k: 'mk', d: 'ed', n: 'lt' };
+  Object.keys(K).forEach(k => { const el = document.getElementById(K[k]), sp = el && el.previousElementSibling; if (sp) sp.innerHTML += ' (' + k + ')'; });
+  const pi = document.getElementById('pit'); if (pi && pi.parentNode.previousElementSibling) pi.parentNode.previousElementSibling.innerHTML += ' (+ / −)';
+  function key(k) {
+    if (K[k]) { const el = document.getElementById(K[k]); el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }
+    if (k === '+' || k === '=' || k === '-') { pi.value = Math.max(+pi.min, Math.min(+pi.max, +pi.value + (k === '-' ? -1 : 1)*100)); pi.dispatchEvent(new Event('input')); return true; }
+    return false; }
+  window.addEventListener('keydown', e => { const t = e.target; if ((t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'range') || t.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return; if (key(e.key)) e.preventDefault(); }); })();
+/* test hooks (bundle 1b checks) */
+window.__x04click = function (p) { const q = fold(p), L = chartLookup(q); if (!L) return null; const Q = CORE.mapClick(L); return { p: q, y: Q.y, x: Q.x, Frel: Q.Frel, exact: Q.exact, move: Q.move, dmap: Q.dmap, k: L.k }; };
+window.__x04gate = function (P) {          // colour codes of the shader at the points P of the disk, each put exactly at the centre of a pixel near the disk centre
+  interacting = false; render(); const GW = cv.width, GH = cv.height, fx = Math.floor(CX_), fy = Math.floor(GH/2), s0 = [(fx + 0.5 - CX_)/(Rpx*zoom), (fy + 0.5 - GH/2)/(Rpx*zoom)], px = new Uint8Array(4), back = inv(Mq(s0));
+  gl.uniform1i(U('flatOut'), 1); gl.uniform1i(U('useW'), 0); gl.uniform1i(U('edges'), 0); gl.uniform1i(U('live'), 1); gl.uniform1i(U('maxIt'), pit); gl.uniform1f(U('delta'), delta); gl.enable(gl.SCISSOR_TEST); gl.scissor(fx, fy, 1, 1);
+  const out = P.map(p => { const q = comp(Mq(p), back); ['a', 'b', 'c', 'd'].forEach(k => gl.uniform2f(U('V' + k), ...q[k])); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(fx, fy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[0]; });
+  gl.disable(gl.SCISSOR_TEST); gl.uniform1i(U('flatOut'), 0); dirty = true; return out; };
+window.__x04raw = function (p) { const L = chartLookup(p); if (!L) return null; const Q = CORE.mapRaw(L); return { k: L.k, nx: L.nx, ny: L.ny, coefs: Q.coefs, pts: Q.pts }; };
+window.__x04grid2 = function (n, useWrender) {      // as __x04grid, over the VISIBLE disk (s in [-0.85, 0.85]/zoom), optionally on the page's pixel path (useW)
+  interacting = false; render();
+  const out = { n, zoom, cells: 0, agree: 0, skipped: 0, useW: 0, mism: [] };
+  gl.uniform1i(U('flatOut'), 1); const GW = cv.width, GH = cv.height;
+  gl.viewport(0, 0, GW, GH); gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), CX_*GW/W_, GH/2); gl.uniform1f(U('Rpx'), Rpx); gl.uniform1f(U('zoom'), zoom); gl.uniform1i(U('edges'), 0);
+  gl.uniform2f(U('Va'), ...V.a); gl.uniform2f(U('Vb'), ...V.b); gl.uniform2f(U('Vc'), ...V.c); gl.uniform2f(U('Vd'), ...V.d);
+  if (useWrender) setW0(); else gl.uniform1i(U('useW'), 0);
+  out.useW = gl.getUniform(prog, U('useW'));
+  gl.uniform1i(U('live'), 1); gl.uniform1i(U('maxIt'), pit); gl.uniform1f(U('delta'), delta);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const px = new Uint8Array(4), h = 0.85/zoom;
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+    const s = [-h + 2*h*(a + 0.5)/n, -h + 2*h*(b + 0.5)/n]; if (cabs2(s) >= 0.85*0.85) { out.skipped++; continue; }
+    const fx = Math.round(CX_*GW/W_ + s[0]*Rpx*zoom - 0.5), fy = Math.round(GH/2 + s[1]*Rpx*zoom - 0.5);
+    if (fx < 0 || fy < 0 || fx >= GW || fy >= GH) { out.skipped++; continue; }
+    gl.readPixels(fx, fy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const sd = [(fx + 0.5 - CX_*GW/W_)/(Rpx*zoom), (fy + 0.5 - GH/2)/(Rpx*zoom)];
+    const p = fold(ap(V, sd)), L = chartLookupRaw(p); if (!L) { out.skipped++; continue; }
+    const f = CORE.fate(CORE.ownCycle(CORE.mapRaw(L)), pit, delta, 1e-5), code = CORE.fateCode(f);
+    out.cells++; if (code === px[0]) out.agree++; else if (out.mism.length < 40) out.mism.push({ s: sd, p, gpu: px[0], cpu: code });
+  }
+  gl.uniform1i(U('flatOut'), 0); dirty = true; return out;
+};
+window.__x04foldFail = function (tol) {     // pixels of the full canvas where the shader's fold did not converge (120 steps), with best = tol
+  interacting = false; render();
+  const GW = cv.width, GH = cv.height; gl.uniform1i(U('flatOut'), 2); gl.uniform1f(U('foldTol'), tol); gl.uniform1i(U('edges'), 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const px = new Uint8Array(4*GW*GH); gl.readPixels(0, 0, GW, GH, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  let fail = 0, inside = 0; for (let i = 0; i < GW*GH; i++) { if (px[4*i] === 255 && px[4*i + 1] === 0) fail++; if (px[4*i] === 0 || px[4*i] === 255) inside++; }
+  gl.uniform1i(U('flatOut'), 0); gl.uniform1f(U('foldTol'), 1e-6); dirty = true; return { fail, inside, GW, GH };
+};
+window.__x04frame = function (k, n) {      // full-quality frame times (render() + a 1-pixel readPixels), ms
+  const pi = document.getElementById('pit'); pi.value = k; pi.dispatchEvent(new Event('input')); interacting = false;
+  render(); const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const t = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - t0); }
+  dirty = true; return t;
+};
+</script>
+</body>
+</html>

@@ -38,7 +38,7 @@
 </div>
 <main>
 <h2>The third kind: curves made by a symmetry</h2>
-<div class="tierline">Counts verified on an independent route: S1&ndash;S3 in verify/VERDICT.md, E1 and E2 in verify2/ and verify3/VERDICT.md. The viewer cards were audited against an independent recomputation (verify3/). For V1, V1b, V2, V2b and V3 the curves, coordinates and PCF counts are verified on an independent route (runs/2026-12-21-symmetry-tab/verify/VERDICT.md); their pictures and cards are RAW: not yet independently verified.</div>
+<div class="tierline">Counts verified on an independent route: S1&ndash;S3 in verify/VERDICT.md, E1 and E2 in verify2/ and verify3/VERDICT.md. The viewer cards were audited against an independent recomputation (verify3/). For V1, V1b, V2, V2b and V3 the curves, coordinates and PCF counts are verified on an independent route (runs/2026-12-21-symmetry-tab/verify/VERDICT.md); their pictures and cards are RAW: not yet independently verified. The table of all symmetric families at the end was computed on two exact routes and confirmed by an independent verifier (runs/2026-12-21-special-curves-d3/verify_g4/VERDICT.md).</div>
 
 <p>A cubic rational map has four critical points (counted with multiplicity). A curve in the moduli space of cubic maps
 can be cut out by asking their orbits to satisfy relations. So far the atlas has two kinds of relation:</p>
@@ -157,13 +157,37 @@ the others. The PCF parameters are verified on an independent route; the picture
     <a class="go" href="sym/v3.html">Open the V3 viewer</a></div>
 </div>
 
+<h3 id="all">All symmetric families of cubic maps</h3>
+<p>Take a finite group H of Möbius maps, not only the identity, and ask that f carries it to itself: f(&sigma;(z)) = &sigma;&prime;(f(z)) for every &sigma; in H,
+with &sigma;&prime; again in H. If &sigma;&prime; = &sigma; for all of H, the maps in H commute with f; if not, the symmetry is twisted. Up to a change of coordinate, the cubic maps with
+such a symmetry form exactly two surfaces and seven curves. All other symmetric cubic maps are isolated: z&sup3;, z<sup>&minus;3</sup> and maps with the symmetry of a tetrahedron.</p>
+<table class="counts" id="symtypes">
+<tr><th style="text-align:left">symmetry</th><th style="text-align:left">maps with this symmetry</th><th style="text-align:left">on this page</th></tr>
+<tr><td style="text-align:left">2 elements, z &#8614; &minus;z</td><td style="text-align:left">two surfaces: odd maps fixing 0 and &infin; (type I), odd maps swapping them (type II)</td><td style="text-align:left">three curves inside them: S1 and E1 (type I), E2 (type II)</td></tr>
+<tr><td style="text-align:left">3 elements, commuting with f</td><td style="text-align:left">one curve</td><td style="text-align:left">S2</td></tr>
+<tr><td style="text-align:left">3 elements, twisted</td><td style="text-align:left">one curve</td><td style="text-align:left">S3</td></tr>
+<tr><td style="text-align:left">4 elements (V<sub>4</sub>), commuting with f</td><td style="text-align:left">two curves</td><td style="text-align:left">V1, V1b</td></tr>
+<tr><td style="text-align:left">V<sub>4</sub>, two of the three symmetries exchanged</td><td style="text-align:left">two curves</td><td style="text-align:left">V2, V2b</td></tr>
+<tr><td style="text-align:left">V<sub>4</sub>, the three symmetries take turns</td><td style="text-align:left">one curve</td><td style="text-align:left">V3</td></tr>
+</table>
+<p>A curve inside one of the two surfaces needs one more condition. The substitution w = z&sup2; turns an odd map f into another cubic map g, and the
+condition on f becomes an ordinary condition on one critical orbit of g. If g has N postcritical points along the curve, then:</p>
+<ul>
+  <li><b>Finite orbits.</b> For every N &ge; 3 there are exactly N portraits of g for each of the two types: the last critical point is periodic of period N &minus; 2; or preperiodic with
+  tail k and period n, k + n = N &minus; 1; or it lands on another critical point after N &minus; 2 steps. For N = 2 there are two for each type. (Proved, and checked independently.)
+  For N &le; 5 each of these 28 portraits occurs on a curve (checked numerically).</li>
+  <li><b>Relations between the two free critical points of g</b>, g<sup>a</sup>(c) = g<sup>b</sup>(c&prime;) with a &ge; b &ge; 0 and a &ge; 1 as small as possible: only a = b = 1 is impossible.
+  All other cases with a &le; 4 give curves of both types; for larger a this is open.</li>
+  <li><b>One portrait can belong to more than one curve</b>, since f and &minus;f have the same g. How many curves a portrait has is open in general.</li>
+</ul>
+
 <h3>What was checked, and what was not</h3>
 <ul>
   <li>The portraits: every relation drawn is an exact identity, checked by computer algebra and again to 60 digits at three random parameters per
   curve. For all ten curves the quotient map g was computed exactly, and its portrait is the one named. These checks are RAW: no independent
   verifier has repeated them.</li>
-  <li>The list is not complete: the two surfaces of odd maps contain infinitely many such curves, and E1 and E2 are two of them. It is also not
-  proved that every kind of symmetric curve is among the ten on this page.</li>
+  <li>The table of symmetric families is complete. The ten curves on this page are not all symmetric curves: the two surfaces of odd maps contain infinitely many
+  with infinitely many PCF maps, and S1, E1 and E2 are three of them.</li>
   <li>Exactly, for S1, S2, S3, E1 and E2: the symmetry identity; the critical points and their local degrees; that the plane coordinate is a moduli
   coordinate, so each family is a curve and not a point; and one parameter at which the free critical orbit is real and escapes monotonically.
   So no relation that involves a free critical point (being preperiodic, or meeting another critical orbit) holds along the whole curve.
@@ -172,7 +196,7 @@ the others. The PCF parameters are verified on an independent route; the picture
   <li>For V1, V1b, V2, V2b and V3: which parameters a give conjugate maps was computed exactly and again from the multipliers of fixed points and 2-cycles at
   three random parameters. The PCF parameters come from exact polynomials for g and again from Newton's method on f with three seeds; an independent check with exact resultants gave the same sets.</li>
   <li>The graph of &sigma; is mapped to itself by f&times;f in S1 and S2, and with period 2 in S3.</li>
-  <li>Not here: the other curves cut from the C<sub>2</sub>-symmetric surfaces; only E1 and E2 are shown.</li>
+  <li>Not here: the other curves cut from the C<sub>2</sub>-symmetric surfaces; only S1, E1 and E2 are shown.</li>
 </ul>
 
 <h3>Sources</h3>

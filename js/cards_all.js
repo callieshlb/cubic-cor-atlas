@@ -52,10 +52,10 @@
   }
   function dataOf(api) { return api && api.cls ? dataById(api.cls.id, api.mem ? api.mem.n : null) : null; }
   function items(D) {
-    var out = [];
+    var out = [], PK = window.PunctureKinds;   // points of good reduction of the map on screen are left out (js/puncture_kinds.js)
     if (!D) return out;
     D.d.places.forEach(function (pl) {
-      pl.roots.forEach(function (H, k) { out.push({ kind: "punct", tH: H, place: pl, k: k, map_n: D.d.map_n, D: D }); });
+      pl.roots.forEach(function (H, k) { if (!(PK && cur.n !== null && PK.hides(cur.id, cur.n, H))) out.push({ kind: "punct", tH: H, place: pl, k: k, map_n: D.d.map_n, D: D }); });
     });
     return out;
   }
@@ -243,10 +243,10 @@
       box.setAttribute("style", "margin:6px 0;font:13px/1.45 system-ui");
       host.parentNode.insertBefore(box, host.nextSibling);
     }
-    var n = items(D).length;
+    var all = items(D), n = all.length, np = D.d.places.filter(function (pl) { return all.some(function (q) { return q.place === pl; }); }).length;
     box.innerHTML = onCardMap(D.d.map_n)
-      ? "<b>Puncture cards</b>: " + D.d.places.length + " places, " + n + " red dots; click a dot for its card. Tier: " + esc(D.tier) + (D.d.updated ? ", except " + D.d.updated + (D.d.updated === 1 ? " place" : " places") + " marked RAW" : "") + ". " + esc(DOTS)
-      : "<b>Puncture cards</b>: " + D.d.places.length + " places, " + n + " red dots. The cards are " + esc(notThisMap(D.d.map_n)) + ". " + esc(DOTS);
+      ? "<b>Puncture cards</b>: " + np + " places, " + n + " red dots; click a dot for its card. Tier: " + esc(D.tier) + (D.d.updated ? ", except " + D.d.updated + (D.d.updated === 1 ? " place" : " places") + " marked RAW" : "") + ". " + esc(DOTS)
+      : "<b>Puncture cards</b>: " + np + " places, " + n + " red dots. The cards are " + esc(notThisMap(D.d.map_n)) + ". " + esc(DOTS);
   }
   function noteClass(ctx, api) {
     var id = api && api.cls ? api.cls.id : null, n = api && api.mem ? api.mem.n : null;

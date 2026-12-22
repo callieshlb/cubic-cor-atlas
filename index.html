@@ -37,7 +37,7 @@
   #progress tr.tot th, #progress tr.tot td { border-top:1px solid var(--faint); padding-top:7px; }
   #progress tr.kind th { padding-top:12px; font-size:13.5px; }
   #progress tr.kind th .sub { display:block; }
-  #progress td.txt { width:auto; color:var(--muted); font-size:12.5px; }
+  p.known { background:#fff3cd; border:1px solid #e0b84d; border-radius:4px; padding:6px 10px; font-size:13px; }
   #progress .val { display:block; font-variant-numeric:tabular-nums; }
   #progress .track { display:block; height:8px; border-radius:4px; background:#dbe4f3; overflow:hidden; }
   #progress .fill { display:block; height:8px; border-radius:0 4px 4px 0; background:#1f4fa3; }
@@ -56,6 +56,7 @@
 </div>
 <main>
   <section id="progress" hidden></section>
+  <p class="known"><b>Known fault, 2026-12-22.</b> Some points in the pictures have a wrong colour: they are drawn as captured by a marked cycle, but the orbit only passes close to it and leaves again. This happens mostly near punctures. Seven pages with 0.1 to 5 % of such points say so at the top; the other viewers are being counted, and a repair is under way. Equations, genus and portraits are not affected.</p>
   <p><a href="browser.html">Browse all 591 curves</a>: one tile per curve, with its genus and its viewer where one exists.</p>
   <p class="lead">Curves of cubic rational maps with prescribed critical orbit relations (COR), of postcritically
   finite (PCF) type.</p>
@@ -112,6 +113,7 @@
       <p>Viewer of a curve of genus 2 (RAW): <a href="a1-t025/index.html">curve A1-t025</a></p>
       <p>Viewer of a curve of genus 5 (RAW): <a href="a1-t033/index.html">curve A1-t033</a></p>
       <p>Viewer of a curve of genus 3 (RAW): <a href="a2-t017/index.html">curve A2-t017</a></p>
+      <p>Viewer of a curve of genus 2 (RAW): <a href="a2-t032/index.html">curve A2-t032</a></p>
       <p>Viewer of a curve of genus 4 (RAW): <a href="a2-p0081/index.html">curve A2-p0081</a></p>
       <p>Viewer of a curve of genus 5 (RAW): <a href="a1-p0137/index.html">curve A1-p0137</a></p>
     </div>
@@ -123,6 +125,7 @@
       <p>Torus viewers (genus 1, five marked points): <a href="b1-p0041/index.html">curve B1-p0041</a> · <a href="b1-p0045/index.html">curve B1-p0045</a></p>
       <p>Viewer of a curve of genus 2 (RAW): <a href="b1-t013/index.html">curve B1-t013</a></p>
       <p>Viewer of a curve of genus 2 (RAW): <a href="b1-t015/index.html">curve B1-t015</a></p>
+      <p>Viewer of a curve of genus 2 (RAW): <a href="b1-t016/index.html">curve B1-t016</a></p>
       <p>Viewer of a curve of genus 2 (RAW): <a href="b1-t020/index.html">curve B1-t020</a></p>
       <p>Viewer of a curve of genus 3 (RAW): <a href="b1-t017/index.html">curve B1-t017</a></p>
       <p>Viewer of a curve of genus 4 (RAW): <a href="b1-t018/index.html">curve B1-t018</a></p>
@@ -130,6 +133,8 @@
       <p>Viewer of a curve of genus 3 (RAW): <a href="b1-t021/index.html">curve B1-t021</a></p>
       <p>Viewer of a curve of genus 2 (two critical points marked, five marked points; RAW): <a href="b1-t022/index.html">curve B1-t022</a></p>
       <p>Viewer of a curve of genus 3 (RAW): <a href="b1-t027/index.html">curve B1-t027</a></p>
+      <p>Viewer of a curve of genus 2 (RAW): <a href="b1-t030/index.html">curve B1-t030</a></p>
+      <p>Viewer of a curve of genus 2 (RAW): <a href="b1-t031/index.html">curve B1-t031</a></p>
     </div>
   </div>
 
@@ -166,10 +171,8 @@
   if (K) {
     h += kind('<a href="portraits.html">Merges</a>: ' + total(K.merge).curves + " portraits", "Two critical orbits run into each other. Counted by portrait: " +
       "a portrait can belong to one curve, to several, or to none. The search for the curves and their genus has begun.") + group(K.merge, "portraits");
-    var S = K.symmetry;
-    h += kind('<a href="symmetric.html">Symmetries</a>' + (S.curves ? ": " + S.curves + " curves" : ""), "A symmetry of the map ties critical points together.") +
-      '<tr><td class="txt" colspan="3">' + S.viewers + " curves have a viewer. " +
-      (S.curves ? "" : "How many there are with at most 5 marked points is being computed.") + "</td></tr>";
+    h += kind('<a href="symmetric.html">Symmetries</a>: ' + total(K.symmetry).curves + " curves", "A symmetry of the map ties critical points together. " +
+      "RAW: genus by two methods that agree; an independent check is running.") + K.symmetry.map(function (r) { return row(r, "", "curves"); }).join("");
   }
   box.innerHTML = '<h2>Progress of the classification <span class="sub">(special curves with at most 5 marked points; counted ' + C.asOf + ")</span></h2>" +
     '<table><thead><tr><th scope="col">marked points</th><th scope="col">genus known</th><th scope="col">viewer on this site</th></tr></thead><tbody>' + h + "</tbody></table>";

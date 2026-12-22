@@ -1,4 +1,4 @@
-/* Reduced portraits of the symmetric curves (data/symmetry_data.js). Needs PortraitLayout and PortraitSVG for the finite part.
+/* Reduced portraits of the symmetric curves (data/symmetry_data.js). cv.tailDeg: local degree written on the tails (default 2). Needs PortraitLayout and PortraitSVG for the finite part.
  * Browser: window.SymmetryPortrait.
  *
  * A free critical point has an infinite orbit, drawn as a tail: the critical point (filled), the next points (open circles, as in the
@@ -53,7 +53,7 @@
       var a = k * step + (k ? 6.5 : 7), b = (k + 1) * step - 6.7;
       s += '<path d="M' + a + " " + y + " L" + (b - 5) + " " + y + '" stroke="' + t.colour + '" stroke-width="1.8" fill="none"/>' + head(b, y, t.colour);
     }
-    if (o.labels) s += text(step / 2, y + 9, "2", 10, { fill: ACCENT, bold: true, cls: "dg" });
+    if (o.labels) s += text(step / 2, y + 9, String(o.deg || 2), 10, { fill: ACCENT, bold: true, cls: "dg" });
     s += '<circle class="vx" cx="0" cy="' + y + '" r="6" fill="' + t.colour + '"/>';
     for (k = 1; k <= n; k++) s += '<circle class="vx" cx="' + k * step + '" cy="' + y + '" r="5" fill="#fff" stroke="' + t.colour + '" stroke-width="1.8"/>';
     x = n * step + 9;
@@ -97,12 +97,12 @@
     if (mode === "folded") {
       var reps = cv.tails.map(function (cls, k) { var t = ts.filter(function (x) { return x.cls === k; })[0]; return { colour: t.colour, labels: [t.name, ""] }; });
       var under = cv.tails.map(function (cls) { return "stands for " + cls.length + ": " + cls.map(function (o) { return ON_Z[o].replace("z", cv.id === "S1" ? "w" : "z"); }).join(", "); }).join("; ");
-      return compose(finite(cv.fold, true), reps, { step: 56, labels: true, under: under, aria: "folded portrait of " + cv.id });
+      return compose(finite(cv.fold, true), reps, { step: 56, labels: true, deg: cv.tailDeg, under: under, aria: "folded portrait of " + cv.id });
     }
     if (mode === "quotient") {
-      return compose(finite(cv.quotient, false), [{ colour: COLOURS[0], labels: ["π(c₁)", ""] }], { step: 56, labels: true, aria: "portrait " + cv.quotient.census + " of the quotient map" });
+      return compose(finite(cv.quotient, false), [{ colour: COLOURS[0], labels: ["π(c₁)", ""] }], { step: 56, labels: true, deg: cv.tailDeg, aria: "portrait " + cv.quotient.census + " of the quotient map" });
     }
-    return compose(finite(cv.finite, true), ts, { step: p > 1 ? 80 : 62, labels: true,
+    return compose(finite(cv.finite, true), ts, { step: p > 1 ? 80 : 62, labels: true, deg: cv.tailDeg,
       aria: "reduced portrait of " + cv.id + ": " + ts.length + " free critical points, " + relationText(cv) });
   }
 

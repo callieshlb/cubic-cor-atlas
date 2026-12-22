@@ -1,4 +1,5 @@
-/* Drawing of the ten symmetric curves (S1, S2, S3, E1, E2, V1, V1b, V2, V2b, V3) with the look of the main cubic viewer.
+/* Drawing of the ten symmetric curves (S1, S2, S3, E1, E2, V1, V1b, V2, V2b, V3) with the look of the main cubic viewer, and of the
+ * C2 family (spec, kind "N": curves in the odd surfaces, no capture step, only step 2 and 3, symmetries z and -z).
  * window.SymGL (browser, needs CubicCore) / module.exports (node). RAW: not yet independently verified.
  *
  * One rule in two programs: a WebGL fragment shader (fragSource) and the same operations in JavaScript (makeKernel), in double
@@ -59,8 +60,8 @@
   }
 
   /* ---------- the JavaScript copy; R = the rounding after every operation ---------- */
-  function makeKernel(id, R, tolP) {   // tolP: both closing distances; only the canary of the tests changes it
-    var K0 = kindOf(id), NS = nSym(id), CAP = caps(id), sets = K0 === "V" ? phiSets(id) : null, o0 = R(OM[0]), o1 = R(OM[1]), del = R(DELTA), tol2 = R(R(tolP || TOLP) * R(tolP || TOLP)), cand2 = R(R(tolP || CAND) * R(tolP || CAND)), tau2 = R(TAU2), third = R(1 / 3);
+  function makeKernel(id, R, tolP, spec) {   // tolP: both closing distances; only the canary of the tests changes it; spec: a C2 family (below)
+    var K0 = spec ? "N" : kindOf(id), NS = spec ? 2 : nSym(id), CAP = spec ? [] : caps(id), sets = K0 === "V" ? phiSets(id) : null, o0 = R(OM[0]), o1 = R(OM[1]), del = R(DELTA), tol2 = R(R(tolP || TOLP) * R(tolP || TOLP)), cand2 = R(R(tolP || CAND) * R(tolP || CAND)), tau2 = R(TAU2), third = R(1 / 3);
     var sqrt = function (x) { return R(Math.sqrt(x)); }, log = function (x) { return R(Math.log(x)); };
     function cm(a, b) { return [R(R(a[0] * b[0]) - R(a[1] * b[1])), R(R(a[0] * b[1]) + R(a[1] * b[0]))]; }
     /* (z + a)(z + b), a and b real, with one factor z.im (compilers turn a b + a c into a (b + c)) */
@@ -105,7 +106,17 @@
     }
     var Q0 = [0, 0], Q1 = [1, 0], ONE = [0];
     /* the auxiliary number of a parameter: c on E1, E2, a on the V pages (null on the S pages) */
+    /* C2 family: a rational function [num, den] of t, coefficients [re, im] from the constant term up */
+    function ev(P, t) {
+      var h = function (cs) { var r = [0, 0]; for (var i = cs.length - 1; i >= 0; i--) r = add(cm(r, t), [R(cs[i][0]), R(cs[i][1])]); return r; };
+      return cdiv(h(P[0]), h(P[1]));
+    }
     function auxOf(p) {
+      if (spec) {   // [v, C]; form rS: r, S with D = sqrt(S), y = r D, v = (1 + y)/(1 - y), C = (3 + D)/(1 - D)
+        var A = ev(spec.P, p), B = ev(spec.Q, p);
+        if (spec.form === "rS") { var Dd = csqrt(B), y = cm(A, Dd); A = cdiv([R(1 + y[0]), y[1]], [R(1 - y[0]), R(-y[1])]); B = cdiv([R(3 + Dd[0]), Dd[1]], [R(1 - Dd[0]), R(-Dd[1])]); }
+        return [A, B];
+      }
       if (id === "E1") { var b1 = [R(R(2 * p[0]) - 6), R(2 * p[1])], c0 = [R(R(2 * p[0]) - 3), R(2 * p[1])]; return cdiv(c0, sc(0.5, bigRoot(b1, csqrt(sub(cm(b1, b1), sc(4, c0)))))); }
       if (id === "E2") { var b2 = [R(p[0] - 3), p[1]]; return cdiv([2, 0], bigRoot(b2, csqrt(sub(cm(b2, b2), sc(4, p))))); }
       if (id === "V3") return aV3(p);
@@ -115,7 +126,11 @@
     /* {co: 8 coefficients, s: C^(1/(e-1)) of the captures, inf: infinity attracts} */
     function mapOf(p, x) {
       var a, s = 1, inf = 0;
-      if (id === "S1") { a = [Q0, sc(-3, p), Q0, p, Q1, Q0, Q0, Q0]; s = R(1 / sqrt(sqrt(n2(p)))); }
+      if (spec) {   // type I: v z((C-1)z^2 + C + 3)/(2(Cz^2 + 1)); type II: its reciprocal
+        var vv = x[0], Cc = x[1], n1 = cm(vv, [R(Cc[0] + 3), Cc[1]]), n3 = cm(vv, [R(Cc[0] - 1), Cc[1]]), d2 = sc(2, Cc);
+        a = spec.type === "I" ? [Q0, n1, Q0, n3, [2, 0], Q0, d2, Q0] : [[2, 0], Q0, d2, Q0, Q0, n1, Q0, n3];
+      }
+      else if (id === "S1") { a = [Q0, sc(-3, p), Q0, p, Q1, Q0, Q0, Q0]; s = R(1 / sqrt(sqrt(n2(p)))); }
       else if (id === "S2") { a = [Q1, Q0, Q0, p, Q0, Q0, Q1, Q0]; inf = n2(p) > 1 ? 1 : 0; }
       else if (id === "S3") { a = [p, Q0, Q0, Q1, Q0, Q1, Q0, Q0]; s = Math.max(1, sqrt(n2(p))); }
       else if (id === "E1") {
@@ -138,7 +153,8 @@
     /* one free critical point, homogeneous, unit norm */
     function critOf(p, x) {
       var z = Q1, w = Q1;
-      if (id === "S2") z = ccbrt(cdiv([2, 0], p));
+      if (spec) { if (spec.free !== "pm1") { z = csqrt([R(x[1][0] + 3), x[1][1]]); w = csqrt(shp(x[1], 0, -1)); } }   // q^2 = (C+3)/(C(C-1)), or the pair +-1
+      else if (id === "S2") z = ccbrt(cdiv([2, 0], p));
       else if (id === "S3") z = ccbrt(sc(0.5, p));
       else if (id === "E1") { z = csqrt([R(x[0] + 3), x[1]]); w = csqrt(shp(x, 0, -1)); }
       else if (id === "E2") { z = csqrt([R(1 - x[0]), R(-x[1])]); w = csqrt(cm(x, [R(R(3 * x[0]) + 1), R(3 * x[1])])); }
@@ -277,8 +293,8 @@
   /* ---------- the shader ---------- */
   function fl(x) { var s = String(x); return /[.eE]/.test(s) ? s : s + ".0"; }
   function v3(c) { return "vec3(" + c.map(fl).join(", ") + ")"; }
-  function fragSource(id, mode, prec) {
-    var K0 = kindOf(id), NS = nSym(id), CAP = caps(id), L = [], S = C.SHADE, B = C.BANDS, V = K0 === "V", par = mode === "param", i;
+  function fragSource(id, mode, prec, spec) {
+    var K0 = spec ? "N" : kindOf(id), NS = spec ? 2 : nSym(id), CAP = spec ? [] : caps(id), L = [], S = C.SHADE, B = C.BANDS, V = K0 === "V", par = mode === "param", i;
     var P = function () { for (var q = 0; q < arguments.length; q++) L.push(arguments[q]); };
     P("precision " + prec + " float;",
       "uniform vec4 uCen; uniform vec2 uPitch; uniform vec3 uSph; uniform vec4 uRot; uniform float uId, uK, uFlat, uBands;",   // uCen = centre (chart), half buffer size
@@ -319,7 +335,19 @@
         "  for (int i = 0; i < 2; i++) { vec2 a2 = cm(a, a), v = (cm(a2, a - j) - 9.0 * a) + j, d = vec2(3.0 * a2.x - 9.0, 3.0 * a2.y) - 2.0 * cm(j, a); if (n2(d) > 1e-6) a = a - cdiv(v, d); }",
         "  return a;",
         "}");
+      if (spec) {
+        var cf = function (c) { return "vec2(" + fl(Math.fround(c[0])) + ", " + fl(Math.fround(c[1])) + ")"; };
+        var hz = function (cs) { return cs.slice().reverse().reduce(function (e, c, i) { return i ? "cm(" + e + ", t) + " + cf(c) : cf(c); }, ""); };
+        P("vec2 evP(vec2 t) { return cdiv(" + hz(spec.P[0]) + ", " + hz(spec.P[1]) + "); }", "vec2 evQ(vec2 t) { return cdiv(" + hz(spec.Q[0]) + ", " + hz(spec.Q[1]) + "); }");
+      }
       P("vec4 crit; void setup(vec2 p) {", "  vec2 O = vec2(0.0), I = vec2(1.0, 0.0), x = O, z = I, w = I; cS = 1.0; cInf = 0.0;");
+      if (spec) {
+        P("  vec2 v = evP(p), C = evQ(p);");
+        if (spec.form === "rS") P("  vec2 D = csqrt(C), y = cm(v, D); v = cdiv(vec2(1.0 + y.x, y.y), vec2(1.0 - y.x, -y.y)); C = cdiv(vec2(3.0 + D.x, D.y), vec2(1.0 - D.x, -D.y));");
+        P("  vec2 n1 = cm(v, vec2(C.x + 3.0, C.y)), n3 = cm(v, vec2(C.x - 1.0, C.y));",
+          spec.type === "I" ? "  a0 = vec4(O, n1); a1 = vec4(O, n3); b0 = vec4(2.0, 0.0, O); b1 = vec4(2.0 * C, O);" : "  a0 = vec4(2.0, 0.0, O); a1 = vec4(2.0 * C, O); b0 = vec4(O, n1); b1 = vec4(O, n3);");
+        if (spec.free !== "pm1") P("  z = csqrt(vec2(C.x + 3.0, C.y)); w = csqrt(shp(C, 0.0, -1.0));");
+      }
       if (id === "S1") P("  a0 = vec4(O, -3.0 * p); a1 = vec4(O, p); b0 = vec4(I, O); b1 = vec4(O, O); cS = 1.0 / sqrt(sqrt(n2(p)));");
       if (id === "S2") P("  a0 = vec4(I, O); a1 = vec4(O, p); b0 = vec4(O, O); b1 = vec4(I, O); cInf = n2(p) > 1.0 ? 1.0 : 0.0; z = ccbrt(cdiv(vec2(2.0, 0.0), p));");
       if (id === "S3") P("  a0 = vec4(p, O); a1 = vec4(O, I); b0 = vec4(O, I); b1 = vec4(O, O); cS = max(1.0, sqrt(n2(p))); z = ccbrt(0.5 * p);");
@@ -428,7 +456,7 @@
   /* ---------- the renderer: one offscreen WebGL canvas for both panes; pictures are copied to the 2D canvases of the page ---------- */
   var VS = "attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }";
   var UN = ["uCen", "uPitch", "uSph", "uRot", "uId", "uK", "uFlat", "uBands", "uC", "uCr", "uS", "uInf", "uOk"];
-  function Renderer(id) {
+  function Renderer(id, spec) {
     var cv = document.createElement("canvas"), o = { antialias: false, depth: false, stencil: false, alpha: false, preserveDrawingBuffer: false }, gl = null, self = this;
     this.ok = false; this.id = id; this.canvas = cv; this.jobs = {}; this.pending = false; this.turn = 0;
     try { gl = cv.getContext("webgl2", o) || cv.getContext("webgl", o); } catch (e) { gl = null; }
@@ -438,7 +466,7 @@
     this.gl = gl; this.prog = {}; var vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS); this.maxDim = Math.min(vp[0], vp[1], gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), 8192);
     var vs = this.compile(gl.VERTEX_SHADER, VS);
     for (var i = 0; i < 2; i++) {
-      var m = ["param", "dyn"][i], fs = this.compile(gl.FRAGMENT_SHADER, fragSource(id, m, "highp")), p = gl.createProgram();
+      var m = ["param", "dyn"][i], fs = this.compile(gl.FRAGMENT_SHADER, fragSource(id, m, "highp", spec)), p = gl.createProgram();
       if (!vs || !fs) return;
       gl.attachShader(p, vs); gl.attachShader(p, fs); gl.bindAttribLocation(p, 0, "aPos"); gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.error = gl.getProgramInfoLog(p); return; }

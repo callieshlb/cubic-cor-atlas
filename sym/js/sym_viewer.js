@@ -1,4 +1,4 @@
-/* Symmetric-curve viewer (S1, S2, S3, E1, E2, V1, V1b, V2, V2b, V3): genus-0 parameter line | splitter | dynamical plane.
+/* Symmetric-curve viewer (S1, S2, S3, E1, E2, V1, V1b, V2, V2b, V3, and the curves of the C2 family, D.c2): genus-0 parameter line | splitter | dynamical plane.
    One shared script; the page sets window.SYM_ID and loads data/<id>_data.js (window.SYM_DATA).
    Maps are iterated in homogeneous coordinates (X : Y), normalised each step, so infinity is an
    ordinary point. The pictures are drawn by js/sym_gl.js (WebGL, or the same rule in double precision on the CPU);
@@ -191,6 +191,36 @@
   FAM.V3 = vFam(2, [0, 2, 3, 1], aV3, "f(z) = i(h + 1)/(h \u2212 1), h = z(z\u00b2 + a)/(az\u00b2 + 1)");
   FAM.V1b = vFam(3, [0, 1, 2, 3], function (j) { return aV3(csqrt(j)); }, "f(z) = \u22121/h, h = z(z\u00b2 + a)/(az\u00b2 + 1)");   // j = the square of the coordinate of V3
   FAM.V2b = vFam(4, [0, 2, 1, 3], aV12, "f(z) = \u2212(h + 1)/(h \u2212 1), h = z(z\u00b2 + a)/(az\u00b2 + 1)");
+  /* C2 family (D.c2): a curve in the odd surfaces, type I f = (v/2) z((C-1)z^2 + C + 3)/(Cz^2 + 1) or type II 1/f, with v and C functions of the
+   * page's coordinate t (js/sym_gl.js, makeKernel's spec). Critical points +-1 (f(1) = v) and +-q, q^2 = (C+3)/(C(C-1)); sigma(z) = -z.
+   * D.c2.free: the pair whose orbit is drawn ("q"; "pm1" when the pair q is fixed by the relation; "dbl" when C = 3: +-1 = +-q double). */
+  if (D.c2) FAM[ID] = (function (S) {
+    var pm = S.free === "pm1", dbl = S.free === "dbl", G = {
+      c2: true, cOf: function (p) { return cSel || KD.auxOf(p); },
+      step: function (s, p) {
+        if (G._cc !== G._c) { G._co = KD.mapOf(p, G._c).co; G._cc = G._c; }
+        var c = G._co, x0 = s[0], x1 = s[1], y0 = s[2], y1 = s[3], X = [x0, x1], Yv = [y0, y1], XX = cm(X, X), YY = cm(Yv, Yv), mo = [cm(YY, Yv), cm(X, YY), cm(XX, Yv), cm(XX, X)], N = [0, 0], Dd = [0, 0];
+        for (var k = 0; k < 4; k++) { N = cadd(N, cm([c[2 * k], c[2 * k + 1]], mo[k])); Dd = cadd(Dd, cm([c[8 + 2 * k], c[9 + 2 * k]], mo[k])); }
+        norm(s, N[0], N[1], Dd[0], Dd[1]);
+      },
+      infAttracting: function () { return false; },
+      freeCrit: function (p) {
+        if (pm || dbl) return [[1, 0], [-1, 0]];
+        var C2 = G.cOf(p)[1], q = csqrt(cdiv([C2[0] + 3, C2[1]], cm(C2, [C2[0] - 1, C2[1]]))); return [q, [-q[0], -q[1]]];
+      },
+      otherCrit: function (p) {
+        if (dbl) return [];
+        if (!pm) return [{ name: "+1 (marked)", z: [1, 0] }, { name: "\u22121 (marked)", z: [-1, 0] }];
+        var C2 = G.cOf(p)[1], q = csqrt(cdiv([C2[0] + 3, C2[1]], cm(C2, [C2[0] - 1, C2[1]])));
+        return isFinite(q[0]) && isFinite(q[1]) ? [{ name: "q", z: q }, { name: "\u2212q", z: [-q[0], -q[1]] }] : [{ name: "\u221e (double)", inf: true }];
+      },
+      critNames: dbl ? ["+1 (double)", "\u22121 (double)"] : pm ? ["+1", "\u22121"] : ["q", "\u2212q"],
+      sigma: function (z) { return [-z[0], -z[1]]; },
+      sigmaName: "\u03c3(z) = \u2212z",
+      formula: S.formula, coord: S.coord || "t"
+    };
+    return G;
+  })(D.c2);
   var F = FAM[ID];
   function norm(s, X0, X1, Y0, Y1) {
     var m = Math.max(Math.abs(X0), Math.abs(X1), Math.abs(Y0), Math.abs(Y1));
@@ -274,14 +304,14 @@
   var pv = { cx: D.window[0], cy: D.window[1], r: D.window[2] };   // param view: centre, half-height
   /* start window of the parameter plane: [centre re, im, half-width, half-height] of the part that must be visible in the free area */
   var HOME = { S1: [0, 0, 1.06, 0.62], S2: [0, 0, 1.03, 1.03], S3: [-0.12, 0, 0.6, 0.56], E1: [-1, 0, 7.6, 5], E2: [-1, 0, 10.6, 7], V1: [-0.3, 0, 3.9, 3.4], V1b: [-32.5, 0, 8.2, 7],
-    V2: [3.6, 0, 9, 8.8], V2b: [3.6, 0, 9, 8.8], V3: [1, 0, 10.5, 9.3] }[ID];
+    V2: [3.6, 0, 9, 8.8], V2b: [3.6, 0, 9, 8.8], V3: [1, 0, 10.5, 9.3] }[ID] || D.home;   // C2 family pages: the data file's home
   function homeView() {   // free area: below the panel header (44 px), above the buttons (40 px)
     var w = po.clientWidth || 700, h = po.clientHeight || 700, top = 44, bot = 40, u = Math.max(HOME[2] / (w / 2 - 6), HOME[3] / (Math.max(60, h - top - bot) / 2));
     pv.r = u * h / 2; pv.cx = HOME[0]; pv.cy = HOME[1] + u * (top - bot) / 2; resize.home = [pv.cx, pv.cy, pv.r].join();
   }
   var dv = { cx: 0, cy: 0, r: 2 };
-  var KD = SymGL.makeKernel(ID, function (x) { return x; });   // the drawing rule in double precision
-  var GL = /[?&]cpu\b/.test(window.location.search) ? null : new SymGL.Renderer(ID);
+  var KD = SymGL.makeKernel(ID, function (x) { return x; }, undefined, D.c2);   // the drawing rule in double precision
+  var GL = /[?&]cpu\b/.test(window.location.search) ? null : new SymGL.Renderer(ID, D.c2);
   if (GL && !GL.ok) GL = null;
   var P = { N: GL ? 2000 : 300 }, Dn = { N: GL ? 500 : 200 };   // iterates; without WebGL fewer
   var pc = $("pc"), po = $("po"), dc = $("dc"), dov = $("do");
@@ -464,6 +494,7 @@
     var fc = F.freeCrit(par), ia = F.infAttracting(par), lines = [];
     lines.push(F.coord + " = " + fmtc(par));
     if (F.v4) lines.push("a = " + fmtc(F.cOf(par)) + "  (one of the values of a over this j)");
+    else if (F.c2) { var vc = F.cOf(par); lines.push("v = " + fmtc(vc[0]) + ",  C = " + fmtc(vc[1]) + (D.c2.type === "I" ? "  (f(1) = v)" : "  (f(1) = 1/v)")); }
     else if (F.cOf) { var cc = F.cOf(par); lines.push("c = " + fmtc(cc) + (ID === "E2" ? "  (\u03c1 = multiplier of the 2-cycle {0,\u221e})" : "  (\u03c3 = f\u2032(0) + multiplier at \u221e)")); }
     fc.forEach(function (c, i) {
       if (selW >= 0) { var tw = D.witnesses[selW].free[i]; lines.push(F.critNames[i] + " = " + fmtc(c) + "  PCF witness: type (" + tw[0] + "," + tw[1] + "), exact (see card); float iteration cannot follow a repelling cycle"); return; }

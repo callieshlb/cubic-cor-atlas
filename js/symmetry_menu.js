@@ -24,6 +24,8 @@
     "#top .sympanel .sr { color:#636363; font-size:12px; }",
     "#top .sympanel .symhd { padding:4px 6px 6px; color:#6b6b6b; font-size:12px; }",
     "#top .sympanel a.about { display:block; padding:8px 6px; color:#1f4fa3; }",
+    "#top .sympanel li.symgrp { border-top:1px solid #ececec; } #top .sympanel summary { cursor:pointer; padding:6px; color:#1f4fa3; font-size:12.5px; }",
+    "#top .sympanel summary:focus-visible { outline:none; box-shadow:inset 0 0 0 2px #1f4fa3; } #top .sympanel details ul { padding-left:10px; }",
     "@media (max-width:700px) { #top { position:relative; } #top .symm { position:static; } #top .sympanel { left:8px; right:8px; top:100%; width:auto; max-width:none; } }"
   ].join("\n");
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -36,13 +38,21 @@
     document.head.appendChild(s);
   }
   function here(href) { return location.pathname.slice(-href.length - 1) === "/" + href; }
+  /* entries with a group (the curves of the odd surfaces) come after the others, one folded list per group, open on the group of the current page */
   function listHTML() {
-    var SP = window.SymmetryPortrait;
-    return '<div class="symhd">Symmetric curves known so far</div><ul>' + window.SYMMETRY_DATA.curves.map(function (c) {
+    var SP = window.SymmetryPortrait, all = window.SYMMETRY_DATA.curves, groups = [];
+    function row(c) {
       var href = c.href || "symmetric.html#" + c.anchor;
       return '<li><a href="' + BASE + href + '"' + (c.href && here(c.href) ? ' aria-current="page"' : "") + "><span>" + SP.svgOf(c, "small") + "</span><span><b>" + c.id + "</b> " + esc(c.title) +
         (c.href ? "" : ' <span class="sr">(no viewer yet)</span>') + '<br><span class="sf">' + esc(c.formula) + '</span><br><span class="sr">' + esc(SP.relationText(c)) + "</span></span></a></li>";
-    }).join("") + '<li><a class="about" href="' + BASE + 'symmetric.html"' + (here("symmetric.html") ? ' aria-current="page"' : "") + ">About symmetric curves</a></li></ul>";
+    }
+    all.forEach(function (c) { if (c.group && groups.indexOf(c.group) < 0) groups.push(c.group); });
+    return '<div class="symhd">Symmetric curves known so far</div><ul>' + all.filter(function (c) { return !c.group; }).map(row).join("") +
+      groups.map(function (g) {
+        var cs = all.filter(function (c) { return c.group === g; }), cur = cs.some(function (c) { return c.href && here(c.href); });
+        return '<li class="symgrp"><details' + (cur ? " open" : "") + "><summary>" + esc(g) + " (" + cs.length + ")</summary><ul>" + cs.map(row).join("") + "</ul></details></li>";
+      }).join("") +
+      '<li><a class="about" href="' + BASE + 'symmetric.html"' + (here("symmetric.html") ? ' aria-current="page"' : "") + ">About symmetric curves</a></li></ul>";
   }
 
   function install() {
@@ -90,7 +100,7 @@
     btn.addEventListener("keydown", function (e) { if (e.key === "ArrowDown") { e.preventDefault(); if (panel.hidden) open(true); else { var a = panel.querySelector("a"); if (a) a.focus(); } } });
     panel.addEventListener("click", function (e) { if (e.target.closest("a")) close(false); });
     panel.addEventListener("keydown", function (e) {
-      var as = Array.prototype.slice.call(panel.querySelectorAll("a")), i = as.indexOf(document.activeElement), n = as.length;
+      var as = Array.prototype.slice.call(panel.querySelectorAll("a, summary")).filter(function (a) { return a.offsetParent !== null; }), i = as.indexOf(document.activeElement), n = as.length;
       var to = e.key === "ArrowDown" ? (i + 1) % n : e.key === "ArrowUp" ? (i + n - 1) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
       if (to >= 0 && n) { e.preventDefault(); e.stopPropagation(); as[to].focus(); }
     });

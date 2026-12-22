@@ -85,3 +85,7 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9950, disc off centre 0.9956, dynamical plane start 1.0000, off centre 1.0000; before: agreement: disc start 0.9950, disc off centre 0.9956, dynamical plane start 1.0000, off centre 1.0000.
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 5739b9216449e05d, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 5eb19c52d7a2dd2d, data/chart_map.png 963dd5b60683ab3e, data/chart_meta.json 86f6fc15e433c1f3, data/conformal_data.js 412c67574e336d44, data/curve_data.js 6d9c4fc668ed475d. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+
+## Second count, 2026-12-22 (text only, the page is unchanged)
+
+Other code, exact maps in 2000 bits, seeds 61, 62, 63, start view and whole area together: 6 of 5649 settled points wrong; wrong colour 0, wrong period 0, undecided although captured 0, undecided although a cycle of period up to 24 attracts 6. Counted on a copy of this page with the new capture rule; these points are undecided with both rules.

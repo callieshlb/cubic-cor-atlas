@@ -66,7 +66,7 @@
 
   var SH = C.SHADER;                       // tolP 1e-5 of the pictures (rat2); SHADER.Kparam etc. are the test settings
   var VIEWDEF = C.VIEW;                    // page defaults: parameter iterates 2000 (owner), dynamical 500, delta 1e-3
-  var DEG_CAP = 24, KMAX = C.ITER.max, CHECK_N = 48, CPU_RES = 160;   // GPU buffer: CSS size x devicePixelRatio, uncapped (2026-12-11, owner; rat2)
+  var DEG_CAP = 32, KMAX = C.ITER.max, CHECK_N = 48, CPU_RES = 160;   // GPU buffer: CSS size x devicePixelRatio, uncapped (2026-12-11, owner; rat2)
   // zoom limits (units per CSS pixel). E l.183-184: upp in [1e-7, 10]. The parameter pane keeps the deeper
   // limit of the earlier cubic viewer (r >= 1e-6 at ~600 px, upp ~ 2e-9) because it re-centres the
   // polynomials about the view centre; the dynamical pane has no re-centring and keeps the rat2 limit.
@@ -78,8 +78,7 @@
   var classById = {};
   DATA.classes.forEach(function (c) { classById[c.id] = c; (c.also || []).forEach(function (a) { classById[a] = c; }); });
   var degs = C.maxDegrees(DATA.classes);
-  var degError = (degs.nd > DEG_CAP || degs.pos > DEG_CAP) ?
-    "A polynomial in the data has degree " + Math.max(degs.nd, degs.pos) + " in t, above the viewer's limit " + DEG_CAP + "." : null;
+  function degOver(c) { var d = C.maxDegrees([c]), k = Math.max(d.nd, d.pos); return k > DEG_CAP ? k : 0; }   // degree of this curve if above the limit
 
   var shapeById = {}, famTypes = {}, PC = window.PortraitCore;
   if (window.CUBIC_DATA && window.CUBIC_DATA.shapes) window.CUBIC_DATA.shapes.forEach(function (s) { shapeById[s.id] = s; });
@@ -887,7 +886,7 @@
   Pane.prototype.useCPU = function (why) {
     if (this.cpu) return;
     addNote("Pictures computed on the CPU at " + CPU_RES + " pixels across (" + why + ").");
-    this.cpu = true;
+    this.cpu = true; if (why === "the shader failed") this.cpuCls = st.cls;
     if (this.renderer.ok) {
       // replace the WebGL canvas: a canvas that has a WebGL context cannot give a 2-D one
       var c2 = document.createElement("canvas");
@@ -896,6 +895,26 @@
       this.canvas = c2;
     }
   };
+  /* the graphics card or the processor, for the current curve only (Amendment 19). cpuCls: the curve because of which the pane is on the processor; without WebGL it is not set and the pane stays there */
+  Pane.prototype.useGPU = function () {
+    this.cpuGen++;                                       // ends a picture that is still being computed on the processor
+    var c2 = document.createElement("canvas"); c2.id = this.canvas.id; c2.className = this.canvas.className;
+    this.canvas.parentNode.replaceChild(c2, this.canvas); this.canvas = c2;
+    this.df = null; this.dfp = null; this.lost = false; this.renderer = new Renderer(c2, this.mode); this.renderer.sph = this.is3();
+    if (this.renderer.ok) { this.cpu = null; this.watchLoss(); }
+    this.cpuCls = null;
+  };
+  function chooseProcessor() {
+    var k = degOver(st.cls), back = false;
+    [left, right].forEach(function (p) {
+      if (k) { p.useCPU("this curve has degree " + k + " in t, above the viewer's limit " + DEG_CAP); if (p.renderer.ok) p.cpuCls = st.cls; }
+      else if (p.cpu && p.cpuCls && p.cpuCls !== st.cls) { p.useGPU(); back = true; }
+    });
+    if (back) {
+      notes = notes.filter(function (x) { return !/^(Pictures computed on the CPU|WebGL could not draw this member)/.test(x); });
+      var el = $("errbox"); el.hidden = !notes.length; el.innerHTML = notes.map(esc).join("<br>");
+    }
+  }
   Pane.prototype.view = function () { return this.mode === "param" ? st.pview : st.dview; };
   Pane.prototype.setView = function (v) { if (this.mode === "param") st.pview = v; else st.dview = v; };
   Pane.prototype.settings = function () { return this.mode === "param" ? st.set.param : st.set.dyn; };
@@ -1619,6 +1638,7 @@
 
   function setMember(mem) {
     st.mem = mem;
+    chooseProcessor();
     [left, right].forEach(function (p) {
       if (p.cpu) return;
       var f = p === left ? pfam() : { mem: mem, cls: st.cls };
@@ -1779,8 +1799,9 @@
     if (wl) { wl.hidden = !c.warning; wl.textContent = c.warning || ""; }
     if (T && T.f) {
       h += "<li>Tested at random points of the start view, against a computation with 63 digits: " + T.f[1] + " of " + T.f[0] + " settled points in the left picture, after its refinement in double precision, and " + T.d[1] + " of " + T.d[0] + " in the right one (single precision) were wrong. " +
-        "The comparison uses the same number of steps as the page at the start (left 2000, right 500). Points attracted by a slow cycle can be shown as undecided or, rarely, with a false period; they are not counted here. A second session counted all 120 pages together against the exact orbit (2026-12-23): 58 of 10580 points in the left pictures were wrong, about 5 in 1000, nearly all because of slow cycles; in the right pictures 3 of 5736 on 118 pages, and two pages (A1-m0010, A2-m0085) carry a warning. " +
-        "Until the left picture has rested for a moment it shows the colours of the graphics card in single precision; " + (g.first_fail && T.card !== undefined ? T.card + " of the same " + T.f[0] + " points were wrong then." : "about 2 of 1000 points are wrong then.") +
+        "The comparison uses the same number of steps as the page at the start (left 2000, right 500). Points attracted by a slow cycle can be shown as undecided or, rarely, with a false period; they are not counted here. " +
+        "A second session counted the 120 pages of 2026-12-23 together against the exact orbit: 58 of 10580 points in the left pictures were wrong, about 5 in 1000, nearly all because of slow cycles; in the right pictures 3 of 5736 on 118 pages. The right start pictures of the two other pages (A1-m0010, A2-m0085) were wrong and were replaced after that count. " +
+        "Until the left picture has rested for a moment it shows the colours of the graphics card in single precision; " + (T.card !== undefined ? T.card + " of the same " + T.f[0] + " points were wrong then." : "about 2 of 1000 points are wrong then.") +
         (T.p[3] + T.d[3] ? " In an earlier sample, " + (T.p[4] + T.d[4]) + " of the " + (T.p[3] + T.d[3]) + " points undecided in both computations settle" + (T.p[4] + T.d[4] === 1 ? "s" : "") + " when ten times as many steps are allowed." : "") + "</li>";
       if (g.first_fail) h += "<li>This curve was held back at first, because of the colours of the graphics card: " + esc(g.first_fail) + ". After the refinement it passed a new test (the count above).</li>";
       if (T.disc) h += "<li>Dark red at a puncture: this is the rule “two marked points closer than 0.0000000001: degenerate”, not a property of the maps there; it covers " + T.disc + (T.disc === 1 ? " pixel" : " pixels") + " of the refined start view (at a window of 1280 x 900). Before the refinement the limit is 0.0000001, and the dark red spot is larger.</li>";
@@ -2057,12 +2078,10 @@
   }
 
   function init() {
-    if (degError) addNote(degError + " Pictures are computed on the CPU.");
     readHash();
     left = new Pane("p", "param");
     right = new Pane("d", "dyn");
     left.renderer.sph = left.is3(); right.renderer.sph = right.is3();   // sphere3d (from the address)
-    if (degError) { left.useCPU("degree limit"); right.useCPU("degree limit"); }
     [left, right].forEach(function (p) {
       if (!p.cpu && p.renderer.prec !== "highp") addNote("This device has no high-precision floats in fragment shaders; the pictures are rougher than usual.");
     });

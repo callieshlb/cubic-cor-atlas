@@ -114,7 +114,7 @@
   box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show({ k: +b.dataset.k, n: +b.dataset.n, r: +b.dataset.r }); });
   document.querySelectorAll("input[name=g]").forEach(function (i) { i.addEventListener("change", draw); });
   document.getElementById("tierline").textContent = "Genus checked independently so far: " + ["pcf", "merge", "sym"].map(function (k, i) {
-    return D[k].filter(function (x) { return x[5]; }).length + " of " + D[k].length + " " + ["postcritically finite", "merge", "symmetric"][i] + " curves"; }).join(", ") + ". The other values are RAW; the checks are still running.";
+    return D[k].filter(function (x) { return x[5]; }).length + " of " + D[k].length + " " + ["postcritically finite", "merge", "symmetric"][i] + " curves"; }).join(", ") + ". The other values are RAW; the independent checks are paused since 2026-12-22.";
   draw();
 })();
 </script>

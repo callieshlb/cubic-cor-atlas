@@ -83,7 +83,7 @@
   <p id="mergeline">A first merge curve, on which two free critical points a, b end up on the same orbit:
   <a href="m1/index.html">f²(a) = f²(b), 0 → ∞ ↔ 1</a> (genus 4; RAW; not one of the 591 curves of the census).</p>
 
-  <p id="mergepages">Merge curves of genus 0 with a formula: <a href="merge_curve.html">viewer of 120 merge curves</a> (RAW; of 47772 settled points tested in the finished left pictures, 2 were wrong; while a picture is still being drawn about 2 in 1000 are).</p>
+  <p id="mergepages">Merge curves of genus 0 with a formula: <a href="merge_curve.html">viewer of 120 merge curves</a> (RAW; of 47772 settled points tested in the finished left pictures, 2 were wrong; while a picture is still being drawn about 2 in 1000 are. <b>Correction, 2026-12-23:</b> that test used the same 2000 steps as the pictures. Points attracted by a slow cycle can be shown as undecided or, rarely, with a false period; they are not in these numbers and are being counted now).</p>
 
   <p id="ringline">Close to a puncture, small copies of the Mandelbrot set gather in rings. Two pages compare the number of copies in a ring with a
   prediction from the limit tree, and name what contradicts it: <a href="dkk/T3.html">T3</a> · <a href="dkk/T4.html">T4</a> (pictures RAW).</p>
@@ -192,7 +192,7 @@
   var h = kind("Postcritically finite relations: " + total(C.rows).curves + " curves", "All but one critical point have a finite orbit.") + group(C.rows, "curves");
   if (K) {
     h += kind('<a href="portraits.html">Merges</a>: ' + total(K.merge).curves + " portraits", "Two critical orbits run into each other. Counted by portrait: " +
-      "a portrait can belong to one curve, to several, or to none. The search for the curves and their genus is running, and so is the independent check; values not yet checked are RAW.") + group(K.merge, "portraits");
+      "a portrait can belong to one curve, to several, or to none. The search for the curves and their genus is running; the independent check is paused. Values not yet checked are RAW.") + group(K.merge, "portraits");
     h += kind('<a href="symmetric.html">Symmetries</a>: ' + total(K.symmetry).curves + " curves", "A symmetry of the map ties critical points together. " +
       "The genus of the curve in the space of maps up to conjugacy was found by two methods and confirmed by an independent check. That the list is complete rests on the classification of symmetric curves.") + K.symmetry.map(function (r) { return row(r, "", "curves"); }).join("");
   }

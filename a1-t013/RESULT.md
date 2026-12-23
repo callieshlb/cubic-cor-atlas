@@ -132,3 +132,10 @@ Right-hand picture (Amendment 57, `runs/2026-12-21-hyp-pages/diag/a37/right57_a1
 Surface (same data files before and after the repair): checked by a session that did not build it, atlas-verify-census-2 7ca7f3ef, `runs/2026-12-22-verify-surfaces/result.md`: side pairings, equation, boundary, markers, ring test of holomorphy: pass.
 
 G1, G1s and G1t above were measured before the repair.
+
+## Text corrections, 2026-12-23 (RAW)
+
+Only the text of index.html changed; program and data are the same.
+
+- Largest error of the stored surface, before: "and by up to 0.000042 at single points there.", now: "and by up to 0.00041 at single points of the surface (27794 points tested).". whole.py with the step limit of the page (STEP2=1e-8), all mesh vertices, coefficients and marked points: 0 of 27794 over 1e-3, largest 4.1e-04; close-up at the special places 0.000042.
+- A stray mark "!--old-->" in the details is gone.

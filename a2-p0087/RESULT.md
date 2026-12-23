@@ -110,3 +110,9 @@ map 7 D10 2.7e-04 96 of 193 wrong {'WRONG: undecided, exact answer a cycle': 96,
 map 8 D5 7.2e-03 0 of 198 wrong {'not clear-cut': 2}
 map 9 D6 7.4e-05 0 of 200 wrong {}
 ```
+
+## Text corrections, 2026-12-23 (RAW)
+
+Only the text of index.html changed; program and data are the same.
+
+- New sentence: "Where colours are mixed more finely than about 0.00001, the colour of a single point is not reliable: the stored map is off by typically 0.000006, and by up to 0.00067 at single points of the surface (measured at its grid points, 73573 values)." Values from table C4 above (typical: mean of the five medians, weighted by n, 6.48e-06; largest 6.7e-04).

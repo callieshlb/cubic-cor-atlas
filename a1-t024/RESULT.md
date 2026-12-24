@@ -25,3 +25,12 @@ Display gates: V2 0.9279, 0.8919, 0.9679, 0.8954 (level 0.90: FAILED in two view
 ## Counts of this version (24 December 2026)
 
 Whole area In the count of the left picture 29 of 5214 clear-cut points (5.6 per 1000) have a wrong colour. The level of 1 per 1000 is missed. Counted by the session that built the page, not yet by a second one.. Second sample 31 of 1777 wrong, near punctures (1e-5 to 10^-1.5) 92 of 419. V2 0.9279, 0.8919, 0.9679, 0.8954 (level 0.90: FAILED in two views); not measured on clear-cut cells. Close-up 1.8e-4 at 152 places. Not had: V2 on clear-cut cells; count by a second session. Source: atlas-torus-3 f7957c13a, runs/2026-12-22-pages-t3/REGISTRATION.md, Amendments 7 to 12; tmp/lc_A1-t024_x.log; tmp/c_gates_A1-t024.log.
+
+## Spot and count by a second session (24 December 2026, text only; picture and data unchanged)
+Spot (pages lead's reading, atlas-pages-lead checks/as_drawn/spot_read_t024_t030_t031.txt; finder base_points.py of atlas-verify-census-2 4088e6fe3): chart 94 (second formula; chart 63 beside it has the same fault) is wrong in a tiny disc around the point 0.0281134 + 0.9267000i of the disk (chart-map pixel 75, 1052), where its formula is 0/0. As drawn, against the ordinary chart 24 that holds the point: up to 0.86 within 0.003; right (8.6e-06) from 0.01 on. Text: in a disc of radius 0.01 on the surface the map is wrong; the picture there means nothing. Its radius in the disk at the start view is 7.0e-4 (hyperbolic radius 0.01, |s| 0.927), that is 0.12 pixel at 1280 x 800 and 0.24 pixel at 1920 x 1080 (disk radius 170.88 and 339.84 pixels, logs/rpx.txt of runs/2026-12-24-text-spots).
+Count by a session that did not build the page (atlas-merge-pages, amendment 36, blind_count/A1-t024_count/, e9a8b5e57, 0d6b52164; judge3 of atlas-verify-pages 8792205c4):
+| sample | answered | wrong | per 1000 |
+|---|---|---|---|
+| whole area, 7500 | 5938 | 35 | 5.89 (30 the other point of the marked 2-cycle, 4 undecided, 1 false capture) |
+| second sample, 2000 | 1770 | 43 | 24.29 |
+| near punctures, 500 | 431 | 91 | 211.14 (36 false capture, 48 undecided although a fixed point attracts, 6 wrong place, 1 other) |

@@ -1,6 +1,6 @@
 # A1-p0164: page for the genus 4 curve (RAW)
 
-Released RAW on 2026-12-24 under AUTO_RELEASE.md part A; the misses are stated on the page. The status line below is the builder's record from before the release (line added by the orchestrator at release).
+Released RAW on 2026-12-24 under AUTO_RELEASE.md part A; the misses are stated on the page. The lines below are the builder's record from before the release.
 
 Status: **checks that decide about release passed; not released; FAILED and shown: G1, G1 seed 31**. Everything here is numerical and RAW: no independent verifier has seen it.
 

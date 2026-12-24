@@ -1,6 +1,23 @@
 # B1-t020: page for the genus 2 curve (RAW)
 
-Status: **checks that decide about release passed; not released; FAILED and shown: V2, G1, G1 seed 31, G1 seed 35**. Everything here is numerical and RAW: no independent verifier has seen it.
+**Correction, 2026-12-24 (RAW): 403 of 4027 test points are wrong by the final rule (100.1 per 1000). The older "0 of 3725" in this file and the "200 of 3725" of 2026-12-22 are out of date.**
+
+| stored points of G1t, seeds 41, 42, 43 | decided again | same colour as the older reference | sum |
+|---|---|---|---|
+| points | 1608 | 4392 | 6000 |
+| counted | 245 | 3782 | 4027 |
+| wrong | 245 | 158 | 403 |
+| - page undecided, a cycle attracts | 148 | 0 | 148 |
+| - page shows another period | 40 | 0 | 40 |
+| - page shows a marked cycle, another cycle attracts | 0 | 116 | 116 |
+| - marked cycle right, point of the cycle wrong | 2 | 1 | 3 |
+| - colour without support of the exact map | 55 | 41 | 96 |
+| not clear-cut, not counted | 1330 | 610 | 1940 |
+| no exact answer, not counted | 33 | 0 | 33 |
+
+All 6000 points were judged again: exact orbit to step 3000, attracting cycles by exact multiplier, four neighbours at 1e-5. The three seeds share vertices: by distinct positions 358 of 3597 (99.5 per 1000). Of the 403 wrong points 291 had been left out of the older count as not settled, 112 had counted as agreement and 0 as wrong. Not repeated by a second session; near the punctures nothing is counted apart.
+
+Status at the first release (record): **checks that decide about release passed; not released; FAILED and shown: V2, G1, G1 seed 31, G1 seed 35**. Everything here is numerical and RAW: no independent verifier has seen it.
 
 Member B1-p0036 of B1-p0036, B1-p0050, stratum B1, tau [1, 2, 3, 4, 1]. x: T1 = position of vertex 2 (frame of B1-p0036: vertex 0 at 0, vertex 1 at 1, free critical point at infinity). y: T2 = position of vertex 3 (same frame).
 

@@ -1,6 +1,21 @@
 # M1: page for the genus 4 curve (RAW)
 
-Status: **checks that decide about release passed; not released; FAILED and shown: V2, G1, G1 seed 31, G1 seed 35**. Everything here is numerical and RAW.
+**Correction, 2026-12-24 (RAW): 74 of 5243 test points are wrong by the final rule (14.1 per 1000). The older "0 of 5074" in this file is out of date.**
+
+| points of G1t, seeds 41, 42, 43, drawn again on a rebuilt mesh (page data byte-equal) | decided again | same colour as the older reference | sum |
+|---|---|---|---|
+| points | 346 | 5654 | 6000 |
+| counted | 81 | 5162 | 5243 |
+| wrong | 65 | 9 | 74 |
+| - page undecided, a cycle attracts | 47 | 0 | 47 |
+| - page shows another period | 8 | 0 | 8 |
+| - marked cycle right, point of the cycle wrong | 10 | 9 | 19 |
+| not clear-cut, not counted | 256 | 492 | 748 |
+| no exact answer, not counted | 9 | 0 | 9 |
+
+All 6000 points were judged again: exact orbit to step 3000, attracting cycles by exact multiplier, four neighbours at 1e-5. The three seeds share vertices: by distinct positions 68 of 4928 (13.8 per 1000). Of the 74 wrong points 73 had been left out of the older count as not settled, 1 had counted as agreement and 0 as wrong. Not repeated by a second session; near the punctures nothing is counted apart.
+
+Status at the first release (record): **checks that decide about release passed; not released; FAILED and shown: V2, G1, G1 seed 31, G1 seed 35**. Everything here is numerical and RAW.
 
 Independent check (kinds of the 8 degenerate places: confirmed, 7 honest, 1 good reduction). An independent check in high precision at 200 points found a different colour at 9. Random points: 7 of 160, six of them where colours are finely mixed; the seventh is captured only after more than 600 steps, and the page shows it as captured, in the wrong colour. Points near punctures: 2 of 40, one at distance 0.01 from a puncture (finely mixed), one at distance 0.000001 from the point of good reduction. Further points show that the colour round the point of good reduction is wrong up to a distance of 0.000003 in y = p/q; this spot is too small to see without strong magnification.
 

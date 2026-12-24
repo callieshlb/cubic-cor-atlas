@@ -34,3 +34,6 @@ Count by a session that did not build the page (atlas-merge-pages, amendment 36,
 | whole area, 7500 | 5938 | 35 | 5.89 (30 the other point of the marked 2-cycle, 4 undecided, 1 false capture) |
 | second sample, 2000 | 1770 | 43 | 24.29 |
 | near punctures, 500 | 431 | 91 | 211.14 (36 false capture, 48 undecided although a fixed point attracts, 6 wrong place, 1 other) |
+
+## Spot repair (2026-12-24)
+Charts 94 and 63 each have an alt disc of radius 0.02 (u -0.166262+0.014094i and -0.023509+0.174608i), copies 108 and 109 holding chart 24's values at the cell corners read inside (runs/2026-12-24-spot-repairs, atlas-verify-census). At the spot (0.0281134+0.9267000i): within 2.8e-6 of a Cauchy value from two rings (0.02, 0.03), seeds 12401 and 12403; the pages lead: 5.3e-6 (live 1.0). On the curve to 7.5e-13 out to 0.05. Outside the spot 1000 of 1000 colour codes unchanged. base_points.py: no 0/0 point displayed over 1e-3. No first-formula base page for charts 7 and 63 was available, so that witness was not used. whole.py was not run (the change lies inside two discs and 1000 codes are equal). Remaining: within 2e-5 of C2 and D16 the numbers cancel. Colour counts above: made before the repair.

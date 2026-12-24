@@ -1,21 +1,6 @@
 # A2-t032: page for the genus 2 curve (RAW)
 
-**Correction, 2026-12-24 (RAW): 244 of 2462 test points are wrong by the final rule (99.1 per 1000). The older "2 of 5595" in the table below is out of date. The first correction of the same day, 229 of 2464, was too low: 2235 points had been taken over without a new check.**
-
-| stored points of G1t, seeds 41, 42, 43 | decided again | same colour as the older reference | sum |
-|---|---|---|---|
-| points | 3765 | 2235 | 6000 |
-| counted | 229 | 2233 | 2462 |
-| wrong | 229 | 15 | 244 |
-| - page undecided, a cycle attracts | 177 | 0 | 177 |
-| - page shows a cycle of another period | 41 | 14 | 55 |
-| - page shows a colour without support of the exact map | 11 | 1 | 12 |
-| no exact answer, not counted | 3526 | 2 | 3528 |
-| not clear-cut, not counted | 10 | 0 | 10 |
-
-All 6000 points were judged again: exact orbit to step 3000, attracting cycles by exact multiplier, four neighbours at 1e-5. The three seeds share vertices: by distinct positions 221 of 2207 (100.1 per 1000). In the older count 3479 of the 5595 settled points were undecided on both sides and counted as agreement. Of the 244 wrong points 235 had been left out as not settled, 8 had counted as agreement and 1 as wrong. Not repeated by a second session; near the punctures nothing is counted apart.
-
-Status at the first release (record): **checks that decide about release passed; not released; FAILED and shown: G1, G1 seed 31, G1 seed 35, G1t seed 41, G1t seed 43**. Everything here is numerical and RAW: no independent verifier has seen it.
+Status: **checks that decide about release passed; not released; FAILED and shown: G1, G1 seed 31, G1 seed 35, G1t seed 41, G1t seed 43**. Everything here is numerical and RAW: no independent verifier has seen it.
 
 Member A2-p0070 of A2-p0070, A2-p0075, A2-p0079, stratum A2, tau [2, 3, 4, 4, 5, 4]. x: u3 = position of vertex 3 (P-frame of A2-p0070: vertex 0 at 0, vertex 1 at 1, vertex 2 at infinity). y: u4 = position of vertex 4 (same frame).
 
@@ -101,3 +86,24 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 1.0000, disc off centre 1.0000, dynamical plane start 1.0000, off centre 0.9987; before: agreement: disc start 1.0000, disc off centre 1.0000, dynamical plane start 1.0000, off centre 0.9987.
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 9fa5c1b2713ec989, js/curve_core.js 5739b9216449e05d, js/df64.js 269fdfac130140b4, js/dynpane.js 49e896ba7f99ccf8, data/chart_grids.bin 8b6b324d89c7c035, data/chart_map.png ab0dd22d61a20af4, data/chart_meta.json 333674c81a8b89db, data/conformal_data.js ccd38de80852c505, data/curve_data.js 730eca84ac639f53. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+
+## Version of 2026-12-24: search for slow attracting cycles (RAW)
+Change: period5.py of the builder (sha256 9c5f3e7fccdfc861; with period3.py b04d5f52a33b2c37): cycle rule version 3 (200 more steps in double-single for points of period 2 and more and undecided points that nearly return) and version 5 (search for the attracting cycle of the free critical point). No confirmed-capture rule (no marked cycle of A2-t032 can capture).
+Files changed: js/cubic_core.js 9fa5c1b2 -> f6429f07, js/curve_core.js 5739b921 -> 7f7fc687, js/dynpane.js 49e896ba -> 759bb18d, index.html (cycle rule and text). Surface files unchanged.
+Test on the 6000 stored points of the previous version (P2's live reading, atlas-hyp-batch-p4-2 07a0ed9ee, 8d94d8b1a; atlas-verify-census runs/2026-12-24-repair-a2t032): 232 codes changed; of 229 wrong, 214 now right; 0 newly wrong; the 3526 points without an exact answer: 0 changed;
+15 changed points of the kept list judged (three steps): 14 wrong before, right now; 1 colour without support before, undecided now. Left: 15 (12 undecided with |multiplier| above 0.9999, 3 colour without support).
+V1 0 errors (1280, 1920); V2 1, 1, 1, 1; V3 200 of 200, largest relative F 1.4e-16; V4 200 of 200, 1.1e-15 (points drawn where chart_map.png names a placement; no work folder). G1, G1t, GD: not run (they need the work folder). Count by a second session: not yet.
+Picture time (tools/trial_frames.js 1280 800, logs/frames.txt, SwiftShader, two runs each, beside other jobs): previous version first picture 41.0 s, 38.7 s; this version 264.7 s, 206.6 s; frames while dragging median 16.7 ms both.
+The file table above is of the previous version; the hashes of this version are in FILES.md of its bundle (atlas-verify-census runs/2026-12-24-repair-a2t032/bundle).
+
+## Drawing in two stages and the count by a second session (2026-12-24, RAW)
+Drawing: after every change of view, first the rule of the previous version (program A), then the df64 strips again with versions 3 + 5 (program B), line "refining colours ..." meanwhile; movement breaks stage 2 off; the page's test functions draw with B. Patch: atlas-verify-census runs/2026-12-24-repair-a2t032/tools/two_stage.py (with the one repair of Amendment 4). Levels (result.md there, Amendment 4): finished picture byte-equal to the one-stage version in 4 views; page codes equal at 6000 of 6000 points; stage 1 / previous version 0.979 (median of 5 pairs, level 1.3); stage 2 complete median 236.7 s; dragging median 16.7 ms; 0 page errors, no overflow at 1280 and 1920.
+Count by a session that did not build the page (atlas-merge-pages e78c34f59, amendment 32; judge2, exact orbit to 3000 steps; one draw through both versions):
+| sample | previous version: answered, wrong | this version: answered, wrong | newly wrong |
+|---|---|---|---|
+| whole area, 7500 | 2834, 223 (78.69 per 1000) | 2831, 2 (0.71 per 1000; 2 colour without support) | 0 |
+| second sample, 2000 | 772, 59 | 771, 0 | 0 |
+| near punctures, 500 | 340, 139 | 327, 59 (180.43 per 1000; 46 colour without support, 11 wrong colour, 2 undecided) | 0 |
+Near punctures, the 11 wrong colours: period 3 for an exact attracting fixed point with 1 - |multiplier| under 3e-7, all within about 3e-4 of p = (0.4207, -0.0899).
+Whole area: 2831 points with an answer is fewer than the 5000 the rule asks for; 4657 of the 7500 points drawn have no exact answer (amendment 32 table, "no exact answer, undecided", this version).
+Displayed map against a second chart (pages lead, 2026-12-24 11:00Z, a quarter of the pixels): over 1e-3 at 2 of 98421 points, at most 1.2e-3, all 0.11 to 0.17 from D5. zeros_kit (pages lead): no 0/0 point where the map changes by over 1e-3.

@@ -1,6 +1,20 @@
 # B1-t027: page for the genus 3 curve (RAW)
 
-Status: **checks that decide about release passed; not released**. Everything here is numerical and RAW: no independent verifier has seen it.
+**Correction, 2026-12-24 (RAW): 357 of 4133 test points are wrong by the final rule (86.4 per 1000). The older "0 of 5503" in this file and the "8 of 5503" of 2026-12-22 are out of date.**
+
+| stored points of G1t, seeds 41, 42, 43 | decided again | same colour as the older reference | sum |
+|---|---|---|---|
+| points | 2209 | 3791 | 6000 |
+| counted | 351 | 3782 | 4133 |
+| wrong | 351 | 6 | 357 |
+| - page undecided, a cycle attracts | 287 | 0 | 287 |
+| - page shows another period | 64 | 6 | 70 |
+| not clear-cut, not counted | 38 | 9 | 47 |
+| no exact answer, not counted | 1820 | 0 | 1820 |
+
+All 6000 points were judged again: exact orbit to step 3000, attracting cycles by exact multiplier, four neighbours at 1e-5. The three seeds share vertices: by distinct positions 330 of 3805 (86.7 per 1000). Of the 357 wrong points 331 had been left out of the older count as not settled, 26 had counted as agreement and 0 as wrong. Not repeated by a second session; near the punctures nothing is counted apart.
+
+Status at the first release (record): **checks that decide about release passed; not released**. Everything here is numerical and RAW: no independent verifier has seen it.
 
 Member B1-p0053 of B1-p0053, stratum B1, tau [2, 3, 2, 4, 5, 3]. x: T1 = position of vertex 3 (frame of B1-p0053: vertex 0 at 0, vertex 1 at 1, free critical point at infinity). y: T2 = position of vertex 4 (same frame).
 

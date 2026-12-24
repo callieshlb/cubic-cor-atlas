@@ -1,6 +1,6 @@
 # B1-t033: page for the genus 25 curve (RAW)
 
-Status: **RAW. Failed: G1t seeds 41, 42, 43; G1 seeds 32, 31, 35 (numbers in the table)**. Everything here is numerical and RAW: the surface has been tested by a second session, nothing else has.
+Status: **RAW. Failed: G1t seeds 41, 42, 43; G1 seeds 32, 31, 35 (numbers in the table)**. Everything here is numerical and RAW: the surface and the colours have been tested by a second session (last section).
 
 Member B1-p0061 of B1-p0061, stratum B1, tau [2, 3, 4, 4, 5, 5]. x: T1 = parameter T1 of batch_p5/B1: x_2 = (3*T1 + 3)/(2*T1**2 + 2*T1 + 2), x_3 = 3*T1*(T1 + 1)/(2*T1**2 + 2*T1 + 2) (frame of B1-p0061: vertex 0 at 0, vertex 1 at 1, free critical point at infinity). y: T2 = parameter T2 of batch_p5/B1: x_4 = (3*T2 + 3)/(2*T2**2 + 2*T2 + 2), x_5 = 3*T2*(T2 + 1)/(2*T2**2 + 2*T2 + 2) (same frame).
 
@@ -85,3 +85,13 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9900, disc off centre 0.9983, dynamical plane start 1.0000, off centre 1.0000; before: agreement: disc start 0.9900, disc off centre 0.9983, dynamical plane start 0.9935, off centre 1.0000.
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 538b97c38431813a, js/curve_core.js d02ca74c6e358333, js/df64.js 269fdfac130140b4, js/dynpane.js a9d55297f4ef3ce4, data/chart_grids.bin e589a93e52d1a5cd, data/chart_map.png 3a0290619b96afb9, data/chart_meta.json c5c1e82eaf166dcf, data/conformal_data.js ac24db0e9b354450, data/curve_data.js 0193589f4309b29c. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+
+## Count by a second session, 24 Dec 2026 (RAW)
+Wrong of clear-cut points; branch atlas-hyp-batch-p4, runs/2026-12-22-hyp-batch-p4/result.md, Amendments 54 and 55; seeds 1224033, 1224034, 1224035, 1224037.
+
+| sample | wrong |
+|---|---|
+| whole area, even in the disc of radius 0.97 | 70 of 5676 (12.33 per 1000), no exact answer 1802 of 7500; 61 of the 70 within 0.15 of the centre (61 of 158) |
+| second sample | 24 of 1556 (15.42 per 1000), no exact answer 444 of 2000 |
+| near punctures | 83 of 257, 22 of them colour without support, no exact answer 240 of 500 (judge corrected 24 Dec, 08:51) |
+| whole tile, even in hyperbolic area | 5 of 1894 (2.64 per 1000), no exact answer 1105 of 3000; inside 0.97 3 of 1090, outside 2 of 804 |

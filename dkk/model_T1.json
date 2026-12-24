@@ -1,0 +1,581 @@
+{
+ "curve": "T1",
+ "map": "f_c(z) = c A/(A + (c - 1) z^2 (z - c - 2)), A = c - (2c + 1) z",
+ "omega": "c(c + 2)/(2c + 1)",
+ "provenance": {
+  "script": "runs/2026-12-14-dkk-rings/t1/t1_tree.py",
+  "seed": 1,
+  "seeds_agreeing": [
+   1,
+   2,
+   3
+  ],
+  "dps": 2500
+ },
+ "status": "trees independently checked, see a6/VERIFY_T1_TREES.md",
+ "places": {
+  "inf": {
+   "source_log": "t1/runs/inf_N10_s1.log",
+   "leaves": [
+    {
+     "label": "0",
+     "vertex": "V3",
+     "coord": "(0.0 + 0.0j)"
+    },
+    {
+     "label": "1",
+     "vertex": "V1",
+     "coord": "(1.0 + 0.0j)"
+    },
+    {
+     "label": "c",
+     "vertex": "V2",
+     "coord": "(0.0 + 0.0j)"
+    },
+    {
+     "label": "w0",
+     "vertex": "V0",
+     "coord": "(0.5 + 2.21640154996e-231j)"
+    },
+    {
+     "label": "w1",
+     "vertex": "V3",
+     "coord": "(8.0 - 8.27456578652e-230j)"
+    },
+    {
+     "label": "w2",
+     "vertex": "V2",
+     "coord": "(64.0 + 1.39958369875e-227j)"
+    },
+    {
+     "label": "w3",
+     "vertex": "V1",
+     "coord": "(-0.0322580645161 + 1.32845712048e-230j)"
+    },
+    {
+     "label": "w4",
+     "vertex": "V1",
+     "coord": "(-1023.0 - 3.90672984883e-225j)"
+    },
+    {
+     "label": "w5",
+     "vertex": "V1",
+     "coord": "(-0.00195598975279 + 1.33895422693e-230j)"
+    },
+    {
+     "label": "w6",
+     "vertex": "V1",
+     "coord": "(-262399.187622 - 2.07060196547e-220j)"
+    },
+    {
+     "label": "w7",
+     "vertex": "V1",
+     "coord": "(-7.62198934041e-6 + 1.19249788842e-230j)"
+    },
+    {
+     "label": "w8",
+     "vertex": "V1",
+     "coord": "(-17213530215.3 - 8.75696850254e-211j)"
+    },
+    {
+     "label": "w9",
+     "vertex": "V1",
+     "coord": "(-1.16187671852e-10 + 1.18211718267e-230j)"
+    },
+    {
+     "label": "w10",
+     "vertex": "V1",
+     "coord": "(-7.40764056309e+19 - 1.62161213074e-191j)"
+    }
+   ],
+   "reductions": {
+    "V0": "-2/(x*(x - 1))",
+    "V1": "(2*x - 1)/x**2",
+    "V2": "-2/(x - 2)",
+    "V3": "x**2"
+   },
+   "direction_cycles": [
+    {
+     "directions": [
+      [
+       "V1",
+       "->V0"
+      ],
+      [
+       "V1",
+       "->V3"
+      ]
+     ],
+     "edges": [
+      "V1-V0",
+      "V3-V1"
+     ],
+     "W": [
+      1,
+      1
+     ],
+     "degrees": [
+      "1",
+      "2"
+     ],
+     "return_degree": 2,
+     "omega_attaches": true,
+     "J": [
+      "V1-V0"
+     ],
+     "W_J": [
+      1
+     ],
+     "mu_C": 1
+    }
+   ],
+   "vertices": [
+    [
+     "V0",
+     "0",
+     "-1"
+    ],
+    [
+     "V1",
+     "0",
+     "0"
+    ],
+    [
+     "V2",
+     "c",
+     "0"
+    ],
+    [
+     "V3",
+     "0",
+     "1"
+    ]
+   ],
+   "parent": {
+    "V1": "V0",
+    "V2": "V0",
+    "V3": "V1"
+   },
+   "lengths": {
+    "V1-V0": "1",
+    "V2-V0": "1",
+    "V3-V1": "1"
+   },
+   "vertex_map": {
+    "V0": "V3",
+    "V1": "V1",
+    "V2": "V1",
+    "V3": "V2"
+   },
+   "edge_degree": {
+    "V1-V0": "1",
+    "V2-V0": "1",
+    "V3-V1": "2"
+   },
+   "edge_image_path": {
+    "V1": [
+     "V3"
+    ],
+    "V2": [
+     "V3"
+    ],
+    "V3": [
+     "V2",
+     "V1"
+    ]
+   },
+   "W": {
+    "V1-V0": 1,
+    "V2-V0": 1,
+    "V3-V1": 1
+   },
+   "periodic_vertices": [
+    [
+     "V1",
+     1
+    ]
+   ],
+   "type": "S",
+   "t": "t = 1/c"
+  },
+  "zero": {
+   "source_log": "t1/runs/0_N6_s1.log",
+   "leaves": [
+    {
+     "label": "0",
+     "vertex": "V1",
+     "coord": "(0.0 + 0.0j)"
+    },
+    {
+     "label": "1",
+     "vertex": "V0",
+     "coord": "(1.0 + 0.0j)"
+    },
+    {
+     "label": "c",
+     "vertex": "V2",
+     "coord": "(0.0 + 0.0j)"
+    },
+    {
+     "label": "w0",
+     "vertex": "V1",
+     "coord": "(2.0 - 8.86560619984e-231j)"
+    },
+    {
+     "label": "w1",
+     "vertex": "V2",
+     "coord": "(8.0 + 5.91040413323e-230j)"
+    },
+    {
+     "label": "w2",
+     "vertex": "V1",
+     "coord": "(1.25 + 1.05279073623e-230j)"
+    },
+    {
+     "label": "w3",
+     "vertex": "V2",
+     "coord": "(12.5 - 2.65044685349e-229j)"
+    },
+    {
+     "label": "w4",
+     "vertex": "V1",
+     "coord": "(1.16 + 1.56105593967e-230j)"
+    },
+    {
+     "label": "w5",
+     "vertex": "V2",
+     "coord": "(16.82 - 1.12671777561e-228j)"
+    },
+    {
+     "label": "w6",
+     "vertex": "V1",
+     "coord": "(1.11890606421 + 2.00955524646e-230j)"
+    }
+   ],
+   "reductions": {
+    "V0": "(x - 1)**(-2)",
+    "V1": "2*x**2/(x - 1)",
+    "V2": "(x + 2)/x"
+   },
+   "direction_cycles": [
+    {
+     "directions": [
+      [
+       "V2",
+       "->V1"
+      ],
+      [
+       "V1",
+       "->V2"
+      ]
+     ],
+     "edges": [
+      "V2-V1",
+      "V2-V1"
+     ],
+     "W": [
+      1,
+      1
+     ],
+     "degrees": [
+      "1",
+      "1"
+     ],
+     "return_degree": 1,
+     "omega_attaches": true,
+     "J": [],
+     "W_J": [],
+     "mu_C": 1
+    }
+   ],
+   "vertices": [
+    [
+     "V0",
+     "0",
+     "0"
+    ],
+    [
+     "V1",
+     "0",
+     "1"
+    ],
+    [
+     "V2",
+     "c",
+     "2"
+    ]
+   ],
+   "parent": {
+    "V1": "V0",
+    "V2": "V1"
+   },
+   "lengths": {
+    "V1-V0": "1",
+    "V2-V1": "1"
+   },
+   "vertex_map": {
+    "V0": "V1",
+    "V1": "V2",
+    "V2": "V1"
+   },
+   "edge_degree": {
+    "V1-V0": "1",
+    "V2-V1": "1"
+   },
+   "edge_image_path": {
+    "V1": [
+     "V2"
+    ],
+    "V2": [
+     "V2"
+    ]
+   },
+   "W": {
+    "V1-V0": 1,
+    "V2-V1": 1
+   },
+   "periodic_vertices": [
+    [
+     "V1",
+     2
+    ],
+    [
+     "V2",
+     2
+    ]
+   ],
+   "type": "P",
+   "t": "t = c"
+  },
+  "m1": {
+   "source_log": "t1/runs/m1_N6_s1.log",
+   "leaves": [
+    {
+     "label": "0",
+     "vertex": "V0",
+     "coord": "(0.0 + 0.0j)"
+    },
+    {
+     "label": "1",
+     "vertex": "V1",
+     "coord": "(0.0 + 0.0j)"
+    },
+    {
+     "label": "c",
+     "vertex": "V0",
+     "coord": "(-1.0 + 2.95520206661e-231j)"
+    },
+    {
+     "label": "w0",
+     "vertex": "V1",
+     "coord": "(2.0 + 8.86560619984e-231j)"
+    },
+    {
+     "label": "w1",
+     "vertex": "V1",
+     "coord": "(-16.0 + 5.20115563724e-229j)"
+    },
+    {
+     "label": "w2",
+     "vertex": "V1",
+     "coord": "(60.2352941176 + 7.56008177683e-228j)"
+    },
+    {
+     "label": "w3",
+     "vertex": "V1",
+     "coord": "(-245.008703779 + 1.2388766279e-226j)"
+    },
+    {
+     "label": "w4",
+     "vertex": "V1",
+     "coord": "(976.051074705 + 1.97219714078e-225j)"
+    },
+    {
+     "label": "w5",
+     "vertex": "V1",
+     "coord": "(-3908.20840117 + 3.15896547074e-224j)"
+    },
+    {
+     "label": "w6",
+     "vertex": "V1",
+     "coord": "(15628.8346279 + 5.05319821005e-223j)"
+    }
+   ],
+   "reductions": {
+    "V0": "1/(2*x**2 - 1)",
+    "V1": "-4*x**2/(x - 1)"
+   },
+   "direction_cycles": [
+    {
+     "directions": [
+      [
+       "V1",
+       "->V0"
+      ]
+     ],
+     "edges": [
+      "V1-V0"
+     ],
+     "W": [
+      1
+     ],
+     "degrees": [
+      "1"
+     ],
+     "return_degree": 1,
+     "omega_attaches": true,
+     "J": [],
+     "W_J": [],
+     "mu_C": 1
+    },
+    {
+     "directions": [
+      [
+       "V0",
+       "->V1"
+      ]
+     ],
+     "edges": [
+      "V1-V0"
+     ],
+     "W": [
+      1
+     ],
+     "degrees": [
+      "1"
+     ],
+     "return_degree": 1,
+     "omega_attaches": false,
+     "J": [],
+     "W_J": [],
+     "mu_C": 1
+    }
+   ],
+   "vertices": [
+    [
+     "V0",
+     "0",
+     "0"
+    ],
+    [
+     "V1",
+     "1",
+     "1"
+    ]
+   ],
+   "parent": {
+    "V1": "V0"
+   },
+   "lengths": {
+    "V1-V0": "1"
+   },
+   "vertex_map": {
+    "V0": "V0",
+    "V1": "V1"
+   },
+   "edge_degree": {
+    "V1-V0": "1"
+   },
+   "edge_image_path": {
+    "V1": [
+     "V1"
+    ]
+   },
+   "W": {
+    "V1-V0": 1
+   },
+   "periodic_vertices": [
+    [
+     "V0",
+     1
+    ],
+    [
+     "V1",
+     1
+    ]
+   ],
+   "type": "A",
+   "t": "t = c + 1"
+  },
+  "one": {
+   "source_log": "t1/runs/C_N2_s1.log",
+   "leaves": [
+    {
+     "label": "w0",
+     "vertex": "V1",
+     "order_to_mark_1": 1
+    },
+    {
+     "label": "w1",
+     "vertex": "V2",
+     "order_to_mark_1": 4
+    },
+    {
+     "label": "w2",
+     "vertex": "V3",
+     "order_to_mark_1": 10
+    }
+   ],
+   "reductions": {},
+   "direction_cycles": [],
+   "vertices": [
+    [
+     "V0",
+     "0",
+     "0"
+    ],
+    [
+     "V1",
+     "1",
+     "1"
+    ],
+    [
+     "V2",
+     "1",
+     "4"
+    ],
+    [
+     "V3",
+     "1",
+     "10"
+    ]
+   ],
+   "parent": {
+    "V1": "V0",
+    "V2": "V1",
+    "V3": "V2"
+   },
+   "lengths": {
+    "V1-V0": "1",
+    "V2-V1": "3",
+    "V3-V2": "6"
+   },
+   "vertex_map": {
+    "V0": "V1",
+    "V1": "V2",
+    "V2": "V3",
+    "V3": null
+   },
+   "edge_degree": {
+    "V1-V0": "3",
+    "V2-V1": "2"
+   },
+   "edge_image_path": {
+    "V1": [
+     "V2"
+    ],
+    "V2": [
+     "V3"
+    ]
+   },
+   "W": {
+    "V1-V0": 1,
+    "V2-V1": 3,
+    "V3-V2": 6
+   },
+   "reduced_basis": "'1/6', '1/2', '1'",
+   "type": "C",
+   "t": "t = c \u2212 1"
+  }
+ }
+}

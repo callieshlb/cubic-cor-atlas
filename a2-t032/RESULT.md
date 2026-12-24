@@ -1,6 +1,23 @@
 # A2-t032: page for the genus 2 curve (RAW)
 
-Status: **checks that decide about release passed; not released; FAILED and shown: G1, G1 seed 31, G1 seed 35, G1t seed 41, G1t seed 43**. Everything here is numerical and RAW: no independent verifier has seen it.
+**Correction, 2026-12-24 (RAW): 229 of 2464 test points are wrong by the final rule (92.9 per 1000). The older "2 of 5595" in the table below is out of date.**
+
+| stored points of G1t, seeds 41, 42, 43 | number |
+|---|---|
+| all | 6000 |
+| same colour on the page and in the older reference (6000 steps, plain iteration): kept as right, not judged again | 2235 |
+| decided again (exact orbit to step 3000, attracting cycles by exact multiplier, four neighbours at 1e-5) | 3765 |
+| of these wrong | 229 |
+| - page undecided, a cycle attracts | 177 |
+| - page shows a cycle of another period | 41 |
+| - page shows a colour without support of the exact map | 11 |
+| of these right | 0 |
+| no exact answer, not counted | 3526 |
+| not clear-cut, not counted | 10 |
+
+The three seeds share vertices: by distinct positions 206 of 2209 (93.3 per 1000). In the older count 3479 of the 5595 settled points were undecided on both sides and counted as agreement. Of the 229 wrong points 220 had been left out as not settled, 8 had counted as agreement and 1 as wrong. Not repeated by a second session; near the punctures nothing is counted apart.
+
+Status at the first release (record): **checks that decide about release passed; not released; FAILED and shown: G1, G1 seed 31, G1 seed 35, G1t seed 41, G1t seed 43**. Everything here is numerical and RAW: no independent verifier has seen it.
 
 Member A2-p0070 of A2-p0070, A2-p0075, A2-p0079, stratum A2, tau [2, 3, 4, 4, 5, 4]. x: u3 = position of vertex 3 (P-frame of A2-p0070: vertex 0 at 0, vertex 1 at 1, vertex 2 at infinity). y: u4 = position of vertex 4 (same frame).
 

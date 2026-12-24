@@ -1,21 +1,19 @@
 # A2-t032: page for the genus 2 curve (RAW)
 
-**Correction, 2026-12-24 (RAW): 229 of 2464 test points are wrong by the final rule (92.9 per 1000). The older "2 of 5595" in the table below is out of date.**
+**Correction, 2026-12-24 (RAW): 244 of 2462 test points are wrong by the final rule (99.1 per 1000). The older "2 of 5595" in the table below is out of date. The first correction of the same day, 229 of 2464, was too low: 2235 points had been taken over without a new check.**
 
-| stored points of G1t, seeds 41, 42, 43 | number |
-|---|---|
-| all | 6000 |
-| same colour on the page and in the older reference (6000 steps, plain iteration): kept as right, not judged again | 2235 |
-| decided again (exact orbit to step 3000, attracting cycles by exact multiplier, four neighbours at 1e-5) | 3765 |
-| of these wrong | 229 |
-| - page undecided, a cycle attracts | 177 |
-| - page shows a cycle of another period | 41 |
-| - page shows a colour without support of the exact map | 11 |
-| of these right | 0 |
-| no exact answer, not counted | 3526 |
-| not clear-cut, not counted | 10 |
+| stored points of G1t, seeds 41, 42, 43 | decided again | same colour as the older reference | sum |
+|---|---|---|---|
+| points | 3765 | 2235 | 6000 |
+| counted | 229 | 2233 | 2462 |
+| wrong | 229 | 15 | 244 |
+| - page undecided, a cycle attracts | 177 | 0 | 177 |
+| - page shows a cycle of another period | 41 | 14 | 55 |
+| - page shows a colour without support of the exact map | 11 | 1 | 12 |
+| no exact answer, not counted | 3526 | 2 | 3528 |
+| not clear-cut, not counted | 10 | 0 | 10 |
 
-The three seeds share vertices: by distinct positions 206 of 2209 (93.3 per 1000). In the older count 3479 of the 5595 settled points were undecided on both sides and counted as agreement. Of the 229 wrong points 220 had been left out as not settled, 8 had counted as agreement and 1 as wrong. Not repeated by a second session; near the punctures nothing is counted apart.
+All 6000 points were judged again: exact orbit to step 3000, attracting cycles by exact multiplier, four neighbours at 1e-5. The three seeds share vertices: by distinct positions 221 of 2207 (100.1 per 1000). In the older count 3479 of the 5595 settled points were undecided on both sides and counted as agreement. Of the 244 wrong points 235 had been left out as not settled, 8 had counted as agreement and 1 as wrong. Not repeated by a second session; near the punctures nothing is counted apart.
 
 Status at the first release (record): **checks that decide about release passed; not released; FAILED and shown: G1, G1 seed 31, G1 seed 35, G1t seed 41, G1t seed 43**. Everything here is numerical and RAW: no independent verifier has seen it.
 

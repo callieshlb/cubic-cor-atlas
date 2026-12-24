@@ -45,13 +45,15 @@
       <p><b>Set tests of this page.</b> P1&Prime; (600 steps, second search off): 2304 of 2304 points equal the reference. P4&Prime; (2000 steps) compares the page with a reference that lacks the second search: 392 of 400 points are equal, 8 differ; we looked up the exact answer at these 8, and this page shows the right colour at all of them. Test P6, on small rings around the punctures, passed at 600 steps; it was made before the second search and the special computation near puncture 23 were added.</p>
       <p><b>Warning: around puncture 23 the picture is not reliable.</b> It is the point u = 2.622, in the middle of the opening view.</p>
       <ul>
-        <li>Within 0.02 of it many points are shown as undecided although a cycle attracts: 204 of 518 tested points with an exact answer (most of them tested very near it), the farthest at 0.017. In a newer sample by a second session it is 43 of 85. No wrong period was found there in either sample.</li>
-        <li>Between 0.02 and 0.032 from it, 10 of 161 tested points are wrong: 5 undecided although a cycle attracts, 5 shown with period 2 instead of 1.</li>
+        <li>Within 0.02 of it many points are shown as undecided although a cycle attracts: 204 of 518 tested points with an exact answer (most of them tested very near it), the farthest at 0.017. In a newer sample by a second session it is 43 of 84. No wrong period was found there in either sample.</li>
+        <li>Between 0.02 and 0.032 from it, 10 of 161 tested points are wrong: 5 undecided although a cycle attracts, 5 shown with period 2 instead of 1. In the newer sample one more point is wrong there, at 0.024, also period 2 instead of 1.</li>
         <li>Between 0.032 and 0.1 from it, none of 309 tested points is wrong.</li>
       </ul>
       <p>The reason: around this puncture x and y are both very close to 1, and rounding destroys the small differences. Within 0.02 the page computes with x − 1 and y − 1 instead; there a fixed point often attracts too slowly for double precision.</p>
       <p>Extremely near puncture 11 (u = 0) a false period 2 can appear instead of 1: at 3 of 120 tested points nearer than 0.00001, and at none of 320 from there to 0.1. At the other 34 punctures 959 points with an exact answer were tested up to 0.1 away, and none is wrong.</p>
+      <p>The newer sample has 100 random points near each of the 36 punctures, up to 0.1 away. Of the 2597 with an exact answer 47 are wrong: 44 near puncture 23, 2 near puncture 11 (nearer than 0.00001) and 1 near puncture 9 (at 0.00027), these three with period 2 instead of 1. One more point near puncture 11, at 0.0002, shows a cycle where the computation finds none.</p>
       <p>The dynamical plane has neither the second search nor the special computation near puncture 23: it can show “undecided” or a wrong period where the torus is right.</p>
+      <p>Not tested: the dynamical plane on the right has no count of wrong colours of its own. Time: at 1280 &times; 800 the torus picture took about 15 seconds in our test, before the second search.</p>
       <p>Status: RAW. Surface tested by a session that did not build it: passed. The colour of a pixel is not certified.</p>
     </div>
     <div class="box">

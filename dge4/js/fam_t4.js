@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const G = root.DGE4 || require('./dge4_core.js'); if (!root.DGE4_FAM) require('./dge4_fam_base.js');
-  const FAM = root.DGE4_FAM, { RAW_RULE, RAW_PENDING } = root.DGE4_TXT, { rat, mobius, compose, mul, div, sub, add } = G, sq = z => mul(z, z), s3 = Math.sqrt(3), w3 = [-0.5, s3 / 2];
+  const FAM = root.DGE4_FAM, { RAW_RULE } = root.DGE4_TXT, { rat, mobius, compose, mul, div, sub, add } = G, sq = z => mul(z, z), s3 = Math.sqrt(3), w3 = [-0.5, s3 / 2];
   const RAW_HEAD_T4 = '<p><b>RAW: one session.</b> Formulas of this family: confirmed by one independent verifier. Pictures: numerical illustrations, not theorems.</p>' +
     '<p><b>Tests of this page</b> (2026-12-24; against exact orbits with 2000 digits, 3000 steps). First window, 2000 points: wrong period 0; colour without support 0; undecided although a cycle attracts 2 (period 10, multiplier modulus 0.9645). ' +
     'Near the puncture k = 0, 25 points: 9 differ, all on one cycle of period 2 whose multiplier modulus is between 0.992 and 0.9997 there (4 undecided here; 5 coloured here while the exact test saw no convergence yet). ' +

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Degree 4 and up</title>
+<link rel="stylesheet" href="../css/dge4.css">
+</head>
+<body data-family="c4" data-file="c4">
+<div id="top">
+  <h1>Cubic PCF COR atlas</h1>
+  <a class="tab" href="../../index.html">Home</a>
+  <a class="tab" href="../../portraits.html">Portraits</a>
+  <a class="tab" href="../../curves.html">Curves</a>
+  <a class="tab" href="../../browser.html">Browse all</a>
+  <a class="tab here" href="../index.html">Degree 4 and up</a>
+  <span class="note">desktop page; drawn on the processor, no graphics card needed</span>
+</div>
+<div id="wrap">
+ <div id="left">
+  <div id="panes">
+    <div class="pane">
+      <h2><span id="pname">Parameter plane</span> <span class="busy" id="busy-param"></span></h2>
+      <div class="stage"><canvas id="cv-param"></canvas><canvas class="ov" id="ov-param"></canvas></div>
+      <div class="read" id="read-param">&nbsp;</div>
+      <div class="ctl"><button id="reset-param">first window</button><button id="chart-param"></button><span class="small">wheel: zoom · drag: move · click: select a map</span></div>
+    </div>
+    <div class="pane">
+      <h2><span>Dynamical plane of the selected map</span> <span class="busy" id="busy-dyn"></span></h2>
+      <div class="stage"><canvas id="cv-dyn"></canvas><canvas class="ov" id="ov-dyn"></canvas></div>
+      <div class="read" id="read-dyn">&nbsp;</div>
+      <div class="ctl"><button id="reset-dyn">first window</button><button id="chart-dyn"></button><label>show <select id="which"></select></label></div>
+    </div>
+  </div>
+  <div class="box" id="text"></div>
+ </div>
+  <div id="side">
+    <h1 id="title"></h1>
+    <div class="raw" id="raw"></div>
+    <div class="box" id="sel"></div>
+    <div class="box" id="legend"></div>
+    <div class="box"><b>Punctures of the curve</b><ul class="plain" id="punct"></ul>
+      <div id="goodrow"><label><input type="checkbox" id="good"> also show points of potential good reduction</label></div></div>
+    <div class="box" id="specialbox"><b>Marked parameters</b><ul class="plain" id="special"></ul></div>
+  </div>
+</div>
+<script src="../js/dge4_core.js"></script>
+<script src="../js/dge4_fam_base.js"></script>
+<script src="../js/fam_c4.js"></script>
+<script src="../js/dge4_page.js"></script>
+</body>
+</html>

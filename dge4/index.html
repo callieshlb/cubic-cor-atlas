@@ -52,9 +52,8 @@
   point by a relation. In degree 4 and up there are too many such curves to list. This page collects examples where
   something happens that degree 2 and 3 do not show.</p>
 
-  <div class="raw"><b>RAW: one session; formulas checked by one independent verifier: pending.</b>
-  The exception is the family T4 below, whose formulas and relations were confirmed by one independent verifier
-  (its written arguments have been read by one reader). Numerical pictures are illustrations, not theorems.
+  <div class="raw"><b>RAW: one session.</b> The formulas of the families T4, C4, T6, P4c and of the dihedral family were confirmed by one
+  independent verifier (2026-12-24); what was not checked is said on each page. Not checked for C4 and T6: that the curve contains infinitely many postcritically finite maps. Numerical pictures are illustrations, not theorems.
   Started 2026-12-24.</div>
 
   <h2>Already in the atlas: the degree 3 members of two families</h2>
@@ -62,13 +61,12 @@
     <div class="card"><h3>One critical point falls on the other</h3>
       <div class="m">f(z) = 1 + c/z<sup>d</sup></div>
       <p>The critical point 0 maps to the critical point &infin;. Along the orbit of 0 the local degrees multiply to
-      d<sup>2</sup>, so by the universality theorem for the Mandelbrot set the bifurcation locus contains copies of the
-      boundary of the Multibrot set of degree d<sup>2</sup>: degree 9 for a cubic map.</p>
+      d<sup>2</sup>: 9 for a cubic map.</p>
       <p>For d = 3 this is the merge curve B2-m0001 of the atlas, with t = 1/c.</p>
       <a class="go" href="../merge_curve.html#B2-m0001">Open the d = 3 viewer</a></div>
     <div class="card"><h3>One orbit of critical points under a dihedral group</h3>
       <div class="m">f(z) = z (z<sup>d&minus;1</sup> + t)/(t z<sup>d&minus;1</sup> + 1)</div>
-      <p>f commutes with the rotations of order d&minus;1 and with 1/z. Its 2d&minus;2 critical points form one orbit of this
+      <p>f commutes with the rotations of order d&minus;1 and with 1/z. For generic t its 2d&minus;2 critical points form one orbit of this
       group, so there is one free critical orbit in every degree.</p>
       <p>For d = 3 this is the curve V1 of the symmetric cubic curves, with a = t.</p>
       <a class="go" href="../sym/v1.html">Open the d = 3 viewer</a></div>
@@ -81,6 +79,30 @@
       <div class="m">f(w) = &beta;<sub>k</sub>(w + 1/w)<sup>2</sup></div>
       <p>Two free critical orbits on a curve with one parameter. They are tied by a second map of degree 4 that commutes with f, not by a symmetry and not by a common image.</p>
       <a class="go" href="t4/index.html">Open the viewer</a></div>
+    <div class="card" data-page="faces4"><h3>Two faces of one curve</h3>
+      <div class="m">z<sup>4</sup> + c &nbsp;and&nbsp; (z<sup>2</sup> + c)<sup>2</sup></div>
+      <p>The simplest pair of partners A&#8728;B and B&#8728;A: one parameter picture, two different curves of maps.</p>
+      <a class="go" href="faces4/index.html">Open the viewer</a></div>
+    <div class="card" data-page="faces6"><h3>Three faces of one curve</h3>
+      <div class="m">z<sup>6</sup> + c, &nbsp;(z<sup>3</sup> + c)<sup>2</sup>, &nbsp;(z<sup>2</sup> + c)<sup>3</sup></div>
+      <p>Degree 6 factors in two ways, so the curve z<sup>6</sup> + c has two partners.</p>
+      <a class="go" href="faces6/index.html">Open the viewer</a></div>
+    <div class="card" data-page="d3"><h3>D3: six symmetries in degree 4</h3>
+      <div class="m">f(z) = z (z<sup>3</sup> + t)/(t z<sup>3</sup> + 1)</div>
+      <p>The degree 4 member of the dihedral family above. One free critical orbit up to symmetry; two forced multipliers in closed form; three punctures.</p>
+      <a class="go" href="d3/index.html">Open the viewer</a></div>
+    <div class="card" data-page="c4"><h3>C4: three critical orbits tied by a map of order 3</h3>
+      <div class="m">f(w) = &beta;<sub>k</sub>(w + 1/w)<sup>2</sup>, another &beta;<sub>k</sub></div>
+      <p>A degree 4 curve like T4 in which a second map commuting with f permutes three critical orbits cyclically.</p>
+      <a class="go" href="c4/index.html">Open the viewer</a></div>
+    <div class="card" data-page="p4c"><h3>P4c: a simple critical point falls on a double one</h3>
+      <div class="m">z<sup>4</sup> &minus; (4a/3) z<sup>3</sup> + a<sup>4</sup>/3</div>
+      <p>Quartic polynomials with one free critical orbit that passes through critical points of two different local degrees.</p>
+      <a class="go" href="p4c/index.html">Open the viewer</a></div>
+    <div class="card" data-page="t6"><h3>T6: the same mechanism in degree 6</h3>
+      <div class="m">f = A&#8728;&beta;<sub>k</sub>(y<sup>3</sup> &minus; 3&omega;y), A(z) = z + &omega;/z</div>
+      <p>A degree 6 curve from the factorisation 6 = 2 &#8728; 3, with two different punctures.</p>
+      <a class="go" href="t6/index.html">Open the viewer</a></div>
   </div>
 
   <h2>Viewers wanted (running list)</h2>
@@ -88,18 +110,18 @@
   <div class="tablewrap"><table>
     <thead><tr><th>#</th><th>curve</th><th>degree</th><th>what is special</th><th>state</th></tr></thead>
     <tbody>
-    <tr><td>W1</td><td>A polynomial family in which a simple critical point falls on a double one</td><td>4</td><td>Multibrot copies of degree 3 and of degree 6 in one picture</td><td class="st">formula not yet verified; viewer planned</td></tr>
-    <tr><td>W2</td><td>C4: f = A&#8728;B whose partner B&#8728;A has a symmetry of order 3 that f does not have</td><td>4</td><td>two critical orbits tied by a second map commuting with f, not by a M&ouml;bius map</td><td class="st">formula not yet verified; viewer planned</td></tr>
+    <tr><td>W1</td><td>A polynomial family in which a simple critical point falls on a double one</td><td>4</td><td>one free critical orbit with two different local degrees (3 and 6)</td><td class="st">confirmed by one verifier; <a href="p4c/index.html">viewer</a></td></tr>
+    <tr><td>W2</td><td>C4: f = A&#8728;B whose partner B&#8728;A has a symmetry of order 3 that f does not have</td><td>4</td><td>three critical orbits tied by a second map commuting with f, not by a symmetry of f</td><td class="st">confirmed by one verifier; <a href="c4/index.html">viewer</a></td></tr>
     <tr><td>W3</td><td>T4: the same with a symmetry of order 2. f(w) = &beta;<sub>k</sub>(w + 1/w)<sup>2</sup>, (&beta;&minus;p)/(&beta;&minus;q) = k (X+2)/(X&minus;6), p, q = &minus;1 &plusmn; &radic;2</td><td>4</td><td>as W2; a second map U with U&#8728;f = f&#8728;U and U<sup>2</sup> = f<sup>2</sup> carries one critical orbit to the other</td><td class="st">confirmed by one verifier; <a href="t4/index.html">viewer</a></td></tr>
-    <tr><td>W4</td><td>The dihedral family above</td><td>4</td><td>three punctures of three different kinds</td><td class="st">formula not yet verified; viewer planned</td></tr>
-    <tr><td>W5</td><td>T6: f = A&#8728;B with A of degree 2, B of degree 3, partner with a symmetry of order 2</td><td>6</td><td>as W2; two different punctures</td><td class="st">formula not yet verified; viewer planned</td></tr>
-    <tr><td>W6</td><td>f(z) = 1 + c/z<sup>d</sup></td><td>2, 3, 4</td><td>Multibrot copies of degree d<sup>2</sup></td><td class="st">d = 3: linked above</td></tr>
-    <tr><td>W7</td><td>z<sup>4</sup> + c next to (z<sup>2</sup> + c)<sup>2</sup>; z<sup>6</sup> + c next to (z<sup>3</sup> + c)<sup>2</sup> and (z<sup>2</sup> + c)<sup>3</sup></td><td>4, 6</td><td>the same parameter picture for maps with different critical points</td><td class="st">identities; viewer planned</td></tr>
+    <tr><td>W4</td><td>The dihedral family above</td><td>4</td><td>one free critical orbit up to symmetry; two forced multipliers in closed form</td><td class="st">confirmed by one verifier; <a href="d3/index.html">viewer</a></td></tr>
+    <tr><td>W5</td><td>T6: f = A&#8728;B with A of degree 2, B of degree 3, partner with a symmetry of order 2</td><td>6</td><td>as W2; two different punctures</td><td class="st">confirmed by one verifier; <a href="t6/index.html">viewer</a></td></tr>
+    <tr><td>W6</td><td>f(z) = 1 + c/z<sup>d</sup></td><td>2, 3, 4</td><td>local degree d<sup>2</sup> along the free critical orbit</td><td class="st">d = 3: linked above</td></tr>
+    <tr><td>W7</td><td>z<sup>4</sup> + c next to (z<sup>2</sup> + c)<sup>2</sup>; z<sup>6</sup> + c next to (z<sup>3</sup> + c)<sup>2</sup> and (z<sup>2</sup> + c)<sup>3</sup></td><td>4, 6</td><td>the same parameter picture for maps with different critical points</td><td class="st">identities; <a href="faces4/index.html">viewer</a>, <a href="faces6/index.html">viewer</a></td></tr>
     <tr><td>W8</td><td>The dihedral family</td><td>5, 6</td><td>how the picture changes with the degree</td><td class="st">later</td></tr>
     <tr><td>W9</td><td>Maps of degree 4 with two critical points: the known kinds of curves</td><td>4</td><td>what changes against prime degree</td><td class="st">later</td></tr>
     <tr><td>W10</td><td>Polynomial families of degree 4 by critical partition</td><td>4</td><td>the baseline</td><td class="st">later</td></tr>
     <tr><td>W11</td><td>The two families of degree 10 built like T6</td><td>10</td><td>(p&minus;1)/2 families in degree 2p</td><td class="st">later</td></tr>
-    <tr><td>W12</td><td>A chain of three simple critical points in a polynomial of degree 4</td><td>4</td><td>Multibrot copies of degree 8</td><td class="st">no formula yet</td></tr>
+    <tr><td>W12</td><td>A chain of three simple critical points in a polynomial of degree 4</td><td>4</td><td>local degree 8 along the free critical orbit</td><td class="st">no formula yet</td></tr>
     <tr><td>W13</td><td>Flexible Latt&egrave;s maps</td><td>4</td><td>a special curve without bifurcations</td><td class="st">no page design yet</td></tr>
     </tbody></table></div>
 

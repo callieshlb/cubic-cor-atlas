@@ -1,5 +1,7 @@
 # A2-t033: page for the genus 14 curve (RAW)
 
+Released RAW on 2026-12-24 under AUTO_RELEASE.md part A; the misses are stated on the page. The status line below is the builder's record from before the release (line added by the orchestrator at release).
+
 Status: **HELD, STOP: failed G1t seed 42; FAILED and shown: G1, G1 seed 31**. Everything here is numerical and RAW: no independent verifier has seen it.
 
 Member A2-p0071 of A2-p0071, stratum A2, tau [2, 3, 4, 4, 5, 5]. x: x = v: parameter of the pair (e, w) = (vertex 4, vertex 5) on the conic 2(X^2 + XY + Y^2) = 3(X + Y): e = 3(1+v)/(2(1+v+v^2)), w = v e (frame of A2-p0071: vertex 0 = c0 at infinity (local degree 3), vertex 1 = c1 at 0, free critical point at 1; f(z) = a + 1/(k q(z) + m), q(z) = z^2 (2z - 3)). y: y = u: parameter of the pair (a, b) = (vertex 2, vertex 3) on the same conic: a = 3(1+u)/(2(1+u+u^2)), b = u a (same frame).
@@ -85,3 +87,10 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 1.0000, disc off centre 1.0000, dynamical plane start 1.0000, off centre 1.0000; before: agreement: disc start 1.0000, disc off centre 1.0000, dynamical plane start 1.0000, off centre 1.0000.
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js f35ac6ed0ea3f8db, js/curve_core.js d02ca74c6e358333, js/df64.js 269fdfac130140b4, js/dynpane.js a9d55297f4ef3ce4, data/chart_grids.bin b6807eb3ce39c8e7, data/chart_map.png 5948536378cb96b9, data/chart_meta.json ae85e13a2080738b, data/conformal_data.js f6799fda04d9d6fe, data/curve_data.js 02a10be4c6726524. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+
+## Count by a second session (2026-12-24, RAW)
+Blind count by a session that did not build the page (atlas-verify-census 11d8558ba, runs/2026-12-24-count-a2t033/RESULT.md; judge2 of atlas-verify-pages 3fabb24a6, exact orbit to 3000 steps, attracting cycles, four neighbours at 1e-5; FAST=1: centres without an answer and an undecided page colour not judged at their neighbours):
+whole area (seed 341; points drawn evenly in the disc of radius 0.97, which holds 99.6 % of the picture but 86 % of the hyperbolic area, 6 of the 82 marked places outside it; atlas-pages-lead runs/2026-12-22-pages-lead/checks/tile_share/share.log) 17900 points: 5423 with an exact answer, 3 wrong (0.55 per 1000; 2 colour without support, 1 undecided although a fixed point attracts); 12468 without an exact answer. Second sample (seed 342): 0 of 453 wrong, 1047 without an exact answer.
+Near the punctures (seed 343, 500 points): 103 of 212 wrong (486 per 1000; 86 colour without support, 17 wrong otherwise), 286 without an exact answer, 2 not decided (the attracting fixed point found is a marked point to 1e-154). The text of the box follows this count since this version.
+Surface test by a session that did not build the page: passed (atlas-verify-census-2, runs/2026-12-23-verify-surfaces/result.md lines 192-197, on this page's data files: chart_grids.bin b6807eb3ce39c8e7, chart_meta.json ae85e13a2080738b, conformal_data.js f6799fda04d9d6fe, curve_data.js 02a10be4c6726524):
+genus 14, 81 pairs to 1e-10, chordal max 1.4e-05, boundary 4e-05, markers 82 = spec, 16 formula charts: to the curve max 4.15e-06, to the ordinary reading max 1.88e-05, 0 over 1e-3.

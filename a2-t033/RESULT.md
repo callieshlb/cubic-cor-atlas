@@ -94,3 +94,10 @@ whole area (seed 341; points drawn evenly in the disc of radius 0.97, which hold
 Near the punctures (seed 343, 500 points): 103 of 212 wrong (486 per 1000; 86 colour without support, 17 wrong otherwise), 286 without an exact answer, 2 not decided (the attracting fixed point found is a marked point to 1e-154). The text of the box follows this count since this version.
 Surface test by a session that did not build the page: passed (atlas-verify-census-2, runs/2026-12-23-verify-surfaces/result.md lines 192-197, on this page's data files: chart_grids.bin b6807eb3ce39c8e7, chart_meta.json ae85e13a2080738b, conformal_data.js f6799fda04d9d6fe, curve_data.js 02a10be4c6726524):
 genus 14, 81 pairs to 1e-10, chordal max 1.4e-05, boundary 4e-05, markers 82 = spec, 16 formula charts: to the curve max 4.15e-06, to the ordinary reading max 1.88e-05, 0 over 1e-3.
+
+## Count by a second session, 24 Dec 2026 (RAW)
+Wrong of clear-cut points; branch atlas-hyp-batch-p4, runs/2026-12-22-hyp-batch-p4/result.md, Amendment 56; seeds 1233037.
+
+| sample | wrong |
+|---|---|
+| whole tile, even in hyperbolic area | 1 of 1068, no exact answer 1931 of 3000; inside 0.97 1 of 915, outside 0 of 153; fewer than 1500 answered |

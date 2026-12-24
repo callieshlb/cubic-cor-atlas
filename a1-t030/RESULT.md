@@ -24,4 +24,14 @@ Display gates: V2 0.9185, 0.8725, 0.9978, 0.9761 (level 0.90: FAILED in one view
 
 ## Counts of this version (24 December 2026)
 
-Whole area In the count of the left picture 9 of 5215 clear-cut points (1.7 per 1000) have a wrong colour. The level of 1 per 1000 is missed. Counted by the session that built the page, not yet by a second one.. Second sample 36 of 1706 wrong, near punctures (1e-5 to 10^-1.5) 44 of 353. V2 0.9185, 0.8725, 0.9978, 0.9761 (level 0.90: FAILED in one view); on clear-cut cells 0.9973, 0.9992 (left pictures), 1.0000, 0.9998 (dynamical planes); level 0.999: FAILED in one view. Close-up 1.7e-4 at 46 places. Not had: count by a second session. Source: atlas-hyp-batch-p4-2 07a0ed9ee, runs/2026-12-22-hyp-batch-r/result.md:261-298; lc/c3_A1-t030.log; whole4/logs_A1-t030.*.
+Second session, blind, new points (judge2 at 466445746, seeds 61240811 to 61240813; 7500, 2000 and 500 points):
+
+| sample | wrong / answered | per 1000 | no exact answer | not clear-cut |
+|---|---|---|---|---|
+| whole area (level 1 per 1000) | 5 / 5777 | 0.87, met | 43 | 1680 |
+| second sample | 23 / 1686 | 13.64 | 6 | 308 |
+| near punctures | 46 / 329 | 139.82 | 98 | 73 |
+
+Whole area: 3 wrong phase of the marked 3-cycle, 2 undecided. Second sample: 23 wrong phase; the page's double precision is right at all 23. Near, by nearest puncture: D7 16 (colour, no exact answer), D6 10 (undecided, a fixed point attracts), D1 8 (7 shown as captured, 1 undecided, a fixed point attracts), D5 6 (undecided, a fixed point attracts), D2 5 (shown as captured, a fixed point attracts), D4 1 (wrong phase). Source: atlas-mesh-1 16e97416b, runs/2026-12-22-mesh-1/result.md, section A1-t030.
+
+Session that built the page, earlier, other points: whole area 9 of 5215 (1.7 per 1000; the level is missed). Second sample 36 of 1706 wrong, near punctures (1e-5 to 10^-1.5) 44 of 353. V2 0.9185, 0.8725, 0.9978, 0.9761 (level 0.90: FAILED in one view); on clear-cut cells 0.9973, 0.9992 (left pictures), 1.0000, 0.9998 (dynamical planes); level 0.999: FAILED in one view. Close-up 1.7e-4 at 46 places. Surface read as drawn at one critical point by the pages lead: right; the whole surface as drawn: still to come. Source: atlas-hyp-batch-p4-2 07a0ed9ee, runs/2026-12-22-hyp-batch-r/result.md:261-298; lc/c3_A1-t030.log; whole4/logs_A1-t030.*.

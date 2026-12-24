@@ -58,6 +58,62 @@
   var SHADE = { grey: 20, floor: 0.3, a: 0.6, logBase: 81 };            // l.90, l.96-98
   var BANDS = { c0: 0.72, c1: 0.28, w: 0.55, g0: 0.78, g1: 0.22, gw: 0.5, g2: 12, g3: 0.02 };   // l.91, l.93, l.99-104
   var TCONV = { inside: 1e-3, outside: 1e-2 };        // l.36-37, l.51
+  var RULE = { mult: true };                          // a return counts as an attracting cycle by cycle3; false: any return counts
+  /* one step with its derivative in the unitary charts; s = [x, y, D] as complex pairs */
+  function stepD(a, s) {
+    var X = s[0], Y = s[1], M = function (u, v) { return [u[0]*v[0] - u[1]*v[1], u[0]*v[1] + u[1]*v[0]]; }, xx = M(X, X), xy = M(X, Y), yy = M(Y, Y), m = [M(yy, Y), M(xy, Y), M(xx, Y), M(xx, X)], o = [];
+    for (var h = 0; h < 8; h += 4) {
+      var c = function (i) { return [a[2*(h + i)], a[2*(h + i) + 1]]; }, S = function (l) { var r = 0, i = 0; l.forEach(function (e) { var q = M(e[1], e[2]); r += e[0]*q[0]; i += e[0]*q[1]; }); return [r, i]; };
+      var gx = S([[1, c(1), yy], [2, c(2), xy], [3, c(3), xx]]), gy = S([[3, c(0), yy], [2, c(1), xy], [1, c(2), xx]]);
+      o.push(S([[1, c(0), m[0]], [1, c(1), m[1]], [1, c(2), m[2]], [1, c(3), m[3]]]), S([[1, gx, [-Y[0], Y[1]]], [1, gy, [X[0], -X[1]]]]));
+    }
+    var l = Math.hypot(o[0][0], o[0][1], o[2][0], o[2][1]); if (!(l > 1e-15)) return false;
+    var x = [o[0][0]/l, o[0][1]/l], y = [o[2][0]/l, o[2][1]/l], p = M(x, o[3]), q = M(y, o[1]); s[0] = x; s[1] = y; s[2] = M(s[2], [(p[0] - q[0])/l, (p[1] - q[1])/l]); return true;
+  }
+  /* period of the attracting cycle for the return at p of the last point, 0 if none */
+  function cycle3(a, x1, y1, x2, y2, p) {
+    var M = function (u, v) { return [u[0]*v[0] - u[1]*v[1], u[0]*v[1] + u[1]*v[0]]; }, Q = function (u, v) { var n = v[0]*v[0] + v[1]*v[1]; return [(u[0]*v[0] + u[1]*v[1])/n, (u[1]*v[0] - u[0]*v[1])/n]; }, J = function (u) { return [u[0], -u[1]]; };
+    var U = function (x, y) { var n = Math.hypot(x[0], x[1], y[0], y[1]); return [[x[0]/n, x[1]/n], [y[0]/n, y[1]/n]]; }, Z = U([x1, y1], [x2, y2]), s, i;
+    for (var d = 1; d < p; d++) {
+      if (p % d) continue;
+      var z = Z, far = 0;
+      for (var k = 0; k <= 16; k++) {
+        s = [z[0], z[1], [1, 0]]; for (i = 0; i < d; i++) if (!stepD(a, s)) break;
+        if (i < d) break;
+        var g = M(J(z[0]), s[0]), h = M(J(z[1]), s[1]), f = [g[0] + h[0], g[1] + h[1]]; if (!(Math.hypot(f[0], f[1]) > 0.5)) break;
+        g = M(z[0], s[1]); h = M(z[1], s[0]); var e = Q([g[0] - h[0], g[1] - h[1]], f), b = Q(s[2], M(f, f));
+        if (k === 16) { if (Math.hypot(e[0], e[1]) < 1e-5 && Math.hypot(b[0], b[1]) < 1) return d; break; }
+        if (!(Math.hypot(1 - b[0], b[1]) > 1e-12)) break;
+        var t = Q(e, [1 - b[0], -b[1]]); far += Math.hypot(t[0], t[1]); if (!(far < 0.1)) break;
+        g = M(t, J(z[1])); h = M(t, J(z[0])); z = U([z[0][0] - g[0], z[0][1] - g[1]], [z[1][0] + h[0], z[1][1] + h[1]]);
+      }
+    }
+    s = [Z[0], Z[1], [1, 0]]; for (i = 0; i < p; i++) if (!stepD(a, s)) return 0;
+    return Math.hypot(s[2][0], s[2][1]) < 1 ? p : 0;
+  }
+  RULE.search = true;                                 // undecided orbit of the free critical point: search for its attracting cycle; false: stays undecided
+  /* every critical point but the free one is preperiodic, so a cycle with multiplier 0 < |m| < 1 attracts the free one: Newton for f^p from the last point; period, 0 if none found */
+  function find5(a, x1, y1, x2, y2, p, cp) {
+    var M = function (u, v) { return [u[0]*v[0] - u[1]*v[1], u[0]*v[1] + u[1]*v[0]]; }, Q = function (u, v) { var n = v[0]*v[0] + v[1]*v[1]; return [(u[0]*v[0] + u[1]*v[1])/n, (u[1]*v[0] - u[0]*v[1])/n]; }, J = function (u) { return [u[0], -u[1]]; };
+    var U = function (x, y) { var n = Math.hypot(x[0], x[1], y[0], y[1]); return [[x[0]/n, x[1]/n], [y[0]/n, y[1]/n]]; }, C = function (u, v) { var g = M(u[0], v[1]), h = M(u[1], v[0]); return Math.hypot(g[0] - h[0], g[1] - h[1]); };
+    var F = function (z, s) { var g = M(J(z[0]), s[0]), h = M(J(z[1]), s[1]); return [g[0] + h[0], g[1] + h[1]]; };
+    var z = U([x1, y1], [x2, y2]), far = 0, last = 1, ok = false, bb = null, s, i;
+    for (var k = 0; k <= 12; k++) {
+      s = [z[0], z[1], [1, 0]]; for (i = 0; i < p; i++) if (!stepD(a, s)) return 0;
+      var f = F(z, s); if (!(Math.hypot(f[0], f[1]) > 1e-3)) return 0;
+      var g = M(z[0], s[1]), h = M(z[1], s[0]), e = Q([g[0] - h[0], g[1] - h[1]], f), b = Q(s[2], M(f, f));
+      var L = Math.hypot(1 - b[0], b[1]); if (!(L > 1e-12)) return 0;
+      var bend = bb ? Math.hypot(b[0] - bb[0], b[1] - bb[1])/Math.max(last, 1e-20) : 0, dc = Math.hypot(e[0], e[1])/L; bb = b;          // bend: how fast the multiplier changes; dc: distance to the cycle
+      if (Math.hypot(e[0], e[1]) < 1e-9 && last < 1e-8 && bend*dc/L < 0.125 && Math.hypot(b[0], b[1]) + 4*bend*dc < 1 - 1e-4) { ok = true; break; } if (k === 12) break;
+      var t = Q(e, [1 - b[0], -b[1]]); last = Math.hypot(t[0], t[1]); far += last; if (!(far < 1)) return 0;
+      g = M(t, J(z[1])); h = M(t, J(z[0])); z = U([z[0][0] - g[0], z[0][1] - g[1]], [z[1][0] + h[0], z[1][1] + h[1]]);
+    }
+    if (!ok) return 0;
+    for (i = 0; i < cp.length; i++) if (cp[i].pt && C(z, U(cp[i].pt[0], cp[i].pt[1])) < 1e-4) return 0;
+    s = [z[0], z[1], [1, 0]];
+    for (i = 1; i <= p; i++) { if (!stepD(a, s)) return 0; if (p % i === 0 && C(z, s) < 1e-7) { f = F(z, s); b = Q(s[2], M(f, f)); return Math.hypot(b[0], b[1]) < 1 - 1e-4 ? i : 0; } }
+    return 0;
+  }
   var PERIOD_MAX = 24;                                // l.39, l.149
   var ITER = { min: 50, max: 4000, step: 50, key: 100 };                // l.144
   var DELTA = { def: 1e-3, log10min: -5, log10max: -1, log10step: 0.25 };   // l.146-147
@@ -235,7 +291,7 @@
     var coefs = opts.coefs || normalizeCoefs(coeffsAt(member, t));
     var cp = opts.cyclePts || cyclePoints(member, cls, t);
     var th = opts.th || thresholds(cp, delta);
-    return orbitFate(coefs, cp, th, Zstart, K, tolP);
+    return orbitFate(coefs, cp, th, Zstart, K, tolP, opts.free);
   }
 
   function result(kind, k) {
@@ -243,7 +299,7 @@
              phase: -1, entry: -1, period: 0, tconv: -1 };
   }
 
-  function orbitFate(coefs, cp, th, Zstart, K, tolP) {
+  function orbitFate(coefs, cp, th, Zstart, K, tolP, free) {
     var a = new Float64Array(16), cm = 0;
     for (var q = 0; q < 8; q++) { a[2 * q] = coefs[q][0]; a[2 * q + 1] = coefs[q][1]; cm = Math.max(cm, Math.abs(coefs[q][0]), Math.abs(coefs[q][1])); }
     if (!(cm > 0)) return result("degenerate", 0);
@@ -289,16 +345,23 @@
         x1 = st[0]; y1 = st[1]; x2 = st[2]; y2 = st[3];
       }
     }
-    var w1 = x1, v1 = y1, w2 = x2, v2 = y2;
+    var w1 = x1, v1 = y1, w2 = x2, v2 = y2, ret = [], first = 0;
     for (var p = 1; p <= PERIOD_MAX; p++) {
       if (!stepScalar(a, w1, v1, w2, v2, st)) return result("degenerate", K);
       w1 = st[0]; v1 = st[1]; w2 = st[2]; v2 = st[3];
       var er = (x1 * w2 - y1 * v2) - (x2 * w1 - y2 * v1), ei = (x1 * v2 + y1 * w2) - (x2 * v1 + y2 * w1);
-      if (Math.sqrt(er * er + ei * ei) < tolP) {
+      ret.push([Math.sqrt(er * er + ei * ei), p]);
+      if (!first && Math.sqrt(er * er + ei * ei) < tolP) first = p;          // cure "first return": never a proper multiple of the first return
+      var pc = Math.sqrt(er * er + ei * ei) < tolP ? (RULE.mult ? cycle3(a, x1, y1, x2, y2, p) : p) : 0; if (pc && pc !== first && pc % first === 0) pc = first;
+      if (pc) {
         var o = result("other", K);
-        o.period = p; o.tconv = p === 1 ? tconv : -1;
+        o.period = pc; o.tconv = pc === 1 ? tconv : -1;
         return o;
       }
+    }
+    if (free && RULE.mult && RULE.search) {
+      ret.sort(function (u, v) { return u[0] - v[0] || u[1] - v[1]; });
+      for (p = 0; p < 6; p++) { var ps = find5(a, x1, y1, x2, y2, ret[p][1], cp); if (ps && first && ps !== first && ps % first === 0) ps = first; if (ps) { var os = result("other", K); os.period = ps; os.tconv = -1; return os; } }
     }
     return result("none", K);
   }
@@ -398,7 +461,7 @@
   return {
     CPU: CPU, SHADER: SHADER, PALETTE: PALETTE, PALETTE_NAMES: PALETTE_NAMES, PERPAL: PERPAL,
     GREY_FIXED: GREY_FIXED, GREY_OTHER: GREY_OTHER, UNDECIDED: UNDECIDED, DEGENERATE: DEGENERATE,
-    SHADE: SHADE, BANDS: BANDS, TCONV: TCONV, PERIOD_MAX: PERIOD_MAX, ITER: ITER, DELTA: DELTA, COARSE: COARSE, FIT: FIT,
+    RULE: RULE, cycle3: cycle3, find5: find5, SHADE: SHADE, BANDS: BANDS, TCONV: TCONV, PERIOD_MAX: PERIOD_MAX, ITER: ITER, DELTA: DELTA, COARSE: COARSE, FIT: FIT,
     cadd: cadd, csub: csub, cmul: cmul, cdiv: cdiv, cabs: cabs, cscale: cscale,
     evalPoly: evalPoly, coeffsAt: coeffsAt, normalizeCoefs: normalizeCoefs, normalize: normalize,
     forms: forms, step: step, chordal: chordal, ratPoint: ratPoint, markedPoints: markedPoints,

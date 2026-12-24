@@ -6,6 +6,7 @@
 <title>A2-m0051 torus viewer</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/g1.css">
+<style>@media (min-width: 901px) and (max-width: 1700px) { #status { height: 46px; white-space: normal; } .pane { height: calc(100% - 46px); } }</style>
 </head>
 <body>
 <div id="top">
@@ -48,8 +49,8 @@
       <p><b>Random points of an earlier count:</b> a second session once counted this page without the second search at 7000 random points of the whole torus. 6008 of them have a clear-cut exact answer, and 52 were wrong. At the same stored points this page is now wrong at <b>none</b>. This is not a new count: the points were known before.</p>
       <p><b>Near the punctures:</b> 100 new random points around each of the 12 places in the list of punctures, between 0.0000005 and 0.1 away from it. Of these 1200 points 1188 have an exact answer; of those <b>12 are wrong</b>, all close to the punctures named in the warning above.</p>
       <p><b>Second search.</b> After the picture is complete, the page looks again at the undecided points for slowly attracting cycles, and at the shown periods for a smaller one (version 6fc3ba6f). It runs only at the page’s usual 2000 steps, where it was tested; at any other number of steps it is off, and slow cycles are then missed more often. The dynamical plane does not have it: it can show “undecided” or a wrong period where the torus is right.</p>
-      <p><b>Tests.</b> All torus gates passed, made before the second search was added: genus 1 as in the census, places by two routes, and the picture against 50-digit values. The time until the picture is complete was not measured with the second search. </p>
-      <p><b>Not done yet:</b> the count and a surface test by a second session; a check of the dynamical plane in high precision; and the click test of the card, that is, whether the card shows the right values for a point you click. Two comparisons passed without the second search but were not repeated with it switched on: the colours of the 48 × 48 sample against a reference calculation, and the colours of 200 pairs of points that are the same point of the torus on opposite edges of the tile. The display test of the atlas’s surface pages has no counterpart for this page and was not run.</p>
+      <p><b>Tests.</b> All torus gates passed, made before the second search was added: genus 1 as in the census, places by two routes, and the picture against 50-digit values. The picture is complete in about 14.02 s at 1280 × 800 and 29.13 s at 1920 × 1080 (median of 15 openings; 14.03 and 30.38 s without the second search); the search itself then takes longer in the background. </p>
+      <p><b>Not done yet:</b> the count and a surface test by a second session; a check of the dynamical plane in high precision; and the click test of the card, that is, whether the card shows the right values for a point you click. Two comparisons passed without the second search but were not repeated with it switched on: the colours of the 48 × 48 sample against a reference calculation (all 2304 points equal), and the colours of 200 pairs of points that are the same point of the torus on opposite edges of the tile (all 200 could be compared, all equal). The display test of the atlas’s surface pages has no counterpart for this page and was not run.</p>
       <p>Status: RAW. Not yet checked by an independent verifier. The colour of a pixel is not certified. In a 48 × 48 sample of the torus, tested without the second search, none of the 2304 points changed colour at 2000 steps, the setting of this page, when (x, y) was moved by about one part in 10<sup>12</sup> (at least 24 moves per point); this does not certify any pixel.</p>
     </div>
     <div class="box">

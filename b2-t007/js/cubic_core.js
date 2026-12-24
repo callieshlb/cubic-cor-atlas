@@ -71,7 +71,7 @@
       var gx = S([[1, c(1), yy], [2, c(2), xy], [3, c(3), xx]]), gy = S([[3, c(0), yy], [2, c(1), xy], [1, c(2), xx]]);
       o.push(S([[1, c(0), m[0]], [1, c(1), m[1]], [1, c(2), m[2]], [1, c(3), m[3]]]), S([[1, gx, [-Y[0], Y[1]]], [1, gy, [X[0], -X[1]]]]));
     }
-    var l = Math.hypot(o[0][0], o[0][1], o[2][0], o[2][1]); if (!(l > 1e-15)) return false;
+    var l = Math.hypot(o[0][0], o[0][1], o[2][0], o[2][1]); if (!(l > 1e-15)) { var ts = 0; for (var k = 0; k < 4; k++) ts += (Math.hypot(a[2*k], a[2*k + 1]) + Math.hypot(a[8 + 2*k], a[9 + 2*k]))*Math.hypot(m[k][0], m[k][1]); if (!(l > 1e-27 && l > 1e-3*ts)) return false; }          // small terms that do not cancel: go on
     var x = [o[0][0]/l, o[0][1]/l], y = [o[2][0]/l, o[2][1]/l], p = M(x, o[3]), q = M(y, o[1]); s[0] = x; s[1] = y; s[2] = M(s[2], [(p[0] - q[0])/l, (p[1] - q[1])/l]); return true;
   }
   /* fixed point rule (last resort for the free critical point): true if one of the four fixed points attracts; i = 1/(1 - multiplier), sum 1, |m| < 1 <=> Re i > 1/2 */

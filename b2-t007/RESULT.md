@@ -1,5 +1,23 @@
 # B2-t007: page for the genus 2 curve (RAW)
 
+## Repair of the cycle test, 2026-12-24. RAW
+
+index.html, js/cubic_core.js and js/dynpane.js were changed (limfix2.py, atlas-torus-4, runs/2026-12-12-torus-g1/t33/limit_t007; checks in RESULT.md there). All sections below describe the page BEFORE this repair.
+
+Blind comparison by the page checker (atlas-verify-pages edb9f06b3, runs/2026-12-22-verify-pages/L_result.md, last section; judge3, seeds 283 to 287), the same points on both versions:
+
+| sample | clear-cut points | wrong before | wrong after | newly wrong | no exact answer | not clear-cut |
+|---|---|---|---|---|---|---|
+| whole area, 7500 | 4605 | 8 | 0 | 0 | 2855 | 40 |
+| second sample, 2000 | 1226 | 5 | 1 | 0 | 774 | 0 |
+| near punctures, 500 | 474 | 46 | 0 | 0 | 26 | 0 |
+| under 0.05 from D1 in the disc, 500 | 500 | 47 | 0 | 0 | 0 | 0 |
+| under 0.05 from D1 on the surface, 500 | 500 | 500 | 0 | 0 | 0 | 0 |
+
+Limits: 4605 clear-cut points are under the 5000 of the counting rule, so this compares two versions and is not the count of the repaired page. One point is wrong on both: second sample, index 773, (-0.67343, 0.40944), undecided on the page, exact period 1, absolute multiplier 0.99999943.
+
+Not mended: at 2 of 3 maps looked at near D1 the right-hand picture shows code 1 (no map) everywhere, the exact period is 3.
+
 ## Release of 2026-12-24 (AUTO_RELEASE.md, owner's change of 2026-12-24, part A). RAW
 
 This folder is the page with the rule for slowly attracting cycles (slowfix.py 1612c4a95485ba05; frozen on atlas-quadfield 437366774, runs/2026-12-22-quadfield/pages_frozen/B2-t007; only index.html and js/cubic_core.js differ from the page that the tables below describe). At release only the text of the yellow box and this section were changed. Everything below this section is the record of the page before the rule; no gate was run again with it.

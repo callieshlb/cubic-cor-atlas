@@ -1,6 +1,20 @@
 # B1-t030: page for the genus 2 curve (RAW)
 
-Status: **released under the owner's rule of 2026-12-22 (at most 1 in 1000): 1 of 5523 settled points wrong; cause: the page stores this point about 0.00002 off, and the colour there changes within that distance; FAILED and shown: G1t seed 42**. Everything here is numerical and RAW: no independent verifier has seen it.
+**Correction, 2026-12-24 (RAW): 320 of 3397 test points are wrong by the final rule (94.2 per 1000). The older "1 of 5523" in this file is out of date.**
+
+| stored points of G1t, seeds 41, 42, 43 | decided again | same colour as the older reference | sum |
+|---|---|---|---|
+| points | 2906 | 3094 | 6000 |
+| counted | 307 | 3090 | 3397 |
+| wrong | 307 | 13 | 320 |
+| - page undecided, a cycle attracts | 208 | 0 | 208 |
+| - page shows another period | 99 | 13 | 112 |
+| not clear-cut, not counted | 39 | 4 | 43 |
+| no exact answer, not counted | 2560 | 0 | 2560 |
+
+All 6000 points were judged again: exact orbit to step 3000, attracting cycles by exact multiplier, four neighbours at 1e-5. The three seeds share vertices: by distinct positions 288 of 2984 (96.5 per 1000). Of the 320 wrong points 304 had been left out of the older count as not settled, 16 had counted as agreement and 0 as wrong. Not repeated by a second session; near the punctures nothing is counted apart.
+
+Status at the first release (record): **released under the owner's rule of 2026-12-22 (at most 1 in 1000): 1 of 5523 settled points wrong; cause: the page stores this point about 0.00002 off, and the colour there changes within that distance; FAILED and shown: G1t seed 42**. Everything here is numerical and RAW: no independent verifier has seen it.
 
 Member B1-p0056 of B1-p0056, stratum B1, tau [2, 3, 3, 4, 5, 2]. x: T1 = position of vertex 3 (frame of B1-p0056: vertex 0 at 0, vertex 1 at 1, free critical point at infinity). y: T2 = position of vertex 4 (same frame).
 

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2-p0038 torus viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/g1.css">
+</head>
+<body>
+<div id="top">
+  <h1><a href="../index.html" title="the atlas home page">Cubic PCF COR atlas</a> · curve A2-p0038 (genus 1)</h1>
+  <a class="tab" href="../portraits.html#A2-s06/1,1,3" title="this portrait in the gallery">Portraits</a>
+  <a class="tab" href="../curves.html">Curves</a>
+  <a class="tab" href="../draw.html">Draw</a>
+  <span class="tier">RAW: some colours wrong very close to 3 punctures</span>
+  <button type="button" id="ptog" aria-controls="panel" aria-expanded="true" title="show or hide the side panel (m)">panel ▸</button>
+</div>
+<div id="app">
+  <div id="panes">
+    <div class="pane" id="p-pane">
+      <div class="wrap" id="p-wrap"><canvas class="img" id="p-img"></canvas><canvas class="ov" id="p-ov"></canvas>
+        <div class="ptitle">Parameter torus C/Λ (u)</div>
+        <div class="card" id="card" hidden><button type="button" class="x" id="card-x" aria-label="close the card">×</button><div id="card-body"></div></div>
+      </div>
+    </div>
+    <div class="pane" id="d-pane">
+      <div class="wrap" id="d-wrap"><canvas class="img" id="d-img"></canvas><canvas class="ov" id="d-ov"></canvas>
+        <div class="ptitle">Dynamical plane (z) of the selected map</div>
+      </div>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+  <aside id="panel">
+    <div class="box info" id="info">
+      <p><b>Numerical model, not a theorem.</b></p>
+      <p>Computed on the CPU in double precision (JavaScript float64), in Web Workers. No GPU is used on this page.</p>
+      <p>The parameter curve of the portrait A2-p0038 (c0 → c1 → p0 → p1 → p2 → p0, with c0 of local degree 3 and c1 of local degree 2) has genus 1. The left pane is its torus C/Λ, Λ = Z W<sub>1</sub> + Z W<sub>2</sub>, tiled by the lattice.
+        A point u gives (X, Y) = (℘(u), ℘′(u)) on E: Y² = 4X³ + 1 (theta series in double precision), then the plane-model point (x, y) = ψ(X, Y), then the fate of the free critical point of the map at (x, y), colored by the atlas palette. Within a small disc around each puncture, (x, y) is taken from a local series expansion of the same functions instead.</p>
+      <p>Plane model: x³ − x²y + xy² + x² − y² − x + y = 0 (a smooth cubic), with c0 at 0, c1 at 1, p0 at ∞, p1 at x and p2 at y. u = 0 is a puncture (c0, p1, p2 and the free critical point meet).</p>
+      <p>No member of this curve's class is hyperbolic: the only cycle of the portrait, p0 → p1 → p2 → p0, contains no critical point, so no marked cycle is forced to attract. This cycle still attracts at some points of the torus (at 174 of 600 random ones, by its exact multiplier); elsewhere the colours come from other attracting cycles.</p>
+      <p>The same curve carries the portrait A2-p0062 (c0 → p0 → p2 → c1 → p1 → p1): the atlas lists the two in one twist class, A2-t018. This page shows the dynamics of A2-p0038, the class representative.</p>
+      <p><b>Count at evenly spread points (2026-12-24):</b> 11400 random points of the torus, counted by a second session that did not build this page. At 5737 of them (about half) there is no exact answer: in high precision no attracting cycle of period 1 to 24 was found, and this page shows them as undecided. Of the others about 5663 have a clear-cut colour, and <b>3 of them are wrong</b> (0.53 per 1000; the limit for these pages is 1 per 1000; with 95 % confidence the true share is at most 1.4 per 1000). At all three a cycle attracts very slowly and the page shows “undecided”. “Clear-cut” means: the exact colour stays the same when u is moved by 10<sup>−10</sup> in six directions. The numbers in the paragraphs below are our own and not yet checked by a second session.</p>
+      <p>These colours need a second search. After the picture is complete, the page looks again at the undecided points for slowly attracting cycles, and at the shown periods for a smaller one (version of this search: 6fc3ba6f; the counts were made with the version 62a8e67e, and the two give the same colour at every counted point). It does not accept a cycle whose multiplier has absolute value within 0.00001 of 1, because double precision cannot tell there whether it attracts: such points stay undecided, unless the first test already shows a period. Without this search 142 of the 7000 points of our own count were wrong: 127 undecided although a cycle attracts, 15 with a wrong period. This search runs only at the page’s usual 2000 steps, where it was tested; at any other number of steps it is off.</p>
+      <p><b>Set tests of this page.</b> P1&Prime; (600 steps, second search off): 2304 of 2304 points equal the reference. P4&Prime; (2000 steps) compares the page with a reference that lacks the second search: 346 of 400 points are equal, 54 differ; we looked up the exact answer at these 54, and this page shows the right colour at all of them. Test P6, on small rings around the punctures and made without the second search, failed: at 600 steps 12 of 10299 clear-cut points were wrong; at the usual 2000 steps it was 13 of 10264. All of them are closer than 0.00011 to puncture 1, 2 or 3.</p>
+      <p><b>Warning: near five of the 14 punctures the picture is not reliable.</b></p>
+      <ul>
+        <li><b>Undecided, punctures 5 and 6:</b> within 0.01 of them all 139 tested points with an exact answer are shown as undecided although a cycle attracts. Between 0.01 and 0.04 it is 9 of 24, between 0.04 and 0.1 none of 15. No wrong colour was found there. The cycles attract too slowly for double precision.</li>
+        <li><b>Wrong colours, punctures 1, 2 and 3:</b> closer than 0.00011 the page can show an attracting cycle where there is none: at 10 of 300 tested points (all within 0.1, the farthest wrong one at 3e-05), and in an earlier sample at 83 of 1717 points closer than 0.00011. The orbit of the free critical point keeps passing close to the marked cycle, which repels there, and the page’s first test can take such a passage for an attracting cycle.</li>
+        <li><b>The other nine punctures:</b> 900 points within 0.1 were tested, and none is wrong.</li>
+      </ul>
+      <p>The dynamical plane does not have the second search: it can show “undecided” or a wrong period where the torus is right. Its colours were not checked in high precision.</p>
+      <p>Status: RAW. Surface tested by a session that did not build it: passed. The colour of a pixel is not certified.</p>
+    </div>
+    <div class="box">
+      <div class="grid">
+        <span>parameter iterates</span><span><input type="range" id="p-iter" min="50" max="4000" step="50" aria-label="parameter iterates"> <span class="v" id="p-iter-v"></span></span>
+        <span>dynamical iterates</span><span><input type="range" id="d-iter" min="50" max="4000" step="50" aria-label="dynamical iterates"> <span class="v" id="d-iter-v"></span></span>
+        <span>δ (relative)</span><span><input type="range" id="delta" min="-5" max="-1" step="0.25" aria-label="capture radius delta"> <span class="v" id="delta-v"></span></span>
+        <span>show</span><span>
+          <label><input type="checkbox" id="t-punct"> punctures <kbd>k</kbd></label><br>
+          <label><input type="checkbox" id="t-edges"> tile edges <kbd>d</kbd></label><br>
+          <label><input type="checkbox" id="t-orbit"> critical orbit <kbd>o</kbd></label></span>
+        <span>colors</span><span>
+          <label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label><br>
+          <label><input type="checkbox" id="t-percol"> other cycles by period <kbd>p</kbd></label></span>
+        <span>view</span><span><button type="button" id="reset">reset view <kbd>r</kbd></button> <button type="button" id="fit">fit dynamical plane <kbd>f</kbd></button></span>
+      </div>
+    </div>
+    <div class="box">
+      <label for="goto"><b>Go to</b></label> <input type="text" id="goto" placeholder="puncture 3, or u = 0.3 + 0.2i" aria-label="go to a puncture or a value of u">
+      <button type="button" id="goto-b">go</button>
+      <div class="note" id="goto-msg"></div>
+    </div>
+    <div class="box">
+      <b>Punctures</b> <input type="search" id="pfilter" placeholder="search" aria-label="search the punctures">
+      <ul id="plist"></ul>
+    </div>
+    <div class="box" id="legend"></div>
+    <div class="box" id="keys"></div>
+  </aside>
+</div>
+<script src="js/g1_data.js"></script>
+<script src="js/g1_math.js"></script>
+<script src="js/cubic_core.js"></script>
+<script src="js/core.js"></script>
+<script src="js/g1_fate.js"></script>
+<script src="../js/torus_slow.js" data-set="P"></script>
+<script src="js/g1_page.js"></script>
+</body>
+</html>

@@ -99,8 +99,8 @@
       $('reset-' + pane).onclick = () => { const w = pane === 'param' ? fam.window : fam.dwindow; setView(pane, w[0], w[1], w[2], false); }; wire(pane); }
     const sw = (col, t) => '<span class="sw"><i style="background:rgb(' + col.map(Math.round).join(',') + ')"></i>' + t + '</span>';
     let L = ''; const forcedNames = fam.forcedLegend || 'the forced fixed point';
-    if (fam.escape) L += sw([195, 188, 172], 'to ∞ (lighter = faster)'); else L += sw(G.PAL[1], 'period 1: ' + forcedNames);
-    L += sw(G.FIX_OTHER, fam.escape ? 'period 1' : 'period 1, another fixed point');
+    if (fam.escape) L += sw([195, 188, 172], 'to ∞ (lighter = faster)'); else if (fam.forcedLegend !== '') L += sw(G.PAL[1], 'period 1: ' + forcedNames);
+    L += sw(G.FIX_OTHER, fam.escape || fam.forcedLegend === '' ? 'period 1' : 'period 1, another fixed point');
     for (let p = 2; p <= 12; p++) L += sw(G.PAL[p], String(p)); L += sw(G.PAL_HIGH, '13 to 60') + sw(G.COL_UNDECIDED, 'undecided') + sw(G.COL_DEGENERATE, 'degenerate');
     $('legend').innerHTML = '<b>Colour = period of the cycle that attracts the free critical orbit</b> (right pane: the orbit of the point).<br>' + L +
       '<br><span class="small">Darker shade: more steps were needed. Marks: <b>+</b> selected map; red ring: puncture; dashed ring: potential good reduction (switch below); dot: marked parameter; ✕ critical point; □ forced fixed point.</span>';

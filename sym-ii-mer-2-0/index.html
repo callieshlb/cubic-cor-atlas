@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symmetric curve, type II, merge (2, 0): torus viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/g1.css">
+<style>html, body { height:100%; } body { display:flex; flex-direction:column; } #top { flex:none; flex-wrap:wrap; height:auto; } #top h1 { flex:none; } #app { flex:1; min-height:0; height:auto; }</style>
+</head>
+<body>
+<div id="top">
+  <h1><a href="../index.html" title="the atlas home page">Cubic PCF COR atlas</a> · genus 1</h1>
+  <a class="tab" href="../symmetric.html">Symmetric curves</a>
+  <a class="tab" href="../sym/s1.html">S1</a><a class="tab" href="../sym/s2.html">S2</a><a class="tab" href="../sym/s3.html">S3</a><a class="tab" href="../sym/e1.html">E1</a><a class="tab" href="../sym/e2.html">E2</a><a class="tab" href="../sym/v1.html">V1</a><a class="tab" href="../sym/v1b.html">V1b</a><a class="tab" href="../sym/v2.html">V2</a><a class="tab" href="../sym/v2b.html">V2b</a><a class="tab" href="../sym/v3.html">V3</a><a class="tab current" style="background:#d8dde6;color:#111" href="index.html" title="symmetric curve of type II, merge (2, 0), genus 1">II (2, 0)</a>
+  <span class="tier">RAW: not reliable very close to 7 punctures; not yet counted by a second session</span>
+  <button type="button" id="ptog" aria-controls="panel" aria-expanded="true" title="show or hide the side panel (m)">panel ▸</button>
+</div>
+<div id="app">
+  <div id="panes">
+    <div class="pane" id="p-pane">
+      <div class="wrap" id="p-wrap"><canvas class="img" id="p-img"></canvas><canvas class="ov" id="p-ov"></canvas>
+        <div class="ptitle">Parameter torus C/Λ (u)</div>
+        <div class="card" id="card" hidden><button type="button" class="x" id="card-x" aria-label="close the card">×</button><div id="card-body"></div></div>
+      </div>
+    </div>
+    <div class="pane" id="d-pane">
+      <div class="wrap" id="d-wrap"><canvas class="img" id="d-img"></canvas><canvas class="ov" id="d-ov"></canvas>
+        <div class="ptitle">Dynamical plane (z) of the selected map</div>
+      </div>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+  <aside id="panel">
+    <div class="box info" id="info">
+      <p><b>Numerical model, not a theorem.</b></p>
+      <p>Computed on the CPU in double precision (JavaScript float64), in Web Workers. No GPU is used on this page.</p>
+      <p><b>The curve.</b> Cubic rational maps f of type II with the symmetry s ↦ −s, that is f(−s) = −f(s), of the form 1/f(s) = (v/2) s((C − 1)s² + C + 3)/(Cs² + 1), with the relation f(f(1)) = c, where c is one of the two other critical points ±c. The critical points come in two pairs, c1, c1′ and c2, c2′, exchanged by the symmetry. The second image of c1 is the critical point c2, and the second image of c1′ is c2′: c1 → p1 → c2 and c1′ → p1′ → c2′. So there are two infinite critical orbits, one the mirror image of the other. The left picture is coloured by where the orbit of c2 goes; the orbit of c2′ goes to the mirror image, a cycle of the same period. No marked point lies on a cycle, so there are no capture colours, only the period of the attracting cycle.</p>
+      <p><b>What a point of the picture is.</b> The picture shows the curve of the maps f, not its quotient: a point of the torus is one map f, up to a change of the coordinate s. f and −f both satisfy the relation and are two different points of the torus. Identifying them would give another curve, of genus 0, which is not shown here.</p>
+      <p><b>Coordinates.</b> The pictures use z = a(s − 1)/(s + 1) with a = (1 + v)/(1 − v) in place of s. Then c1 = 0, c1′ = ∞, p1 = 1, p1′ = y, c2 = x and c2′ = y/x, the symmetry is z ↦ y/z, and f(z) = (xyz³ + ywz² − ywz − xy²)/(xz³ + wz² − ywz − xy²) with w = y − x − xy. Plane model: 2x³y + 2x³ − x²y² − 7x²y − x² + 4xy² + 4xy − 3y² = 0. The left pane is the torus C/Λ of the curve, Λ = Z W<sub>1</sub> + Z W<sub>2</sub>, tiled by the lattice. A point u gives (X, Y) = (℘(u), ℘′(u)) on E: Y² = 4X³ − (73/12)X + 1349/216 (theta series in double precision), then (x, y) = ψ(X, Y), then the fate of c2. u = 0 is a point of potential good reduction (number 5, c1 = c2′ and c1′ = c2). The j-invariant is −389017/828. Within a small disc around each special point, (x, y) is taken from a local series expansion of the same functions instead.</p>
+      <p><b>Special points.</b> There are 12. Seven are punctures: the map degenerates there in every choice of coordinates. At the other five the map keeps degree 3 in suitable coordinates, but marked points meet: numbers 5, 9 and 10 (two critical points meet, with no loss of degree in the coordinates of this page) and numbers 2 and 7 (the degree drops only in the coordinates of this page).</p>
+      <p><b>Warning: very close to 7 punctures the colours are not reliable.</b></p>
+      <ul>
+        <li><b>Puncture 1:</b> within 0.0015 of it 43 of 68 tested points are wrong (6 undecided although a cycle attracts, 37 with a wrong period). None of the other 32 points out to 0.1 is wrong.</li>
+        <li><b>Puncture 3:</b> within 0.000094 of it 12 of 44 tested points are wrong (3 undecided although a cycle attracts, 9 with a wrong period). None of the other 56 points out to 0.1 is wrong.</li>
+        <li><b>Puncture 4:</b> within 0.000031 of it 18 of 35 tested points are wrong (18 undecided although a cycle attracts). None of the other 65 points out to 0.1 is wrong.</li>
+        <li><b>Puncture 6:</b> within 0.0000094 of it 9 of 31 tested points are wrong (9 undecided although a cycle attracts). None of the other 69 points out to 0.1 is wrong.</li>
+        <li><b>Puncture 8:</b> within 0.000057 of it 3 of 32 tested points are wrong (3 undecided although a cycle attracts). None of the other 68 points out to 0.1 is wrong.</li>
+        <li><b>Puncture 11:</b> within 0.000033 of it 16 of 29 tested points are wrong (16 undecided although a cycle attracts). None of the other 71 points out to 0.1 is wrong.</li>
+        <li><b>Puncture 12:</b> within 0.00056 of it 24 of 67 tested points are wrong (24 undecided although a cycle attracts). None of the other 33 points out to 0.1 is wrong.</li>
+      </ul>
+      <p><b>What can be wrong here.</b> Where a cycle attracts very slowly, the page can show “undecided” or a multiple of the true period. A cycle whose multiplier has absolute value within 0.00001 of 1 is never accepted by the second search described below. The numbers that follow are our own; <b>the page is not yet counted by a second session</b>.</p>
+      <p><b>Whole torus, own count on an even grid:</b> at 1671 of 48 × 48 = 2304 points there is an exact answer from a calculation in high precision, and this page is wrong at <b>none</b> of them (12 without the second search). At the other 633 points no attracting cycle of period 1 to 24 was found, and the page shows them as undecided. This grid is one fixed sample, already used for testing the search; it does not replace a count at new random points.</p>
+      <p><b>Near the punctures:</b> 100 new random points around each of the 12 places in the list of punctures, between 0.0000005 and 0.1 away from it. Of these 1200 points 1191 have an exact answer; of those <b>125 are wrong</b>, all close to the punctures named in the warning above.</p>
+      <p><b>Second search.</b> After the picture is complete, the page looks again at the undecided points for slowly attracting cycles, and at the shown periods for a smaller one (version 6fc3ba6f). It runs only at the page’s usual 2000 steps, where it was tested; at any other number of steps it is off, and slow cycles are then missed more often. The dynamical plane does not have it: it can show “undecided” or a wrong period where the torus is right.</p>
+      <p><b>Tests.</b> All torus gates passed, made before the second search was added: genus 1 as in the census, places by two routes, and the picture against 50-digit values. The time until the picture is complete was not measured with the second search. </p>
+      <p><b>Not done yet:</b> the count and a surface test by a second session; a check of the dynamical plane in high precision; and the click test of the card, that is, whether the card shows the right values for a point you click. Two comparisons passed without the second search but were not repeated with it switched on: the colours of the 48 × 48 sample against a reference calculation, and the colours of 200 pairs of points that are the same point of the torus on opposite edges of the tile. The display test of the atlas’s surface pages has no counterpart for this page and was not run.</p>
+      <p>Status: RAW. Not yet checked by an independent verifier. The colour of a pixel is not certified. In a 48 × 48 sample of the torus, tested without the second search, none of the 2304 points changed colour at 2000 steps, the setting of this page, when (x, y) was moved by about one part in 10<sup>12</sup> (at least 24 moves per point); this does not certify any pixel.</p>
+    </div>
+    <div class="box">
+      <div class="grid">
+        <span>parameter iterates</span><span><input type="range" id="p-iter" min="50" max="4000" step="50" aria-label="parameter iterates"> <span class="v" id="p-iter-v"></span></span>
+        <span>dynamical iterates</span><span><input type="range" id="d-iter" min="50" max="4000" step="50" aria-label="dynamical iterates"> <span class="v" id="d-iter-v"></span></span>
+        <span>δ (relative)</span><span><input type="range" id="delta" min="-5" max="-1" step="0.25" aria-label="capture radius delta"> <span class="v" id="delta-v"></span></span>
+        <span>show</span><span>
+          <label><input type="checkbox" id="t-punct"> punctures <kbd>k</kbd></label><br>
+          <label><input type="checkbox" id="t-edges"> tile edges <kbd>d</kbd></label><br>
+          <label><input type="checkbox" id="t-orbit"> critical orbit <kbd>o</kbd></label></span>
+        <span>colors</span><span>
+          <label><input type="checkbox" id="t-bands"> escape-time bands <kbd>w</kbd></label><br>
+          <label><input type="checkbox" id="t-percol"> other cycles by period <kbd>p</kbd></label></span>
+        <span>view</span><span><button type="button" id="reset">reset view <kbd>r</kbd></button> <button type="button" id="fit">fit dynamical plane <kbd>f</kbd></button></span>
+      </div>
+    </div>
+    <div class="box">
+      <label for="goto"><b>Go to</b></label> <input type="text" id="goto" placeholder="puncture 3, or u = 0.3 + 0.2i" aria-label="go to a puncture or a value of u">
+      <button type="button" id="goto-b">go</button>
+      <div class="note" id="goto-msg"></div>
+    </div>
+    <div class="box">
+      <b>Punctures</b> <input type="search" id="pfilter" placeholder="search" aria-label="search the punctures">
+      <ul id="plist"></ul>
+    </div>
+    <div class="box" id="legend"></div>
+    <div class="box" id="keys"></div>
+  </aside>
+</div>
+<script src="js/g1_data.js"></script>
+<script src="js/g1_math.js"></script>
+<script src="js/cubic_core.js"></script>
+<script src="js/core.js"></script>
+<script src="js/g1_fate.js"></script>
+<script src="../js/torus_slow.js" data-set="P"></script>
+<script src="js/g1_page.js"></script>
+</body>
+</html>

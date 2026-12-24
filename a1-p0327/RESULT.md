@@ -78,7 +78,7 @@ Notes from the spec: RAW. Written by runs/2026-12-22-mesh-1/models/scripts/mk_sp
 
 ## Display patch (Amendment 14; map, orbit, charts and gates unchanged)
 
-Starting map: point 0.000000, 0.000000 of the disc, the opening map chosen before V2 (START), display_pick.js not run.
+Starting map: point 0.167332, 0.044837 of the disc, the opening map chosen before V2 (START), display_pick.js not run.
 
 Puncture kinds: no data on kinds: marks left undecided.
 

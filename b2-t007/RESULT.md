@@ -10,12 +10,13 @@ This folder is the page with the rule for slowly attracting cycles (slowfix.py 1
 | A.1 punctures | 19 = 10 drop + 2 collision + 7 w_meets; second route 19 of 19 places | M4 below; RESULT.md "Second route", commit 0e1ca6209 |
 | A.1 surface | 13 of 13 gates; close-up at the 19 places at most 1.3e-4 (limit 1e-3); surface test by a second session passed, its own count of the places open | below; atlas-verify-census-2 |
 | A.2 load | 1280 and 1920: see the orchestrator's log of the release | CLOUD_STATUS.md |
-| A.3 whole area, second session | **not yet counted** (a count of 8900 points, seed 261, was started on this version and paused before any number was read) | atlas-verify-pages dd205647d |
+| A.3 whole area, second session (2026-12-24, after the release) | **8 wrong of 5421** points with an exact answer (1.48 per 1000, level 1 MISSED), 3421 of 8900 without; second sample 1 of 1233, 767 of 2000 without; seeds 261, 262; all undecided on the page although a cycle attracts; colour without support 0 | atlas-verify-pages fe7d7afc0, L_result.md, x_b2-t007.log |
+| A.3 near punctures, second session | **38 wrong of 465** (81.7 per 1000), 35 of 500 without an exact answer; seed 263; all undecided on the page | same |
 | A.3 whole area, builder | seed 463: **6 wrong of 4140** clear-cut points (1.45 per 1000, level 1 missed), no exact answer at most 2549, not clear-cut 11, of 6700; seed 439: 2 of 4138 (14 before the rule). Newly wrong by the rule 0 | REGISTRATION.md, "Rule for slow cycles on the held page", outcome of 2; slow/even463/ |
 | A.3 near punctures, builder | seed 561, 100 points at each of 19 marks, distance 1e-5 to 10^-1.5: **227 wrong of 1826** clear-cut (124.3 per 1000; 284 before the rule), all undecided on the page: D1 88, C1 71, C2 68, others 0; newly wrong 0 | REGISTRATION.md line "Rest of step 1"; slow/near561/ |
 | A.3 gates | G1 seed 35: 1 of 1979; G1t seed 42: 1 of 1968 (before the rule; table below) | below |
 | A.3 V2 | 1.0 in four views, before the rule; not measured with it | below |
-| A.4 | latest whole-area count 1.45 per 1000 (builder), under 100 per 1000 | |
+| A.4 | latest whole-area count 1.48 per 1000 (second session), under 100 per 1000 | |
 
 Cause at D1, seen points only: the page's test for an attracting cycle (stepD in js/cubic_core.js and js/dynpane.js) gives up when |(N, D)| at a point of the orbit is at most 1e-15; at the 100 near points of D1 this holds at 88, all 88 undecided, and fails at 12, all 12 decided (REGISTRATION.md, outcome of "Second formula at D1").
 

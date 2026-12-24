@@ -3,7 +3,7 @@
  * overlay and the escape radius of the original are left out. API: window.HypDyn.init(), .setMap(), .hold(), .state(), .grid(n), .fit(); test hooks window.__x04dyn(), window.__x04dynGrid(n). */
 (function () {
   "use strict";
-  var C = window.CubicCore, X = window.CORE, FREE = X.M;
+  var C = window.CubicCoreRight, X = window.CORE, FREE = X.M;
   var $ = function (id) { return document.getElementById(id); };
   var MEMBER = X.MEMBER, CLS = X.CLS;
   var KMAX = C.ITER.max, CHECK_N = 48, CPU_RES = 160;

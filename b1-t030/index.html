@@ -90,10 +90,10 @@
 </div>
 <div id="stage">
 <div id="panes">
-<div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><div class="chd"><b id="cardh"></b><button id="cardm" title="minimise this card">&ndash;</button><button id="cardx" title="close this card">&times;</button></div><div id="cardt"></div></div>
+<div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="refine2" style="position:absolute;left:20px;bottom:8px;color:var(--muted);font-size:12px;display:none">refining colours …</div><div id="card"><div class="chd"><b id="cardh"></b><button id="cardm" title="minimise this card">&ndash;</button><button id="cardx" title="close this card">&times;</button></div><div id="cardt"></div></div>
 <div id="side"><div class="fhead"><b>Parameter space: B1-t030</b><button id="p-fold" title="hide this panel">&ndash;</button></div><div class="fbody">
   <h1>B1-t030: conformal model, live dynamics</h1>
-  <div style="background:#fff3cd;border:1px solid #e0b84d;border-radius:4px;padding:5px 7px;margin:4px 0 8px;font-size:12px"><!--box--><b>RAW</b>: a numerical picture, not checked independently; <b>some places shown as undecided do have an attracting cycle.</b> <b>Correction, 2026-12-24 (RAW): 320 of 3397 test points are wrong (94 per 1000)</b>, counted with exact orbits of up to 3000 steps. At 208 of the 320 this page shows undecided although a cycle attracts, usually very slowly; at 112 it shows a cycle of the wrong period. Not counted are 43 more test points because the colour changes within a tiny step, and 2560 because the exact map gives no answer. The older number on this page, 1 of 5523 points with a settled colour, had left 304 of these 320 points out as not settled. The new count has not been repeated by a second session, and the points near the punctures have not been counted apart. The right picture is black at the start, and that is correct: the exact map gives no colour there either. <b>Surface tested (2026-12-22, RAW), by a session that did not make it, with its own code:</b> the side pairings and the genus (2), the match along the sides, the positions of the 16 marked points and a test that the map from the disk to the curve is holomorphic passed. <b>The test of the curve’s equation at 500 points failed:</b> relative error above 0.001, the level set beforehand, at 1 point, largest 0.0036; there one coordinate is close to 0. Measured as a distance on the sphere, the 500 points checked lie within 0.0001 of the curve. This test says nothing about the colours. <b>Tiny places with a wrong map:</b> Very close to the special place D5 the displayed map or a marked point is wrong, by up to 0.015, because the numbers of the page cancel there. This reaches at most 0.0024 from the place, measured on the surface (by calculation). The spots are smaller than a pixel in the start view. <details><summary>details</summary>Older check, at the points with a settled colour only, against the attracting cycles themselves: the same 1 of 5523 points is wrong; at 1 more point the page gives no colour, although a cycle of period 2 attracts there, very slowly (multiplier 0.99914). A fixed rule looks for a starting map with a clear dynamical plane; it found none here, so the page starts at the centre of the disc. There the agreement of graphics card and processor in the four views is 100.0 %, 99.9 %, 100.0 %, 100.0 %. <!--/box--><!--old--><b>RAW</b>: numerical model, not checked independently, not a theorem. Genus 2. Portrait B1-p0056 (stratum B1): v0 &rarr; v2, v1 &rarr; v3, v2 &rarr; v3, v3 &rarr; v4, v4 &rarr; v5, v5 &rarr; v2; critical: v0, v1. No marked cycle is forced to attract in this class; colours come from attracting cycles, and where a marked cycle's multiplier is below 1 it attracts too. <span id="g1note">In a test, 0 of 5662 sample points had a different colour from the exact map (check G1, seeds 32, 31 and 35, level 0: passed). At points with a settled colour, a count added after a first result had been seen: 1 of 5523 (older count; see the correction above). In the dynamical planes of three sample maps, 0 of the 6075 points with a settled colour differed; 6075 points were tested, and the other points say nothing (settled per map: 2025 of 2025, 2025 of 2025, 2025 of 2025).</span> A few undecided pixels may be shown as attracting. Check values are in RESULT.md of this curve.<!--/old--></details></div>
+  <div style="background:#fff3cd;border:1px solid #e0b84d;border-radius:4px;padding:5px 7px;margin:4px 0 8px;font-size:12px"><!--box--><b>RAW</b>: a numerical picture, not checked independently; Right at a puncture, in an area usually smaller than a pixel in the start view, the colour can be wrong; it grows when you zoom in. <b>Repaired 2026-12-24 (RAW)</b>: before, many places were undecided or showed a cycle of the wrong period although a cycle attracts, usually very slowly. A session that did not make the repair counted both versions at the same random points, with exact orbits of up to 3000 steps. <b>At new points: whole area 67 of 847 wrong before, 0 of 847 now; close to the punctures (at most 0.03 away) 197 of 480 before, 11 of 480 now (23 per 1000)</b>; second sample 10 of 293 before, 0 now. At points that had also been used while the repair was tested, which says less: whole area 280 of 4309 before, 0 now; close to the punctures 179 of 474 before, 0 now; second sample 77 of 1136 before, 1 now. At none of these points was the page right before and wrong now. What is still wrong: 5 points undecided and 6 with a wrong period, all where a fixed point attracts extremely slowly, and 1 colour without an exact answer. Left out of the count: 11 points near punctures known from an earlier version of the repair, 7 of them still wrong as before, 4 right. Not counted either are 50 points because the colour changes within a tiny step, and the points where the exact map gives no answer. The right picture uses the same new rule; it was not counted apart. The right picture is black at the start, and that is correct: the exact map gives no colour there either. <b>Surface tested (2026-12-22, RAW), by a session that did not make it, with its own code:</b> the side pairings and the genus (2), the match along the sides, the positions of the 16 marked points and a test that the map from the disk to the curve is holomorphic passed. <b>The test of the curve’s equation at 500 points failed:</b> relative error above 0.001, the level set beforehand, at 1 point, largest 0.0036; there one coordinate is close to 0. Measured as a distance on the sphere, the 500 points checked lie within 0.0001 of the curve. This test says nothing about the colours. <details><summary>details</summary>Older check, before the repair, at the points with a settled colour only, against the attracting cycles themselves: the same 1 of 5523 points is wrong; at 1 more point the page gives no colour, although a cycle of period 2 attracts there, very slowly (multiplier 0.99914). A fixed rule looks for a starting map with a clear dynamical plane; it found none here, so the page starts at the centre of the disc. There the agreement of graphics card and processor in the four views is 100.0 %, 99.9 %, 100.0 %, 100.0 %. <!--/box--><!--old--><b>RAW</b>: numerical model, not checked independently, not a theorem. Genus 2. Portrait B1-p0056 (stratum B1): v0 &rarr; v2, v1 &rarr; v3, v2 &rarr; v3, v3 &rarr; v4, v4 &rarr; v5, v5 &rarr; v2; critical: v0, v1. No marked cycle is forced to attract in this class; colours come from attracting cycles, and where a marked cycle's multiplier is below 1 it attracts too. <span id="g1note">In a test, 0 of 5662 sample points had a different colour from the exact map (check G1, seeds 32, 31 and 35, level 0: passed). At points with a settled colour, a count added after a first result had been seen: 1 of 5523 (older count, before the repair). In the dynamical planes of three sample maps, 0 of the 6075 points with a settled colour differed; 6075 points were tested, and the other points say nothing (settled per map: 2025 of 2025, 2025 of 2025, 2025 of 2025).</span> A few undecided pixels may be shown as attracting. Check values are in RESULT.md of this curve.<!--/old--></details></div>
   <div class="sub">The compact curve of genus 2, uniformized: the disk is its universal cover, every tile is the same Dirichlet polygon, and the picture is conformal. The colours are computed afresh at every screen pixel from the map at that point. Drag to slide, click to choose a map, scroll to magnify. The right-hand pane draws the dynamical plane of the clicked map.</div>
   <div class="ctrl">
     <span>Tile edges</span><input type="checkbox" id="ed" checked>
@@ -132,7 +132,7 @@
     GPU, df64 (about 46 bits); while the view moves, and for the first picture, the iteration runs on the GPU, single precision (float32). The rule is that of the cubic atlas viewers: captured by a marked critical cycle (coloured by phase), attracted to another cycle (grey), undecided (near-black).
     On a click the point is moved onto the curve in double precision and the fate is computed again in double precision; if the point cannot be moved safely, the point box says so. The dynamical plane is drawn on the GPU, single precision (float32).</p>
     <p>The df64 (about 46-bit) arithmetic is borrowed from the FractalStream team&rsquo;s usage, under the <a href="js/LICENSE-fractalstream">BSD-3-Clause licence</a>.</p>
-    <p>Very deep zooms reach the limits of single precision and of the chart data. The period of an attracting cycle that is not marked can be wrong.</p>
+    <p>Very deep zooms reach the limits of single precision and of the chart data. The period of an attracting cycle that is not marked can be wrong. Points that would get a period of 2 or more, or that nearly return without a period, are followed 200 steps further with more digits in the dynamical plane before the period is decided. A return counts as an attracting cycle only if a cycle close by attracts or the map contracts along the return. The quick picture while you move uses a simpler test. If the orbit of the free critical point is still undecided, its attracting cycle is searched for by Newton’s method: every other critical point is preperiodic, so a cycle with multiplier between 0 and 1 in modulus can attract only this one. Cycles with multiplier above 0.9999 in modulus are left undecided. Whether the cycle found attracts is a numerical estimate, tested, not proved.</p>
     <p>Dots: D (red): the limit of the map in these coordinates has degree less than 3, 10. W (white): the free critical point meets a marked point; the map keeps degree 3, 6.</p>
   </details>
 </div></div>
@@ -246,6 +246,65 @@ const vec3 PAL[9] = vec3[9](vec3(42., 120., 214.), vec3(235., 104., 52.), vec3(2
   vec3(127., 63., 191.), vec3(160., 82., 45.), vec3(0., 150., 160.), vec3(110., 110., 30.));
 vec3 shadeB(vec3 c, float t){ float s = max(.3, min(1., 1. - .6*log(1. + t)/log(81.))); s *= .72 + .28*cos(.55*t); return (c*s + 20.*(1. - s))/255.; }
 vec3 greyB(float base, float t){ float v = base*(.78 + .22*cos(.5*t)) + 12.*(1. - exp(-.02*t)); return vec3(v)/255.; }
+#define C8N(i) CO64[i]
+#define C8D(i) CO64[4 + i]
+// one step of the map with its derivative in the unitary charts: V + t (-conj y : conj x) -> W + D t (-conj W2 : conj W1)
+vec4 cj64(vec4 a) { return vec4(a.xy, -a.zw); }
+vec4 sc3(vec4 a, vec2 q) { return vec4(df64_mul(a.xy, q), df64_mul(a.zw, q)); }
+vec4 t3(vec4 a) { return df64_cadd(a, 2.0*a); }
+bool stepD(inout vec4 x, inout vec4 y, inout vec4 D) {
+  vec4 xx = df64_cmul(x, x), xy = df64_cmul(x, y), yy = df64_cmul(y, y), m0 = df64_cmul(yy, y), m1 = df64_cmul(xy, y), m2 = df64_cmul(xx, y), m3 = df64_cmul(xx, x), tx = -cj64(y), ty = cj64(x);
+  vec4 n = df64_cadd(df64_cadd(df64_cmul(C8N(0), m0), df64_cmul(C8N(1), m1)), df64_cadd(df64_cmul(C8N(2), m2), df64_cmul(C8N(3), m3)));
+  vec4 d = df64_cadd(df64_cadd(df64_cmul(C8D(0), m0), df64_cmul(C8D(1), m1)), df64_cadd(df64_cmul(C8D(2), m2), df64_cmul(C8D(3), m3)));
+  vec4 a = t3(xx), b = t3(yy), c = 2.0*xy;
+  vec4 gn = df64_cadd(df64_cmul(df64_cadd(df64_cadd(df64_cmul(C8N(1), yy), df64_cmul(C8N(2), c)), df64_cmul(C8N(3), a)), tx), df64_cmul(df64_cadd(df64_cadd(df64_cmul(C8N(0), b), df64_cmul(C8N(1), c)), df64_cmul(C8N(2), xx)), ty));
+  vec4 gd = df64_cadd(df64_cmul(df64_cadd(df64_cadd(df64_cmul(C8D(1), yy), df64_cmul(C8D(2), c)), df64_cmul(C8D(3), a)), tx), df64_cmul(df64_cadd(df64_cadd(df64_cmul(C8D(0), b), df64_cmul(C8D(1), c)), df64_cmul(C8D(2), xx)), ty));
+  float l = length(vec4(n.xz, d.xz)); if (!(l > 1e-15)) return false; vec2 u = vec2(1.0/l, 0.0); n = sc3(n, u); d = sc3(d, u); gn = sc3(gn, u); gd = sc3(gd, u);
+  vec2 q = df64_div(vec2(1.0, 0.0), df64_sqrt(df64_add(df64_cabs2(n), df64_cabs2(d)))); x = sc3(n, q); y = sc3(d, q);
+  D = df64_cmul(D, sc3(df64_csub(df64_cmul(x, gd), df64_cmul(y, gn)), q)); return true; }
+bool uni3(inout vec4 x, inout vec4 y) { vec2 q = df64_div(vec2(1.0, 0.0), df64_sqrt(df64_add(df64_cabs2(x), df64_cabs2(y)))); x = sc3(x, q); y = sc3(y, q); return true; }
+bool below1(vec4 D) { vec2 e = df64_sub(df64_cabs2(D), vec2(1.0, 0.0)); return e.x < 0.0 || (e.x == 0.0 && e.y < 0.0); }
+// period of the attracting cycle for the return at p of the last point (X : Y), 0 if none
+int cycle3(vec4 X, vec4 Y, int p) {
+  uni3(X, Y);
+  for (int d = 1; d < p; d++) {
+    if (p % d != 0) continue;
+    vec4 x = X, y = Y; float far = 0.0;
+    for (int k = 0; k <= 16; k++) {
+      vec4 v = x, w = y, D = vec4(1.0, 0.0, 0.0, 0.0); bool ok = true; for (int i = 0; i < d; i++) if (!stepD(v, w, D)) { ok = false; break; }
+      if (!ok) break;
+      vec4 f = df64_cadd(df64_cmul(cj64(x), v), df64_cmul(cj64(y), w)); if (!(length(f.xz) > 0.5)) break;
+      vec4 a = df64_cdiv(df64_csub(df64_cmul(x, w), df64_cmul(y, v)), f), b = df64_cdiv(D, df64_cmul(f, f));
+      if (k == 16) { if (length(a.xz) < 1e-5 && below1(b)) return d; break; }
+      vec4 e = df64_csub(vec4(1.0, 0.0, 0.0, 0.0), b); if (!(length(e.xz) > 1e-12)) break;
+      vec4 s = df64_cdiv(a, e); far += length(s.xz); if (!(far < 0.1)) break;
+      vec4 x1 = df64_csub(x, df64_cmul(s, cj64(y))); y = df64_cadd(y, df64_cmul(s, cj64(x))); x = x1; uni3(x, y);
+    }
+  }
+  vec4 D = vec4(1.0, 0.0, 0.0, 0.0); for (int i = 0; i < p; i++) if (!stepD(X, Y, D)) return 0;
+  return below1(D) ? p : 0; }
+// search for the attracting cycle of the free critical point (every other critical point is preperiodic, so a cycle with multiplier 0 < |m| < 1 attracts it): Newton for f^p from the last point X : Y
+float dist5(vec4 x, vec4 y, vec4 v, vec4 w) { return length(df64_csub(df64_cmul(x, w), df64_cmul(y, v)).xz); }
+int find5(vec4 X, vec4 Y, int p, vec4 A[NPT], vec4 B[NPT]) {
+  uni3(X, Y); vec4 x = X, y = Y, v, w, D, bb = vec4(0.0); float far = 0.0, last = 1.0; bool ok = false;
+  for (int k = 0; k <= 12; k++) {
+    v = x; w = y; D = vec4(1.0, 0.0, 0.0, 0.0); for (int i = 0; i < p; i++) if (!stepD(v, w, D)) return 0;
+    vec4 f = df64_cadd(df64_cmul(cj64(x), v), df64_cmul(cj64(y), w)); if (!(length(f.xz) > 1e-3)) return 0;
+    vec4 a = df64_cdiv(df64_csub(df64_cmul(x, w), df64_cmul(y, v)), f), b = df64_cdiv(D, df64_cmul(f, f));
+    vec4 e = df64_csub(vec4(1.0, 0.0, 0.0, 0.0), b); float L = length(e.xz); if (!(L > 1e-12)) return 0;
+    float bend = k > 0 ? length(df64_csub(b, bb).xz)/max(last, 1e-20) : 0.0, h = length(a.xz)/L; bb = b;          // bend: how fast the multiplier changes; h: distance to the cycle
+    if (length(a.xz) < 1e-9 && last < 1e-8 && bend*h/L < 0.125 && length(b.xz) + 4.0*bend*h < 1.0 - 1e-4) { ok = true; break; } if (k == 12) break;
+    vec4 s = df64_cdiv(a, e); last = length(s.xz); far += last; if (!(far < 1.0)) return 0;
+    vec4 x1 = df64_csub(x, df64_cmul(s, cj64(y))); y = df64_cadd(y, df64_cmul(s, cj64(x))); x = x1; uni3(x, y);
+  }
+  if (!ok) return 0;
+  if (HASC) for (int j = 0; j < NPT; j++) { vec4 a = A[j], b = B[j]; uni3(a, b); if (dist5(x, y, a, b) < 1e-4) return 0; }
+  v = x; w = y; D = vec4(1.0, 0.0, 0.0, 0.0);
+  for (int i = 1; i <= p; i++) { if (!stepD(v, w, D)) return 0; if (p % i == 0 && dist5(x, y, v, w) < 1e-7) { vec4 f = df64_cadd(df64_cmul(cj64(x), v), df64_cmul(cj64(y), w)); return length(df64_cdiv(D, df64_cmul(f, f)).xz) < 1.0 - 1e-4 ? i : 0; } }
+  return 0; }
+int search5(vec4 X, vec4 Y, float ret[25], vec4 A[NPT], vec4 B[NPT]) {
+  for (int q = 0; q < 6; q++) { int b = 1; for (int p = 2; p <= 24; p++) if (ret[p] < ret[b]) b = p; ret[b] = 9.0; int c = find5(X, Y, b, A, B); if (c > 0) return c; }
+  return 0; }
 int rKind; float rEnt, rTs, rTc, rPer, rK;
 bool step32(inout vec4 Z){ float ok; Z = stepg(Z, ok); return ok > .5; }
 void orbit32(){          // fate of the free critical point: rKind 0 undecided, 1 degenerate, 2 another cycle (rPer), 3 captured (rEnt)
@@ -281,10 +340,12 @@ void orbit64(){          // fate of the free critical point: rKind 0 undecided, 
     if (it >= 2) { float dc = ch64(Za, Zb, Pa, Pb, 1e-3); if (rTc < 0. && dc < 1e-3) rTc = kf - 1.; if (rTc >= 0. && dc > 1e-2) rTc = -1.; }
     if (it < maxIt) { Pa = Za; Pb = Zb; if (!step64(Za, Zb)) { rKind = 1; rK = kf + 1.; return; } }
   }
-  rK = float(maxIt); rKind = 0; vec4 Wa = Za, Wb = Zb;
+  rK = float(maxIt); rKind = 0; vec4 Wa = Za, Wb = Zb; float ret[25]; int first = 0;
   for (int p = 1; p <= 24; p++) {
     if (!step64(Wa, Wb)) { rKind = 1; rK = 255.; return; }
-    if (ch64(Za, Zb, Wa, Wb, tolP) < tolP) { rKind = 2; rPer = float(p); return; } }
+    ret[p] = ch64(Za, Zb, Wa, Wb, 1.);
+    if (ret[p] < tolP) { if (first == 0) first = p; int pc = cycle3(Za, Zb, p); if (pc > 0) { if (pc != first && pc % first == 0) pc = first; rKind = 2; rPer = float(pc); return; } } }
+  int ps = search5(Za, Zb, ret, A, B); if (ps > 0 && first > 0 && ps != first && ps % first == 0) ps = first; if (ps > 0) { rKind = 2; rPer = float(ps); rTc = -1.; }
 }
 vec3 liveColourU(int k, vec2 u){
   vec4 ctk = texelFetch(ctab, ivec2(2, k), 0); float RUk = ctk.x;
@@ -335,16 +396,34 @@ void main(){
   col = mix(col, bg, smoothstep(.992, 1., sqrt(r2)));
   o = vec4(col, 1.);
 }`;
+/* two stages (two_stage.py) */
+const FS_A = (() => { const a = FS.indexOf('#define C8N(i) CO64[i]'), b = FS.indexOf('int rKind;'); if (a < 0 || b < a) throw new Error('two stages: block of versions 3 + 5 not found');
+  let t = FS.slice(0, a) + FS.slice(b); const R = [['rK = float(maxIt); rKind = 0; vec4 Wa = Za, Wb = Zb; float ret[25]; int first = 0;', 'rK = float(maxIt); rKind = 0; vec4 Wa = Za, Wb = Zb;'],
+    ['    ret[p] = ch64(Za, Zb, Wa, Wb, 1.);\n    if (ret[p] < tolP) { if (first == 0) first = p; int pc = cycle3(Za, Zb, p); if (pc > 0) { if (pc != first && pc % first == 0) pc = first; rKind = 2; rPer = float(pc); return; } } }\n  int ps = search5(Za, Zb, ret, A, B); if (ps > 0 && first > 0 && ps != first && ps % first == 0) ps = first; if (ps > 0) { rKind = 2; rPer = float(ps); rTc = -1.; }',
+     '    if (ch64(Za, Zb, Wa, Wb, tolP) < tolP) { rKind = 2; rPer = float(p); return; } }']];
+  for (const [x, y] of R) { if (t.split(x).length !== 2) throw new Error('two stages: orbit64 tail not found'); t = t.replace(x, y); } return t; })();
 function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
   if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-let prog = null;
-const U = n => gl.getUniformLocation(prog, n);
+let prog = null, progB = null, cur = null, Bstate = 0, TOOL = 0, ATTR = 0;          // two stages: prog = A (stage 1), progB = B (stage 2 and the test functions); Bstate 0 none, 1 compiling, 2 ready
+const ULOC = new Map(), UCACHE = new Map(), UORIG = {};
+const U = n => ({ __n: n });
+function uloc(P, n) { let m = ULOC.get(P); if (!m) ULOC.set(P, m = new Map()); if (!m.has(n)) m.set(n, gl.getUniformLocation(P, n)); return m.get(n); }
+function wrapUniforms() { for (const k of Object.getOwnPropertyNames(WebGL2RenderingContext.prototype)) { if (!/^uniform(Matrix)?[1-4]/.test(k) || UORIG[k]) continue; const o = gl[k]; UORIG[k] = o;
+    gl[k] = function (l, ...a) { if (l && l.__n !== undefined) { UCACHE.set(l.__n, [k, a]); return o.call(gl, uloc(cur, l.__n), ...a); } return o.call(gl, l, ...a); }; }
+  const g = gl.getUniform; gl.getUniform = (P, l) => g.call(gl, P, l && l.__n !== undefined ? uloc(P, l.__n) : l); }
+function useP(P) { if (!P || cur === P) return; gl.useProgram(P); cur = P; for (const [n, [k, a]] of UCACHE) UORIG[k].call(gl, uloc(P, n), ...a); }
+function shNC(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+function makeB() { progB = gl.createProgram(); gl.attachShader(progB, shNC(gl.VERTEX_SHADER, VS)); gl.attachShader(progB, shNC(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(progB, ATTR, 'p'); gl.linkProgram(progB); Bstate = 1; }
+function readyB() { if (!gl.getProgramParameter(progB, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(progB)); Bstate = 2; }
+async function warmB() { if (Bstate) return; const t0 = performance.now(); makeB(); await gpuDone(gl); const t1 = performance.now(); readyB(); const t2 = performance.now(); const P = cur, vp = gl.getParameter(gl.VIEWPORT), free = offscreen(gl, 1); useP(progB); gl.drawArrays(gl.TRIANGLES, 0, 3); useP(P); free(); gl.viewport(vp[0], vp[1], vp[2], vp[3]); /* repair 1 (Amendment 3): offscreen() leaves a 1x1 viewport */ Bstate = 1; await gpuDone(gl); if (!gl.isContextLost()) Bstate = 2; window.__x04twoStage = { compile_fence_ms: t1 - t0, link_query_ms: t2 - t1, first_draw_ms: performance.now() - t2 }; }
+function ensureB() { if (!Bstate) makeB(); if (Bstate === 1) readyB(); }
 function glSetup() {
-prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+if (!UORIG.uniform1i) wrapUniforms(); ULOC.clear(); progB = null; Bstate = 0; cur = null;
+prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS_A)); gl.linkProgram(prog);
 if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-gl.useProgram(prog);
+gl.useProgram(prog); cur = prog;
 const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const loc = gl.getAttribLocation(prog, 'p'); ATTR = loc; gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 gl.uniform1i(U('nF'), NF);
 { const ft = new Float32Array(NF*12);       // E93: face data texture (3 x NF texels: [u, t, pair], gi[0..3], gi[4..7])
   T.faces.forEach((f, a) => ft.set([f.u[0], f.u[1], f.t, f.pair, f.gi[0], f.gi[1], f.gi[2], f.gi[3], f.gi[4], f.gi[5], f.gi[6], f.gi[7]], 12*a));
@@ -536,14 +615,16 @@ function drawOverlay0() {
 const MKCOL = { drop: '#e8173a', collision: '#ff9a1f', w_meets: '#ffffff', regular: '#9aa0a6' };
 function markerShown(m) { return m.kind === 'regular' ? opt.mk : m.reduction === 'good_reduction' ? opt.gr : opt.pu; }
 // at rest the picture is first drawn with the orbit in single precision, then again strip by strip with the orbit in df64 (one strip per frame, so that no single draw takes long)
-const NSTRIP = 24; let STRIP = NSTRIP, FIRST = false, SST = 1, TF = 0;      // SST: strips per frame (1, 1/2, ... 1/16); STRIP < 0: first picture, single precision, in strips
+const NSTRIP = 24, NS2 = 2*NSTRIP; let STRIP = NS2, FIRST = false, SST = 1, TF = 0;          // two stages: STRIP in [NSTRIP, NS2): stage 2 (program B)      // SST: strips per frame (1, 1/2, ... 1/16); STRIP < 0: first picture, single precision, in strips
 function refine() {
+  if (STRIP >= NSTRIP && Bstate < 2) { warmB(); TF = 0; return; }
   const tn = performance.now(), d = TF ? tn - TF : 80; TF = tn; if (d > 120) SST = Math.max(1/16, SST/2); else if (d < 40) SST = Math.min(1, SST*2);
-  const a = STRIP < 0 ? STRIP + NSTRIP : STRIP, n = Math.min(SST, NSTRIP - a), GH = cv.height, y0 = Math.floor(GH*(NSTRIP - a - n)/NSTRIP), y1 = Math.floor(GH*(NSTRIP - a)/NSTRIP); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, cv.width, y1 - y0); gl.uniform1i(U('prec'), STRIP < 0 ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const a = STRIP < 0 ? STRIP + NSTRIP : STRIP >= NSTRIP ? STRIP - NSTRIP : STRIP, n = Math.min(SST, NSTRIP - a), GH = cv.height, y0 = Math.floor(GH*(NSTRIP - a - n)/NSTRIP), y1 = Math.floor(GH*(NSTRIP - a)/NSTRIP); useP(STRIP >= NSTRIP ? progB : prog); gl.viewport(0, 0, cv.width, cv.height); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, cv.width, y1 - y0); gl.uniform1i(U('prec'), STRIP < 0 ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.uniform1i(U('prec'), 0); gl.disable(gl.SCISSOR_TEST); STRIP += n;
 }
-window.__x04refined = () => !dirty && !interacting && STRIP >= NSTRIP;
+window.__x04refined = () => !dirty && !interacting && STRIP >= NS2 && (() => { const P = window.HypDyn && window.HypDyn.pane && window.HypDyn.pane(), R = P && P.renderer; return !R || !R.ok || P.cpu || R.Bstate === 3 || (R.Bstate === 2 && !P.wantB && !P.pending); })();
 function render() {
+  useP(TOOL ? progB : prog);
   const q = interacting ? 0.34 : 1, GW = Math.max(1, Math.round(W_*q)), GH = Math.max(1, Math.round(H_*q));   // low-res while moving
   if (cv.width !== GW || cv.height !== GH) { cv.width = GW; cv.height = GH; }
   gl.viewport(0, 0, GW, GH);
@@ -552,7 +633,7 @@ function render() {
   gl.uniform1i(U('edges'), opt.ed && zoom < EDGE_Z ? 1 : 0);   // review item 2: at zoom >= EDGE_Z the overlay draws the edges in double
   setW0();
   gl.uniform1i(U('live'), liveMode); gl.uniform1i(U('maxIt'), interacting ? Math.min(pit, 120) : pit); gl.uniform1f(U('delta'), delta);
-  gl.uniform1i(U('prec'), 0); TF = 0; if (FIRST && !interacting && liveMode === 1) STRIP = -NSTRIP; else { gl.drawArrays(gl.TRIANGLES, 0, 3); STRIP = interacting || liveMode !== 1 ? NSTRIP : 0; } FIRST = false;
+  gl.uniform1i(U('prec'), 0); TF = 0; if (FIRST && !interacting && liveMode === 1) STRIP = -NSTRIP; else { gl.drawArrays(gl.TRIANGLES, 0, 3); STRIP = interacting || liveMode !== 1 ? NS2 : 0; } FIRST = false;
   const t0_ = performance.now(), tk = [V.a, V.b, V.c, V.d, zoom, W_, H_].join();
   if (tk !== TILEKEY) { tiles = enumerateTiles(); TILEKEY = tk; TILEN++;
     for (const t of tiles) { const c0 = ap(t.W, [0, 0]); t.px = (1 - cabs2(c0))*Rpx*zoom; } }   // review item 6: px ~ the tile's size on screen
@@ -563,7 +644,8 @@ function loop(t) {
   if (anim) { const k = Math.min(1, (t - anim.t0)/anim.dur), e = k < .5 ? 2*k*k : 1 - 2*(1 - k)*(1 - k), dd = (e - anim.done)*anim.d;
     V = comp(V, Mq([anim.u[0]*Math.tanh(dd/2), anim.u[1]*Math.tanh(dd/2)])); anim.done = e; reduceView(); dirty = true; poke(); if (k >= 1) anim = null; }
   if (dirty && ready === 1 && !glLost) { render(); dirty = false; }
-  else if (STRIP < NSTRIP && ready === 1 && !glLost) refine();
+  else if (STRIP < NS2 && ready === 1 && !glLost) refine();
+  { const ld = document.getElementById('load'); if (!dirty && !interacting && STRIP >= NSTRIP) { window.__x04stage1done = true; if (ld) ld.remove(); } const r2 = document.getElementById('refine2'); if (r2) r2.style.display = !dirty && !interacting && STRIP >= NSTRIP && STRIP < NS2 && liveMode === 1 ? '' : 'none'; }
   requestAnimationFrame(loop);
 }
 // start without a freeze: the first draw (it prepares the shader, long without a graphics card) goes to an off-screen buffer and is polled; the polygon picture and the first picture are drawn in slices
@@ -832,7 +914,7 @@ window.__x04grid2 = function (n, useWrender) {      // as __x04grid, over the VI
   gl.viewport(0, 0, GW, GH); gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), CX_*GW/W_, GH/2); gl.uniform1f(U('Rpx'), Rpx); gl.uniform1f(U('zoom'), zoom); gl.uniform1i(U('edges'), 0);
   gl.uniform2f(U('Va'), ...V.a); gl.uniform2f(U('Vb'), ...V.b); gl.uniform2f(U('Vc'), ...V.c); gl.uniform2f(U('Vd'), ...V.d);
   if (useWrender) setW0(); else gl.uniform1i(U('useW'), 0);
-  out.useW = gl.getUniform(prog, U('useW'));
+  out.useW = gl.getUniform(cur, U('useW'));
   gl.uniform1i(U('live'), 1); gl.uniform1i(U('maxIt'), pit); gl.uniform1f(U('delta'), delta);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   const px = new Uint8Array(4), h = 0.85/zoom;
@@ -862,6 +944,8 @@ window.__x04frame = function (k, n) {      // full-quality frame times (render()
   const t = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - t0); }
   dirty = true; return t;
 };
+/* two stages (two_stage.py) */
+['__x04grid', '__x04cells', '__x04gate', '__x04grid2', '__x04foldFail', '__x04frame'].forEach(n => { const f = window[n]; if (typeof f !== 'function') return; window[n] = function (...a) { ensureB(); TOOL++; useP(progB); try { return f.apply(this, a); } finally { TOOL--; } }; });
 </script>
 </body>
 </html>

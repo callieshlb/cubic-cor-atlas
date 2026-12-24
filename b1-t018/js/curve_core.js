@@ -15,7 +15,7 @@
   const NX = Math.max(D.Fd[0], D.cod[0], ...D.ptd.map(d => d[0])), NY = Math.max(D.Fd[1], D.cod[1], ...D.ptd.map(d => d[1]));
   function polish(v, fx, w, fy, steps) {
     for (let k = 0; k < steps; k++) { const [h, a, b] = poly(D.F, D.Fd, pows(v, NX), pows(w, NY), fx, fy, true), m = a[0]*a[0] + a[1]*a[1] + b[0]*b[0] + b[1]*b[1];
-      const dv = cm(h, [-a[0]/m, a[1]/m]), dw = cm(h, [-b[0]/m, b[1]/m]); if (!(dv[0]*dv[0] + dv[1]*dv[1] + dw[0]*dw[0] + dw[1]*dw[1] < 1e-4)) break;
+      const dv = cm(h, [-a[0]/m, a[1]/m]), dw = cm(h, [-b[0]/m, b[1]/m]); if (!(dv[0]*dv[0] + dv[1]*dv[1] + dw[0]*dw[0] + dw[1]*dw[1] < 1e-8)) break;
       v = [v[0] + dv[0], v[1] + dv[1]]; w = [w[0] + dw[0], w[1] + dw[1]]; }
     return [v, w]; }
   function Frel(v, fx, w, fy) { const [h, , , s] = poly(D.F, D.Fd, pows(v, NX), pows(w, NY), fx, fy, true); return s > 0 ? cabs(h)/s : 0; }
@@ -36,7 +36,7 @@
     return Object.assign({}, m, { cyc: Q }); }
   function norm8(c) { return CC.normalizeCoefs(c); }
   const cyclePtsOf = m => STRUCT.map((s, k) => ({ pt: m.cyc ? m.cyc[k] : m.pts[s.i], cyc: s.cyc, i: s.i, pos: s.pos, n: s.n, base: s.base, g: s.g, entry: s.entry }));
-  function fate(m, K, delta, tolP) { return CC.fate(MEMBER, CLS, [0, 0], m.pts[M], { coefs: norm8(m.coefs), cyclePts: cyclePtsOf(m), K, delta, tolP }); }
+  function fate(m, K, delta, tolP) { return CC.fate(MEMBER, CLS, [0, 0], m.pts[M], { coefs: norm8(m.coefs), cyclePts: cyclePtsOf(m), K, delta, tolP, free: true }); }
   function fateText(f) {
     if (f.kind === 'cycle') { const c = STRUCT.filter(s => s.cyc === f.cyc).map(s => D.names[s.i]); return (c.length === 1 ? `captured by the marked critical fixed point ${c[0]}` : `captured by the marked critical cycle (${c.join(' ')})`) + `, phase ${f.phase}, time ${f.k}`; }
     if (f.kind === 'other') return f.period === 1 ? 'attracted to a fixed point that is not marked and critical' : `attracted to another cycle, period ${f.period}`;
@@ -59,7 +59,7 @@
     '// a df64 pair of complex numbers scaled to length 1 (the factor in single precision: a pair counts up to a factor)',
     'bool unit64(inout vec4 a, inout vec4 b) { vec4 q = vec4(a.xz, b.xz); float m = max(max(abs(q.x), abs(q.y)), max(abs(q.z), abs(q.w))); if (!(m > 1e-30)) return false; float s = 1./(m*length(q/m)); a = sc64(a, s); b = sc64(b, s); return true; }',
     'void mapXY(vec3 ny, vec3 nx) { FX = nx.z > 0.; FY = ny.z > 0.; vec2 v0 = FX ? vec2(nx.x, -nx.y)/(1. + nx.z) : nx.xy/(1. - nx.z), w0 = FY ? vec2(ny.x, -ny.y)/(1. + ny.z) : ny.xy/(1. - ny.z); vec4 v = vec4(v0.x, 0., v0.y, 0.), w = vec4(w0.x, 0., w0.y, 0.); setP(v, w);',
-    ' for (int k = 0; k < 4; k++) { vec2 a, b; vec4 h = pol(0); gradF(a, b); float m = dot(a, a) + dot(b, b); vec2 dv = -cm(h.xz, vec2(a.x, -a.y))/m, dw = -cm(h.xz, vec2(b.x, -b.y))/m; if (!(dot(dv, dv) + dot(dw, dw) < 1e-4)) break; v = df64_cadd(v, vec4(dv.x, 0., dv.y, 0.)); w = df64_cadd(w, vec4(dw.x, 0., dw.y, 0.)); setP(v, w); }',
+    ' for (int k = 0; k < 4; k++) { vec2 a, b; vec4 h = pol(0); gradF(a, b); float m = dot(a, a) + dot(b, b); vec2 dv = -cm(h.xz, vec2(a.x, -a.y))/m, dw = -cm(h.xz, vec2(b.x, -b.y))/m; if (!(dot(dv, dv) + dot(dw, dw) < 1e-8)) break; v = df64_cadd(v, vec4(dv.x, 0., dv.y, 0.)); w = df64_cadd(w, vec4(dw.x, 0., dw.y, 0.)); setP(v, w); }',
     ` float mx = 0.; for (int q = 0; q < 8; q++) { CO64[q] = pol(1 + q); mx = max(mx, max(abs(CO64[q].x), abs(CO64[q].z))); } if (mx > 1e-30) for (int q = 0; q < 8; q++) CO64[q] = sc64(CO64[q], 1./mx); for (int q = 0; q < 8; q++) CO[q] = mx > 1e-30 ? CO64[q].xz : vec2(0.);
  for (int q = 0; q < ${NP}; q++) { CPA[q] = pol(9 + 2*q); CPB[q] = pol(10 + 2*q); if (!unit64(CPA[q], CPB[q])) { CPA[q] = vec4(0.); CPB[q] = vec4(0.); } CP[q] = vec4(CPA[q].xz, CPB[q].xz); } }`,
     `const int NPT = ${nP}; const int CI[${nP}] = int[${nP}](${SG.map(s => s.i).join(', ')}); const float CPOS[${nP}] = ${arr(SG.map(s => s.pos))}; const float CN[${nP}] = ${arr(SG.map(s => s.n))}; const float CB[${nP}] = ${arr(SG.map(s => s.base))};`,

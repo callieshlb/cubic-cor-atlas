@@ -6,6 +6,7 @@
 <title>A1-p0134 torus viewer</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/g1.css">
+<style>@media (min-width: 901px) and (max-width: 1700px) { #status { height: 46px; white-space: normal; } .pane { height: calc(100% - 46px); } }</style>
 </head>
 <body>
 <div id="top">
@@ -13,7 +14,7 @@
   <a class="tab" href="../portraits.html#A1-s05/3,1,1" title="this portrait in the gallery">Portraits</a>
   <a class="tab" href="../curves.html">Curves</a>
   <a class="tab" href="../draw.html">Draw</a>
-  <span class="tier">Some colours are wrong very close to 8 punctures, some points away from them wrongly undecided; numbers checked by one independent verifier</span>
+  <span class="tier">RAW: some colours are wrong close to 7 punctures</span>
   <button type="button" id="ptog" aria-controls="panel" aria-expanded="true" title="show or hide the side panel (m)">panel ▸</button>
 </div>
 <div id="app">
@@ -38,11 +39,24 @@
       <p>The parameter curve of the portrait A1-p0134 (c0 → c1 → c0, c2 → p0 → p1 → c2) has genus 1. The left pane is its torus C/Λ, Λ = Z W<sub>1</sub> + Z W<sub>2</sub>, tiled by the lattice.
         A point u gives (X, Y) = (℘(u), ℘′(u)) on E: Y² = 4X³ + (119/12)X + 37/216 (theta series in double precision), then the plane-model point (x, y) = ψ(X, Y), then the fate of the free critical point of the map at (x, y), colored by the atlas palette. Within a small disc around each puncture and each point of potential good reduction, and around the 4 other points where the formula for ψ is 0/0, (x, y) is taken from a local series expansion of the same functions instead.</p>
       <p>Plane model: 2x³y − 3x²y² + 2xy³ + y⁴ − x³ − 3y³ + x² − xy + 2y² = 0 (nodes at (0, 0) and (1, 1)), with c0 at 0, c1 at 1, c2 at ∞, p0 at x and p1 at y. u = 0 is a puncture (p0 meets c0 and the free critical point).</p>
-      <p><b>Count at evenly spread points (2026-12-22):</b> of a 48 × 48 grid of the torus, 6 of 2296 points with a clear-cut colour are wrong (2.6 per 1000; the limit for these pages is 1 per 1000). All of them are left undecided on this page although an attracting cycle draws them in, too slowly to be seen by step 2000. 2 more points have no exact answer and are not counted: undecided on this page, and neither a capture by step 3000 nor an attracting cycle was found. “Clear-cut” means: the exact colour stays the same when u is moved by 10<sup>−10</sup> in six directions. How: captures were followed to step 3000 with proof that the orbit stays; attracting cycles of period 1 and 2 were computed directly, and cycles of period 1 to 24 were searched for by Newton’s method from steps 3000 and 9000 of the orbit (marked cycles met on the way were set aside and the search went on). The counts near the punctures below were made with 2000 steps and do not include points left undecided in this way. All these counts are our own and not yet checked by an independent verifier.</p>
-      <p>Status: the model (genus, j, lattice, punctures) and the numbers of this page were checked by one independent verifier (2026-12-21). Not checked: the drawn pixels and the panel switches. The default capture radius was changed from 10<sup>−3</sup> to 10<sup>−5</sup> on 2026-12-22. The verifier’s check was made at 10<sup>−3</sup>; the check at 10<sup>−5</sup> was made by the builder only. The colour of a pixel is not certified. In a 48 × 48 sample of the torus, 4 of 2304 points (0.2%) changed colour at 2000 steps, the setting of this page, when (x, y) was moved by about one part in 10<sup>12</sup> (at least 24 moves per point); at such points the colour shown can depend on rounding errors. A stricter test can only find more.</p>
-      <p><b>Warning: some colours are wrong very close to punctures 2, 3, 10, 11, 12, 26, 27 and 28.</b> A recount in high precision (2026-12-22, by the builder, not yet checked by an independent verifier) found wrong colours close to these punctures at 2000 steps, the setting of this page. For the whole torus see the count above.</p>
-      <p>Wrong points among those tested around each puncture: punctures 2 and 3: 125 and 141 of 1050, nearly all within 0.0001 in u, single ones up to 0.046; punctures 10, 11 and 12: 47, 55 and 42 of 740, most within 0.00001, single ones up to 0.0092; puncture 28: 43 of 1193, up to 0.0069; punctures 26 and 27: 71 and 73 of 887, all within 0.0000012. Two more lie at 0.19 from puncture 1. At 2 further points no answer was found.</p>
-      <p>What is wrong there: at half of these points an attracting cycle is found with the wrong period; near punctures 26 and 27 the critical point is captured, but in another phase of the cycle than the colour shows; near punctures 2 and 3 the page also misses attracting cycles or shows a capture where there is none. A repair is not ready.</p>
+      <p><b>Warning: close to 7 punctures some colours are wrong.</b> Distances are in u. 14400 random points were drawn, the same number around each of the 48 places in the list of punctures; each is counted at the place nearest to it. In brackets: number of points, random ones and earlier tests chosen very close to the punctures together, so these are not shares of the area.</p>
+      <ul>
+        <li><b>Puncture 2:</b> 37 of 303 random points up to 0.1 away are wrong; the farthest wrong point of all our tests is 0.000082 away. What the page shows at the wrong points: undecided although a cycle attracts (49), a capture where another cycle attracts (26), a wrong period (14), a colour where no exact answer was found (10), a capture in the wrong phase of the right cycle (2).</li>
+        <li><b>Puncture 3:</b> 40 of 299 random points up to 0.1 away are wrong; the farthest wrong point of all our tests is 0.00045 away. What the page shows at the wrong points: undecided although a cycle attracts (49), a capture where another cycle attracts (34), a colour where no exact answer was found (20), a wrong period (19), a capture in the wrong phase of the right cycle (2).</li>
+        <li><b>Puncture 10:</b> 1 of 297 random points up to 0.1 away is wrong; the farthest wrong point of all our tests is 0.00000057 away. What the page shows at the wrong points: undecided although a cycle attracts (1).</li>
+        <li><b>Puncture 12:</b> 0 of 294 random points up to 0.1 away are wrong; the farthest wrong point of all our tests is 0.0062 away. What the page shows at the wrong points: a capture in the wrong phase of the right cycle (1).</li>
+        <li><b>Puncture 26:</b> 25 of 300 random points up to 0.1 away are wrong; the farthest wrong point of all our tests is 0.0000012 away. What the page shows at the wrong points: a capture by the wrong marked cycle (96).</li>
+        <li><b>Puncture 27:</b> 26 of 300 random points up to 0.1 away are wrong; the farthest wrong point of all our tests is 0.0000012 away. What the page shows at the wrong points: a capture by the wrong marked cycle (99).</li>
+        <li><b>Puncture 28:</b> 1 of 300 random points up to 0.1 away is wrong; the farthest wrong point of all our tests is 0.0069 away. What the page shows at the wrong points: undecided although the point is captured (1), a capture in the wrong phase of the right cycle (1).</li>
+      </ul>
+      <p>At the other places none of our tests found a wrong colour. Wrong colours between or below the tested distances (0.0000005 to 0.1) are not excluded.</p>
+      <p><b>Whole torus:</b> 14000 random points were compared with an exact calculation in high precision. 13996 have an exact answer, and <b>none of them is wrong</b> now; without the second search 48 were.</p>
+      <p><b>Near the punctures, last sample:</b> 4800 new random points were drawn once, after the second search was final. Of the 4799 with an exact answer 50 are wrong, and 170 were without the second search. The second search made no point wrong in any of our tests.</p>
+      <p><b>Counted by a second session (2026-12-24, RAW), at new random points, the page before and after the second search was added:</b> whole torus, wrong at 28 before and at <b>none</b> now of 7277 points with a clear-cut exact answer; second sample, 6 before and none now of 1926; near the 48 punctures (11 points each), 12 before and 4 now of 504. No point became wrong. The points still wrong lie within 0.000002 of punctures 2 and 3, or are attracted very slowly, or show the wrong phase or cycle.</p>
+      <p><b>Second search.</b> After the picture is complete, the page looks again at the undecided points for slowly attracting cycles (period up to 24), and at the shown periods for a smaller one (version 6fc3ba6f). It repairs only undecided points and wrong periods: a capture shown too early, in the wrong phase or by the wrong cycle stays wrong. It runs only at the page’s usual 2000 steps, where it was tested; at any other number of steps it is off. The dynamical plane does not have it: it can show “undecided” or a wrong period where the torus is right. A cycle whose multiplier is within 0.00001 of 1 in absolute value is never accepted.</p>
+      <p><b>Time:</b> the torus picture is complete in about 13 s at 1280 × 800 and 25 s at 1920 × 1080 (median of 15 openings; 12 and 25 s without the second search). The search itself then goes on in the background.</p>
+      <p><b>Not done:</b> the dynamical plane has no count of its own. The counts per puncture above are the maker’s own.</p>
+      <p>Status: the model (genus, j, lattice, punctures) and the numbers of this page were checked by one independent verifier (2026-12-21), before the second search was added. Not checked: the drawn pixels and the panel switches. The default capture radius was changed from 10<sup>−3</sup> to 10<sup>−5</sup> on 2026-12-22. The verifier’s check was made at 10<sup>−3</sup>; the check at 10<sup>−5</sup> was made by the builder only. The colour of a pixel is not certified. In a 48 × 48 sample of the torus, tested without the second search, 4 of 2304 points (0.2%) changed colour at 2000 steps, the setting of this page, when (x, y) was moved by about one part in 10<sup>12</sup> (at least 24 moves per point); at such points the colour shown can depend on rounding errors. A stricter test can only find more.</p>
     </div>
     <div class="box">
       <div class="grid">
@@ -77,6 +91,7 @@
 <script src="js/cubic_core.js"></script>
 <script src="js/core.js"></script>
 <script src="js/g1_fate.js"></script>
+<script src="../js/torus_slow.js" data-set="P"></script>
 <script src="js/g1_page.js"></script>
 </body>
 </html>

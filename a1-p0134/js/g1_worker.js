@@ -2,8 +2,10 @@
  * or (mode 'list') a list of parameter u-values (test hook). Pixel (i, j) of a pass with step s (device pixels) is sampled
  * at the CSS point ((i + 1/2) s / dpr, (j + 1/2) s / dpr), mapped to the plane by the pane's view (cx, cy, upp, W, H). */
 importScripts('g1_data.js', 'g1_math.js', 'cubic_core.js', 'core.js', 'g1_fate.js');
+importScripts('../../js/torus_slow.js');
 self.onmessage = function (e) {
   const t = e.data, CC = self.CubicCore, F = self.G1FATE;
+  if (t.mode === 'slow') { self.postMessage(self.TORUS_SLOW.task(t)); return; }
   if (t.mode === 'list') {
     const codes = t.us.map(u => F.paramAtU(u, t.K, t.delta, t.tolP).code);
     self.postMessage({ id: t.id, codes });

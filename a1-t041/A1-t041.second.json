@@ -1,0 +1,154 @@
+{
+ "format": "cubic-hyp-spec/1",
+ "id": "A1-t041",
+ "member": "A1-p0119",
+ "members": [
+  "A1-p0119",
+  "A1-p0120",
+  "A1-p0125",
+  "A1-p0126"
+ ],
+ "stratum": "A1",
+ "tau": [
+  3,
+  4,
+  5,
+  3,
+  5,
+  6,
+  6
+ ],
+ "field": "Q",
+ "F": "-8*x**7*y**3 + 20*x**7*y**2 - 16*x**7*y + 4*x**7 + 12*x**6*y**4 - 24*x**6*y**3 + 8*x**6*y**2 + 10*x**6*y - 5*x**6 - 12*x**5*y**4 + 32*x**5*y**3 - 30*x**5*y**2 + 6*x**5*y + 2*x**5 - 6*x**4*y**3 + 12*x**4*y**2 - 6*x**4*y + 6*x**3*y**4 - 6*x**3*y**3 + 2*x**3*y**2 - 3*x**2*y**4 + 2*x**2*y**3 + x**2*y**2 - 2*x*y**3 + y**4",
+ "coords": {
+  "x": "position of vertex 6 (P-frame of A1-p0119: vertex 0 at 0, vertex 1 at 1, vertex 2 at infinity)",
+  "y": "position of vertex 4 (same frame)"
+ },
+ "map": {
+  "N": [
+   "3*x**3*y**2 - 2*x**3*y - 3*x**2*y**3 + 2*x**2*y**2",
+   "-3*x**3*y + 2*x**3 + 3*x**2*y**2 - 2*x**2*y",
+   "6*x**3*y**3 - 16*x**3*y**2 + 14*x**3*y - 4*x**3 - 3*x*y**2 + 2*x*y + 3*y**3 - 2*y**2",
+   "-4*x**3*y**3 + 10*x**3*y**2 - 8*x**3*y + 2*x**3 + 2*x*y**2 - x*y - 2*y**3 + y**2"
+  ],
+  "D": [
+   "2*x**3*y**2 - x**3*y - 2*x**2*y**3 + x**2*y**2",
+   "-2*x**3*y + x**3 + 2*x**2*y**2 - x**2*y",
+   "6*x**2*y**3 - 16*x**2*y**2 + 14*x**2*y - 4*x**2 - 3*x*y + 2*x + 3*y**2 - 2*y",
+   "-4*x**2*y**3 + 10*x**2*y**2 - 8*x**2*y + 2*x**2 + 2*x*y - x - 2*y**2 + y"
+  ]
+ },
+ "marked": [
+  {
+   "name": "v0 = 0",
+   "critical": true,
+   "local_degree": 2,
+   "num": "0",
+   "den": "1"
+  },
+  {
+   "name": "v1 = 1",
+   "critical": true,
+   "local_degree": 2,
+   "num": "1",
+   "den": "1"
+  },
+  {
+   "name": "v2 = infinity",
+   "critical": true,
+   "local_degree": 2,
+   "num": "1",
+   "den": "0"
+  },
+  {
+   "name": "v3 = see num, den",
+   "critical": false,
+   "local_degree": 1,
+   "num": "3*y - 2",
+   "den": "2*y - 1"
+  },
+  {
+   "name": "v4 = y",
+   "critical": false,
+   "local_degree": 1,
+   "num": "y",
+   "den": "1"
+  },
+  {
+   "name": "v5 = see num, den",
+   "critical": false,
+   "local_degree": 1,
+   "num": "2*x**3*y**2 - 4*x**3*y + 2*x**3 - x*y + y**2",
+   "den": "2*x**2*y**2 - 4*x**2*y + 2*x**2 - x + y"
+  },
+  {
+   "name": "v6 = x",
+   "critical": false,
+   "local_degree": 1,
+   "num": "x",
+   "den": "1"
+  }
+ ],
+ "free": {
+  "local_degree": 2,
+  "num": "3*y**2 - 2*y",
+  "den": "2*y - 1"
+ },
+ "genus": {
+  "value": 3,
+  "source": "STATUS.md R445 of atlas-pages-lead"
+ },
+ "branch": {
+  "disc_factors": [
+   [
+    "2*y - 1",
+    2
+   ],
+   [
+    "y - 1",
+    8
+   ],
+   [
+    "y",
+    22
+   ],
+   [
+    "5458752*y**16 - 54447552*y**15 + 249224688*y**14 - 694088352*y**13 + 1314881424*y**12 - 1794782376*y**11 + 1824386260*y**10 - 1407841324*y**9 + 833244087*y**8 - 379557942*y**7 + 132736004*y**6 - 35327992*y**5 + 7038293*y**4 - 1019934*y**3 + 102131*y**2 - 6374*y + 189",
+    1
+   ]
+  ],
+  "lc": "-8*y**3 + 20*y**2 - 16*y + 4"
+ },
+ "punctures": {
+  "total": 54,
+  "by_type": {
+   "drop": 20,
+   "collision": 16,
+   "w_meets": 18
+  },
+  "source": "route E: Newton-Puiseux over GF(p^k), p = 2305843009213693951 and 2305843009213693921, balances (sum of e = sheets, Riemann-Hurwitz genus, principal divisors of all event polynomials) hold; route C: monodromy and valuations in characteristic 0, mpmath 200 digits; both agree. Exact modulo p, numerical in characteristic 0. runs/2026-12-21-hyp-specs (atlas-hyp-specs): scripts/punct_e.py, punct_c.py, punctures.json"
+ },
+ "provenance": [
+  {
+   "what": "F",
+   "commit": "2d131385",
+   "path": "runs/2026-12-09-cubic-cor-atlas/batch_p5/A1/out/A1-p0119.json"
+  },
+  {
+   "what": "F, map, marked points, free point",
+   "commit": "this folder",
+   "path": "models.py; models4/ (scripts of atlas-models-p4, system of batch_p5/A1/METHOD.md)"
+  },
+  {
+   "what": "portrait",
+   "commit": "f871e258",
+   "path": "runs/2026-12-09-cubic-cor-atlas/enum/census.json"
+  }
+ ],
+ "notes": [
+  "RAW. Written by runs/2026-12-21-hyp-specs/scripts/gen_specs.py.",
+  "x = u4, y = u3 of the source record.",
+  "Genus RAW: STATUS.md R445 of atlas-pages-lead, RAW.",
+  "No member of this class is hyperbolic (hyperbolic: every cycle of tau contains a marked critical point); by the owner's decision of 2026-12-21 the spec shows the representative. SPEC.md check 4 does not apply."
+ ]
+}

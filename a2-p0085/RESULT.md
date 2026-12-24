@@ -91,4 +91,4 @@ Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_cor
 ## Added for the release (24 December 2026)
 
 Close-up at the step limit of the page: A2-p0085 close-up places 56 largest 1.2e-04 over 1e-3: none pass. All mesh vertices (whole.py, 1e-8): 0 of 48387 over 1e-3, largest 8.6e-04. Missed: G1 (2 of 1414, 0 of 1417, 1 of 1439); V2 (0.8858, 0.8487, 1.0000, 0.8477). Not had: whole-area count (by nobody yet); right-hand maps near the punctures; surface test by a second session; V2 on clear-cut cells; picture time on a graphics card.
-Near punctures, builder's own early sample: 41 of 3011 clear-cut points wrong (13.6 per 1000), at the punctures D2 (27) and D1 (14), at most 0.0077 away: 37 left undecided although the exact map has an answer, 3 shown as degenerate, 1 with a wrong answer.
+Near punctures, builder's own early sample: 41 of 3011 clear-cut points wrong (13.6 per 1000), at the punctures D2 (27) and D1 (14), at most 0.0077 away in the coordinate of the disc (in hyperbolic distance less than 0.03): 37 left undecided although the exact map has an answer, 3 shown as degenerate, 1 with a wrong answer.

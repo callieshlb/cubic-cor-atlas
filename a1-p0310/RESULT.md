@@ -1,10 +1,12 @@
 # A1-p0310: page for the genus 4 curve (RAW)
 
+Released RAW on 2026-12-24 under AUTO_RELEASE.md part A; the misses are stated on the page. The lines below are the builder's record from before the release.
+
 Status: **HELD, STOP: failed V2, G1t seed 42; FAILED and shown: G1, G1 seed 31, G1 seed 35**. Everything here is numerical and RAW: no independent verifier has seen it.
 
 Member A1-p0310 of A1-p0310, stratum A1, tau [3, 4, 5, 0, 4, 6, 3]. x: x = x4 = position of vertex 4 (frame of A1-p0310: vertex 0 at 0, vertex 1 at 1, vertex 2 at infinity). y: y = x3 = position of vertex 3 (same frame).
 
-Command: `python3 builder/build.py specs/A1-p0310.json --h 0.06`; builder commit 685089e72; spec sha256 c22687a87958b5c4. All walks complete. Seeds: base mesh 1, chart sample 3, check C1 11, browser points 21, spec check 5, gate 32, 31, 35 and, for release, 41, 42, 43.
+Command: `python3 builder/build.py specs/A1-p0310.json --h 0.06`; builder commit c26c3ace2; spec sha256 c22687a87958b5c4. All walks complete. Seeds: base mesh 1, chart sample 3, check C1 11, browser points 21, spec check 5, gate 32, 31, 35 and, for release, 41, 42, 43.
 
 | check | level | raw value | ok |
 |---|---|---|---|
@@ -70,27 +72,18 @@ Shortest distinct translation lengths: 3.22897, 3.34385, 3.76188, 3.79334, 4.162
 | data/conformal_data.js | 46111 | 362b6c84dbcf73b2 |
 | data/curve_data.js | 30353 | 0fe033f7c394d3bf |
 
-Total 1.6 MB (limit 10 MB). Seconds per stage: spec 1, cover 72, mono 11, metric 77, group 267, charts 20, page 1, browser 498, gate 142, gate31 589, gate35 115, gate41 129, gate42 128, gate43 123, gate-dyn 74. Peak memory of one process 2.3 GB.
+Total 1.6 MB (limit 10 MB). Seconds per stage: spec 1, cover 58, mono 7, metric 89, group 212, charts 20, page 1, browser 676, gate 101, gate31 90, gate35 98, gate41 103, gate42 104, gate43 104, gate-dyn 67. Peak memory of one process 2.3 GB.
 
 Notes from the spec: RAW. Written by runs/2026-12-22-mesh-1/models/scripts/mk_spec.py from models/A1-p0310/model_xy.json (model over Q: elimination modulo 10 to 14 primes, CRT and rational reconstruction, then exact check C1 over Q). Plane model: image of the component in the coordinates (x4, x3) of the system; birational (REGISTRATION.md step 2; checks C1-C4 in models/A1-p0310/). The other variables on the model: t = (-2*x - 1)/x; x5 = (2*x**2*y - x**2 + x*y)/(x**2*y - 2*x*y**2 + 4*x*y - x + y**3 - 2*y**2 + y); x6 = x + 2 f = mu o g_t, g_t(z) = z^2*((2*t+3) - (t+2)*z)/(t*z + 1) (lemma L1 of batch_p5/A1/METHOD.md). Genus 4 from census (RAW), genus of the model by route E at two primes and Singular; route E of this run recomputes it (genus_check.py, Riemann-Hurwitz, two primes, both projections) and Singular genus over Q. Hyperbolic member check: not applicable. No member of the class is hyperbolic, so the page shows the representative (COMMON.md rule 17).
 
 ## Display patch (Amendment 14; map, orbit, charts and gates unchanged)
 
-Starting map: point 0.000000, 0.000000 of the disc, the opening map chosen before V2 (START), display_pick.js not run.
+Starting map: point 0.000000, 0.000000 of the disc, given (DISPLAY_START: next opening candidate by the rule of the wave, registered); 4 of 97 candidates admissible.
 
-Puncture kinds: no data on kinds: marks left undecided.
+Puncture kinds: 24 honest, 0 with good reduction (none).
 
 Old page against patched page, pixels that differ: parameter picture 0 of 535744, polygon picture 0 of 399424.
 
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9202, disc off centre 0.8897, dynamical plane start 1.0000, off centre 0.9805; before: agreement: disc start 0.9202, disc off centre 0.8897, dynamical plane start 1.0000, off centre 0.9805.
 
 Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 538b97c38431813a, js/curve_core.js d02ca74c6e358333, js/df64.js 269fdfac130140b4, js/dynpane.js a9d55297f4ef3ce4, data/chart_grids.bin 9caa3324ecbb1196, data/chart_map.png e3d8734f5c7b9d17, data/chart_meta.json cfe64f97a8bc72b3, data/conformal_data.js 362b6c84dbcf73b2, data/curve_data.js 0fe033f7c394d3bf. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
-
-## Under "pages first" (2026-12-24; runs/2026-12-22-mesh-2 REGISTRATION.md, Addenda 78 and 80)
-The status line above is the builder's. Under the owner's rule of 2026-12-24 (pages first) the page goes out RAW with the failed checks named in its text: V2 (0.9202, 0.8897, 1.0000, 0.9805; level 0.90 in each view) and G1t seed 42 (1 of 1490). G1 is shown and has no level for release.
-Opening map: chosen by opening.py before the first V2, point (0, 0), 0.161 from the nearest puncture (C2); with 60 and with 200 digits every critical orbit ends in a cycle: the marked 2-cycle of v0 and v3 (superattracting) and a fixed point with multiplier 0.0846963 in absolute value.
-The differing V2 cells: of the 1804 cells of each disc view 144 and 199 differ, 121 and 161 of them between codes 32 and 33, the two phases of the marked cycle of v0 and v3. 40 of these 282 drawn at random (seed 3101) and judged exactly (judge2 466445746): 27 not clear-cut, 3 without exact answer, of the 10 clear-cut the graphics card wrong at 9, the processor at 1, both at 0.
-The point of G1t seed 42: vertex 29547, p = (-0.29873, -0.76008), chart 34; graphics card 33, processor 33, exact answer none within 600 steps; settled. Cause not examined.
-Share of the tile inside |z| < 0.97 (share.py of the pages lead, seed 97): 1.0 by hyperbolic area and 1.0 of the picture; largest corner 0.9362; marked places outside 0.97: 0 of 68.
-Map error at every mesh vertex (whole.py of the pages lead, scripts/whole_nan_s.py, step limit 1e-8, model and charts as built): 0 of 91501 vertices over 1e-3, 0 not finite, largest 5.8e-04.
-Not yet had: the count of the whole area and the sample near the punctures (by a second session), the surface test of a second session, the clear-cut V2, the time of the first picture.

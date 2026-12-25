@@ -32,7 +32,7 @@
     var g = this.about(b);
     return { mem: g.mem, cls: g.cls, t: [f.t[0] - g.p[0], f.t[1] - g.p[1]] };
   };
-  Family.prototype.paramFate = function (T, opts) { var f = this.at(T), o = { free: true }; for (var k in opts) o[k] = opts[k]; return S.paramFate(f.mem, f.cls, f.t, o); };
+  Family.prototype.paramFate = function (T, opts) { var f = this.at(T), o = { free: true, slow: this.mem.slow === true }; for (var k in opts) o[k] = opts[k]; return S.paramFate(f.mem, f.cls, f.t, o); };
   Family.prototype.dyn = function (T, delta) {
     var f = this.at(T), cp = C.cyclePoints(f.mem, f.cls, f.t);
     var co = C.normalizeCoefs(C.coeffsAt(f.mem, f.t)), L = LONG, ks = [500, 1000, 2000, 5000], i;
@@ -41,11 +41,14 @@
       for (i = 0; i < 4 && S.paramFate(f.mem, f.cls, f.t, { K: ks[i], delta: delta, tolP: 1e-5 }).kind !== "other"; i++) { /* next */ }
       L = i === 4 ? LONGEST : Math.min(LONGEST, Math.max(LONG, 4 * ks[i]));
     }
-    return { f: f, long: L, coefs: co, cyclePts: cp, th: C.thresholds(cp, delta), ra: S.confirmRadii(co, cp, cp.map(function (p) { return !!f.cls.marked[p.i].critical; })) };
+    var cyc = null;
+    if (this.mem.right === true) { S.FOUND.v = null; if (S.paramFate(f.mem, f.cls, f.t, { K: LONG, delta: delta, tolP: 1e-5, free: true, slow: true }).kind === "other") cyc = S.FOUND.v; }
+    return { f: f, cyc: cyc, long: L, coefs: co, cyclePts: cp, th: C.thresholds(cp, delta), ra: S.confirmRadii(co, cp, cp.map(function (p) { return !!f.cls.marked[p.i].critical; })) };
   };
   Family.prototype.dynFate = function (D, Z, opts) {
     var o = { K: opts.K, delta: opts.delta, tolP: opts.tolP, coefs: D.coefs, cyclePts: D.cyclePts, th: D.th, ra: D.ra }, r = S.fate(D.f.mem, D.f.cls, D.f.t, Z, o);
     if (r.kind === "none" && o.K < (opts.long || D.long)) { o.K = opts.long || D.long; r = S.fate(D.f.mem, D.f.cls, D.f.t, Z, o); }
+    if (r.kind === "none" && D.cyc && r.last && S.toCycle(D.coefs, r.last, D.cyc, D.cyclePts)) { r = S.result("other", o.K); r.period = D.cyc.p; }
     return r;
   };
   /* rows row0 .. row1 - 1 (row 0 = top) of a picture. j: {mode, nx, ny, x0, y1, dx, dy, sph: null or {w, h, rho}, R (chart rotation of the pane), T (dynamical: the parameter), K, delta, tolP, bands, perCol}. pick (optional): one byte per pixel of these rows, 0 = leave it out (it stays transparent) */

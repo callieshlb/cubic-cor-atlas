@@ -86,11 +86,36 @@
     var Pr = ar*gdr - ai*gdi, Pi = ar*gdi + ai*gdr, Qr = br*gnr - bi*gni, Qi = br*gni + bi*gnr, er = (Pr - Qr)/l, ei = (Pi - Qi)/l;
     s[0] = [ar, ai]; s[1] = [br, bi]; s[2] = [D[0]*er - D[1]*ei, D[0]*ei + D[1]*er]; return true;
   }
+  /* fixed point rule (last resort for the free critical point): true if one of the four fixed points attracts; i = 1/(1 - multiplier), sum 1, |m| < 1 <=> Re i > 1/2 */
+  function fixedAtt(a, hasc) {
+    var M = function (u, v) { return [u[0]*v[0] - u[1]*v[1], u[0]*v[1] + u[1]*v[0]]; }, Q = function (u, v) { var n = v[0]*v[0] + v[1]*v[1]; return [(u[0]*v[0] + u[1]*v[1])/n, (u[1]*v[0] - u[0]*v[1])/n]; }, A = function (u, v) { return [u[0] + v[0], u[1] + v[1]]; }, B = function (u, v) { return [u[0] - v[0], u[1] - v[1]]; }, H = function (u) { return Math.hypot(u[0], u[1]); };
+    var c = function (i) { return [a[2*i], a[2*i + 1]]; }, kk = [0.5, 0.75], i, j, mx = 0; for (i = 0; i < 8; i++) mx = Math.max(mx, H(c(i)));
+    var ends = function (z) { var X = B(z, [0.5, -0.75]), Y = A(M(kk, z), [1, 0]), n = [0, 0], e = [0, 0], w = [1, 0]; for (var j = 3; j >= 0; j--) { n = A(M(n, X), M(c(j), w)); e = A(M(e, X), M(c(4 + j), w)); w = M(w, Y); } return [B(M(X, e), M(Y, n)), B(e, M(kk, n))]; };
+    var n = c(0), e = c(4); for (j = 1; j < 4; j++) { n = A(M(n, kk), c(j)); e = A(M(e, kk), c(4 + j)); } var L = B(e, M(kk, n)); if (!(H(L) > 1e-9*mx)) return false;
+    var z = [[1.3, 0]], v = [], big = 1; for (i = 1; i < 4; i++) z.push(M(z[i - 1], [0.4, 0.9]));
+    for (var it = 0; it <= 70; it++) { var last = it === 70 || big < 1e-13; big = 0;
+      for (i = 0; i < 4; i++) { var d = L; for (j = 0; j < 4; j++) if (j !== i) d = M(d, B(z[i], z[j])); if (!(H(d) > 1e-30*mx)) return false; var f = ends(z[i]); if (last) v[i] = Q(f[1], d); else { var h = Q(f[0], d); z[i] = B(z[i], h); big = Math.max(big, H(h)/(1 + H(z[i]))); } }
+      if (last) break; }
+    var s = A(A(v[0], v[1]), A(v[2], v[3])), top = 1, b = 0; for (i = 0; i < 4; i++) { top = Math.max(top, H(v[i])); if (v[i][0] > v[b][0]) b = i; }
+    if (!(Math.hypot(s[0] - 1, s[1]) < 1e-4*top)) return false; if (hasc && Math.hypot(v[b][0] - 1, v[b][1]) < 1e-3) return false;
+    var k = -1, r = 1e9, r2 = 1e9; for (j = 0; j < 4; j++) if (j !== b) { var l = H(B(z[b], z[j]))/(1 + H(z[b])); if (l < r) { r2 = r; r = l; k = j; } else r2 = Math.min(r2, l); }
+    var g = H(v[b]); if (r > 1e-2) return v[b][0] - 0.5 > 1e-6*g*g; if (r2 < 1e-2) return false; var S = 0; for (j = 0; j < 4; j++) if (j !== b && j !== k) S += v[j][0];
+    var nu = g*Math.min(1, 3e-14/(r*r)); return S < 0 || v[b][0] - v[k][0] > S + 4*nu || S < 1e-3*nu;
+  }
   /* period of the attracting cycle for the return at p of the last point, 0 if none: the search of find5, near by only */
-  function cycle3(a, x1, y1, x2, y2, p) { return find5(a, x1, y1, x2, y2, p, [], 0.1); }
+  function cycle3(a, x1, y1, x2, y2, p, mg) { return find5(a, x1, y1, x2, y2, p, [], 0.1, mg); }
   RULE.search = true;                                 // undecided orbit of the free critical point: search for its attracting cycle; false: stays undecided
   /* every critical point but the free one is preperiodic, so a cycle with multiplier 0 < |m| < 1 attracts the free one: Newton for f^p from the last point; period, 0 if none found */
-  function find5(a, x1, y1, x2, y2, p, cp, reach) {
+  var FOUND = { v: null };                            // the cycle found last: a point z of it, period p, modulus m of the multiplier
+  /* rule for the right picture of maps with right: does the undecided orbit with last point L come to the cycle c of this t? */
+  function toCycle(coefs, L, c, cp) {
+    var a = new Float64Array(16), q, i, s, d; for (q = 0; q < 8; q++) { a[2 * q] = coefs[q][0]; a[2 * q + 1] = coefs[q][1]; }
+    FOUND.v = null; if (find5(a, L[0], L[1], L[2], L[3], c.p, cp, 0.1, 1e-6) !== c.p) return false;
+    var z = FOUND.v.z; s = [c.z[0], c.z[1], [1, 0]];
+    for (i = 0; i < c.p; i++) { d = Math.hypot((z[0][0]*s[1][0] - z[0][1]*s[1][1]) - (z[1][0]*s[0][0] - z[1][1]*s[0][1]), (z[0][0]*s[1][1] + z[0][1]*s[1][0]) - (z[1][0]*s[0][1] + z[1][1]*s[0][0])); if (d < 1e-6) return true; if (!stepD(a, s)) return false; }
+    return false;
+  }
+  function find5(a, x1, y1, x2, y2, p, cp, reach, mg) {          // mg: margin of the multiplier, 1e-4 if not given; 1e-6 for maps with slow
     var M = function (u, v) { return [u[0]*v[0] - u[1]*v[1], u[0]*v[1] + u[1]*v[0]]; }, Q = function (u, v) { var n = v[0]*v[0] + v[1]*v[1]; return [(u[0]*v[0] + u[1]*v[1])/n, (u[1]*v[0] - u[0]*v[1])/n]; }, J = function (u) { return [u[0], -u[1]]; };
     var U = function (x, y) { var n = Math.hypot(x[0], x[1], y[0], y[1]); return [[x[0]/n, x[1]/n], [y[0]/n, y[1]/n]]; }, C = function (u, v) { var g = M(u[0], v[1]), h = M(u[1], v[0]); return Math.hypot(g[0] - h[0], g[1] - h[1]); };
     var F = function (z, s) { var g = M(J(z[0]), s[0]), h = M(J(z[1]), s[1]); return [g[0] + h[0], g[1] + h[1]]; };
@@ -101,14 +126,14 @@
       var g = M(z[0], s[1]), h = M(z[1], s[0]), e = Q([g[0] - h[0], g[1] - h[1]], f), b = Q(s[2], M(f, f));
       var L = Math.hypot(1 - b[0], b[1]); if (!(L > 1e-12)) return 0;
       var bend = bb ? Math.hypot(b[0] - bb[0], b[1] - bb[1])/Math.max(last, 1e-20) : 0, dc = Math.hypot(e[0], e[1])/L; bb = b;          // bend: how fast the multiplier changes; dc: distance to the cycle
-      if (Math.hypot(e[0], e[1]) < 1e-9 && last < 1e-8 && bend*dc/L < 0.125 && Math.hypot(b[0], b[1]) + 4*bend*dc < 1 - 1e-4) { ok = true; break; } if (k === 12) break;
+      if (Math.hypot(e[0], e[1]) < 1e-9 && last < 1e-8 && bend*dc/L < 0.125 && Math.hypot(b[0], b[1]) + 4*bend*dc < 1 - (mg || 1e-4)) { ok = true; break; } if (k === 12) break;
       var t = Q(e, [1 - b[0], -b[1]]); last = Math.hypot(t[0], t[1]); far += last; if (!(far < (reach || 1))) return 0;
       g = M(t, J(z[1])); h = M(t, J(z[0])); z = U([z[0][0] - g[0], z[0][1] - g[1]], [z[1][0] + h[0], z[1][1] + h[1]]);
     }
     if (!ok) return 0;
     for (i = 0; i < cp.length; i++) if (cp[i].pt && C(z, U(cp[i].pt[0], cp[i].pt[1])) < 1e-4) return 0;
     s = [z[0], z[1], [1, 0]];
-    for (i = 1; i <= p; i++) { if (!stepD(a, s)) return 0; if (p % i === 0 && C(z, s) < 1e-7) { f = F(z, s); b = Q(s[2], M(f, f)); return Math.hypot(b[0], b[1]) < 1 - 1e-4 ? i : 0; } }
+    for (i = 1; i <= p; i++) { if (!stepD(a, s)) return 0; if (p % i === 0 && C(z, s) < 1e-7) { f = F(z, s); b = Q(s[2], M(f, f)); if (!(Math.hypot(b[0], b[1]) < 1 - (mg || 1e-4))) return 0; FOUND.v = { z: z, p: i, m: Math.hypot(b[0], b[1]) }; return i; } }
     return 0;
   }
   var PERIOD_MAX = 24;                                // l.39, l.149
@@ -340,7 +365,7 @@
     var coefs = opts.coefs || normalizeCoefs(coeffsAt(member, t));
     var cp = opts.cyclePts || cyclePoints(member, cls, t);
     var th = opts.th || thresholds(cp, delta);
-    return orbitFate(coefs, cp, th, Zstart, K, tolP, opts.ra || confirmRadii(coefs, cp, cp.map(function (p) { return !!cls.marked[p.i].critical; })), opts.free);
+    return orbitFate(coefs, cp, th, Zstart, K, tolP, opts.ra || confirmRadii(coefs, cp, cp.map(function (p) { return !!cls.marked[p.i].critical; })), opts.free, opts.slow);
   }
 
   function result(kind, k) {
@@ -348,7 +373,8 @@
              phase: -1, entry: -1, period: 0, tconv: -1 };
   }
 
-  function orbitFate(coefs, cp, th, Zstart, K, tolP, ra, free) {
+  function orbitFate(coefs, cp, th, Zstart, K, tolP, ra, free, slow) {
+    var mg = slow ? 1e-6 : 1e-4;
     var a = new Float64Array(16), cm = 0;
     for (var q = 0; q < 8; q++) { a[2 * q] = coefs[q][0]; a[2 * q + 1] = coefs[q][1]; cm = Math.max(cm, Math.abs(coefs[q][0]), Math.abs(coefs[q][1])); }
     if (!(cm > 0)) return result("degenerate", 0);
@@ -404,7 +430,7 @@
       w1 = st[0]; v1 = st[1]; w2 = st[2]; v2 = st[3];
       var er = (x1 * w2 - y1 * v2) - (x2 * w1 - y2 * v1), ei = (x1 * v2 + y1 * w2) - (x2 * v1 + y2 * w1);
       ret.push([Math.sqrt(er * er + ei * ei), p]);
-      var pc = Math.sqrt(er * er + ei * ei) < tolP ? (RULE.mult ? cycle3(a, x1, y1, x2, y2, p) : p) : 0;
+      var pc = Math.sqrt(er * er + ei * ei) < tolP ? (RULE.mult ? cycle3(a, x1, y1, x2, y2, p, mg) : p) : 0;
       if (pc) {
         var o = result("other", K);
         o.period = pc; o.tconv = pc === 1 ? tconv : -1;
@@ -413,9 +439,10 @@
     }
     if (free && RULE.mult && RULE.search) {
       ret.sort(function (u, v) { return u[0] - v[0] || u[1] - v[1]; });
-      for (p = 0; p < 6; p++) { var ps = find5(a, x1, y1, x2, y2, ret[p][1], cp); if (ps) { var os = result("other", K); os.period = ps; os.tconv = -1; return os; } }
+      for (p = 0; p < 6; p++) { var ps = find5(a, x1, y1, x2, y2, ret[p][1], cp, 1, mg); if (ps) { var os = result("other", K); os.period = ps; os.tconv = -1; return os; } }
+      if (slow && fixedAtt(a, cp.length > 0)) { var of = result("other", K); of.period = 1; of.tconv = -1; return of; }
     }
-    return result("none", K);
+    var rn = result("none", K); rn.last = [x1, y1, x2, y2]; return rn;
   }
 
   /* (z1 : z2) -> (N : D) normalised, written into out; false if N = D = 0 */
@@ -633,7 +660,7 @@
     RULE: RULE, cycle3: cycle3, find5: find5, SHADE: SHADE, BANDS: BANDS, TCONV: TCONV, PERIOD_MAX: PERIOD_MAX, ITER: ITER, DELTA: DELTA, COARSE: COARSE, FIT: FIT,
     cadd: cadd, csub: csub, cmul: cmul, cdiv: cdiv, cabs: cabs, cscale: cscale,
     evalPoly: evalPoly, coefPair: coefPair, coefIsZero: coefIsZero, coeffsAt: coeffsAt, normalizeCoefs: normalizeCoefs, normalize: normalize,
-    forms: forms, step: step, chordal: chordal, ratPoint: ratPoint, markedPoints: markedPoints,
+    toCycle: toCycle, FOUND: FOUND, result: result, forms: forms, step: step, chordal: chordal, ratPoint: ratPoint, markedPoints: markedPoints,
     freeCritical: freeCritical, affine: affine, markedCycles: markedCycles, cycleStructure: cycleStructure,
     cyclePoints: cyclePoints, thresholds: thresholds, confirmRadii: confirmRadii, captureEntry: captureEntry,
     fate: fate, paramFate: paramFate, pointFate: pointFate, criticalFate: criticalFate, fateCode: fateCode,

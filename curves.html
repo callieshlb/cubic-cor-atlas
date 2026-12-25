@@ -30,9 +30,12 @@
   <div class="prose">
     <h2 style="margin-top:4px">Curves with a viewer</h2>
     <p>Each row is one curve: a one-parameter family f<sub>t</sub> of cubic rational maps in which the marked critical
-    points follow a fixed portrait and one critical point is free. A curve is named by the portrait of its
-    representative map: the family's local degrees, the number of the reduced portrait in the gallery, and the arrow
-    lengths. The maps listed under “maps on this curve” are the portraits on the same curve (they differ by relabelling
+    points follow a fixed portrait and one critical point is free. A curve has a generated name and a catalog
+    number. The name lists each marked critical point with its type (k,n), S for a simple and D for a double critical
+    point, k the preperiod and n the period; after the bar the free critical point; then the genus. Where curves share
+    name and genus a letter a, b, c follows; a letter is settled only when every curve with the same type list has its
+    genus, so until then it can change. Under the name stands the portrait of the curve's representative map: the
+    family's local degrees, the number of the reduced portrait in the gallery, and the arrow lengths. The maps listed under “maps on this curve” are the portraits on the same curve (they differ by relabelling
     the marked points), each shown by its reduced-portrait number and lengths; each opens the viewer.</p>
     <div class="status"><b>Status.</b> <span id="tier-text"></span></div>
   </div>
@@ -140,7 +143,7 @@
     "That each family is the whole curve, its genus, and its punctures are taken from an earlier computation and are " +
     "RAW (not independently checked). Pictures are numerical illustrations in single precision.";
 
-  var head = "<tr><th>curve (named by the portrait of its representative)</th><th>family</th><th>|P|</th><th>genus</th><th>maps on this curve</th><th>portrait of the representative</th></tr>";
+  var head = "<tr><th>curve (name, catalog number, portrait of its representative)</th><th>family</th><th>|P|</th><th>genus</th><th>maps on this curve</th><th>portrait of the representative</th></tr>";
   var html = head;
   var nMembers = 0;
   /* the classes added 2026-12-11 (batch "m4") are listed in their own table below, with their own tier */
@@ -353,6 +356,8 @@
     (D.batches && D.batches.p5 && D.batches.p5.date && !(D.batches.m4 && D.batches.m4.date === D.batches.p5.date) ? " and " + D.batches.p5.date : "") + ". ") + 'Home: <a href="index.html">Cubic PCF COR atlas</a>.';
 })();
 </script>
+<script src="data/names_data.js"></script>
+<script src="js/names.js"></script>
 <script src="js/symmetry_menu.js"></script>
 </body>
 </html>

@@ -26,6 +26,8 @@ button:hover { background:var(--accent-bg); }
 #status { height:64px; border-top:1px solid var(--faint); background:var(--bar); font:12px/1.5 ui-monospace, Menlo, monospace; padding:5px 10px; overflow:auto; white-space:pre-wrap; }
 
 #facts h2 { font-size:19px; line-height:1.2; margin:0 0 8px; }
+#facts h2 small { font-size:12px; font-weight:400; color:var(--muted); white-space:nowrap; }
+#facts .long { margin:0 0 8px; font-size:13px; color:var(--muted); }
 #facts h3 { font-size:14px; margin:18px 0 6px; }
 #facts dl { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:3px 12px; margin:8px 0; }
 #facts dt { color:var(--muted); }
@@ -63,6 +65,9 @@ fieldset label input:focus-visible + span { outline:3px solid var(--accent); out
 .cell svg { width:100%; height:74px; flex:none; }
 .cell b { font-size:14px; }
 .cell .id { font-size:12px; color:var(--muted); }
+.cell .nm { font-size:11.5px; font-weight:600; overflow-wrap:anywhere; }
+.cell .nm:empty { display:none; }
+.cell .nm span { white-space:nowrap; }
 .cell .st { font-size:12px; margin-top:auto; padding-top:3px; }
 .cell .red { align-self:center; margin:1px 0; padding:0 6px; border:1px solid currentColor; border-radius:9px; font-size:11.5px; color:#7a2318; background:#fff6f4; }
 .cell.viewer { border:2px solid var(--accent); padding:5px 5px 0; }

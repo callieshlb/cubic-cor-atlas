@@ -94,7 +94,9 @@
       for (let p = 1; p <= PMAX; p++) if (chord(4 * p, 0) < eps && chord(8 * p, 4 * p) < eps) {
         /* near a cycle the test can pass for a multiple of the period first: take the smallest divisor that returns within 100 eps */
         for (let q = 1; q < p; q++) if (p % q === 0 && chord(4 * q, 0) < 100 * eps && chord(8 * q, 4 * q) < 100 * eps) { p = q; break; }
-        return { p, n: (b + 1) * BLOCK, z: [buf[e], buf[e + 1], buf[e + 2], buf[e + 3]] }; }
+        /* repair 2: the orbit must still return at the end of the block; a stay near a repelling cycle does not */
+        if (chord(e, e - 4 * p) < 100 * eps) return { p, n: (b + 1) * BLOCK, z: [buf[e], buf[e + 1], buf[e + 2], buf[e + 3]] };
+        break; }
       buf[0] = buf[e]; buf[1] = buf[e + 1]; buf[2] = buf[e + 2]; buf[3] = buf[e + 3];
     }
     return { p: 0, n: blocks * BLOCK, z: [buf[0], buf[1], buf[2], buf[3]] };

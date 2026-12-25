@@ -25,7 +25,7 @@
     maps: [['f', 'z⁶ + c'], ['g', '(z³ + c)²'], ['h', '(z² + c)³']],
     title: 'Three faces of one curve: z⁶ + c, (z³ + c)² and (z² + c)³', forcedLegend: '',
     raw: '<p><b>RAW: one session.</b> The formulas on this page are identities that can be checked by hand. Pictures: numerical illustrations, not theorems.</p>' +
-      '<p><b>Tests of this page</b> (2026-12-24; against exact orbits with 2000 digits, 3000 steps, for z⁶ + c). First window, 2000 points: wrong period 0; <b>colour without support 2</b> (1.0 per 1000: period 16 shown where the exact orbit only passes near such a cycle and leaves again); ' +
+      '<p><b>Tests of this page</b> (2026-12-24; against exact orbits with 2000 digits, 3000 steps, for z⁶ + c). First window, 2000 points: wrong period 0; colour without support 0 (before the repair of the cycle test on 2026-12-24 two points showed period 16 without support; they are now undecided); ' +
       'undecided although a cycle attracts 4 (twice period 64, above the limit of 60; twice multiplier modulus 0.9974). Near c = ∞, 25 points: 0 differ. Right pane, 600 points at three maps: wrong period 0; 44 undecided although a cycle attracts, all at the map c = −0.8 + 0.1i whose fixed point has multiplier modulus 0.9911 (600 steps are too few).</p>' + RAW_RULE,
     text: '<p><b>The family.</b> z⁶ + c is B∘A for A = z², B = z³ + c and also for A = z³, B = z² + c. The partners A∘B are <span class="m">(z³ + c)²&nbsp;&nbsp; and&nbsp;&nbsp; (z² + c)³.</span>' +
       'All three have the same parameter picture, the degree 6 analogue of the Mandelbrot set, and are three different curves in the moduli space of degree 6 polynomials. Choose the map in the menu of the right pane.</p>' };

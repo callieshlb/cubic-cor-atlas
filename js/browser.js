@@ -18,6 +18,9 @@
   var pic = function (p, o) { o = o || {}; o.fixedSize = true; try { return draw(p, p.lengths, o); } catch (e) { return "<span>no drawing</span>"; } };
   var under = function (r) { return (r.flags || []).indexOf("under check") >= 0; };
 
+  /* readable names (js/names.js); without that script the catalog numbers stand alone, as before */
+  var NM = window.CurveNames, nameOf = function (r) { var e = NM && NM.entry(r.id); return e ? e.name : ""; };
+
   var twoOf = function (r) { return r.components && r.components.geometric > 1 ? r.components.geometric : 0; };
   /* a puncture entry may split its count: honest degenerations and points of good reduction (FORMAT.md) */
   var punct = function (p) { return p.honest == null ? p.count + " punctures" : p.honest + " honest punctures" + (p.good_reduction ? ", " + p.good_reduction + " points of good reduction" : ""); };
@@ -30,7 +33,7 @@
       var w = q.match(/\d+/g).join(",") + ",";
       return r.members.some(function (m) { return (m.lengths.join(",") + ",").indexOf(w) === 0; });
     }
-    return r.id.toLowerCase().indexOf(q) >= 0 ||
+    return r.id.toLowerCase().indexOf(q) >= 0 || (NM && NM.matches(r, q)) ||
       r.members.some(function (m) { return m.census.toLowerCase().indexOf(q) >= 0 || m.shape.toLowerCase() === q; });
   }
   function match(r) {
@@ -83,10 +86,10 @@
   /* ---- the panel ---- */
   function cellHtml(r) {
     var k = stKey(r), words = { viewer: "▶ viewer", held: "viewer held", genus: "genus only", unknown: under(r) ? "under check" : "unknown" }[k];
-    var label = [r.id, len(r.portrait), genusText(r), twoOf(r) ? "reducible, " + twoOf(r) + " components" : "", tierText(r), r.status, under(r) ? "under check" : ""].filter(Boolean).join(", ");
+    var label = [nameOf(r), r.id, len(r.portrait), genusText(r), twoOf(r) ? "reducible, " + twoOf(r) + " components" : "", tierText(r), r.status, under(r) ? "under check" : ""].filter(Boolean).join(", ");
     return '<button type="button" tabindex="-1" class="cell ' + k + '" data-id="' + esc(r.id) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' +
       (r === cur ? ' aria-current="true"' : "") + ">" + pic(r.portrait, { grey: k === "unknown" }) + "<b>" + esc(r.genus ? genusText(r) : "genus ?") + "</b>" +
-      (twoOf(r) ? '<span class="red">' + twoOf(r) + " components</span>" : "") + '<span class="id">' + esc(r.id) + (r.tier ? "<br>" + esc(tierText(r)) : "<br>&nbsp;") + '</span><span class="st">' + esc(words) + "</span></button>";
+      (twoOf(r) ? '<span class="red">' + twoOf(r) + " components</span>" : "") + '<span class="nm">' + esc(nameOf(r)).replace(/ (\| .*)$/, " <span>$1</span>") + '</span><span class="id">' + esc(r.id) + (r.tier ? "<br>" + esc(tierText(r)) : "<br>&nbsp;") + '</span><span class="st">' + esc(words) + "</span></button>";
   }
   function render() {
     var groups = [], last = null, n = 0;
@@ -151,7 +154,7 @@
     return (L || []).map(function (s) { return '<span class="src">' + esc(s.branch + " @ " + s.commit + ": " + s.path + (s.where ? " (" + s.where + ")" : "")) + "</span>"; }).join("<br>");
   }
   function factsHtml(r) {
-    var s = r.sources || {}, h = "<h2>" + esc(r.id) + "</h2>", d = [];
+    var s = r.sources || {}, e = NM && NM.entry(r.id), h = "<h2>" + (e ? esc(e.name) + ' <small title="catalog number">' + esc(r.id) + "</small>" : esc(r.id)) + "</h2>" + (e ? '<p class="long">' + esc(e.long) + (e.provisional ? ". The genus, and with it the last part of the name, is still to come" : "") + ".</p>" : ""), d = [];
     if (r.status === "viewer") h += '<div class="pic">' + pic(r.portrait, { vertexLabels: true }) + "</div>";
     if (under(r)) h += '<p class="flag">Under check: two records of this curve disagree. No genus is shown.</p>';
     (r.flags || []).forEach(function (f) { if (f !== "under check") h += '<p class="flag">' + esc(f) + (r.genus_not_counted ? ": genus " + esc(r.genus_not_counted.genus.join(" + ")) + " (" + esc(r.genus_not_counted.reason || r.genus_not_counted.tier) + ")" : "") + "</p>"; });
@@ -171,7 +174,7 @@
     if (r.note) h += "<p>" + esc(r.note) + ".</p>";
     var maps = mapsOf(r);
     h += "<h3>" + (r.members.length === 1 ? "Portrait" : r.members.length + " portraits on this curve") + "</h3><ul>" + r.members.map(function (m) {
-      return "<li>" + esc(m.census) + ", shape " + esc(m.shape) + ", lengths " + esc(len(m)) + "<br>" + maps.map(function (v, i) {
+      return "<li>" + (NM && NM.portraitName(m.census) ? "<b>" + esc(NM.portraitName(m.census)) + "</b>" + (e && r.members.length > 1 && e.portrait === m.census ? " (names the curve)" : "") + "<br>" : "") + esc(m.census) + ", shape " + esc(m.shape) + ", lengths " + esc(len(m)) + "<br>" + maps.map(function (v, i) {
         if (v.census !== m.census) return "";
         if (v.held) return '<span class="src">viewer held' + (v.held_reason ? ": " + esc(v.held_reason) : "") + "</span> ";
         return '<button type="button" data-map="' + i + '"' + (v === curMap ? ' aria-current="true"' : "") + ">Open " + esc(v.page || (v["class"] ? "map " + v["class"] + "/" + v.map : r.viewer.kind + " viewer")) + "</button>";
@@ -206,11 +209,11 @@
     $("facts").innerHTML = factsHtml(r);
     if (fresh) { $("facts").scrollTop = 0; setFacts(!(curMap && (r.viewer.kind === "surface" || matchMedia("(max-width:760px)").matches)));   /* a surface page needs the full width */  }
     $("ftog").hidden = false;
-    $("open").textContent = r.id + " ▾";
+    $("open").textContent = (nameOf(r) || r.id) + " ▾";
     $("kind").textContent = [genusText(r), tierText(r), r.punctures && r.punctures.length === 1 ? punct(r.punctures[0]) + (r.punctures[0].tier === "verified" ? "" : " (RAW)") : "", under(r) ? "under check" : ""].filter(Boolean).join(" · ");
-    $("status").textContent = r.id + "  " + r.family + "  |P| = " + r.P + "  M = " + r.M + "  shape " + r.portrait.shape + "  lengths " + len(r.portrait) + "\n" +
+    $("status").textContent = (nameOf(r) ? nameOf(r) + "  " : "") + r.id + "  " + r.family + "  |P| = " + r.P + "  M = " + r.M + "  shape " + r.portrait.shape + "  lengths " + len(r.portrait) + "\n" +
       genusText(r) + (r.tier ? "  " + tierText(r) : "") + "  status: " + r.status + (curMap ? "  shown: " + curMap.census + "  " + curMap.href : "");
-    document.title = r.id + ": Cubic PCF COR atlas";
+    document.title = (nameOf(r) ? nameOf(r) + " (" + r.id + ")" : r.id) + ": Cubic PCF COR atlas";
     document.querySelectorAll(".cell[aria-current]").forEach(function (c) { c.removeAttribute("aria-current"); });
     var c = document.querySelector('.cell[data-id="' + r.id + '"]');
     if (c) { c.setAttribute("aria-current", "true"); rove(c); }

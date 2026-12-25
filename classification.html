@@ -108,7 +108,7 @@
     });
     list.appendChild(u);
     var m = document.createElement("p"); m.className = "muted";
-    m.textContent = (a.some(function (x) { return x[5]; }) ? "\u2713: the genus was checked independently; the others are RAW. " : "All genus values in this list are RAW. ") + (K.k === "sym" ? "The page Symmetric curves shows the ones that have a viewer." : "A link opens the viewer of the curve. The names are the numbers in the project's lists" + (K.k === "pcf" ? "; the same names are used in the portrait and curve pages." : "."));
+    m.textContent = (a.some(function (x) { return x[5]; }) ? "\u2713: the genus was checked independently; the others are RAW. " : "All genus values in this list are RAW. ") + (K.k === "sym" ? "The page Symmetric curves shows the ones that have a viewer." : "A link opens the viewer of the curve. " + (K.k === "pcf" ? "Each curve has a generated name and, in small type, its catalog number; both are used in the portrait and curve pages." : "The names are the numbers in the project's lists."));
     list.appendChild(m);
   }
   box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show({ k: +b.dataset.k, n: +b.dataset.n, r: +b.dataset.r }); });
@@ -118,6 +118,8 @@
   draw();
 })();
 </script>
+<script src="data/names_data.js"></script>
+<script src="js/names.js"></script>
 <script src="js/symmetry_menu.js"></script>
 </body>
 </html>

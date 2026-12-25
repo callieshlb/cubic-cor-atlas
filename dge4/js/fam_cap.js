@@ -5,7 +5,7 @@
   const FAM = root.DGE4_FAM, { RAW_RULE } = root.DGE4_TXT, { rat } = G;
   const TESTS = { 2: '<p><b>Tests of this page</b> (2026-12-24; against exact orbits with 2000 digits, 3000 steps). First window, 2000 points: wrong period 0; undecided although a cycle attracts 14 (7.0 per 1000; 2 of them with period above 60); ' +
       'colour without support 2 (period 49 shown; the exact orbit is within 10<sup>−11</sup> of such a cycle but the exact rule does not accept it). Near c = 0 and c = ∞, 50 points: 0 differ. Right pane, 600 points at three maps: 0 differ.</p>',
-    4: '<p><b>Tests of this page</b> (2026-12-24; against exact orbits with 2000 digits, 3000 steps). First window, 2000 points: wrong period 0; <b>undecided although a cycle attracts 56</b> (28 per 1000; 39 of them have period above 60, the limit of this page); ' +
+    4: '<p><b>Tests of this page</b> (2026-12-24; against exact orbits with 2000 digits, 3000 steps). First window, 2000 points: wrong period 0; <b>undecided although a cycle attracts 50</b> (56 before the exact classifier was repaired on 2026-12-24; 25 per 1000; 36 of them have period above 60, the limit of this page); ' +
       '<b>colour without support 6</b> (3.0 per 1000: period 9 four times, slowly converging in the exact test; period 56 twice, where the exact orbit does not converge). Near c = 0 and c = ∞, 50 points: 0 differ. ' +
       'Right pane, 600 points at three maps: wrong period 0; 22 undecided although a cycle attracts (one map with a cycle of period 30).</p>' };
   function make(d, win, k0, tm) {

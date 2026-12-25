@@ -20,7 +20,7 @@
   <section id="facts" aria-label="facts about this curve" tabindex="-1"></section>
   <section id="panel" role="dialog" aria-label="Find a curve" hidden>
     <form id="filters" autocomplete="off">
-      <input type="search" id="q" placeholder="Curve id or arrow lengths, e.g. A1-p0041 or 1,1,2,1" aria-label="Search by curve id or arrow lengths">
+      <input type="search" id="q" placeholder="Name, catalog number or arrow lengths, e.g. D(2,3) S(1,3), A1-p0041 or 1,1,2,1" aria-label="Search by name, catalog number or arrow lengths">
       <fieldset id="f-fam"><legend>Family</legend></fieldset>
       <fieldset id="f-p"><legend>|P|</legend></fieldset>
       <fieldset id="f-g"><legend>Genus</legend><input type="number" id="g0" min="0" step="1" inputmode="numeric" aria-label="genus from"><span>to</span><input type="number" id="g1" min="0" step="1" inputmode="numeric" aria-label="genus to"></fieldset>
@@ -37,6 +37,8 @@
 <footer id="status" aria-live="polite"></footer>
 <script src="js/portraits_layout.js"></script>
 <script src="js/portrait_svg.js"></script>
+<script src="data/names_data.js"></script>
+<script src="js/names.js"></script>
 <script src="js/browser.js"></script>
 <script src="js/symmetry_menu.js"></script>
 </body>

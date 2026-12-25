@@ -51,8 +51,33 @@
     L.push("}");
     return L.join("\n");
   }
-  function fragSource(prec) {
+  /* ---------- second period test: 200 more steps in double-single arithmetic (df64.js), only for points of period 2 and up and for undecided ones that nearly return ---------- */
+  var RULE3 = "// one step of the map with its derivative in the unitary charts: V + t (-conj y : conj x) -> W + D t (-conj W2 : conj W1)\nvec4 cj64(vec4 a) { return vec4(a.xy, -a.zw); }\nvec4 sc3(vec4 a, vec2 q) { return vec4(df64_mul(a.xy, q), df64_mul(a.zw, q)); }\nvec4 t3(vec4 a) { return df64_cadd(a, 2.0*a); }\nbool stepD(inout vec4 x, inout vec4 y, inout vec4 D) {\n  vec4 xx = df64_cmul(x, x), xy = df64_cmul(x, y), yy = df64_cmul(y, y), m0 = df64_cmul(yy, y), m1 = df64_cmul(xy, y), m2 = df64_cmul(xx, y), m3 = df64_cmul(xx, x), tx = -cj64(y), ty = cj64(x);\n  vec4 n = df64_cadd(df64_cadd(df64_cmul(C8N(0), m0), df64_cmul(C8N(1), m1)), df64_cadd(df64_cmul(C8N(2), m2), df64_cmul(C8N(3), m3)));\n  vec4 d = df64_cadd(df64_cadd(df64_cmul(C8D(0), m0), df64_cmul(C8D(1), m1)), df64_cadd(df64_cmul(C8D(2), m2), df64_cmul(C8D(3), m3)));\n  vec4 a = t3(xx), b = t3(yy), c = 2.0*xy;\n  vec4 gn = df64_cadd(df64_cmul(df64_cadd(df64_cadd(df64_cmul(C8N(1), yy), df64_cmul(C8N(2), c)), df64_cmul(C8N(3), a)), tx), df64_cmul(df64_cadd(df64_cadd(df64_cmul(C8N(0), b), df64_cmul(C8N(1), c)), df64_cmul(C8N(2), xx)), ty));\n  vec4 gd = df64_cadd(df64_cmul(df64_cadd(df64_cadd(df64_cmul(C8D(1), yy), df64_cmul(C8D(2), c)), df64_cmul(C8D(3), a)), tx), df64_cmul(df64_cadd(df64_cadd(df64_cmul(C8D(0), b), df64_cmul(C8D(1), c)), df64_cmul(C8D(2), xx)), ty));\n  float l = length(vec4(n.xz, d.xz)); if (!(l > 1e-15)) return false; vec2 u = vec2(1.0/l, 0.0); n = sc3(n, u); d = sc3(d, u); gn = sc3(gn, u); gd = sc3(gd, u);\n  vec2 q = df64_div(vec2(1.0, 0.0), df64_sqrt(df64_add(df64_cabs2(n), df64_cabs2(d)))); x = sc3(n, q); y = sc3(d, q);\n  D = df64_cmul(D, sc3(df64_csub(df64_cmul(x, gd), df64_cmul(y, gn)), q)); return true; }\nbool uni3(inout vec4 x, inout vec4 y) { vec2 q = df64_div(vec2(1.0, 0.0), df64_sqrt(df64_add(df64_cabs2(x), df64_cabs2(y)))); x = sc3(x, q); y = sc3(y, q); return true; }\nbool below1(vec4 D) { vec2 e = df64_sub(df64_cabs2(D), vec2(1.0, 0.0)); return e.x < 0.0 || (e.x == 0.0 && e.y < 0.0); }\n// period of the attracting cycle for the return at p of the last point (X : Y), 0 if none\nint cycle3(vec4 X, vec4 Y, int p) {\n  uni3(X, Y);\n  for (int d = 1; d < p; d++) {\n    if (p % d != 0) continue;\n    vec4 x = X, y = Y; float far = 0.0;\n    for (int k = 0; k <= 16; k++) {\n      vec4 v = x, w = y, D = vec4(1.0, 0.0, 0.0, 0.0); bool ok = true; for (int i = 0; i < d; i++) if (!stepD(v, w, D)) { ok = false; break; }\n      if (!ok) break;\n      vec4 f = df64_cadd(df64_cmul(cj64(x), v), df64_cmul(cj64(y), w)); if (!(length(f.xz) > 0.5)) break;\n      vec4 a = df64_cdiv(df64_csub(df64_cmul(x, w), df64_cmul(y, v)), f), b = df64_cdiv(D, df64_cmul(f, f));\n      if (k == 16) { if (length(a.xz) < 1e-5 && below1(b)) return d; break; }\n      vec4 e = df64_csub(vec4(1.0, 0.0, 0.0, 0.0), b); if (!(length(e.xz) > 1e-12)) break;\n      vec4 s = df64_cdiv(a, e); far += length(s.xz); if (!(far < 0.1)) break;\n      vec4 x1 = df64_csub(x, df64_cmul(s, cj64(y))); y = df64_cadd(y, df64_cmul(s, cj64(x))); x = x1; uni3(x, y);\n    }\n  }\n  vec4 D = vec4(1.0, 0.0, 0.0, 0.0); for (int i = 0; i < p; i++) if (!stepD(X, Y, D)) return 0;\n  return below1(D) ? p : 0; }";
+  function second() {
+    return DF64.GLSL + [
+      "uniform vec2 uAl[4]; uniform vec2 uBl[4];",
+      "vec4 cd(vec2 hi, vec2 lo) { return vec4(hi.x, lo.x, hi.y, lo.y); }",
+      "#define C8N(i) cd(uA[i], uAl[i])\n#define C8D(i) cd(uB[i], uBl[i])\n" + RULE3,
+      "bool stepd(inout vec4 X, inout vec4 Y) {",
+      "  vec4 XX = df64_cmul(X, X), YY = df64_cmul(Y, Y), m0 = df64_cmul(YY, Y), m1 = df64_cmul(X, YY), m2 = df64_cmul(XX, Y), m3 = df64_cmul(XX, X);",
+      "  vec4 n = df64_cadd(df64_cadd(df64_cmul(cd(uA[0], uAl[0]), m0), df64_cmul(cd(uA[1], uAl[1]), m1)), df64_cadd(df64_cmul(cd(uA[2], uAl[2]), m2), df64_cmul(cd(uA[3], uAl[3]), m3)));",
+      "  vec4 d = df64_cadd(df64_cadd(df64_cmul(cd(uB[0], uBl[0]), m0), df64_cmul(cd(uB[1], uBl[1]), m1)), df64_cadd(df64_cmul(cd(uB[2], uBl[2]), m2), df64_cmul(cd(uB[3], uBl[3]), m3)));",
+      "  float r = length(vec4(n.x, n.z, d.x, d.z)); if (!(r > 1e-30)) return false; vec2 q = vec2(1.0 / r, 0.0);",
+      "  X = vec4(df64_mul(n.xy, q), df64_mul(n.zw, q)); Y = vec4(df64_mul(d.xy, q), df64_mul(d.zw, q)); return true;",
+      "}",
+      "void second(vec4 Z, inout float kind, inout float per) {",
+      "  vec4 X = vec4(Z.x, 0.0, Z.y, 0.0), Y = vec4(Z.z, 0.0, Z.w, 0.0); int n = kind > 1.5 && per < 1.5 ? 0 : 200; kind = 0.0; per = 0.0;",
+      "  for (int k = 0; k < n; k++) if (!stepd(X, Y)) { kind = 1.0; return; }",
+      "  vec4 V = X, W = Y;",
+      "  for (int p = 1; p <= " + C.PERIOD_MAX + "; p++) {",
+      "    if (!stepd(V, W)) { kind = 1.0; return; }",
+      "    vec4 e = df64_csub(df64_cmul(X, W), df64_cmul(Y, V)); if (length(e.xz) < uTolP) { int pc = cycle3(X, Y, p); if (pc > 0) { kind = 2.0; per = float(pc); return; } }",
+      "  }",
+      "}"].join("\n");
+  }
+  function fragSource(prec, two) {
     var pts = C.cycleStructure(MEMBER, CLS), nPts = pts.length, L = [];
+    if (two) L.push("#version 300 es\nprecision highp float; precision highp int; out vec4 oCol;\n#define gl_FragColor oCol");
     L.push("precision " + prec + " float;");
     L.push("uniform vec4 uView; uniform float uK; uniform float uTolP; uniform float uBands; uniform float uFlat;");
     L.push("vec2 cm(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }");
@@ -69,6 +94,7 @@
     L.push(colourLib());
     L.push("uniform vec2 uA[4]; uniform vec2 uB[4]; uniform vec2 uSa; uniform vec2 uSb;");
     L.push("uniform vec4 uP[" + Math.max(nPts, 1) + "]; uniform float uTh[" + Math.max(nPts, 1) + "];");
+    if (two) L.push(second());
     L.push("void main() {");
     L.push("  vec2 a0 = uA[0], a1 = uA[1], a2 = uA[2], a3 = uA[3], b0 = uB[0], b1 = uB[1], b2 = uB[2], b3 = uB[3];");
     L.push("  vec2 z = uView.xy + gl_FragCoord.xy * uView.zw; float okZ;");
@@ -94,12 +120,13 @@
     L.push("    if (kf < uK) { Zp = Z; Z = stepf(Z, a0, a1, a2, a3, b0, b1, b2, b3, okS); if (okS < 0.5) { done = true; kind = 1.0; kk = kf + 1.0; } }");
     L.push("  }");
     L.push("  if (!done) {");
-    L.push("    kk = uK; vec4 W = Z;");
+    L.push("    kk = uK; vec4 W = Z; float dm = 2.0;");
     L.push("    for (int p = 1; p <= " + C.PERIOD_MAX + "; p++) {");
     L.push("      W = stepf(W, a0, a1, a2, a3, b0, b1, b2, b3, okS);");
     L.push("      if (okS < 0.5) { kind = 1.0; break; }");
-    L.push("      if (chord(Z, W) < uTolP) { kind = 2.0; per = float(p); break; }");
+    L.push("      float dw = chord(Z, W); dm = min(dm, dw); if (dw < uTolP) { kind = 2.0; per = float(p); break; }");
     L.push("    }");
+    if (two) L.push("    if (kind > 1.5 || (kind < 0.5 && dm < 0.001)) second(Z, kind, per);");
     L.push("  }");
     L.push("  if (uFlat > 0.5) {");
     L.push("    float code = kind > 2.5 ? 32.0 + ent : kind > 1.5 ? 1.0 + per : kind > 0.5 ? 1.0 : 0.0;");
@@ -129,20 +156,27 @@
     this.prec = hp && hp.precision > 0 ? "highp" : "mediump";
     var vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
     this.maxDim = vp && vp[0] > 0 ? Math.min(vp[0], vp[1]) : 4096;
-    var vs = this.compile(gl.VERTEX_SHADER, VS);
-    if (!vs) return;
-    var fs = this.compile(gl.FRAGMENT_SHADER, fragSource(this.prec));
-    if (!fs) return;
-    var p = gl.createProgram();
-    gl.attachShader(p, vs); gl.attachShader(p, fs);
-    gl.bindAttribLocation(p, 0, "aPos");
-    gl.linkProgram(p);
+    var self0 = this, link = function (two) {          // two: with the second period test (WebGL2); without it if the card refuses that
+      var vs = self0.compile(gl.VERTEX_SHADER, two ? "#version 300 es\n" + VS.replace("attribute", "in") : VS), fs = vs && self0.compile(gl.FRAGMENT_SHADER, fragSource(self0.prec, two));
+      if (!fs) return null;
+      var q = gl.createProgram();
+      gl.attachShader(q, vs); gl.attachShader(q, fs);
+      gl.bindAttribLocation(q, 0, "aPos");
+      gl.linkProgram(q); return q;
+    };
+/* two stages (two_stage.py) */          // A = without the second period test, at once; B = with it, compiled after stage 1 of the left pane (Bstate 0 none, 1 compiling, 2 ready, 3 none possible)
+    var p = link(false); this.second = ver === 2; this.error = null;
+    if (!p) return;
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.error = "shader link error: " + gl.getProgramInfoLog(p); return; }
-    this.prog = p; this.loc = {};
-    var self = this;
-    ["uView", "uK", "uTolP", "uBands", "uFlat", "uA", "uB", "uP", "uTh", "uSa", "uSb"].forEach(function (n) {
-      self.loc[n] = gl.getUniformLocation(p, n) || gl.getUniformLocation(p, n + "[0]");
-    });
+    var NAMES = ["uView", "uK", "uTolP", "uBands", "uFlat", "uA", "uB", "uP", "uTh", "uSa", "uSb", "uAl", "uBl"], locsOf = function (q) { var o = {}; NAMES.forEach(function (n) { o[n] = gl.getUniformLocation(q, n) || gl.getUniformLocation(q, n + "[0]"); }); return o; };
+    this.progA = p; this.locA = locsOf(p); this.prog = p; this.loc = this.locA; this.progB = null; this.locB = null; this.Bstate = ver === 2 ? 0 : 3;
+    var nc = function (type, src) { var h = gl.createShader(type); gl.shaderSource(h, src); gl.compileShader(h); return h; };
+    this.makeB = function () { var q = gl.createProgram(); gl.attachShader(q, nc(gl.VERTEX_SHADER, "#version 300 es\n" + VS.replace("attribute", "in"))); gl.attachShader(q, nc(gl.FRAGMENT_SHADER, fragSource(self0.prec, true))); gl.bindAttribLocation(q, 0, "aPos"); gl.linkProgram(q); self0.progB = q; self0.Bstate = 1; };
+    this.readyB = function () { if (!gl.getProgramParameter(self0.progB, gl.LINK_STATUS)) { self0.Bstate = 3; return false; } self0.locB = locsOf(self0.progB); self0.Bstate = 2; return true; };
+    this.ensureB = function () { if (self0.Bstate === 0) self0.makeB(); if (self0.Bstate === 1) self0.readyB(); return self0.Bstate === 2; };
+    this.use = function (b) { if (b && self0.Bstate === 2) { self0.prog = self0.progB; self0.loc = self0.locB; } else { self0.prog = self0.progA; self0.loc = self0.locA; } };
+    this.warmB = function (cb) { if (self0.Bstate !== 0) return; if (!window.__x04stage1done) { setTimeout(function () { self0.warmB(cb); }, 300); return; } self0.makeB(); if (!gl.fenceSync) { self0.readyB(); return cb && cb(); }
+      var f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); (function q() { if (gl.isContextLost()) return; if (gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED) { gl.deleteSync(f); if (self0.Bstate === 1) self0.readyB(); if (cb) cb(); } else setTimeout(q, 20); })(); };
     this.buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
@@ -160,6 +194,7 @@
     var c = pre.coefs, A = new Float32Array(8), B = new Float32Array(8);
     for (var k = 0; k < 4; k++) { A[2 * k] = c[k][0]; A[2 * k + 1] = c[k][1]; B[2 * k] = c[4 + k][0]; B[2 * k + 1] = c[4 + k][1]; }
     gl.uniform2fv(this.loc.uA, A); gl.uniform2fv(this.loc.uB, B);
+    if (this.loc.uAl) { var lo = function (i) { var a = new Float32Array(8); for (var k = 0; k < 4; k++) for (var j = 0; j < 2; j++) a[2 * k + j] = c[i + k][j] - Math.fround(c[i + k][j]); return a; }; gl.uniform2fv(this.loc.uAl, lo(0)); gl.uniform2fv(this.loc.uBl, lo(4)); }
     var cp = pre.cyclePts, th = pre.th, n = Math.max(cp.length, 1), P = new Float32Array(4 * n), T = new Float32Array(n);
     cp.forEach(function (p, j) {
       var Z = p.pt;
@@ -304,7 +339,8 @@
       var sc = this.coarse ? C.COARSE.scale : 1;
       var bw = Math.max(8, Math.round(sc * sz.bw)), bh = Math.max(8, Math.round(sc * sz.bh));
       if (this.canvas.width !== bw || this.canvas.height !== bh) { this.canvas.width = bw; this.canvas.height = bh; }
-      var u = 2 * v.r / sz.m, s = this.drawSettings();
+      var u = 2 * v.r / sz.m, s = this.drawSettings(), R = this.renderer, self2 = this, two = R.Bstate === 2 && !this.coarse && this.wantB;          /* two stages (two_stage.py) */
+      R.use(two); if (two) this.wantB = false; else if (!this.coarse && R.Bstate !== 3) { this.wantB = true; if (R.Bstate === 2) setTimeout(function () { self2.request(); }, 0); else R.warmB(function () { self2.request(); }); }
       this.renderer.uploadDyn(pre(), dynS());
       this.renderer.draw(bw, bh, v.cx - u * sz.w / 2, v.cy - u * sz.h / 2, u * sz.w / bw, u * sz.h / bh, s);
     } else if (this.cpu) this.renderCPU();
@@ -515,6 +551,7 @@
                 view: copyView(v) };
     var r = pane.renderer;
     if (pane.cpu || !r.ok || r.lost) { out.error = "no WebGL picture"; return out; }
+    if (r.ensureB) { r.ensureB(); r.use(true); }          /* two stages (two_stage.py) */
     r.uploadDyn(pre(), dynS());
     var g = r.readFlat(n, x0, y0, d, d, s);
     pane.request();
@@ -530,6 +567,7 @@
   function selfCheckLater() { if (scT) clearTimeout(scT); scT = setTimeout(function () { scT = null; selfCheck(); }, 400); }
   function selfCheck() {
     var el = $("d-self"); if (!el || !st.map) return;
+    var R0 = pane.renderer; if (R0 && R0.ok && !pane.cpu && (R0.Bstate === 0 || R0.Bstate === 1)) { el.textContent = "self-check: after the second stage of the picture …"; if (scT) clearTimeout(scT); scT = setTimeout(function () { scT = null; selfCheck(); }, 1000); return; }          /* two stages (two_stage.py) */
     if (pane.cpu || !pane.renderer.ok) { el.textContent = "self-check: not run (the picture is computed by the CPU reference code)."; return; }
     var g = grid(CHECK_N);
     el.textContent = g.error ? "self-check: " + g.error : "self-check: " + g.agree + " of " + g.cells + " cells agree between GPU and CPU (fitted view, iterates " +

@@ -6,7 +6,7 @@ Status: **HELD, STOP: failed V2, G1t seed 42; FAILED and shown: G1, G1 seed 31, 
 
 Member A1-p0192 of A1-p0192, stratum A1, tau [1, 3, 4, 5, 0, 4]. x: position of vertex 3 (frame of A1-p0192: vertex 0 at 0, vertex 1 at 1, vertex 2 at infinity). y: position of vertex 4 (same frame).
 
-Command: `python3 builder/build.py specs/A1-p0192.json --h 0.06`; builder commit 009b74d74; spec sha256 795b2e5fa74037a3. All walks complete. Seeds: base mesh 1, chart sample 3, check C1 11, browser points 21, spec check 5, gate 32, 31, 35 and, for release, 41, 42, 43.
+Command: `python3 builder/build.py specs/A1-p0192.json --h 0.06`; builder commit 009b74d74; repaired copy (REGISTRATION.md, Addendum 19), its stages run again on 24 and 25 December 2026; spec sha256 795b2e5fa74037a3. All walks complete. Seeds: base mesh 1, chart sample 3, check C1 11, browser points 21, spec check 5, gate 32, 31, 35 and, for release, 41, 42, 43.
 
 | check | level | raw value | ok |
 |---|---|---|---|
@@ -67,12 +67,13 @@ Shortest distinct translation lengths: 3.39841, 3.53902, 3.65249, 3.77462, 3.907
 | file | bytes | sha256 |
 |---|---|---|
 | data/chart_grids.bin | 1818624 | a9d545e9abfbf7b2 |
-| data/chart_map.png | 76145 | 35ba1bee39b3967a |
+| data/chart_map.png | 76146 | 82c185e7cb6bf5cd |
 | data/chart_meta.json | 61465 | d0afa73c898ecf20 |
 | data/conformal_data.js | 63539 | 473bc29dfb6f72b9 |
 | data/curve_data.js | 14970 | ca7b4a03001f3092 |
+| data/display.js | 1359 | 489abee7c9b55a89 |
 
-Total 2.0 MB (limit 10 MB). Seconds per stage: spec 1, cover 73, mono 18, metric 169, group 492, charts 47, page 1, browser 732, gate 239, gate31 231, gate35 274, gate41 316, gate42 287, gate43 235, gate-dyn 164. Peak memory of one process 4.3 GB.
+Total 2.0 MB (limit 10 MB). Seconds per stage: spec 1, cover 73, mono 18, metric 169, group 492, charts 47, page 1, browser 625, gate 227, gate31 247, gate35 230, gate41 209, gate42 196, gate43 203, gate-dyn 155. Peak memory of one process 4.3 GB.
 
 Notes from the spec: RAW. Written by runs/2026-12-21-hyp-specs/scripts/gen_specs.py. x = x3, y = x4 of the source record. Genus RAW: census row of the site: tier raw, computed modulo two primes, two random projections each; one session, not checked independently.
 
@@ -86,4 +87,4 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.7544, disc off centre 0.8304, dynamical plane start 0.9996, off centre 0.8390; before: agreement: disc start 0.7544, disc off centre 0.8304, dynamical plane start 0.9996, off centre 0.8390.
 
-Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 538b97c38431813a, js/curve_core.js d02ca74c6e358333, js/df64.js 269fdfac130140b4, js/dynpane.js a9d55297f4ef3ce4, data/chart_grids.bin a9d545e9abfbf7b2, data/chart_map.png 35ba1bee39b3967a, data/chart_meta.json d0afa73c898ecf20, data/conformal_data.js 473bc29dfb6f72b9, data/curve_data.js ca7b4a03001f3092. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 538b97c38431813a, js/curve_core.js d02ca74c6e358333, js/df64.js 269fdfac130140b4, js/dynpane.js a9d55297f4ef3ce4, data/chart_grids.bin a9d545e9abfbf7b2, data/chart_map.png 82c185e7cb6bf5cd, data/chart_meta.json d0afa73c898ecf20, data/conformal_data.js 473bc29dfb6f72b9, data/curve_data.js ca7b4a03001f3092. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.

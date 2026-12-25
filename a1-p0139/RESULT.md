@@ -6,7 +6,7 @@ Status: **checks that decide about release passed; not released**. Everything he
 
 Member A1-p0139 of A1-p0139, stratum A1, tau [0, 1, 3, 4, 5, 3]. x: t = parameter of the pencil g_t(z) = z^2*((2*t+3) - (t+2)*z)/(t*z + 1), f = mu o g_t (frame of A1-p0139: vertex 0 at 0, vertex 1 at 1, vertex 2 at infinity). y: position of vertex 3 (same frame).
 
-Command: `python3 builder/build.py specs/A1-p0139.json --h 0.06`; builder commit e515b1b01; spec sha256 aa0d81bcd90eb312. All walks complete. Seeds: base mesh 1, chart sample 3, check C1 11, browser points 21, spec check 5, gate 32, 31, 35 and, for release, 41, 42, 43.
+Command: `python3 builder/build.py specs/A1-p0139.json --h 0.06`; builder commit e515b1b01; repaired copy (REGISTRATION.md, Addendum 19), its stages run again on 24 and 25 December 2026; spec sha256 aa0d81bcd90eb312. All walks complete. Seeds: base mesh 1, chart sample 3, check C1 11, browser points 21, spec check 5, gate 32, 31, 35 and, for release, 41, 42, 43.
 
 | check | level | raw value | ok |
 |---|---|---|---|
@@ -66,13 +66,13 @@ Shortest distinct translation lengths: 4.14921, 4.20984, 4.23323, 4.45709, 4.813
 
 | file | bytes | sha256 |
 |---|---|---|
-| data/chart_grids.bin | 3858432 | 951802998421034d |
+| data/chart_grids.bin | 3870720 | c5a59c0159fa02f6 |
 | data/chart_map.png | 106784 | b374f7e338382cf3 |
-| data/chart_meta.json | 110547 | 78e4eea1d83cc77a |
+| data/chart_meta.json | 110685 | 040335d5b69b9ce8 |
 | data/conformal_data.js | 70370 | 758d6cada73ed607 |
 | data/curve_data.js | 36998 | 9e0b067009690714 |
 
-Total 4.2 MB (limit 10 MB). Seconds per stage: spec 1, cover 65, mono 10, metric 188, group 491, charts 118, page 1, browser 391, gate 245, gate31 211, gate35 173, gate41 141, gate42 197, gate43 287, gate-dyn 125. Peak memory of one process 4.4 GB.
+Total 4.2 MB (limit 10 MB). Seconds per stage: spec 1, cover 65, mono 10, metric 188, group 491, charts 118, page 1, browser 287, gate 116, gate31 122, gate35 113, gate41 113, gate42 120, gate43 114, gate-dyn 70. Peak memory of one process 4.4 GB.
 
 Notes from the spec: RAW. Written by runs/2026-12-21-hyp-specs/scripts/gen_specs.py. x = t, y = x3 of the source record. Genus RAW: census row of the site: tier raw, no note. No member of this class is hyperbolic (hyperbolic: every cycle of tau contains a marked critical point); by the owner's decision of 2026-12-21 the spec shows the representative. SPEC.md check 4 does not apply.
 
@@ -86,4 +86,4 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 0.9983, disc off centre 0.9950, dynamical plane start 1.0000, off centre 1.0000; before: agreement: disc start 0.9983, disc off centre 0.9950, dynamical plane start 1.0000, off centre 1.0000.
 
-Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 538b97c38431813a, js/curve_core.js d02ca74c6e358333, js/df64.js 269fdfac130140b4, js/dynpane.js a9d55297f4ef3ce4, data/chart_grids.bin 951802998421034d, data/chart_map.png b374f7e338382cf3, data/chart_meta.json 78e4eea1d83cc77a, data/conformal_data.js 758d6cada73ed607, data/curve_data.js 9e0b067009690714. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 538b97c38431813a, js/curve_core.js d02ca74c6e358333, js/df64.js 269fdfac130140b4, js/dynpane.js a9d55297f4ef3ce4, data/chart_grids.bin c5a59c0159fa02f6, data/chart_map.png b374f7e338382cf3, data/chart_meta.json 040335d5b69b9ce8, data/conformal_data.js 758d6cada73ed607, data/curve_data.js 9e0b067009690714. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hurwitz classes of a drawn portrait: degree 2 to 8</title>
+<style>
+  :root { --ink:#2b2b2b; --muted:#6b6b6b; --faint:#d9d9d9; --bg:#f4f3ef; --panel:#fafaf8; --link:#1f4fa3; --accent:#1f4fa3; --bad:#9b2c1f; }
+  html, body { margin:0; font:14px/1.45 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); overflow-x:hidden; }
+  a { color:var(--link); }
+  #top { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:6px 12px; min-height:38px; box-sizing:border-box;
+         border-bottom:1px solid var(--faint); background:var(--panel); font-size:13px; }
+  #top h1 { font-size:15px; margin:0 8px 0 0; white-space:nowrap; }
+  #top a.tab { padding:3px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; color:var(--ink); text-decoration:none; white-space:nowrap; }
+  #top a.tab:hover { background:#eef3ff; }
+  #top a.tab.here { background:#e8eefb; border-color:#7f9bd1; }
+  #top .note { margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap; }
+  main { max-width:1500px; margin:0 auto; padding:14px 16px 40px; box-sizing:border-box; }
+  h2 { font-size:17px; margin:4px 0 6px; }
+  h3 { font-size:14.5px; margin:14px 0 4px; }
+  p { margin:6px 0; }
+  .raw { background:#fff7c2; border:1px solid #d9b93a; border-radius:4px; padding:8px 12px; font-size:13.5px; margin:8px 0 12px; }
+  .grid { display:grid; grid-template-columns:minmax(0, 11fr) minmax(0, 12fr); gap:14px; align-items:start; }
+  .col { min-width:0; }
+  .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0 0 6px; font-size:13px; }
+  .toolbar .lab { color:var(--muted); }
+  button, select { font:13px system-ui, sans-serif; padding:4px 10px; min-height:28px; border:1px solid #aaa; background:#fff; border-radius:4px; cursor:pointer; color:var(--ink); }
+  button:hover:not(:disabled) { background:#eef3ff; }
+  button:disabled { opacity:.4; cursor:default; }
+  select { max-width:100%; }
+  #pad { display:block; width:100%; height:540px; box-sizing:border-box; background:#fff; border:1px solid var(--faint); border-radius:6px;
+         touch-action:none; user-select:none; -webkit-user-select:none; cursor:default; }
+  #pad text { pointer-events:none; font:12px system-ui, sans-serif; }
+  #padnote { min-height:1.5em; color:var(--bad); font-size:13px; margin:4px 0; }
+  ul.howto { margin:6px 0; padding-left:18px; font-size:13px; color:var(--muted); }
+  ul.howto li { margin:2px 0; }
+  ul.howto b { color:var(--ink); font-weight:600; }
+  .box { background:#fff; border:1px solid var(--faint); border-radius:6px; padding:10px 14px; overflow-wrap:anywhere; }
+  .box + .box { margin-top:10px; }
+  .big { font-size:16px; font-weight:600; }
+  .mono { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:13px; }
+  .bad { color:var(--bad); }
+  .muted { color:var(--muted); }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:4px 8px; border-bottom:1px solid #ececec; vertical-align:top; overflow-wrap:normal; word-break:normal; }
+  th { white-space:nowrap; }
+  td.w { overflow-wrap:anywhere; }
+  thead th { font-weight:600; background:#fafaf8; }
+  .tag { display:inline-block; font-size:11.5px; line-height:1.3; padding:1px 6px; border-radius:9px; border:1px solid #ccc; color:#444; background:#f6f6f2; white-space:nowrap; }
+  .tag.t1, .tag.t2, .tag.t6 { border-color:#8fb58f; background:#eef6ee; }
+  .tag.t5, .tag.t4 { border-color:#d9b93a; background:#fff7c2; }
+  .tag.t3 { border-color:#c9a3a3; background:#f8eeee; }
+  .nc { color:var(--muted); font-style:italic; }
+  .legend { font-size:12.5px; color:var(--muted); margin-top:8px; }
+  .legend .tag { margin:2px 4px 2px 0; }
+  footer { color:var(--muted); font-size:12px; margin-top:28px; border-top:1px solid var(--faint); padding-top:10px; }
+  details { margin:8px 0; }
+  summary { cursor:pointer; font-weight:600; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>Cubic PCF COR atlas</h1>
+  <a class="tab" href="../index.html">Home</a>
+  <a class="tab" href="../portraits.html">Portraits</a>
+  <a class="tab" href="../curves.html">Curves</a>
+  <a class="tab" href="../browser.html">Browse all</a>
+  <a class="tab" href="index.html">Degree 4 and up</a>
+  <a class="tab here" href="hurwitz.html">Hurwitz classes</a>
+  <span class="note">under construction</span>
+</div>
+<main>
+  <h2>Draw a portrait in degree 2 to 8 and read its Hurwitz classes</h2>
+  <p>A rational map of degree d has 2d &minus; 2 critical points. Draw them, merge the ones that coincide, and draw where the
+  points go. The page reads off the branch data of the drawing and looks them up in a catalogue: which monodromy groups
+  can occur, how many Hurwitz components there are for each group, and how many pieces the space of covers with these
+  marked points has. This is the layer that forgets the dynamics: it treats the map as a branched cover of the sphere.</p>
+
+  <div class="raw"><b>RAW.</b> Nothing on this page is a theorem unless its label says so. Every number carries a label that says
+  where it comes from: the project's notes, an earlier verified run, an old catalogue that was not re-run, or a
+  computation made for this page that nobody has checked yet. &ldquo;Not computed&rdquo; means that the catalogue has no entry;
+  it does not mean zero. The reading of the drawing (which branch data, which marked points) follows a convention
+  written for this page and not yet approved. Started 2026-12-25.</div>
+  <div class="raw bad" id="errbox" hidden></div>
+
+  <div class="grid">
+    <section class="col" aria-label="the drawing">
+      <div class="toolbar">
+        <label class="lab" for="deg">degree</label>
+        <select id="deg"></select>
+        <button type="button" id="undo">Undo</button>
+        <button type="button" id="redo">Redo</button>
+        <button type="button" id="remove">Remove</button>
+        <button type="button" id="split">Split</button>
+        <button type="button" id="clear">Clear</button>
+        <label class="lab" for="example">example</label>
+        <select id="example"><option value="">choose&hellip;</option></select>
+      </div>
+      <svg id="pad" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group" aria-label="drawing area"></svg>
+      <p id="padnote" role="status" aria-live="polite"></p>
+      <ul class="howto">
+        <li><b>Critical points.</b> The drawing starts with 2d &minus; 2 critical points of local degree 2. Drag one onto
+        another to merge them: local degrees 2 and 2 give 3, in general a and b give a + b &minus; 1. Select a merged point
+        and press Split to take one simple critical point out again.</li>
+        <li><b>Arrows.</b> Every point has a small + handle. Drag it into empty space for a new point with the arrow to
+        it, onto another point for the arrow to that point, back onto its own point for a fixed point. A click on the
+        handle adds a new point next to it. A point has at most one arrow out; a new arrow replaces the old one.</li>
+        <li><b>Free points.</b> A point without an arrow is free. Its image is not one of the drawn points. To let two
+        critical points share their image, draw both arrows to one new point.</li>
+        <li><b>Select and remove.</b> Click a point or an arrow to select it. Remove (or the Delete key) deletes the
+        selected arrow, or the selected point if it is not critical. Drag a point to move it.</li>
+      </ul>
+    </section>
+
+    <section class="col" id="reading" aria-label="reading of the drawing">
+      <div class="box"><p class="muted">(the page did not start)</p></div>
+    </section>
+  </div>
+
+  <details>
+    <summary>How the drawing is read</summary>
+    <p><b>Branch data.</b> Take every point that has an arrow into it, and the image of every free critical point. Over
+    each of these, list the local degrees of the drawn points that map there and fill up with 1's to d. (Every critical
+    point is in the drawing, so a point that is not drawn has local degree 1.) The lists that are not (1, &hellip;, 1) are
+    the branch data, also called the passport. The drawing is impossible if the local degrees over one point add up to
+    more than d.</p>
+    <p><b>Marked points.</b> A star marks a point of the fibre that is drawn. A starred point has a choice of position
+    only when the fibre has several points of its local degree: for example one of the two simple points of (2,1*,1), or
+    one of the two double points of (2*,2). The marked points of the drawing are labelled by their names.</p>
+    <p><b>Monodromy groups.</b> A cover with these branch data is given by one permutation of d sheets for each branch
+    value, with the prescribed cycle lengths, with product one, generating a transitive group. The groups that occur are
+    the admissible monodromy groups.</p>
+    <p><b>Hurwitz components.</b> Moving the branch values around each other changes the permutations by braid moves.
+    The orbits are the connected components of the space of covers with these branch data. Each has one group.</p>
+    <p><b>Marked components and J.</b> Over one Hurwitz component, moving the branch values around also moves the marked
+    points. The group of these movements is called J. The space of covers with the marked points of the drawing falls into
+    as many pieces as J (together with the symmetries of the cover) has orbits on the possible positions. The page calls
+    this number H. In the catalogue, |J| and the count are given for one fixed marking: one marked simple point over
+    every critical value whose fibre has at least one simple point.</p>
+    <p><b>Other markings.</b> For degrees 2 to 5 the page also has the count for the marking of the drawing itself, when
+    the marked points with a choice are simple points: several marked simple points over one critical value, and marked
+    points over a point that is not a critical value (a regular marked point, up to the number of such points that was
+    computed for these branch data). It is computed by orbit count, the method of the degree 3 run: the regular marked
+    points are added to the walk, and the orbits of J on the positions of the drawing's marked points are counted. These
+    numbers are RAW. When the drawing marks one of several points of the same local degree 2 or more, as in (2*,2), the
+    page says "not computed": no method for this is registered yet.</p>
+    <p><b>Components of the set of maps.</b> The maps that realise the drawing form a curve or a variety with some
+    number K of pieces. Each piece lies over one marked component, so K is at least the number of marked components that
+    contain a map. It can be larger: in degree 3 there are five portraits with two pieces over one marked component
+    (confirmed by an independent check), and eight more curves where the same is computed and not yet confirmed. K needs the equations of the maps and is not in this catalogue.</p>
+  </details>
+  <div class="legend" id="legend"></div>
+  <footer>Back to <a href="index.html">Degree 4 and up</a>. The cubic drawing page, which names the portrait and opens its
+  curve, is <a href="../draw.html">here</a>. Desktop page.</footer>
+</main>
+<script src="data/hurwitz_catalog.js"></script>
+<script src="data/hurwitz_r2.js"></script>
+<script src="js/hurwitz_core.js"></script>
+<script src="js/hurwitz_page.js"></script>
+</body>
+</html>

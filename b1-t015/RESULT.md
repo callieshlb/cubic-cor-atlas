@@ -1,21 +1,17 @@
 # B1-t015: page for the genus 2 curve (RAW)
 
-**Correction, 2026-12-24 (RAW): 139 of 4721 test points are wrong by the final rule (29.4 per 1000). The older "0 of 4501" in this file and the "16 of 4501" of 2026-12-22 are out of date.**
+**Left picture repaired, 2026-12-24 (RAW).** The first contact with a marked cycle counts only when it is confirmed one round later. js/cubic_core_right.js is the earlier rule, used by the right picture, which is unchanged. The tables below belong to the page before the repair.
 
-| stored points of G1t, seeds 41, 42, 43 | decided again | same colour as the older reference | sum |
-|---|---|---|---|
-| points | 1013 | 4987 | 6000 |
-| counted | 131 | 4590 | 4721 |
-| wrong | 130 | 9 | 139 |
-| - page undecided, a cycle attracts | 103 | 0 | 103 |
-| - page shows another period | 22 | 0 | 22 |
-| - page shows a marked cycle, another cycle attracts | 0 | 5 | 5 |
-| - marked cycle right, point of the cycle wrong | 5 | 3 | 8 |
-| - colour without support of the exact map | 0 | 1 | 1 |
-| not clear-cut, not counted | 869 | 397 | 1266 |
-| no exact answer, not counted | 13 | 0 | 13 |
+| test points (exact orbits to step 3000, four neighbours at 1e-5, near punctures 1e-9) | counted | wrong before | wrong now | right before, wrong now |
+|---|---|---|---|---|
+| whole area, seen points (6000 stored points) | 4721 | 139 | 9 | 0 |
+| whole area, 1000 fresh points | 792 | 27 | 1 | 0 |
+| near punctures, 500 fresh points | 398 (before: 398) | 93 | 50 | 0 |
 
-All 6000 points were judged again: exact orbit to step 3000, attracting cycles by exact multiplier, four neighbours at 1e-5. The three seeds share vertices: by distinct positions 120 of 4246 (28.3 per 1000). Of the 139 wrong points 128 had been left out of the older count as not settled, 11 had counted as agreement and 0 as wrong. Not repeated by a second session; near the punctures nothing is counted apart.
+Fresh points: seeds 503 and 504. 46 of them at the punctures D4 (23 of 49, nearly all in the colour of a marked cycle) and D8 (23 of 51, about half in such a colour, half undecided), nearly all within about 0.1 pixel of the puncture, where another cycle attracts. Round the puncture D7 (at -0.01-0.40i), out to about 7 pixels in the start view, colours are mixed more finely than the page can resolve; single points there say little. At about 3.6 pixels from it 2 test points were right before the repair and are undecided now. 
+Card against processor after the repair (V2): 87.7 %, 85.1 %, 99.9 %, 40.8 %. V1 0 errors, V3 and V4 200 of 200.
+Seconds in software, first and finished picture, medians of 3: 1280 x 800 65 and 110 (before 53 and 70); 1920 x 1080 71 and 208 (before 52 and 106).
+Not yet counted by a second session. Not tested: a real graphics card; the right picture near punctures.
 
 Status at the first release (record): **checks that decide about release passed; not released; FAILED and shown: V2, G1 seed 31, G1 seed 35**. Everything here is numerical and RAW: no independent verifier has seen it.
 

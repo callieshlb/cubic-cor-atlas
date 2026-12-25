@@ -36,7 +36,7 @@
     return Object.assign({}, m, { cyc: Q }); }
   function norm8(c) { return CC.normalizeCoefs(c); }
   const cyclePtsOf = m => STRUCT.map((s, k) => ({ pt: m.cyc ? m.cyc[k] : m.pts[s.i], cyc: s.cyc, i: s.i, pos: s.pos, n: s.n, base: s.base, g: s.g, entry: s.entry }));
-  function fate(m, K, delta, tolP) { return CC.fate(MEMBER, CLS, [0, 0], m.pts[M], { coefs: norm8(m.coefs), cyclePts: cyclePtsOf(m), K, delta, tolP }); }
+  function fate(m, K, delta, tolP) { return CC.fate(MEMBER, CLS, [0, 0], m.pts[M], { coefs: norm8(m.coefs), cyclePts: cyclePtsOf(m), K, delta, tolP, free: true }); }
   function fateText(f) {
     if (f.kind === 'cycle') { const c = STRUCT.filter(s => s.cyc === f.cyc).map(s => D.names[s.i]); return (c.length === 1 ? `captured by the marked critical fixed point ${c[0]}` : `captured by the marked critical cycle (${c.join(' ')})`) + `, phase ${f.phase}, time ${f.k}`; }
     if (f.kind === 'other') return f.period === 1 ? 'attracted to a fixed point that is not marked and critical' : `attracted to another cycle, period ${f.period}`;

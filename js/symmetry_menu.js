@@ -4,7 +4,8 @@
 (function () {
   "use strict";
   var me = document.currentScript, BASE = me.getAttribute("src").replace(/js\/symmetry_menu\.js.*$/, "");
-  var NEED = [["SYMMETRY_DATA", "data/symmetry_data.js"], ["PortraitLayout", "js/portraits_layout.js"], ["PortraitSVG", "js/portrait_svg.js"], ["SymmetryPortrait", "js/symmetry_portrait.js"]];
+  var NEED = [["SYMMETRY_DATA", "data/symmetry_data.js"], ["PortraitLayout", "js/portraits_layout.js"], ["PortraitSVG", "js/portrait_svg.js"], ["SymmetryPortrait", "js/symmetry_portrait.js"],
+    ["SYMMETRY_NAMES", "data/symmetry_names_data.js", "optional"]];   /* generated names (site_tools/symmetry_names.js); the list works without them */
   var CSS = [
     "#top .symm { position:relative; display:inline-block; }",
     "#top .symbtn { font:inherit; font-size:13px; line-height:1.5; padding:3px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; color:#2b2b2b; cursor:pointer; white-space:nowrap; }",
@@ -22,6 +23,7 @@
     "#top .sympanel svg { display:block; width:104px; height:46px; }",
     "#top .sympanel .sf { font-family:ui-monospace, Menlo, monospace; font-size:12px; overflow-wrap:anywhere; }",
     "#top .sympanel .sr { color:#636363; font-size:12px; }",
+    "#top .sympanel .sn { font-weight:600; }",
     "#top .sympanel .symhd { padding:4px 6px 6px; color:#6b6b6b; font-size:12px; }",
     "#top .sympanel a.about { display:block; padding:8px 6px; color:#1f4fa3; }",
     "#top .sympanel li.symgrp { border-top:1px solid #ececec; } #top .sympanel summary { cursor:pointer; padding:6px; color:#1f4fa3; font-size:12.5px; }",
@@ -34,16 +36,16 @@
     while (i < NEED.length && window[NEED[i][0]]) i++;
     if (i >= NEED.length) { done(); return; }
     var s = document.createElement("script");
-    s.src = BASE + NEED[i][1]; s.onload = function () { load(i + 1, done, fail); }; s.onerror = fail;
+    s.src = BASE + NEED[i][1]; s.onload = function () { load(i + 1, done, fail); }; s.onerror = NEED[i][2] ? s.onload : fail;
     document.head.appendChild(s);
   }
   function here(href) { return location.pathname.slice(-href.length - 1) === "/" + href; }
   /* entries with a group (the curves of the odd surfaces) come after the others, one folded list per group, open on the group of the current page */
   function listHTML() {
-    var SP = window.SymmetryPortrait, all = window.SYMMETRY_DATA.curves, groups = [];
+    var SP = window.SymmetryPortrait, all = window.SYMMETRY_DATA.curves, groups = [], NM = window.SYMMETRY_NAMES ? window.SYMMETRY_NAMES.curves : {};
     function row(c) {
       var href = c.href || "symmetric.html#" + c.anchor;
-      return '<li><a href="' + BASE + href + '"' + (c.href && here(c.href) ? ' aria-current="page"' : "") + "><span>" + SP.svgOf(c, "small") + "</span><span><b>" + c.id + "</b> " + esc(c.title) +
+      return '<li><a href="' + BASE + href + '"' + (c.href && here(c.href) ? ' aria-current="page"' : "") + "><span>" + SP.svgOf(c, "small") + "</span><span>" + (NM[c.id] ? '<span class="sn">' + esc(NM[c.id].name) + "</span><br>" : "") + "<b>" + c.id + "</b> " + esc(c.title) +
         (c.href ? "" : ' <span class="sr">(no viewer yet)</span>') + '<br><span class="sf">' + esc(c.formula) + '</span><br><span class="sr">' + esc(SP.relationText(c)) + "</span></span></a></li>";
     }
     all.forEach(function (c) { if (c.group && groups.indexOf(c.group) < 0) groups.push(c.group); });

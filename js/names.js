@@ -1,5 +1,7 @@
 /* Readable names of the curves, beside their catalog numbers. One script for every table page.
- * Data: data/names_data.js (window.CURVE_NAMES, written by site_tools/curve_names.py; names are generated, never typed here).
+ * Data: data/names_data.js (window.CURVE_NAMES, written by site_tools/curve_names.py; names are generated, never typed here)
+ * and, for the merge curves, data/merge_names_data.js (window.MERGE_NAMES, written by site_tools/merge_names.py);
+ * for the symmetric curves, data/symmetry_names_data.js (window.SYMMETRY_NAMES, written by site_tools/symmetry_names.js).
  * A page loads the data file and this script; nothing else on the page changes. Where the data file is missing, or a code is
  * not in it, the page shows what it showed before.
  *   CurveNames.entry(code)   the entry of a curve; code is a curve id (A2-t018) or the code of one of its portraits (A2-p0038)
@@ -10,11 +12,13 @@
 (function () {
   "use strict";
   var N = window.CURVE_NAMES || null, curves = N ? N.curves : {}, portraits = N ? N.portraits : {};
-  var CODE = /^([AB][12]-[pt]\d{3,4})(.*)$/;
+  var M = window.MERGE_NAMES ? window.MERGE_NAMES.curves : {};
+  var SY = window.SYMMETRY_NAMES ? window.SYMMETRY_NAMES.curves : {}, ANY = !!(N || window.MERGE_NAMES || window.SYMMETRY_NAMES);
+  var CODE = /^([AB][12]-(?:[pt]\d{3,4}|m\d{4}(?:\.\d)?))(.*)$/;
   var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function curveId(code) { return has(curves, code) ? code : has(portraits, code) ? portraits[code].curve : null; }
-  function entry(code) { var id = curveId(code); return id ? curves[id] : null; }
+  function entry(code) { var id = curveId(code); return id ? curves[id] : has(M, code) ? M[code] : null; }
   function portraitName(code) { return has(portraits, code) ? portraits[code].name : null; }
   function tip(e) { return e.long + (e.provisional ? " (the genus, and with it the last part of the name, is still to come)" : ""); }
   /* the name, then the code as it was, in small type; rest = what followed the code in the old text, e.g. " (1 of 2)" */
@@ -51,15 +55,30 @@
   }
   function line(tag, inner) { var d = document.createElement(tag); d.className = "cn-line"; d.innerHTML = inner; return d; }
   function decorate() {
-    if (!N) return;
+    if (!ANY) return;
     var i, L;
+    /* the cards of symmetric.html: "S1: odd cubic polynomials" keeps its heading and gets the name under it */
+    L = document.querySelectorAll(".card[id] > h4:not([data-cn])");
+    for (i = 0; i < L.length; i++) {
+      var sid = (/^([A-Z]\d*[a-z]?): /.exec(L[i].textContent) || [])[1];
+      if (!sid || !has(SY, sid)) continue;
+      L[i].setAttribute("data-cn", "1");
+      L[i].parentNode.insertBefore(line("div", '<span class="cn-name" title="' + esc(SY[sid].long) + '">' + esc(SY[sid].name) + '</span> <small class="cn-code" title="page id">' + esc(sid) + "</small>"), L[i].nextSibling);
+    }
     /* links and list entries whose text is "curve A2-t018" or "A2-t018 (1 of 2)": home page, classification table */
     L = document.querySelectorAll("main a:not([data-cn]), #list li > span:first-child:not([data-cn])");
     for (i = 0; i < L.length; i++) {
-      var a = L[i], t = a.textContent, lead = /^curve /.test(t) ? "curve " : "", m = CODE.exec(t.slice(lead.length));
+      var a = L[i], t = a.textContent, lead = (/^(merge )?curve /.exec(t) || [""])[0], m = CODE.exec(t.slice(lead.length));
+      if (!a.children.length && !lead && a.closest("#list") && has(SY, t)) {      /* a symmetry list entry that is a page id itself (S1, S2, S3) */
+        a.setAttribute("data-cn", "1");
+        a.innerHTML = '<span class="cn"><span class="cn-name" title="' + esc(SY[t].long) + '">' + esc(SY[t].name) + '</span> <small class="cn-code" title="page id">' + esc(t) + "</small></span>";
+        continue;
+      }
       if (a.children.length || !m || !entry(m[1]) || (!lead && !a.closest("#list"))) continue;
       a.setAttribute("data-cn", "1");
-      a.innerHTML = lead + html(m[1], m[2]);
+      /* a merge link "… CODE (genus 2)": the name already ends with that genus, so the words are not repeated */
+      var gm = / \u00b7 g([\d+]+)(?: \(g([\d+?]+)\))?$/.exec(entry(m[1]).name), og = /^ \(genus (\d+)\)$/.exec(m[2]);
+      a.innerHTML = lead + html(m[1], has(M, m[1]) && gm && og && (og[1] === gm[1] || og[1] === gm[2]) ? "" : m[2]);
     }
     /* rows and cards that end in a line of source ids: curves.html, the open card of portraits.html */
     L = document.querySelectorAll(".srcids");
@@ -73,7 +92,17 @@
     }
     /* the heading of curve.html: the class in the menu, the map among the buttons */
     var info = document.getElementById("info"), sel = document.getElementById("clsel");
-    if (info && sel && info.firstElementChild) {
+    if (info && sel && info.firstElementChild && has(M, sel.value)) {           /* merge_curve.html: the class is the curve */
+      var me = M[sel.value], was = info.firstElementChild.className === "cn-head" ? info.firstElementChild : null;
+      if (was && was.getAttribute("data-key") !== sel.value) { info.removeChild(was); was = null; }
+      if (!was) {
+        var mh = document.createElement("div");
+        mh.className = "cn-head"; mh.setAttribute("data-key", sel.value);
+        mh.innerHTML = '<span class="cn-name">' + esc(me.name) + '</span> <small class="cn-code">catalog number ' + esc(sel.value) + "</small><p>" + esc(tip(me)) + ".</p>";
+        info.insertBefore(mh, info.firstChild);
+        if (!/[?&]embed=1/.test(location.search)) document.title = me.name + " (" + sel.value + "): Cubic PCF COR atlas";
+      }
+    } else if (info && sel && info.firstElementChild) {
       var c = viewerClass(sel.value), on = document.querySelector("#members .mbtn.on"), n = on ? on.getAttribute("data-n") : null;
       var mem = c ? c.members.filter(function (x) { return String(x.n) === n; })[0] || c.members[0] : null, ce = mem && entry(mem.census);
       var old = info.firstElementChild.className === "cn-head" ? info.firstElementChild : null, key = mem ? c.id + "/" + mem.n : "";
@@ -92,7 +121,7 @@
   function start() {
     var st = document.createElement("style"); st.id = "cn-style"; st.textContent = CSS; document.head.appendChild(st);
     decorate();
-    if (!N || !window.MutationObserver) return;
+    if (!ANY || !window.MutationObserver) return;
     var due = false, ob = new MutationObserver(function () {
       if (due) return;
       due = true;

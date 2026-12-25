@@ -6,7 +6,7 @@ Status: **HELD, STOP: failed G1t seed 41, G1t seed 42; FAILED and shown: G1 seed
 
 Member A2-m0062 of A2-m0062, stratum A2, tau [2, 3, 5, 4, 5]. x: position of vertex 3 (census frame of A2-m0062: vertex 0 at infinity, vertex 1 at 0, vertex 2 at 1). y: position of vertex 4 (same frame).
 
-Command: `python3 builder/build.py specs/A2-m0062.json --h 0.06`; builder commit 370040ade; spec sha256 e73e236700ab8064. All walks complete. Seeds: base mesh 1, chart sample 3, check C1 11, browser points 21, spec check 5, gate 32, 31, 35 and, for release, 41, 42, 43.
+Command: `python3 builder/build.py specs/A2-m0062.json --h 0.06`; builder commit 761ba26bf; spec sha256 e73e236700ab8064. All walks complete. Seeds: base mesh 1, chart sample 3, check C1 11, browser points 21, spec check 5, gate 32, 31, 35 and, for release, 41, 42, 43.
 
 | check | level | raw value | ok |
 |---|---|---|---|
@@ -25,11 +25,11 @@ Command: `python3 builder/build.py specs/A2-m0062.json --h 0.06`; builder commit
 | P1 | < 1e-30 | closing errors 1.07e-81, 1.07e-80, 6.67e-81, 7.54e-81, 1.02e-80; failures none; hyperbolic member: yes | yes |
 | V1 | 0 | errors: 1280 x 800 0, 1920 x 1080 0; 390 x 844: dropped by the owner | yes |
 | V2 | >= 0.9 each | agreement: disc start 1.0000, disc off centre 1.0000, dynamical plane start 1.0000, off centre 1.0000 | yes |
-| V2s start view | raw, no level | 1740 of 1740 stable cells agree (1804 cells) | yes |
-| V2s off centre | raw, no level | 1764 of 1764 stable cells agree (1804 cells) | yes |
+| V2s start view | raw, no level | 1739 of 1739 stable cells agree (1804 cells) | yes |
+| V2s off centre | raw, no level | 1762 of 1762 stable cells agree (1804 cells) | yes |
 | CC | raw; repair list if over 1e-4 on more than 1 % of the cells | stored marked points: no captured marked cycle; cycle used for captures: no captured marked cycle | yes |
-| V3 | < 1e-12 | largest relative F 1.8e-16 over 200 of 200 points; 0 points without a certain root step | yes |
-| V4 | <= 1e-9; all | largest difference 9.1e-16; same chart 200 of 200 | yes |
+| V3 | < 1e-12 | largest relative F 1.2e-16 over 200 of 200 points; 0 points without a certain root step | yes |
+| V4 | <= 1e-9; all | largest difference 7.8e-16; same chart 200 of 200 | yes |
 | D1 | <= 10e6 | 1204540 bytes | yes |
 | G1 | 0 (seed 32) | 0 of 1941 conditioned points differ, 59 unconditioned; page data read in double: 0 | yes |
 | G1 seed 31 | 0 (seed 31) | 2 of 1941 conditioned points differ, 59 unconditioned; page data read in double: 2 | **NO** |
@@ -52,7 +52,7 @@ Command: `python3 builder/build.py specs/A2-m0062.json --h 0.06`; builder commit
 | 0.1 to 0.3 | 40092 | 7.1e-06 | 8.4e-05 | 2.6e-04 | 0 |
 | 0.3 to 99 | 62494 | 9.7e-06 | 7.9e-05 | 2.9e-04 | 0 |
 
-R1, relative residual of F in 420 bits at the point used (median, 99 %, max): stored point 3.5e-08, 8.5e-01, 1.0e+00; after the root step 1.9e-17, 8.5e-01, 1.0e+00.
+R1, relative residual of F in 420 bits at the point used (median, 99 %, max): stored point 3.5e-08, 6.7e-01, 1.0e+00; after the root step 1.9e-17, 6.7e-01, 1.0e+00.
 
 G1, conditioned points that differ (all seeds): vertex 26949 chart 49 settled 1 fails () exact 0 GPU 23 CPU 23 time 600 smallest gap nan; vertex 31763 chart 66 settled 1 fails () exact 0 GPU 22 CPU 22 time 600 smallest gap nan; vertex 51825 chart 37 settled 1 fails () exact 0 GPU 14 CPU 14 time 600 smallest gap nan; vertex 31399 chart 37 settled 1 fails () exact 0 GPU 18 CPU 18 time 600 smallest gap nan; vertex 14769 chart 42 settled 1 fails () exact 0 GPU 23 CPU 23 time 600 smallest gap nan.
 
@@ -66,13 +66,13 @@ Shortest distinct translation lengths: 2.75179, 2.94928, 3.03820, 3.23817, 3.261
 
 | file | bytes | sha256 |
 |---|---|---|
-| data/chart_grids.bin | 1118208 | 5c65e6a35df8f52e |
+| data/chart_grids.bin | 1118208 | f25da5a7bd59d81f |
 | data/chart_map.png | 26278 | 2da02626c22b449d |
 | data/chart_meta.json | 34680 | 4a41cefc59c23508 |
 | data/conformal_data.js | 23857 | 55d40d6a1ee8c6fe |
-| data/curve_data.js | 5178 | 320780897c4f441f |
+| data/curve_data.js | 6709 | c843bec63de2b944 |
 
-Total 1.2 MB (limit 10 MB). Seconds per stage: spec 1, cover 21, mono 2, metric 60, group 90, charts 11, page 1, browser 1542, gate 217, gate31 218, gate35 174, gate41 164, gate42 163, gate43 167, gate-dyn 98. Peak memory of one process 2.0 GB.
+Total 1.2 MB (limit 10 MB). Seconds per stage: spec 1, cover 21, mono 2, metric 60, group 90, charts 11, page 1, browser 1384, gate 243, gate31 196, gate35 158, gate41 176, gate42 207, gate43 200, gate-dyn 81. Peak memory of one process 2.0 GB.
 
 Notes from the spec: RAW. Exact checks E1-E5: specs_log/A2-m0062.json.
 
@@ -86,4 +86,4 @@ Old page against patched page, pixels that differ: parameter picture 0 of 535744
 
 V1 on the patched page: 0 errors. V2: with the new starting map: disc start 1.0000, disc off centre 1.0000, dynamical plane start 1.0000, off centre 1.0000; before: agreement: disc start 1.0000, disc off centre 1.0000, dynamical plane start 1.0000, off centre 1.0000.
 
-Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 567ecef457d4e487, js/curve_core.js d02ca74c6e358333, js/df64.js 269fdfac130140b4, js/dynpane.js a9d55297f4ef3ce4, data/chart_grids.bin 5c65e6a35df8f52e, data/chart_map.png 2da02626c22b449d, data/chart_meta.json 4a41cefc59c23508, data/conformal_data.js 55d40d6a1ee8c6fe, data/curve_data.js 320780897c4f441f. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.
+Unchanged byte for byte: js/LICENSE-fractalstream 428588a90f3cecaf, js/cubic_core.js 567ecef457d4e487, js/curve_core.js d02ca74c6e358333, js/df64.js 269fdfac130140b4, js/dynpane.js a9d55297f4ef3ce4, data/chart_grids.bin f25da5a7bd59d81f, data/chart_map.png 2da02626c22b449d, data/chart_meta.json 4a41cefc59c23508, data/conformal_data.js 55d40d6a1ee8c6fe, data/curve_data.js c843bec63de2b944. index.html: only the listed edits (script tag, start of the page, plain labels, yellow box) differ, shader text identical (checked); new file data/display.js.

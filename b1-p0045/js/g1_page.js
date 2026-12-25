@@ -6,6 +6,9 @@
   'use strict';
   const M = window.G1MATH, CC = window.CubicCore, CORE = window.CORE, F = window.G1FATE, D = window.G1DATA;
   const $ = id => document.getElementById(id);
+  /* the second search (torus_slow.js) was tested at 2000 steps only: at any other number of steps picture, card and hover text do without it */
+  const SLOW_K = 2000, SLOW_OFF = 'second search off (it was tested at 2000 steps only)';
+  const paramAtU = (u, K, delta, tolP) => (K === SLOW_K ? F.paramAtU : TORUS_SLOW.plain)(u, K, delta, tolP);
   const PASSES = [8, 3, 1];                                   // device pixels per sample, coarse to full
   const UPP = { param: [1e-12, D.uppMax || 0.01], dyn: [1e-13, 1] };      // units per CSS pixel, clamped
   const WHEEL_K = 0.0015, ZKEY = 1.6;
@@ -165,7 +168,7 @@
           if (p === 0) { this.imgView = Object.assign({}, this.view0); this.snap = null; }
           this.lastCodes = { s, pw, ph, codes };
           if (p + 1 < PASSES.length) this.startPass(p + 1);
-          else { this.running = false; this.ms = performance.now() - this.t0; }
+          else { this.running = false; this.ms = performance.now() - this.t0; if (this.set0.K === SLOW_K) TORUS_SLOW.after(this, submit, status); }
           status();
         }
       }, this);
@@ -298,7 +301,7 @@
   }
   function selectU(u, card) {
     st.sel = M.reduce01(u);
-    const r = F.paramAtU(st.sel, st.K, st.delta, st.tolP);
+    const r = paramAtU(st.sel, st.K, st.delta, st.tolP);
     st.selR = r.x ? { x: r.x, y: r.y, X: r.X, Y: r.Y, f: r.f, code: r.code, K: st.K } : null;
     st.dynS = st.selR ? F.dynSetup(r.x, r.y, st.Kd, st.delta, st.tolP) : null;
     st.zClick = null;
@@ -359,7 +362,7 @@
       hoverReq = null;
       const z = pane.toPlane(p[0], p[1]);
       if (pane.mode === 'param') {
-        const ab = M.coords(M.reduce01(z)), r = F.paramAtU(z, st.K, st.delta, st.tolP);
+        const ab = M.coords(M.reduce01(z)), r = paramAtU(z, st.K, st.delta, st.tolP);
         st.hoverTxt = 'u = ' + cfmt(z, 7) + ' (a, b) = (' + ab[0].toFixed(5) + ', ' + ab[1].toFixed(5) + '): ' + CORE.fateText(r.f);
       } else if (st.selR) st.hoverTxt = 'z = ' + cfmt(z, 7) + ': ' + CORE.fateText(F.dynAt(st.dynS, z));
       status();
@@ -367,7 +370,7 @@
   }
   function paneStatus(name, P) {
     if (P.mode === 'dyn' && !st.selR) return name + ': no map selected';
-    return name + ': ' + (P.running ? 'pass ' + (P.passDone + 2) + '/' + PASSES.length : 'done in ' + (P.ms / 1000).toFixed(1) + ' s');
+    return name + ': ' + (P.running ? 'pass ' + (P.passDone + 2) + '/' + PASSES.length : 'done in ' + (P.ms / 1000).toFixed(1) + ' s' + (P.mode === 'param' && P.set0 && P.set0.K !== SLOW_K ? ', ' + SLOW_OFF : TORUS_SLOW.text(P)));
   }
   function status() {
     const s = [paneStatus('torus', left), paneStatus('dynamical', right), 'CPU float64, ' + NW + ' workers'];
@@ -381,7 +384,9 @@
   }
   $('ptog').addEventListener('click', () => setPanel(!document.body.classList.contains('pmin')));
   function redrawBoth() { left.request(); right.request(); left.drawOverlay(); right.drawOverlay(); }
+  const SLOW_NOTE = 'Undecided points of the torus picture are searched again for slowly attracting cycles (period up to 24) once the picture is complete. The dynamical picture does not have this search yet, so it can show "undecided" where the torus picture shows a cycle.';
   function syncControls() {
+    $('slow-note').textContent = st.K === SLOW_K ? SLOW_NOTE : SLOW_OFF;
     $('p-iter').value = st.K; $('p-iter-v').textContent = st.K; $('d-iter').value = st.Kd; $('d-iter-v').textContent = st.Kd;
     $('delta').value = Math.log10(st.delta); $('delta-v').textContent = st.delta.toExponential(2);
     $('t-punct').checked = st.show.punct; if ($('t-good')) $('t-good').checked = st.show.good; $('t-edges').checked = st.show.edges; $('t-orbit').checked = st.show.orbit;
@@ -456,6 +461,7 @@
       '<div>' + sw([CC.GREY_FIXED, CC.GREY_FIXED, CC.GREY_FIXED]) + ' another attracting fixed point</div>' +
       '<div>' + sw([CC.GREY_OTHER, CC.GREY_OTHER, CC.GREY_OTHER]) + ' another attracting cycle (period ≤ 24; colored by period with <kbd>p</kbd>)</div>' +
       '<div>' + sw(CC.UNDECIDED) + ' undecided (no capture, no period found)</div>' +
+      '<div class="note" id="slow-note"></div>' +
       '<div>' + sw(CC.DEGENERATE) + ' degenerate map</div>' +
       '<div><span class="sw" style="background:#ff3030;border-radius:50%"></span> puncture (list above)</div>' +
       (nGood ? '<div><span class="sw" style="background:transparent;border:2px dashed #9fe0ff;border-radius:50%;box-sizing:border-box"></span> point of potential good reduction: not a puncture of this map (switch, off by default)</div>' : '') +
@@ -477,7 +483,7 @@
   /* ---------------- test hooks ---------------- */
   window.__g1 = {
     D, NW, PASSES,
-    fateAtU(u, o) { o = o || {}; const r = F.paramAtU(u, o.K === undefined ? CC.CPU.K : o.K, o.delta === undefined ? CC.CPU.delta : o.delta, o.tolP === undefined ? CC.CPU.tolP : o.tolP);
+    fateAtU(u, o) { o = o || {}; const r = paramAtU(u, o.K === undefined ? CC.CPU.K : o.K, o.delta === undefined ? CC.CPU.delta : o.delta, o.tolP === undefined ? CC.CPU.tolP : o.tolP);
       return { code: r.code, kind: r.f.kind, period: r.f.period, entry: r.f.entry, x: r.x, y: r.y, X: r.X, Y: r.Y }; },
     workerFates(us, o) { o = o || {}; return new Promise(res => submit({ mode: 'list', us, K: o.K === undefined ? CC.CPU.K : o.K, delta: o.delta === undefined ? CC.CPU.delta : o.delta,
       tolP: o.tolP === undefined ? CC.CPU.tolP : o.tolP }, d => res(d.codes), 'hook')); },

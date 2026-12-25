@@ -15,7 +15,9 @@
   }
   function dynSetup(x, y, K, delta, tolP) {
     const MM = CORE.mapData(x, y), cyclePts = CORE.cyclePtsOf(MM);
-    return { MM, o: { coefs: CC.normalizeCoefs(MM.coefs), cyclePts, th: CC.thresholds(cyclePts, delta), K, delta, tolP } };
+    const o = { coefs: CC.normalizeCoefs(MM.coefs), cyclePts, th: CC.thresholds(cyclePts, delta === undefined ? CC.CPU.delta : delta), K, delta, tolP };
+    o.ra = CC.confirmRadii(o.coefs, cyclePts, cyclePts.map(p => { const m = CORE.CLS.marked[p.i]; return m.local_degree || (m.critical ? 2 : 1); }), o.th);          // confirmation radii once per map, not once per pixel
+    return { MM, o };
   }
   function dynAt(S, z) {
     const Z = CC.normalize([[z[0], z[1]], [1, 0]]);

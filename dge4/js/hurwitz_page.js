@@ -99,7 +99,10 @@
       pad.appendChild(el("circle", { cx: q.x, cy: q.y, r: crit ? R : 7, fill: crit ? (q.to === null ? "#fff" : "#e8eefb") : (on ? ACC : INK),
         stroke: on || tgt ? ACC : INK, "stroke-width": on || tgt ? 3 : 1.5 }));
       if (crit) pad.appendChild(el("text", { x: q.x, y: q.y + 4, "text-anchor": "middle", "font-weight": "600" }, String(q.w)));
-      pad.appendChild(el("text", { x: q.x - (crit ? R + 4 : 11), y: q.y - (crit ? R - 2 : 8), "text-anchor": "end", fill: "#555" }, nm[q.id] + (crit && q.to === null ? " (free)" : "")));
+      var lab = nm[q.id] + (crit && q.to === null ? " (free)" : ""), off = crit ? R + 4 : 11;
+      if (q.x - off - 7 * lab.length < 2)   /* no room on the left: the label goes below the point, starting at its left edge */
+        pad.appendChild(el("text", { x: Math.max(2, q.x - (crit ? R : 7)), y: q.y + (crit ? R + 13 : 18), "text-anchor": "start", fill: "#555" }, lab));
+      else pad.appendChild(el("text", { x: q.x - off, y: q.y - (crit ? R - 2 : 8), "text-anchor": "end", fill: "#555" }, lab));
       var h = handle(q);
       pad.appendChild(el("circle", { cx: h.x, cy: h.y, r: HR, fill: "#fff", stroke: "#888", "stroke-width": 1 }));
       pad.appendChild(el("path", { d: "M" + (h.x - 3.5) + " " + h.y + " H" + (h.x + 3.5) + " M" + h.x + " " + (h.y - 3.5) + " V" + (h.y + 3.5), stroke: "#555", "stroke-width": 1.4 }));

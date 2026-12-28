@@ -19,6 +19,8 @@
 (function () {
   "use strict";
   var D = window.CUBIC_DATA, Core = window.PortraitCore, SVG = window.PortraitSVG, DC = window.DrawCore;
+  /* merge portraits (2026-12-28): js/draw_merge.js, data/merge_draw_data.js; without them the page reads ordinary portraits only */
+  var DM = window.MERGE_DRAW && window.DrawMerge ? window.DrawMerge : null, mctx = DM ? DM.context(window.MERGE_DRAW) : null;
   var $ = function (id) { return document.getElementById(id); };
   if (!D || !Core || !SVG || !DC) {
     var eb = $("errbox");
@@ -40,7 +42,7 @@
   var EDGE = 14;                 // points stay this far inside the drawing area
 
   var S = { model: DC.startModel(0), sel: null, target: null, undo: [], redo: [], drag: null,
-            view: { x0: 0, y0: 0, w: 600, h: 420 }, G: null, R: null, lastHash: null, note: "",
+            view: { x0: 0, y0: 0, w: 600, h: 420 }, G: null, R: null, M: null, lastHash: null, note: "",
             viewer: { open: false, key: null, timer: null } };
 
   /* ---------- view: one unit is one pixel unless the drawing does not fit ---------- */
@@ -185,6 +187,9 @@
         '<circle cx="' + num(st.x) + '" cy="' + num(st.y) + '" r="' + R + '" fill="#fff" stroke="' + ACCENT + '" stroke-width="1.6"/>' +
         '<path d="M' + num(st.x - 3.6) + " " + num(st.y) + "H" + num(st.x + 3.6) + "M" + num(st.x) + " " + num(st.y - 3.6) + "V" + num(st.y + 3.6) +
         '" stroke="' + ACCENT + '" stroke-width="1.6" fill="none"/></g>');
+      /* the orbit that goes on without end in a merge portrait */
+      if (S.M && S.M.ends.indexOf(p.id) >= 0 && S.M.ends.length === 1) parts.push('<path class="tail" d="M' + num(st.x + 13 * st.ux) + " " + num(st.y + 13 * st.uy) + " L" +
+        num(st.x + 37 * st.ux) + " " + num(st.y + 37 * st.uy) + '" fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-dasharray="0.1 7" stroke-linecap="round"/>');
     });
     if (dg && dg.mode === "stub" && dg.moved && G.P[dg.hit.id]) {
       var src = G.P[dg.hit.id];
@@ -195,7 +200,65 @@
   }
 
   /* ---------- the reading panel ---------- */
+  /* a drawing in which critical orbits meet at a point without an arrow */
+  function mergePanelHTML() {
+    var M = S.M, h = "<h2>Reading of the drawing</h2>", nbad = M.checks.filter(function (e) { return !e.ok; }).length;
+    var range = "The merge census is " + esc(mctx.meta.scope) + " (|P| counts the points with an arrow in, up to the point where the orbits meet).";
+    h += '<p class="sum" id="summary">' + (M.ok ? "This drawing is a merge portrait." :
+      "Not a merge portrait yet: " + nbad + " of the 4 checks " + (nbad === 1 ? "fails" : "fail") + ".") + "</p>";
+    h += checksHTML(M.checks);
+    if (!M.ok) return h + '<p class="small" id="range">' + range + "</p>";
+    var row = M.row, red = M.red, i, nc = 0, nj = 0;
+    var nm = red.weights.map(function (w) { return w > 1 ? "c" + (++nc) : "j" + (++nj); });
+    if (M.inconsistent) h += '<div class="warn"><b>Self-check failed</b> (' + esc(M.inconsistent) + "). What follows may be wrong. The address of this page " +
+      "holds the drawing: please report it.</div>";
+    h += '<div class="fhead"><span class="id" id="pname">' + esc(row ? row.n || row.id : "merge portrait") + '</span><span class="small" id="phandle">' +
+      (row ? "catalog number " + esc(row.id) + (row.also ? " = " + esc(row.also.join(" = ")) : "") : "") + "</span></div>";
+    if (row) h += '<p id="where">This portrait is in the census of merge curves.</p>';
+    else if (M.larger) h += '<p id="where">This merge portrait is larger than the census: it has |P| = ' + M.P + ", and the census is " + esc(mctx.meta.scope) + ".</p>";
+    var MP = window.MergeCurvePortrait;
+    if (MP) h += '<div class="box pic" id="gpic">' + MP.svgOf({ name: row ? row.id : "drawn", family: M.family, weights: red.weights, next: red.next, rho: red.rho },
+      "merge portrait " + (row ? row.id : ""), red.lengths) + '</div><p class="small">The atlas’s drawing of this portrait; the dots stand for the orbit that goes on without end.</p>';
+    h += '<ul class="facts"><li>|P| = ' + M.P + "; marked points, the critical points included: M = " + M.M + "</li>";
+    if (M.trimmed) h += "<li>" + (M.trimmed === 1 ? "The last point drawn comes" : "The last " + M.trimmed + " points drawn come") +
+      " after the point where the orbits meet. This adds no condition, so the portrait ends at the meeting point.</li>";
+    h += '<li id="kn">the critical points meet: ' + M.times.map(function (t) {
+      return (t.steps === 0 ? "" : t.steps === 1 ? "f(" : "f<sup>" + t.steps + "</sup>(") + nm[t.c] + (t.steps ? ")" : ""); }).join(" = ") + "</li>";
+    M.finite.forEach(function (c) { h += "<li>" + nm[c.c] + ": preperiod " + c.pre + ", period " + c.per + "</li>"; });
+    if (row && row.g !== undefined) {
+      var gt = function (a) { return a.join(" and "); }, g = row.g && gt(row.g), gl = row.gl && gt(row.gl);
+      h += '<li id="genus">' + (row.c ? row.c + " curves" : "one curve") + ", genus " + (g && gl && g !== gl ? g + " (" + gl + " when the critical points are told apart)" :
+        g || (gl + " when the critical points are told apart; not computed otherwise")) + "</li>";
+    } else if (row) h += '<li id="genus">curve and genus not computed yet</li>';
+    h += "</ul>";
+    var vs = drawnViewers();
+    h += '<div class="actions">';
+    vs.forEach(function (v, k) {
+      var many = vs.length > 1 ? " of curve " + (k + 1) : "";
+      if (v.frame && k === 0) h += '<button type="button" class="btn" id="open-viewer" aria-controls="viewer" aria-expanded="' + (S.viewer.open ? "true" : "false") + '">' +
+        (S.viewer.open ? "go to the viewer" : "open the viewer") + many + "</button>";
+      else h += '<a class="btn' + (k ? " second" : "") + '" ' + (k ? "" : 'id="open-page" ') + 'href="' + esc(v.href) + '">open the viewer' + many + "</a>";
+    });
+    if (!vs.length) h += '<span class="noview" id="noviewer">no viewer for this portrait yet</span>';
+    h += "</div>";
+    if (vs.length && vs[0].frame) h += '<p class="small" id="viewer-hint">' + (S.viewer.open ? "The viewer is open under the drawing and follows it." :
+      "The viewer opens in this page, under the drawing.") + "</p>";
+    if (row && !vs.length) {
+      var o = (mctx.byShape[row.s] || []).filter(function (r) { return r !== row && r.v; });
+      if (o.length) h += '<p class="others" id="others">Viewers of the same reduced portrait with other lengths: ' + o.map(function (r) {
+        return '<a href="' + esc(r.v[0][1]) + '">' + esc(r.id) + "</a>"; }).join(" ") + "</p>";
+    }
+    h += '<p class="small">Curve and genus come from the ' + esc(mctx.meta.source.replace(/ \(.*$/, "")) + ". RAW: computed, not everywhere checked by a second session.</p>";
+    return h + (row ? '<p class="srcids">source ids: census ' + esc(row.id) + " · reduced merge portrait " + esc(row.s) + "</p>" : "");
+  }
+  function checksHTML(list) {
+    return '<ul class="checks">' + list.map(function (e) {
+      return '<li class="' + (e.ok ? "ok" : "bad") + '" data-check="' + e.key + '"><span class="mark" aria-hidden="true">' + (e.ok ? "✓" : "✗") +
+        '</span><span class="vh">' + (e.ok ? "ok: " : "fails: ") + "</span>" + esc(e.text) + "</li>";
+    }).join("") + "</ul>";
+  }
   function panelHTML() {
+    if (S.M) return mergePanelHTML();
     var R = S.R, h = "<h2>Reading of the drawing</h2>";
     var ex = DC.explain(R, ctx), nbad = ex.filter(function (e) { return !e.ok; }).length;
     var range = "The census is " + esc(D.meta.scope) + ". The marked critical points count as marked points; the free critical point does not.";
@@ -207,10 +270,7 @@
     }
     h += '<p class="sum" id="summary">' + (R.ok ? "This drawing is a portrait." :
       "Not a portrait yet: " + nbad + " of the 4 checks " + (nbad === 1 ? "fails" : "fail") + ".") + "</p>";
-    h += '<ul class="checks">' + ex.map(function (e) {
-      return '<li class="' + (e.ok ? "ok" : "bad") + '" data-check="' + e.key + '"><span class="mark" aria-hidden="true">' + (e.ok ? "✓" : "✗") +
-        '</span><span class="vh">' + (e.ok ? "ok: " : "fails: ") + "</span>" + esc(e.text) + "</li>";
-    }).join("") + "</ul>";
+    h += checksHTML(ex);
     if (!R.ok) return h + '<p class="small" id="range">Marked points drawn so far: ' + R.drawn + ". " + range + "</p>";
 
     var p = R.portrait;
@@ -281,7 +341,13 @@
   function renderPanel() { $("reading").innerHTML = panelHTML(); }
 
   /* ---------- the curve viewer inside this page ---------- */
-  function drawnViewers() { return S.R && S.R.ok && S.R.portrait && S.R.portrait.found ? S.R.portrait.viewers : []; }
+  function drawnViewers() {
+    if (S.M) return S.M.ok && S.M.row && S.M.row.v ? S.M.row.v.map(function (v) {
+      return { cls: v[0], n: 1, href: v[1], frame: v[1].indexOf("merge_curve.html#") === 0 };   /* the other merge curves have a page of their own */
+    }) : [];
+    return S.R && S.R.ok && S.R.portrait && S.R.portrait.found ? S.R.portrait.viewers : [];
+  }
+  function framedViewers() { var vs = drawnViewers(); return S.M && vs.length && !vs[0].frame ? [] : vs; }
   /* the frame; a one-file build of this page may give its own through window.DRAW_VIEWER_FRAME */
   function frameHTML(v, title) {
     return '<iframe id="viewer-iframe" title="' + esc(title) + '" src="' + esc(v.href.replace("#", "?embed=1#")) + '"></iframe>';
@@ -302,21 +368,22 @@
     var V = S.viewer, sec = $("viewer");
     sec.hidden = !V.open;
     if (!V.open) { setFrame(null); return; }
-    var vs = drawnViewers(), v = vs[0] || null, link = $("viewer-page");
+    var vs = framedViewers(), v = vs[0] || null, link = $("viewer-page");
     link.hidden = !v;
     if (!v) {
       setText("viewer-name", "");
-      setText("viewer-note", !S.R.ok ? "The drawing is not a portrait at the moment. The viewer comes back when the drawing is a portrait that has one." :
+      setText("viewer-note", S.M && S.M.ok && drawnViewers().length ? "The viewer of this merge curve is a page of its own: use the button beside the drawing." :
+        !S.R.ok && !(S.M && S.M.ok) ? "The drawing is not a portrait at the moment. The viewer comes back when the drawing is a portrait that has one." :
         "There is no viewer for the drawn portrait yet. The viewer comes back when the drawing is a portrait that has one.");
       setFrame(null);
       return;
     }
-    var p = S.R.portrait, key = v.cls + "/" + v.n;
+    var p = S.M ? { title: S.M.row.n || S.M.row.id, name: S.M.row.id } : S.R.portrait, key = v.cls + "/" + v.n;
     link.setAttribute("href", v.href);
     setText("viewer-name", p.title);
     setText("viewer-note", "Left: the parameter plane (t) of this portrait’s curve. Right: the dynamical plane of the map at the chosen t. " +
       "Click in the left picture to choose t." +
-      (vs.length > 1 ? " This portrait has " + vs.length + " maps with a viewer; this is the first." : ""));
+      (vs.length > 1 ? " This portrait has " + vs.length + (S.M ? " curves" : " maps") + " with a viewer; this is the first." : ""));
     if (V.key === key) return;
     var html = makeFrame(v, "curve viewer of the portrait " + p.name);
     if (now) { setFrame(key, html); return; }
@@ -324,7 +391,7 @@
     V.timer = setTimeout(function () { V.timer = null; setFrame(key, html); }, 250);
   }
   function openViewer() {
-    if (!drawnViewers().length) return;
+    if (!framedViewers().length) return;
     S.viewer.open = true;
     syncViewer(true);
     renderPanel();
@@ -359,7 +426,7 @@
     $("len-plus").disabled = !a || a.len >= DC.MAXLEN;
     $("len-val").textContent = a ? String(a.len) : "–";
     $("showall").checked = DC.allLengthsOne(S.model);
-    $("tidy").disabled = !(S.R && S.R.ok && S.R.portrait && S.R.portrait.found);
+    $("tidy").disabled = !(S.M && S.M.ok) && !(S.R && S.R.ok && S.R.portrait && S.R.portrait.found);
     $("len-lab").textContent = a ? "length of the selected arrow" : "length (select an arrow)";
     $("padnote").textContent = S.note;
   }
@@ -390,6 +457,8 @@
     if (S.target !== null && (!P[S.target] || P[S.target].to !== null)) S.target = null;
     S.G = DC.geometry(S.model);
     S.R = DC.read(S.model, ctx);
+    S.M = DM && !S.R.ok ? DM.read(S.model, S.R, mctx) : null;
+    if (S.M) S.R.bad = S.M.bad;
     if (!viewFits()) fitView();
     var had = padHasFocus();
     renderPad(); renderPanel(); renderTools(); syncViewer(false);
@@ -482,7 +551,7 @@
     commit(before, note);
   }
   function tidyLayout() {
-    var pos = S.R && S.R.ok ? DC.tidy(S.model, S.R) : null;
+    var pos = S.M && S.M.ok ? DM.tidy(S.model, S.M) : S.R && S.R.ok ? DC.tidy(S.model, S.R) : null;
     if (!pos) return;
     var before = snapshot();
     pos.forEach(function (q) { DC.movePoint(S.model, q.id, q.x, q.y); });
@@ -501,8 +570,9 @@
     refresh(false);
   }
   function loadAddress(initial) {
-    var pa = DC.parseAddress(location.hash, ctx);
+    var pa = DC.parseAddress(location.hash, ctx), mr = DM ? DM.parseAddress(location.hash, mctx) : null;
     S.lastHash = location.hash;
+    if (mr) { setModel(DM.fromRow(mr), "", !initial); return; }
     if (pa.kind === "empty") { setModel(startModel(), "", !initial); return; }
     if (pa.kind === "drawing") { setModel(pa.model, "", !initial); return; }
     if (pa.kind === "census") {
@@ -738,6 +808,16 @@
       });
       opts += "</optgroup>";
     });
+    /* the reduced merge portraits, each at its smallest entry of the census */
+    if (DM) [["A1", "(2,2,2,2)"], ["A2", "(3,2,2)"], ["B2", "(3,3)"]].forEach(function (f) {
+      opts += '<optgroup label="merge, critical points ' + f[1] + '">';
+      Object.keys(mctx.byShape).sort().forEach(function (k) {
+        if (k.indexOf(f[0] + "-") !== 0) return;
+        var r = mctx.byShape[k].slice().sort(function (a, b) { return a.N - b.N || (a.id < b.id ? -1 : 1); })[0];
+        opts += '<option value="' + esc(r.id) + '">' + esc((r.n || r.id).replace(/ · g.*$/, "")) + "</option>";
+      });
+      opts += "</optgroup>";
+    });
     $("startfrom").innerHTML = opts;
     // self-check: every reduced portrait, loaded into the editor at its smallest lengths, is read back as itself
     var mism = 0;
@@ -745,8 +825,14 @@
       var L = DC.defaultLengths(s), R = DC.read(DC.fromShape(s, L), ctx), p = R.portrait;
       if (!R.ok || !p || !p.found || p.shape !== s || p.inconsistent || p.lengths.join(",") !== Core.canonicalLengths(s, L).join(",")) mism++;
     });
+    var mbad = 0;
+    if (DM) mctx.rows.forEach(function (r) {
+      var mo = DM.fromRow(r), q = DM.read(mo, DC.read(mo, ctx), mctx);
+      if (!q || !q.ok || q.row !== r || q.inconsistent) mbad++;
+    });
+    mism += mbad;
     $("footer").innerHTML = "Source: enumeration of " + esc(m.date) + ". Self-check on load: " + D.shapes.length +
-      " reduced portraits loaded into the editor and read back: " + mism + " mismatches." +
+      " reduced portraits" + (DM ? " and " + mctx.rows.length + " merge portraits" : "") + " loaded into the editor and read back: " + mism + " mismatches." +
       (mism ? ' <b style="color:#9b2c1f">Mismatch: this page does not read the gallery’s own portraits correctly.</b>' : "") +
       ' Home: <a href="index.html">Cubic PCF COR atlas</a>.';
   }
@@ -762,8 +848,9 @@
   $("showall").onchange = toggleShowAll;
   $("tidy").onclick = tidyLayout;
   $("startfrom").onchange = function () {
-    var s = ctx.shapeById[this.value];
+    var s = ctx.shapeById[this.value], mr = mctx && mctx.byId[this.value];
     this.value = "";
+    if (mr) { setModel(DM.fromRow(mr), "Loaded the merge portrait " + mr.id + ".", true); writeHash(); return; }
     if (!s) return;
     var L = DC.defaultLengths(s);
     setModel(DC.fromShape(s, L), "Loaded " + Core.shapeHandle(s) + " with its smallest lengths " + vec(L) + ".", true);

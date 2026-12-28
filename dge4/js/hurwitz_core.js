@@ -31,7 +31,7 @@
 
   function start(d) {
     var pts = [], n = 2 * d - 2, i;
-    for (i = 0; i < n; i++) pts.push({ id: i + 1, w: 2, x: 60, y: 44 + i * (n > 8 ? 34 : 44), to: null });
+    for (i = 0; i < n; i++) pts.push({ id: i + 1, w: 2, x: 110, y: 44 + i * (n > 8 ? 34 : 44), to: null });
     return { d: d, pts: pts, next: n + 1 };
   }
   function byId(m, id) { for (var i = 0; i < m.pts.length; i++) if (m.pts[i].id === id) return m.pts[i]; return null; }

@@ -56,7 +56,7 @@
     if (f.kind === 1 && !per) return false; if (f.kind === 2 && per) return false;
     if (f.deg && r.deg > f.deg) return false; if (f.rat && (r.deg !== 1 || r.qnote)) return false;
     if (f.hyp === 1 && !r.hyp) return false; if (f.hyp === 2 && r.hyp) return false;
-    if (f.pts && r.V !== f.pts) return false; if (f.nm && r.nm !== f.nm) return false;
+    if (f.pts && r.V !== f.pts) return false; if (f.nm && r.nm !== f.nm && (r.alias || []).indexOf(f.nm) < 0) return false;
     return true;
   }
   function render() {
@@ -64,7 +64,7 @@
     rows.forEach(function (r) { perV[r.V] = (perV[r.V] || 0) + r.deg; });
     shown.forEach(function (r) {
       if (r.V !== lastV) { lastV = r.V; h.push("<tr class='grp'><th colspan='8'>" + r.V + " critical and postcritical points: " + perV[r.V] + (perV[r.V] === 1 ? " map" : " maps") + "</th></tr>"); }
-      h.push("<tr id='" + esc(r.nm) + "'><td>" + draw(r.dr) + "</td><td>" + esc(r.nm) + "<br><span class='small'>" + (r.hyp ? "hyperbolic" : "not hyperbolic") + "</span>" + (r.qnote ? "<br><span class='small'>" + esc(r.qnote) + "</span>" : "") + "</td><td>" +
+      h.push("<tr id='" + esc(r.nm) + "'><td>" + draw(r.dr) + "</td><td>" + esc(r.nm) + (r.alias ? "<br><span class='small'>joined with " + esc(r.alias.join(", ")) + "</span>" : "") + "<br><span class='small'>" + (r.hyp ? "hyperbolic" : "not hyperbolic") + "</span>" + (r.qnote ? "<br><span class='small'>" + esc(r.qnote) + "</span>" : "") + "</td><td>" +
         (r.kn.length ? r.kn.map(function (x) { return esc(x[0] + "/" + x[1]) + ": (" + x[2] + "," + x[3] + "), degree " + x[4] + (x[5] > 1 ? ", mult. " + x[5] : ""); }).join("<br>") :
           "only at places of curves: " + (r.where || []).slice(0, 6).map(function (w) { return esc(w[0]) + " at " + esc(w[1]); }).join("; ") + ((r.where || []).length > 6 ? "; and " + (r.where.length - 6) + " more" : "")) +
         "</td><td>" + r.deg + "</td><td class='poly'>" + esc(r.poly) + "</td><td class='poly'>" + esc(r.field) + "<br><span class='small'>" + esc(r.fnote) + "</span></td><td>" +

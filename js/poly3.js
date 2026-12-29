@@ -118,6 +118,8 @@
     if (c.family) h += '<a class="vlink" href="' + esc(c.family.href) + '" aria-label="viewer for ' + esc(cellName(c)) + '">viewer ▸</a>';
     if (c.k === 0 && c.n === 4) h += '<a class="vlink" href="x04/index.html" aria-label="conformal surface model of X(0,4)">conformal surface ▸</a>';
     if (c.k === 3 && c.n === 1) h += '<a class="vlink" href="x31/index.html" aria-label="conformal surface model of X(3,1)">conformal surface ▸</a>';
+    if (c.k === 2 && c.n === 2) h += '<a class="vlink" href="x22/index.html" aria-label="torus model of X(2,2)">conformal surface ▸</a>';
+    if (c.k === 1 && c.n === 4) h += '<a class="vlink" href="a2-p0088/index.html" aria-label="conformal surface model of X(1,4)">conformal surface ▸</a>';
     return h;
   }
   function renderGrid() {
@@ -267,6 +269,8 @@
     if (c.family) h += familyHTML(c);
     if (c.k === 0 && c.n === 4) h += '<h3>Conformal surface</h3><ul class="factlist"><li><a href="x04/index.html"><b>Open the conformal surface</b></a> of X(0,4) (genus 6; numerical model, independently verified with notes; check C(x) accepted post hoc, see the page)</li></ul>';
     if (c.k === 3 && c.n === 1) h += '<h3>Conformal surface</h3><ul class="factlist"><li><a href="x31/index.html"><b>Open the conformal surface</b></a> of X(3,1) (genus 3; numerical model, not a theorem; verifier: CONFIRMED WITH NOTES, atlas-verify-x31 9c975695; see the page)</li></ul>';
+    if (c.k === 2 && c.n === 2) h += '<h3>Conformal surface</h3><ul class="factlist"><li><a href="x22/index.html"><b>Open the conformal surface</b></a> of X(2,2) (genus 1: the torus C/Λ; numerical model, checked by one independent verifier; some points are wrongly shown as undecided, see the page)</li></ul>';
+    if (c.k === 1 && c.n === 4) h += '<h3>Conformal surface</h3><ul class="factlist"><li><a href="a2-p0088/index.html"><b>Open the conformal surface</b></a> of X(1,4) (genus 6; RAW: numerical model, not checked independently; the page is filed under its census name A2-p0088 and states what it has not been tested for)</li></ul>';
     if (c.param_raw) {
       var pr = c.param_raw;
       h += "<h3>Parametrisation</h3><ul class=\"factlist\">";

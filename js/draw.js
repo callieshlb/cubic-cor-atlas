@@ -21,6 +21,7 @@
   var D = window.CUBIC_DATA, Core = window.PortraitCore, SVG = window.PortraitSVG, DC = window.DrawCore;
   /* merge portraits (2026-12-28): js/draw_merge.js, data/merge_draw_data.js; without them the page reads ordinary portraits only */
   var DM = window.MERGE_DRAW && window.DrawMerge ? window.DrawMerge : null, mctx = DM ? DM.context(window.MERGE_DRAW) : null;
+  var DZ = window.DrawDim0 || null;   /* dimension 0 reading (2026-12-29): js/draw_dim0.js; the list is loaded only when needed */
   var $ = function (id) { return document.getElementById(id); };
   if (!D || !Core || !SVG || !DC) {
     var eb = $("errbox");
@@ -258,6 +259,7 @@
     }).join("") + "</ul>";
   }
   function panelHTML() {
+    if (S.Z) return DZ.panelHTML(S.Z, checksHTML);
     if (S.M) return mergePanelHTML();
     var R = S.R, h = "<h2>Reading of the drawing</h2>";
     var ex = DC.explain(R, ctx), nbad = ex.filter(function (e) { return !e.ok; }).length;
@@ -458,9 +460,13 @@
     S.G = DC.geometry(S.model);
     S.R = DC.read(S.model, ctx);
     S.M = DM && !S.R.ok ? DM.read(S.model, S.R, mctx) : null;
+    /* dimension 0 (2026-12-29, js/draw_dim0.js): only when every point has an arrow; census and merge readings untouched */
+    S.Z = DZ && !S.R.ok && !(S.M && S.M.ok) ? DZ.read(S.model) : null;
+    if (S.Z) { S.M = null; if (S.Z.ok) S.R.bad = {}; }
     if (S.M) S.R.bad = S.M.bad;
     if (!viewFits()) fitView();
     var had = padHasFocus();
+    if (DZ) DZ.state.onload = function () { if (S.Z) renderPanel(); };
     renderPad(); renderPanel(); renderTools(); syncViewer(false);
     if (had) focusSelection();
     if (write) writeHash();

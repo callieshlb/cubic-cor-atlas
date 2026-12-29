@@ -12,6 +12,7 @@
   .poly { font-family: monospace; font-size: 11px; max-width: 360px; word-break: break-all; }
   .lk { font-size: 11px; } .lk a { font-family: monospace; }
   #filters label { margin-right: 12px; }
+  tr.grp th { background: #f2f2f2; font-weight: 600; } .mk { color: #9b2c1f; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -23,43 +24,39 @@
 </div>
 <main>
   <div class="raw" id="rawbanner">
-<h2>RAW: added 2026-12-29</h2>
-<p>Computed by one session. The links are numerical: each opens the curve viewer at the
-parameter rounded to 17 digits, and the viewer's picture and read-out are numerical too; the exact portrait is the one
-in the table. "Not determined" in the field column: the map lies only on curves defined over Q(&omega;), so the list
-gives the field of the parameter, Q(&omega;, t0), and not the field of the map itself.</p>
-<p>Checked by a second session with its own program: the counts of curves, irreducible factors, roots, portraits and
-maps up to conjugacy, the portraits and links of 200 random maps (and all links), the conjugacies between curves, and the
-conic statement with its fields. It corrected two counts: the rows are Galois orbits over the field of each curve (1497
-orbits over Q), and 105 maps are defined over Q, not 119. On the curve p5-A2-p0051 only one of two complex-conjugate
-pieces is listed: the complex conjugates of 10 factors (260 maps) are not in the list.</p>
-<p><b>Known gaps (found 29 December, being repaired).</b> The search took only ordinary finite values of each curve's
-parameter. A curve has further points: the value infinity, and the values at which its stored formula breaks down, where a
-change of coordinate can still give a cubic map. What is known so far (one session for the checks, another for the count
-by hand; nothing independently checked): (1) The two maps with only two marked points, z<sup>3</sup> and
-1/z<sup>3</sup>, are missing from the list. With three marked points the 6 listed maps agree with a count by hand.
-(2) A check of the column "curves" found 31 cases in which a map should also appear on another of the 188 curves and does
-not: 18 at the value infinity, 6 on the piece of p5-A2-p0051 that was left out, 3 on a component where that case was not
-computed, 4 at values where the formula breaks down. So that column misses entries. (3) At the value infinity a first
-check found a cubic map with distinct marked points on 30 of the 188 curves, postcritically finite on 17 of them; each of
-those 17 maps is already in the list through another curve. Every such point of every curve is now being examined, and
-maps found only there will be added.</p>
-<p>Open: on the curve p5-A1-p0118, which has no parameter over Q (a conic without rational points), the field of the
-point is not computed for two factors (degrees 134 and 98); Galois groups are given only up to degree 7 and reduced
-fields (polredabs) only up to degree 12.</p>
+<h2>RAW: added 2026-12-29, repaired the same day</h2>
+<p><b>Complete up to four points.</b> All cubic postcritically finite maps whose critical and postcritical points
+number at most 4: 2, 6 and 69 maps for 2, 3 and 4 points. Confirmed by a second program that solves for the maps
+directly, without the curves. (Four portraits with 4 postcritical points have no cubic map at all; also confirmed.)</p>
+<p>From 5 points on the list is incomplete: of the 145 portraits with 5 points, 14 lie on no used curve
+(in range), so their maps are not searched; with more points the share grows.</p>
+<p>The list is the set of maps on the used curves, including the places where a curve's formula breaks down or its
+marked points meet, as long as the map there is cubic. In the column "special curves through it", a curve marked
+&#8225; carries the map only at a point where some of the curve's marked points (or its free critical point) coincide.
+"By cutting": the curves on which removing one arrow of its portrait predicts the map, with the arrow's (k,n).</p>
+<p>Checked by a second session with its own program: the counts (maps, rows, orbits over Q, maps over Q, portraits),
+the maps at the value infinity and at the places where the formula breaks down. Its analysis of those places is numerical.
+The prediction by cutting was checked on the 188 used curves for 38381 of the 38382 maps (all but D0-1546, added on
+29 December): 40768 predictions, every one found. At 616 of the 708 places where no cubic map was found,
+a pole of a fixed point multiplier proves there is none; at 92 none was found and none is excluded.</p>
+<p>Open: the 91 genus 0 merge curves with more than 4 marked points are not used yet, so their maps are not in this list (in progress). The links are numerical: each opens the curve viewer at the parameter rounded to 17 digits; the
+exact portrait is the one in the table. "Not determined" in the field column: the map lies only on curves defined over
+Q(&omega;), so the list gives the field of the parameter, Q(&omega;, t0). On p5-A1-p0118 the field of the point is not
+computed for two factors (degrees 134 and 98); Galois groups only up to degree 7, reduced fields only up to degree 12.</p>
 <div class="status"><b>Status.</b> <span id="counts"></span></div>
 </div>
   <div class="prose">
-    <p>Cubic maps whose four critical points all have finite orbits, found on the genus 0 curves of the atlas with at most
-    four marked points (P), as roots of exact polynomials: the free critical point w has preperiod k and period n,
-    k + n at most 3, and 4 where the degree stays at most 200. One row per Galois orbit; a map found on several curves is listed once,
-    with every curve it was found on. A factor of degree d can give fewer than d maps when two parameters on a curve give conjugate maps.</p>
+    <p>Cubic maps whose four critical points all have finite orbits, found on the genus 0 curves of the atlas
+    (188 curves): the free critical point w has preperiod k and period n, k + n at most 3, and 4 where the
+    polynomial of that relation has degree at most 200. One row per Galois orbit; a map found on several curves is listed
+    once, with every curve it was found on. A factor of degree d can give fewer than d maps when two parameters on a curve
+    give conjugate maps. Rows are grouped by the number of critical and postcritical points.</p>
     <p>Each link opens the map in the curve viewer. Beside it is the exact portrait. At maps with a repelling end, the viewer's
     read-out can name a basin after many steps because of rounding. The exact portrait is the one given here.</p>
   </div>
   <div id="filters"></div>
   <div id="summary"></div>
-  <table class="d0" id="tab"><thead><tr><th>portrait</th><th>name</th><th>(k,n) and factor degree per curve</th><th>maps (conjugacy classes)</th><th>polynomial over Q (first curve)</th><th>field of the point on the curve</th><th>curves</th><th>maps (links)</th></tr></thead><tbody></tbody></table>
+  <table class="d0" id="tab"><thead><tr><th>portrait</th><th>name</th><th>(k,n) and factor degree per curve</th><th>maps (conjugacy classes)</th><th>polynomial over Q (first curve)</th><th>field of the point on the curve</th><th>special curves through it</th><th>maps (links)</th></tr></thead><tbody></tbody></table>
   <footer id="footer"></footer>
 </main>
 <script src="data/maps_data.js"></script>

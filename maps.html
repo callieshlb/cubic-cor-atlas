@@ -33,12 +33,17 @@ maps up to conjugacy, the portraits and links of 200 random maps (and all links)
 conic statement with its fields. It corrected two counts: the rows are Galois orbits over the field of each curve (1497
 orbits over Q), and 105 maps are defined over Q, not 119. On the curve p5-A2-p0051 only one of two complex-conjugate
 pieces is listed: the complex conjugates of 10 factors (260 maps) are not in the list.</p>
-<p><b>Known gap (found 29 December, being repaired).</b> The search took only finite values of each curve's parameter.
-On 30 of the 188 curves the value infinity is also a cubic map with distinct marked points, and on 17 of them the free
-critical point is fixed there (exact check by one session; one of the 17 looked at separately). A check of the column
-"curves" found 31 cases in which a map should also appear on another of the 188 curves and does not: 18 of them on those
-17 curves, the others under examination. So that column can miss a curve, and a map that sits only at such a value
-would be missing from the list.</p>
+<p><b>Known gaps (found 29 December, being repaired).</b> The search took only ordinary finite values of each curve's
+parameter. A curve has further points: the value infinity, and the values at which its stored formula breaks down, where a
+change of coordinate can still give a cubic map. What is known so far (one session for the checks, another for the count
+by hand; nothing independently checked): (1) The two maps with only two marked points, z<sup>3</sup> and
+1/z<sup>3</sup>, are missing from the list. With three marked points the 6 listed maps agree with a count by hand.
+(2) A check of the column "curves" found 31 cases in which a map should also appear on another of the 188 curves and does
+not: 18 at the value infinity, 6 on the piece of p5-A2-p0051 that was left out, 3 on a component where that case was not
+computed, 4 at values where the formula breaks down. So that column misses entries. (3) At the value infinity a first
+check found a cubic map with distinct marked points on 30 of the 188 curves, postcritically finite on 17 of them; each of
+those 17 maps is already in the list through another curve. Every such point of every curve is now being examined, and
+maps found only there will be added.</p>
 <p>Open: on the curve p5-A1-p0118, which has no parameter over Q (a conic without rational points), the field of the
 point is not computed for two factors (degrees 134 and 98); Galois groups are given only up to degree 7 and reduced
 fields (polredabs) only up to degree 12.</p>

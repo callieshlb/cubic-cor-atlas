@@ -1,0 +1,75 @@
+/* maps.js (RAW): table of dimension 0 maps from data/maps_data.js. */
+(function () {
+  "use strict";
+  var D = window.DIM0_MAPS, VIEW = "";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  /* small drawing of the portrait: cycles on circles, tails stacked outward; local degree > 1 filled */
+  function draw(dr) {
+    var img = dr[0], wt = dr[1], n = img.length, oncyc = [], pos = [], i, W = 120, H;
+    for (i = 0; i < n; i++) { var seen = [], x = i; while (seen.indexOf(x) < 0) { seen.push(x); x = img[x]; } if (seen.slice(seen.indexOf(x)).indexOf(i) >= 0) oncyc[i] = true; }
+    var maxd = 0;
+    for (i = 0; i < n; i++) { var dd = 0, u = i; while (!oncyc[u]) { u = img[u]; dd++; } maxd = Math.max(maxd, dd); }
+    H = 44 + 16 * maxd;   /* tails stack upward, 16 px per step */
+    var cycles = [], done = [];
+    for (i = 0; i < n; i++) if (oncyc[i] && !done[i]) { var c = [i], y = img[i]; done[i] = true; while (y !== i) { c.push(y); done[y] = true; y = img[y]; } cycles.push(c); }
+    var cx0 = W / (cycles.length + 1);
+    cycles.forEach(function (c, k) {
+      var cx = cx0 * (k + 1), cy = H - 22, r = c.length > 1 ? 10 : 0;
+      c.forEach(function (v, j) { var a = 2 * Math.PI * j / c.length; pos[v] = [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+    });
+    var depth = function (v) { var d = 0; while (!oncyc[v]) { v = img[v]; d++; } return d; };
+    for (var d2 = 1; d2 <= n; d2++) {
+      var byImg = {};
+      for (i = 0; i < n; i++) if (!oncyc[i] && depth(i) === d2) (byImg[img[i]] = byImg[img[i]] || []).push(i);
+      Object.keys(byImg).forEach(function (t) {
+        var p = pos[+t], L = byImg[t];
+        L.forEach(function (v, j) { pos[v] = [p[0] + (j - (L.length - 1) / 2) * 14, p[1] - 16]; });
+      });
+    }
+    var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="portrait">';
+    for (i = 0; i < n; i++) {
+      var a = pos[i], b = pos[img[i]];
+      if (img[i] === i) s += '<circle cx="' + a[0] + '" cy="' + (a[1] + 7) + '" r="6" fill="none" stroke="#666"/>';
+      else s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#666"/>';
+    }
+    for (i = 0; i < n; i++) s += '<circle cx="' + pos[i][0] + '" cy="' + pos[i][1] + '" r="' + (wt[i] > 2 ? 5 : 4) + '" fill="' + (wt[i] > 1 ? "#222" : "#fff") + '" stroke="#222"/>';
+    return s + "</svg>";
+  }
+  var kinds = ["all", "periodic (k = 0 on some curve)", "preperiodic only"], f = { kind: 0, deg: 0, rat: false, hyp: 0 };
+  function pass(r) {
+    var per = r.kn.some(function (x) { return x[2] === 0; });
+    if (f.kind === 1 && !per) return false; if (f.kind === 2 && per) return false;
+    if (f.deg && r.deg > f.deg) return false; if (f.rat && (r.deg !== 1 || r.qnote)) return false;
+    if (f.hyp === 1 && !r.hyp) return false; if (f.hyp === 2 && r.hyp) return false;
+    return true;
+  }
+  function render() {
+    var rows = D.rows.filter(pass), shown = rows.slice(0, 400), h = [];
+    shown.forEach(function (r) {
+      h.push("<tr><td>" + draw(r.dr) + "</td><td>" + esc(r.nm) + "<br><span class='small'>" + (r.hyp ? "hyperbolic" : "not hyperbolic") + "</span>" + (r.qnote ? "<br><span class='small'>" + esc(r.qnote) + "</span>" : "") + "</td><td>" +
+        r.kn.map(function (x) { return esc(x[0] + "/" + x[1]) + ": (" + x[2] + "," + x[3] + "), degree " + x[4] + (x[5] > 1 ? ", mult. " + x[5] : ""); }).join("<br>") +
+        "</td><td>" + r.deg + "</td><td class='poly'>" + esc(r.poly) + "</td><td class='poly'>" + esc(r.field) + "<br><span class='small'>" + esc(r.fnote) + "</span></td><td>" +
+        r.curves.map(esc).join("<br>") + "</td><td class='lk'>" + r.links.map(function (l) {
+          return (l.u ? "<a href='" + VIEW + esc(l.u) + "'>open</a> " : "") + esc(l.p); }).join("<br>") + (r.more ? "<br>and " + r.more + " more maps" : "") + "</td></tr>");
+    });
+    $("tab").tBodies[0].innerHTML = h.join("");
+    $("summary").textContent = rows.length + " of " + D.rows.length + " rows (" + rows.reduce(function (s, r) { return s + r.deg; }, 0) + " maps)" +
+      (rows.length > shown.length ? "; the first " + shown.length + " are shown, narrow the filters for more." : ".");
+  }
+  function sel(id, label, opts, key) {
+    var s = "<label>" + label + " <select id='" + id + "'>" + opts.map(function (o, i) { return "<option value='" + i + "'>" + esc(o) + "</option>"; }).join("") + "</select></label>";
+    return s;
+  }
+  $("filters").innerHTML = sel("fk", "Type", kinds) + sel("fh", "Grade", ["all", "hyperbolic", "not hyperbolic"]) +
+    "<label>Degree at most <input id='fd' type='number' min='0' value='0' style='width:60px'> (0: any)</label>" +
+    "<label><input id='fr' type='checkbox'> rational only</label>";
+  $("fk").onchange = function () { f.kind = +this.value; render(); };
+  $("fh").onchange = function () { f.hyp = +this.value; render(); };
+  $("fd").oninput = function () { f.deg = +this.value || 0; render(); };
+  $("fr").onchange = function () { f.rat = this.checked; render(); };
+  $("counts").textContent = "RAW, data of " + D.meta.date + ": " + D.meta.curves + " curves, " + D.meta.factors + " irreducible factors, " +
+    D.meta.maps + " maps up to conjugacy, " + D.meta.rows + " rows (Galois orbits over the field of each curve; " + D.meta.orbits_q + " over Q), " +
+    D.meta.rational + " maps over Q.";
+  render();
+})();

@@ -24,7 +24,7 @@
 </div>
 <main>
   <div class="raw" id="rawbanner">
-<h2>RAW: added 2026-12-29, repaired and extended to 279 curves the same day</h2>
+<h2>RAW: added 2026-12-29, repaired and extended to 279 curves the same day; range widened 2026-12-30</h2>
 <p><b>Complete up to four points.</b> All cubic postcritically finite maps whose critical and postcritical points
 number at most 4: 2, 6 and 69 maps for 2, 3 and 4 points. Confirmed by a second program that solves for the maps
 directly, without the curves. (Four portraits with 4 postcritical points have no cubic map at all; also confirmed.)</p>
@@ -36,15 +36,15 @@ marked points meet, as long as the map there is cubic. In the column "special cu
 "By cutting": the curves on which removing one arrow of its portrait predicts the map, with the arrow's (k,n).
 z<sup>3</sup> and 1/z<sup>3</sup> have their entry with all points distinct at a place where the curve's stored formula
 breaks down (t = 0 on m4-B2-p0001/4030 and on B2-m0001/1).</p>
-<p>Confirmed by a second program: the counts on all 279 curves (60,934 maps, 2,167 rows, 2,106 orbits over Q,
-108 maps over Q, 1,950 portraits), the number of points of each map, the kinds of entries, and the maps at the value
-infinity and at the places where the formula breaks down. That check reused parts of an earlier check of the first 188
-curves, so it is only partly independent; its analysis of the places is numerical; the counts of rows and of orbits over Q
-have no second method. The prediction by cutting was checked for all 60,934 maps: 40,768 predictions on the first 188
-curves and 25,036 on the 91 merge curves (2,314 + 22,722), every one found; the 22,722 predictions for maps found only on
-the merge curves were checked by one program.
+<p>Confirmed by a second program: the counts on all 279 curves (62,547 maps, 2,202 rows, 2,141 orbits over Q,
+109 maps over Q, 1,980 portraits), the number of points of each map, the kinds of entries, and the maps at the value
+infinity and at the places where the formula breaks down (with the wider reading, which that check computed itself).
+It found the points itself and compared them with two earlier checks, whose methods are similar; its analysis of the places is numerical; the counts of rows and of orbits over Q
+have no second method. The prediction by cutting was checked for all 62,547 maps with the wider range: 67,639
+predictions, every one found (one program; before the range was widened, 40,768 of the predictions on the first 188 curves
+and 2,314 on the merge curves were also checked by a second program).
 At 968 of the 1,076 places where no cubic map was found, a pole of a fixed point multiplier proves there is none; at 108
-none was found and none is excluded.</p>
+none was found and none is excluded (a wider search of coordinate changes at these 108 places also found no cubic map).</p>
 <p>The links are numerical: each opens the curve viewer at the parameter rounded to 17 digits; the
 exact portrait is the one in the table. "Not determined" in the field column: the map lies only on curves defined over
 Q(&omega;), so the list gives the field of the parameter, Q(&omega;, t0). On p5-A1-p0118 the field of the point is not
@@ -54,9 +54,12 @@ computed for two factors (degrees 134 and 98); Galois groups only up to degree 7
   <div class="prose">
     <p>Cubic maps whose four critical points all have finite orbits, found on the genus 0 curves of the atlas
     (279 curves: 188 curves with at most 4 marked points, and 91 genus 0 merge curves with more): the free critical point w
-    has preperiod k and period n, k + n at most 3, and 4 where the polynomial of that relation has degree at most 200,
-    after the common factors of the iterates are removed. One row per Galois orbit; orbits that share a map are joined
-    into one row (2,215 orbits give 2,167 rows); a map found on several curves is listed once, with every curve it was
+    has preperiod k and period n, k + n at most 3, and 4 where the polynomial of that relation has degree at most 200.
+    Since 2026-12-30 the wider reading of that bound is used: the degree is counted after the common factors of the
+    iterates are removed and also the factors the polynomial shares with the resultant of the numerator and denominator
+    (the parameters where the map's degree drops, which are handled separately as places). Before, only the common
+    factors were removed; the wider reading adds 22 relations on 15 curves and 1,613 maps (two of the relations give no map, so the new maps lie on 14 of those curves). One row per
+    Galois orbit; orbits that share a map are joined into one row (2,250 orbits give 2,202 rows); a map found on several curves is listed once, with every curve it was
     found on. A factor of degree d can give fewer than d maps when two parameters on a curve
     give conjugate maps. Rows are grouped by the number of critical and postcritical points.</p>
     <p>Each link opens the map in the curve viewer. Beside it is the exact portrait. At maps with a repelling end, the viewer's

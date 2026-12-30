@@ -141,7 +141,7 @@
     var shown = D.nodes.filter(inClass), small = shown.length <= 400;
     /* outside the class, still drawn: the chosen variety and what is above it */
     var outs = D.nodes.filter(function (n) { return !inClass(n) && (n.id === id || anc[n.id]); });
-    var zk = Math.max(1, Math.min(1.45, W / 1228));   /* marks grow with the page width */
+    var zk = Math.max(0.9, Math.min(1.45, W / 1228)), tight = W < 1100;   /* marks grow with the width; beside the figure panel at 1280 the picture is 926 wide */
     var pm = small ? { 4: 20, 3: 18, 2: 16, 1: 14 } : { 4: 18, 3: 16, 2: 10 * zk, 1: 6.4 * zk };
     var rad = small ? { 4: 8, 3: 6.5, 2: 5.5, 1: 4.5 } : { 4: 8, 3: 6, 2: 3.8 * zk, 1: 2.5 * zk };
     var X0 = 62, GAP = 28, STRIP = lev < maxClass ? 92 : 0, OP = 13, MINW = 118 + STRIP;
@@ -176,7 +176,7 @@
         });
         pl.O.forEach(function (n, i) { pos[n.id] = [bx[pl.s].x + bx[pl.s].cw + 16 + (i % pl.ocols + 0.5) * OP, y + (Math.floor(i / pl.ocols) + 0.5) * OP]; });
       });
-      y += hmax + (d === 1 ? 0 : small ? 74 : d === 4 ? 62 : 96);
+      y += hmax + (d === 1 ? 0 : small ? (tight ? 66 : 74) : d === 4 ? (tight ? 54 : 62) : (tight ? 78 : 96));
     });
     var H = y + 30;
     ov.setAttribute("width", W); ov.setAttribute("height", H); ov.setAttribute("viewBox", "0 0 " + W + " " + H);
@@ -316,13 +316,61 @@
     b.addEventListener("click", function () { go(n); });
     return b;
   }
+  /* ---- figure of the reduced portrait of the chosen variety (registration, section 17) ----
+   * Drawn by the atlas's own code (js/portraits_layout.js, js/portrait_svg.js). An orbit that does not close (next = -1)
+   * is drawn as on the merge cards of the Portraits page (js/merge_view.js): one more point, then a dotted continuation.
+   * The letter the drawing code puts on an arrow is replaced by the length of the arrow. */
+  var PD = (window.COR_INCL_PORTRAITS || {}).p, Lay = window.PortraitLayout, PSVG = window.PortraitSVG;
+  function figSVG(rec, maxW, maxH) {
+    var W = rec[0], nx = rec[1].slice(), ln = rec[2], r = W.length, w = W.slice(), roots = [], i;
+    for (i = 0; i < r; i++) if (nx[i] < 0) { roots.push([i, nx.length]); nx[i] = nx.length; nx.push(nx.length); w.push(1); }
+    var aug = { id: "fig", weights: w, next: nx, r: nx.length };
+    var svg = PSVG.svgOf(aug, null, { arrowLabels: true, degrees: "crit", aria: "reduced portrait of the chosen variety" });
+    var lay = Lay.layout(aug, null), P = {}, ends = [];
+    lay.vertices.forEach(function (q) { if (q.v !== null) P[q.v] = q; });
+    svg = svg.replace(/(<text [^>]*class="lt" data-arrow="(\d+)"[^>]*>)[^<]*<\/text>/g, function (m, open, a) {
+      a = +a; return a < r && rec[1][a] >= 0 ? open + ln[a] + "</text>" : "";
+    });
+    roots.forEach(function (rt) {
+      var a = P[rt[0]], t = P[rt[1]]; if (!a || !t) return;
+      svg = svg.replace(new RegExp('<path class="arr" data-arrow="' + rt[1] + '"[^>]*/>', "g"), "")
+               .replace(new RegExp('<polygon class="arh" data-arrow="' + rt[1] + '"[^>]*/>', "g"), "");
+      svg = svg.replace('<circle cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" r="' + t.rad + '" fill="#fff" stroke="#2b2b2b" stroke-width="1.5"/>',
+                        '<circle class="cont" cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" r="2.6" fill="#2b2b2b"/>');
+      var dx = t.x - a.x, dy = t.y - a.y, L = Math.sqrt(dx * dx + dy * dy) || 1; dx /= L; dy /= L;
+      var x1 = t.x + dx * 26, y1 = t.y + dy * 26; ends.push([x1, y1]);
+      svg = svg.replace("</svg>", '<path class="tail" d="M' + (t.x + dx * 6).toFixed(1) + " " + (t.y + dy * 6).toFixed(1) + " L" + x1.toFixed(1) + " " + y1.toFixed(1) +
+        '" fill="none" stroke="#2b2b2b" stroke-width="1.4" stroke-dasharray="1.5 3.5" stroke-linecap="round"/></svg>');
+    });
+    var m = /viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/.exec(svg);
+    if (m) {
+      var x0 = +m[1], y0 = +m[2], x1b = x0 + +m[3], y1b = y0 + +m[4];
+      ends.forEach(function (e) { x0 = Math.min(x0, e[0] - 4); y0 = Math.min(y0, e[1] - 4); x1b = Math.max(x1b, e[0] + 4); y1b = Math.max(y1b, e[1] + 4); });
+      var vw = x1b - x0, vh = y1b - y0, sc = Math.min(1.25, maxW / vw, maxH / vh);
+      svg = svg.replace(/ width="\d+" height="\d+"/, ' width="' + (vw * sc).toFixed(0) + '" height="' + (vh * sc).toFixed(0) + '"')
+               .replace(m[0], 'viewBox="' + x0.toFixed(1) + " " + y0.toFixed(1) + " " + vw.toFixed(1) + " " + vh.toFixed(1) + '"');
+    }
+    return svg;
+  }
+  function figure(n) {
+    var box = $("fig"); if (!box) return;
+    $("figname").textContent = name(n);
+    $("figkind").textContent = (n.dim === 4 ? "all cubic maps" : n.dim === 3 ? "hypersurface" : n.dim === 2 ? "surface" : "curve") + ", dimension " + n.dim + ", stratum " + n.st;
+    var rec = PD && PD[n.id], d = $("figsvg");
+    if (!rec || !Lay || !PSVG) { d.textContent = "(no drawing: the portrait file or the drawing code did not load)"; box.setAttribute("data-fig", "none"); return; }
+    d.innerHTML = figSVG(rec, 262, Math.max(150, $("ov").getBoundingClientRect().height - 190));
+    var free = 0, tails = 0; rec[1].forEach(function (t, i) { if (t < 0) { tails++; if (rec[0][i] > 1) free++; } });
+    box.setAttribute("data-fig", n.id); box.setAttribute("data-free", free); box.setAttribute("data-tails", tails);
+    $("figrel").textContent = n.rel === "none" ? "no relation: every critical point is free" : n.rel;
+  }
+  window.COR_INCL_FIG = figSVG;
   function link(href, text) { var a = document.createElement("a"); a.href = href; a.textContent = text; return a; }
   function show(id) {
     var n = N[id], anc = ancestors(id), desc = descendants(id);
     cur = id; curAnc = anc; curDesc = desc;
     for (var s in sb) sb[s].className = s === id ? "on" : "";
     for (var f in fb) fb[f].className = f === fkey ? "on" : "";
-    countsLine(); draw();
+    countsLine(); draw(); figure(n);
     var byDim = { 3: [], 2: [], 1: [] };
     Object.keys(desc).forEach(function (c) { byDim[N[c].dim].push(N[c]); });
     /* info */

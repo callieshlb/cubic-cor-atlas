@@ -8,7 +8,12 @@
 <style>
 main { max-width:1860px; }
 .viz { --c1:#0e3d7e; --c2:#257de0; --c3:#84b9f3; --split:#d9822b; --collide:#8a3fa0; --surface:#ffffff; }
-#ovwrap { position:relative; }
+#ovwrap { position:relative; flex:1 1 0; min-width:0; }
+#row { display:flex; gap:12px; align-items:flex-start; }
+#fig { flex:0 0 290px; box-sizing:border-box; width:290px; background:#fff; border:1px solid var(--faint); border-radius:4px; padding:8px 12px 10px; font-size:13px; }
+#fig h3 { margin:0 0 2px; font-size:13px; font-weight:600; } #figname { font-weight:700; font-size:14.5px; overflow-wrap:anywhere; }
+#figsvg { margin:6px 0 4px; text-align:center; } #figsvg svg { max-width:100%; height:auto; }
+#figrel { font-family:ui-monospace, monospace; font-size:11.5px; overflow-wrap:anywhere; } #fig .key { color:#555; font-size:11.5px; line-height:1.35; margin-top:6px; }
 #ov, #up { background:#fff; border:1px solid var(--faint); border-radius:4px; display:block; }
 #ov circle { cursor:pointer; }
 .nd { stroke:var(--surface); stroke-width:.7; }
@@ -107,7 +112,18 @@ main { max-width:1860px; }
   surfaces of odd maps and seven curves, shown on the <a href="symmetric.html">Symmetric curves</a> page; they are not nodes here yet.</div></details>
   <p class="famsel" id="starts"><span class="small" style="align-self:center">Start from:</span></p>
   <p class="famsel" id="flt"><span class="small" style="align-self:center">Show:</span></p>
-  <div id="ovwrap"><svg id="ov" width="1228" height="462" role="img" aria-label="picture of the inclusion graph"></svg><div id="tip"></div></div>
+  <div id="row">
+  <div id="ovwrap"><svg id="ov" width="926" height="462" role="img" aria-label="picture of the inclusion graph"></svg><div id="tip"></div></div>
+  <aside id="fig" aria-label="reduced portrait of the chosen variety">
+    <h3>Chosen variety: reduced portrait</h3>
+    <div id="figname"></div><div id="figkind" class="small"></div>
+    <div id="figsvg"></div>
+    <div id="figrel"></div>
+    <div class="key">Filled point: critical point (ring: local degree 3). Open point: two orbits join. Number on an arrow: its
+    length in steps. Bold 2 or 3: local degree. Small point and dots: the orbit goes on without closing (a free critical
+    point, or the common orbit of a merge relation).</div>
+  </aside>
+  </div>
   <p id="mode" class="small"></p>
   <p class="legend2"><span>Columns: strata. Rows: dimension. Inside a stratum the varieties are grouped by class, the smallest class first.</span><br>
   <span><i class="dot c1"></i>hyperbolic</span>
@@ -147,6 +163,9 @@ main { max-width:1860px; }
 </main>
 <script src="inclusions/data.js"></script>
 <script src="inclusions/classes.js"></script>
+<script src="inclusions/portraits.js"></script>
+<script src="js/portraits_layout.js"></script>
+<script src="js/portrait_svg.js"></script>
 <script src="inclusions/inclusions.js"></script>
 </body>
 </html>

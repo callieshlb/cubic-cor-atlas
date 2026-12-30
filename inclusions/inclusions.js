@@ -100,16 +100,17 @@
         [4, 3, 2, 1].map(function (d) { return whole.nodes[d]; }).join(" / ") + " nodes, " + [3, 2, 1].map(function (d) { return whole.inside[d]; }).join(" / ") + " arrows.";
     }
     $("counts").textContent = s;
-    if (KD && $("kolcount")) { var km = KD.meta, ks = km.stated, nf = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ","); };
-      var facts = nf(ks.candidates) + " candidates found; " + nf(ks.testable) + " could be tested; " + km.arrows + " passed over Q and are drawn; " + ks.passed_two_primes_only +
-        " passed only modulo two primes and are not drawn; " + nf(ks.failed) + " failed; " + ks.not_decided + " not decided; " + nf(ks.not_testable) + " could not be tested";
-      $("kolcount").textContent = "Collapse arrows: " + km.arrows + " (" + km.layers["surface to curve"] + " from a surface to a curve, " + km.layers["hypersurface to surface"] +
+    if (KD && $("kolcount")) { var km = KD.meta, kc = km.counts, nf = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ","); };
+      var facts = nf(kc.candidates_found) + " candidates found; " + nf(kc.candidates_with_parent_equation_over_Q_on_file) + " have a larger variety with one equation over Q on file and could in principle be tested; " +
+        nf(kc.candidates_tested) + " of these were run; " + kc.passed_over_Q + " passed over Q and are drawn; " + kc.passed_mod_p_only_not_listed + " passed only modulo two primes and are not drawn; " +
+        nf(kc.failed) + " failed; " + kc.not_decided + " not decided; " + nf(kc.candidates_found - kc.candidates_with_parent_equation_over_Q_on_file) + " could not be tested";
+      $("kolcount").textContent = "Collapse arrows: " + km.arrows + " (" + kc.arrows_surface_curve + " from a surface to a curve, " + kc.arrows_hypersurface_surface +
         " from a hypersurface to a surface; from " + km.larger + " varieties to " + km.smaller + "), each inside one stratum. " + facts.charAt(0).toUpperCase() + facts.slice(1) +
-        ". Verifier: " + km.sampled_agrees + " of the drawn arrows re-derived at two primes, " + km.not_sampled + " not sampled. Not counted with the arrows above.";
+        ". Verifier: " + kc.arrows_sampled_and_agreed + " of the drawn arrows sampled and agreed, " + kc.arrows_not_sampled + " not sampled. Not counted with the arrows above.";
+      if ($("koltypes")) $("koltypes").textContent = "Collapse types: " + Object.keys(km.types).map(function (k) { return k + ": " + km.types[k]; }).join("; ") + ".";
       if ($("kolsent")) $("kolsent").textContent = "they are drawn where an exact test passed, as a third kind of arrow (dotted green, inside one stratum): the smaller variety lies in the closure of the larger " +
         "because marked orbit points collide (its portrait is a quotient of the larger portrait), not because a relation is added and not because critical points collide. " +
-        facts.charAt(0).toUpperCase() + facts.slice(1) + ". \"Over Q\" rests on the degree-bound argument of one program; two blind samples agree on " + ks.blind_pairs + " of " + ks.blind_pairs +
-        " pairs (" + km.sampled_agrees + " of the drawn arrows re-derived, at two primes). The list is not claimed complete. " +
+        facts.charAt(0).toUpperCase() + facts.slice(1) + ". The list is not complete. " + km.caveats.slice(0, 2).map(function (c) { c = c.charAt(0).toUpperCase() + c.slice(1); return /\.$/.test(c) ? c : c + "."; }).join(" ") + " " +
         (km.type_III ? "" : "None of the drawn arrows has collapse type III. ") + "One of them is the curve D1-S3-0007 (B1-p0003) inside the closure of the surface D2-S3-0012, which is not one of its parents here;";
       if ($("kolleg")) $("kolleg").textContent = "marked orbit points collide, inside one stratum: " + km.arrows + " collapse arrows that passed an exact test (faint until a variety is chosen or pointed at); not \"drop one relation\", not counted above";
       if ($("kollegw")) $("kollegw").style.display = "block";
@@ -514,7 +515,7 @@
         h("div", "ch", "Collapse arrows of " + name(n) + " (" + km.length + "; inside the stratum " + n.st + "; a third kind of arrow, not counted above or below)", kb);
         km.forEach(function (q) {
           var a = q[0], d = h("div", "cr", q[2], kb), b = document.createElement("a"); b.href = hashFor(N[q[1]], fkey); b.textContent = name(N[q[1]]); d.appendChild(b);
-          d.appendChild(document.createTextNode("  " + N[q[1]].rel + ".  Passed over Q; " + kolWhat(a) + "."));
+          d.appendChild(document.createTextNode("  " + N[q[1]].rel + ".  " + kolWhat(a).charAt(0).toUpperCase() + kolWhat(a).slice(1) + "."));
         });
       }
     }

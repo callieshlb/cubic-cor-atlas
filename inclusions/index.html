@@ -26,7 +26,7 @@ main { max-width:1260px; }
 .box text.id { font-weight:600; }
 .box text.pt { font-family:ui-monospace, monospace; font-size:10.5px; fill:#444; }
 .ue { stroke:#6b6b6b; stroke-width:1; }
-#kids { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 14px; }
+#below .kids { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 14px; }
 .chip { font:inherit; font-size:11.5px; line-height:1.25; text-align:left; padding:3px 7px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; color:var(--ink); }
 .chip:hover { background:var(--accent-bg); }
 .chip.split { background:#fff1dc; border-color:#d9822b; }
@@ -36,6 +36,11 @@ main { max-width:1260px; }
 #pick { font:inherit; font-size:13px; padding:3px 6px; width:150px; }
 .legend2 span { display:inline-block; margin-right:14px; font-size:12.5px; color:var(--muted); }
 .dot { display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:-1px; margin-right:4px; }
+#below h4 { font-size:13.5px; margin:10px 0 2px; }
+#tab td { text-align:left; cursor:pointer; white-space:nowrap; } #tab td.w { white-space:normal; min-width:200px; }
+#tab tr:hover td { background:var(--accent-bg); } #tab tr.sel td { background:#dfe9ff; } #tab tr.split td:first-child { background:#fff1dc; }
+#tab td.mono { font-family:ui-monospace, monospace; font-size:12px; }
+.nd.kid { stroke:#b8860b; stroke-width:2; }
 </style>
 </head>
 <body>
@@ -52,7 +57,9 @@ main { max-width:1260px; }
     <h2 style="margin-top:4px">Inclusions between the special varieties</h2>
     <p>Each node is a portrait of critical orbit relations of cubic maps, and stands for the variety of maps that have
     it. An arrow goes from a variety up to each variety obtained by <b>dropping one relation</b>, which contains it.
-    Layers are by dimension: the moduli space (dimension 4), 34 hypersurfaces, 340 surfaces, and below them the curves.</p>
+    Layers are by dimension: the moduli space (dimension 4), 34 hypersurfaces, 340 surfaces, and below them the curves.
+    The page opens on the whole space, whose graph is the graph of every portrait. Choose any other variety, in the
+    picture or in the table at the foot, to see what lies above it and everything that lies below it.</p>
   </div>
   <div class="warn"><b>RAW.</b> The edges are combinatorial: a parent is the portrait left after one relation is removed
   (one arrow cut). That the smaller variety really lies in the larger one, with the expected dimension, rests on a cited
@@ -63,19 +70,24 @@ main { max-width:1260px; }
   several portraits can be the same curve. Number of components (K) is shown for surfaces and hypersurfaces and for
   curves of the first curve list; it is not on file here for the merge curves.</div>
   <p id="counts" class="small"></p>
-  <h3>Overview: dimensions 4, 3 and 2</h3>
+  <p class="famsel" id="starts"><span class="small" style="align-self:center">Start from:</span></p>
+  <h3>Overview: dimensions 4, 3 and 2 (the curves are counted, not drawn)</h3>
   <p class="legend2"><span><i class="dot" style="background:#2b2b2b"></i>four simple critical points (S4)</span>
   <span><i class="dot" style="background:#7a7a7a"></i>one double critical point (S3)</span>
   <span><i class="dot" style="background:#b5b5b5"></i>two double (S2)</span>
   <span><i class="dot" style="background:#d9822b"></i>more than one component</span>
-  <span>Click a node. Blue: everything above it. Gold: one level below.</span></p>
-  <svg id="ov" width="1228" height="430" viewBox="0 0 1228 430" role="img" aria-label="overview graph"></svg>
-  <h3>Neighbourhood of a variety <input id="pick" placeholder="id, e.g. A1-p0132" aria-label="id"></h3>
+  <span>Click a node. Blue: everything above it. Gold: everything below it.</span></p>
+  <svg id="ov" width="1228" height="462" viewBox="0 0 1228 462" role="img" aria-label="overview graph"></svg>
+  <h3>Chosen variety <input id="pick" placeholder="id, e.g. A1-p0132" aria-label="id"></h3>
   <div id="info"></div>
   <h3 id="uph">Above</h3>
   <svg id="up" width="1228" height="60" role="img" aria-label="varieties above"></svg>
-  <h3 id="kidh">One level below</h3>
-  <div id="kids"></div>
+  <h3 id="kidh">Below</h3>
+  <div id="below"></div>
+  <h3>All varieties</h3>
+  <p class="famsel" id="tf"></p>
+  <div class="scroll"><table class="counts" id="tab"><thead><tr><th>id</th><th>dim</th><th>stratum</th><th>portrait</th><th>relations</th><th>K</th>
+  <th>above</th><th>below</th><th>status</th></tr></thead><tbody></tbody></table></div>
   <footer id="footer"></footer>
 </main>
 <script src="data.js"></script>

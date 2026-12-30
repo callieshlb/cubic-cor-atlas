@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Curve viewer</title>
+<style>
+  :root { --ink:#2b2b2b; --muted:#6b6b6b; --faint:#d9d9d9; --bg:#f4f3ef; --panel:#fafaf8; --link:#1f4fa3; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font:14px/1.45 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); overflow:hidden; }
+  body { display:grid; grid-template-rows:auto minmax(0, 1fr) auto; }
+  a { color:var(--link); }
+  #top { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:6px 12px; min-height:38px; border-bottom:1px solid var(--faint); background:var(--panel); font-size:13px; }
+  #top h1 { font-size:15px; margin:0 8px 0 0; white-space:nowrap; }
+  #tabs { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; } #tabs b { color:#a02020; }
+  #top a.tab { padding:3px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; color:var(--ink); text-decoration:none; white-space:nowrap; }
+  #top a.tab:hover { background:#eef3ff; }
+  #top a.tab.here { background:#e8eefb; border-color:#7f9bd1; }
+  #mid { display:grid; grid-template-columns:minmax(0, 1fr) clamp(330px, 23vw, 440px); min-height:0; }
+  #pic { position:relative; min-width:0; min-height:0; }
+  #pic iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+  #side { min-height:0; overflow-y:auto; overflow-x:hidden; border-left:1px solid var(--faint); padding:10px 10px 16px; }
+  #side h2 { font-size:16px; line-height:1.3; margin:0 0 8px; }
+  #side h3 { font-size:14px; margin:14px 0 6px; }
+  .box { background:#fff; border:1px solid var(--faint); border-radius:6px; padding:8px 10px; font-size:13px; overflow-wrap:anywhere; margin-bottom:8px; }
+  .box p { margin:6px 0; }
+  .m { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12px; background:#f6f6f2; border-radius:4px; padding:2px 5px; display:block; margin:3px 0; }
+  .fig, .pic { text-align:center; margin:4px 0; } .fig svg, .pic svg { max-width:100%; height:auto; }
+  .links a { display:block; margin-top:3px; }
+  .keys span { display:inline-flex; align-items:center; gap:4px; margin:1px 8px 1px 0; font-size:12px; } .keys i { width:12px; height:12px; border:1px solid #777; flex:none; }
+  .keys i.dot { border-radius:50%; }
+  .small, .keys .small { font-size:12px; color:var(--muted); }
+  .num { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12px; }
+  label.sw { display:block; margin:3px 0; }
+  select { font:13px system-ui, sans-serif; max-width:100%; }
+  button { font:13px system-ui, sans-serif; padding:3px 8px; border:1px solid #aaa; background:#fff; border-radius:4px; cursor:pointer; color:var(--ink); }
+  .card { background:#fff; border:1px solid var(--faint); border-radius:6px; margin-bottom:5px; font-size:13px; overflow-wrap:anywhere; }
+  .card > button { display:flex; width:100%; gap:8px; align-items:baseline; text-align:left; border:0; background:none; padding:6px 10px; }
+  .card > button:hover { background:#eef3ff; } .card > button b { font-weight:600; } .card > button .no { color:var(--muted); font-size:12px; margin-left:auto; }
+  .card > button i { width:9px; height:9px; border-radius:50%; border:1px solid #333; flex:none; }
+  .card.open { border-color:#7f9bd1; box-shadow:0 0 0 1px #7f9bd1; } .card .body { display:none; padding:0 10px 8px; } .card.open .body { display:block; } .card p { margin:5px 0; }
+  .card table { border-collapse:collapse; font-size:12px; width:100%; } .card th, .card td { text-align:left; padding:2px 6px 2px 0; border-bottom:1px solid #eee; font-weight:400; } .card th { color:var(--muted); }
+  #foot { padding:6px 12px; border-top:1px solid #d9b93a; background:#fff7c2; font-size:12.5px; line-height:1.4; }
+  #foot .credit { margin-left:14px; }
+  sub, sup { font-size:75%; } .body summary { font-size:12px; color:var(--muted); cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>Cubic PCF COR atlas</h1><span id="tabs">
+  <a class="tab" href="../index.html">Home</a>
+  <a class="tab" href="../portraits.html">Portraits</a>
+  <a class="tab" href="../curves.html">Curves</a>
+  <a class="tab" href="../browser.html">Browse all</a>
+  <a class="tab" data-tab="symmetric" href="../symmetric.html">Symmetric curves</a>
+  <a class="tab" data-tab="degree4" href="../dge4/index.html">Degree 4 and up</a></span>
+</div>
+<div id="mid">
+  <div id="pic"></div>
+  <div id="side"></div>
+</div>
+<div id="foot"><span id="raw"></span><span class="credit"><b id="warn"></b> Drawn with <a href="https://matt-noonan.github.io/FractalStream/app/">FractalStream</a> (the FractalStream team)<span id="ver"></span></span></div>
+<script>
+'use strict';
+/* One page for all curves: view.html?c=<name> reads data/<name>.json and the script named there. The start values (parameter, view, chosen
+   mark, switches, places of the pictures) are written into the text of the script, and the text is handed to the app through its own kind of
+   link (#project=), each time in a new frame: a link given to the running app is held up by its question about saving changes. Nothing else of
+   the app is used. */
+/* The app is loaded from its own public address. checked: the date of the public files our scripts were tested with; a later date gives a
+   warning at the bottom of the page. */
+const A = { url: 'https://matt-noonan.github.io/FractalStream/app/', probe: 'fractalstream-web.wasm', checked: '2026-12-04T19:02:48Z' }, VERSION = '0.1.8-alpha';
+const APP = A.url;
+const $ = id => document.getElementById(id), COL = { puncture: '#e0262b', other: '#ff963c', special: '#ffe100' };
+let D, TEXT, frame = null, now = { card: 0, special: true, others: false, map: 1 }, count = 0, depth = 0;
+const num = x => { const s = x.toLocaleString('en-US', { useGrouping: false, maximumSignificantDigits: 17 }); return s.includes('.') ? s : s + '.0'; };
+const cx = z => num(z[0]) + (z[1] < 0 ? ' - ' : ' + ') + num(Math.abs(z[1])) + ' i';
+function once(t, re, f) { let n = 0; const r = t.replace(re, (...a) => { n++; return f(...a); }); if (n !== 1) throw new Error('the script has an unexpected form: ' + re); return r; }
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/* the large picture on the left, the other two one above the other beside it, as large as the frame allows (fractions of the frame; the app's own bar is above them, its Configuration tab takes 40 pixels on the right; a pixel size in a script counts for a picture 600 pixels wide) */
+function places() { const w = $('pic').clientWidth - 40, W = w + 40, h = $('pic').clientHeight, g = 8, bar = 54, title = 24, H = h - bar - g, small = Math.floor((H - g) / 2) - title; let side = H - title, s2 = Math.min(small, w - side - 3 * g);
+  const least = Math.min(small, Math.max(290, Math.floor(0.4 * side)));   // 290: narrower, and the app cuts off the titles of the small pictures
+  if (s2 < least) { side = Math.min(H - title, w - 3 * g - least); s2 = Math.min(small, w - side - 3 * g); }
+  const r = (x, y, a) => [x / W, y / h, a / W, (a + title) / h].map(v => +v.toFixed(4)); return { list: [r(g, bar, side), r(2 * g + side, bar, s2), r(2 * g + side, bar + s2 + title + g, s2)] }; }
+function script(n) { const c = n ? D.cards[n - 1] : null, P = places(), v = c && c.view ? c.view : D.view, t0 = c && c.kind !== 'puncture' && c.at ? c.at : D.start; let t = TEXT;
+  t = once(t, new RegExp('^  ' + D.param + ' : C as "' + D.param + '" := .*$', 'm'), () => '  ' + D.param + ' : C as "' + D.param + '" := ' + cx(t0));
+  t = once(t, /^  chosen : Z as (".*") := .*$/m, (_, a) => '  chosen : Z as ' + a + ' := ' + n);
+  t = once(t, /^  special : Boolean as (".*") := .*$/m, (_, a) => '  special : Boolean as ' + a + ' := ' + now.special);
+  if (D.cards.some(c => c.kind === 'other')) t = once(t, /^  others : Boolean as (".*") := .*$/m, (_, a) => '  others : Boolean as ' + a + ' := ' + now.others);
+  if (D.maps) t = once(t, /^  other : Z as (".*") := .*$/m, (_, a) => '  other : Z as ' + a + ' := ' + now.map);
+  t = once(t, new RegExp('(^  @viewer "' + esc(D.viewers[0]) + '" [^\\n]*\\n  setup:\\n    center: )[^\\n]*((?:\\n    (?!pixel size)[^\\n]*)*\\n    pixel size: )[^\\n]*', 'm'), (_, a, b) => a + cx(v) + b + num(+(v[2] / 600).toPrecision(6)));
+  if (c) t = once(t, /(^  @viewer "Parameter sphere" [^\n]*\n  setup:\n    center: )[^\n]*/m, (_, a) => a + (c.at ? cx(c.at) : '1000000000.0 + 0.0 i'));
+  let i = 0; t = t.replace(/^(      place: ).*$/gm, (l, a) => (i < 3 ? a + '[' + P.list[i++].join(', ') + ']' : l)); return t; }
+async function pack(t) { const s = new Blob([t]).stream().pipeThrough(new CompressionStream('deflate-raw')), b = new Uint8Array(await new Response(s).arrayBuffer()); let r = ''; for (let k = 0; k < b.length; k += 32768) r += String.fromCharCode(...b.subarray(k, k + 32768)); return btoa(r).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function show(n) { const my = ++count; now.card = n; mark(); const t = script(n), u = APP + '#project=' + await pack(t) + '&name=' + encodeURIComponent(D.short.replace(/[^\w(),#-]/g, '_') + '.fs'); if (my !== count) return; window.__shown = { card: n, text: t };
+  if (frame) frame.remove(); frame = document.createElement('iframe'); frame.title = 'FractalStream: ' + D.title; frame.allow = 'fullscreen; clipboard-write'; frame.src = u; const L = history.length, f = frame; $('pic').append(f); opened(f, L); }
+/* The app adds one step to the history of the browser for every map it opens, so the Back button would only undo that and
+   ask about saving. So the page adds a step of its own after the app's, and hears that one. It then goes back over all steps, to the page before this one; if there is none, the
+   map is shown again. depth: the number of steps. The browser counts at most 50, so after some seconds the app's step is taken as made. */
+async function opened(f, L) { let late = 0; f.addEventListener('load', () => { late = Date.now() + 8000; }); while (history.length <= L && !(late && Date.now() > late)) { await new Promise(r => setTimeout(r, 100)); if (f !== frame) return; } depth++; history.pushState(null, ''); depth++; }
+function leave() { const n = depth; depth--; if (frame) { frame.remove(); frame = null; } history.go(-n); setTimeout(() => { if (D && !frame) show(now.card); }, 1500); }
+addEventListener('popstate', () => { leave(); });
+/* the box: numbers of the map a card or the start opens, computed beforehand; a click inside the picture is not known to the page */
+const dig = (z, n) => { const f = x => String(+x.toPrecision(n)).replace('-', '−'); return z[1] === 0 ? f(z[0]) : f(z[0]) + (z[1] < 0 ? ' − ' : ' + ') + f(Math.abs(z[1])) + 'i'; };
+function box() { const c = now.card ? D.cards[now.card - 1] : null, own = c && c.num, at = own ? c.at : D.start, [w, p, m] = own ? c.num : D.num, a = m && Math.hypot(...m), F = D.free[0].toUpperCase() + D.free.slice(1);
+  $('num').innerHTML = '<span class="num">' + D.param + ' = ' + dig(at, 12) + '</span><br>' + F + (w === 'escapes' ? ' escapes to ∞.' : w === 'none' ? ': no attracting cycle found.' : (w === 'attracted' ? ' is attracted to a ' : ' lands on a repelling ') + (p === 1 ? 'fixed point.' : 'cycle of period ' + p + '.') + '<br>Multiplier: ' + (a ? dig(m, 4) : '0 (superattracting)') + (a && m[1] ? ', modulus ' + +a.toPrecision(4) : '')) +
+    (D.forced ? '<br>Forced fixed point ' + D.forced[0] + ': multiplier ' + (q => dig(q, 4) + ', modulus ' + +Math.hypot(...q).toPrecision(4))((n => [D.forced[1] * at[0] / n, -D.forced[1] * at[1] / n])(at[0] ** 2 + at[1] ** 2)) : '') + (c && !own ? '<br>A puncture has no map: this is the map at the start.' : ''); }
+function mark() { box(); for (const e of document.querySelectorAll('.card')) e.classList.toggle('open', +e.dataset.n === now.card); }
+const visible = c => c.kind !== 'other' || now.others;
+function step(d) { const L = D.cards.filter(visible); let i = L.findIndex(c => c.n === now.card); i = i < 0 ? (d > 0 ? 0 : L.length - 1) : (i + d + L.length) % L.length; go(L[i].n); }
+function go(n) { show(n); const e = document.querySelector('.card[data-n="' + n + '"]'); if (e) e.scrollIntoView({ block: 'nearest' }); }
+function el(h) { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
+function build() { document.title = D.title; $('raw').innerHTML = '<b>RAW.</b> ' + D.raw.replace(/^RAW: /, '').replace(/^./, c => c.toUpperCase()) + (D.counted ? ' ' + D.counted : ''); const tab = document.querySelector('[data-tab="' + D.tab + '"]'); if (tab) tab.classList.add('here');
+  const N = k => D.cards.filter(c => c.kind === k).length, sw = (c, t, r) => '<span><i ' + (r ? 'class="dot" ' : '') + 'style="background:' + c + '"></i>' + t + '</span>', S = $('side');
+  S.append(el('<h2>' + D.title + '</h2>'), el('<div class="box">' + (D.portrait ? '<div class="fig">' + D.portrait + '</div>' : '') + D.formula + '<div class="links">' + D.links.map(l => '<a href="' + l[1] + '">' + l[0] + '</a>').join('') + '</div></div>'));
+  S.append(el('<div class="box keys"><b>Colors: what attracts the free critical point</b><br>' + D.legend.first.map(x => sw(...x)).join('') + '<br><span>cycle of period</span>' + D.legend.periods.map(x => sw(...x)).join('') + '<br><b>Marks</b><br>' + sw(COL.puncture, 'puncture', 1) + sw(COL.special, 'special map', 1) + (N('other') ? sw(COL.other, 'other puncture', 1) : '') +
+    '<label class="sw"><input type="checkbox" id="s-special" checked> show the ' + N('special') + ' special maps</label>' + (N('other') ? '<label class="sw"><input type="checkbox" id="s-others"> show the ' + N('other') + ' other punctures (the map does not degenerate there)</label>' : '') + '<button id="home">Whole curve</button></div>'));
+  S.append(el('<div class="box" id="sel"><b>Selected map</b>' + (D.maps ? '<label class="sw">dynamical sphere shows <select id="s-map">' + D.maps.map((m, i) => '<option value="' + (i + 1) + '">' + m + '</option>').join('') + '</select></label>' : '') + '<div id="num"></div><span class="small">The map of the open card, or of the start' + (D.maps ? '; the numbers are for f' : '') + '. A map chosen by a click in the picture is not shown here.</span></div>'));
+  if (D.maps) $('s-map').onchange = e => { now.map = +e.target.value; show(now.card); };
+  const more = el('<details class="box"><summary>About this curve</summary>' + D.text + '</details>'); S.append(more);
+  S.append(el('<h3>Cards</h3>')); for (const c of D.cards) { const e = el('<div class="card" data-n="' + c.n + '" data-kind="' + c.kind + '"><button><i style="background:' + COL[c.kind] + '"></i><b>' + c.title + '</b><span class="no">' + c.n + '</span></button><div class="body">' + c.body + '</div></div>');
+    for (const p of e.querySelectorAll('[data-pic]')) p.outerHTML = D.pics[+p.dataset.pic]; e.firstElementChild.onclick = () => show(c.n); S.append(e); }
+  S.append(el('<p class="small">A click on a card opens that map in the picture. Keys f and b: next and previous card. Keys in the picture, after a click into it: f, b next and previous mark; s special maps; ' + (N('other') ? 'g other punctures; ' : '') + 'm punctures; h shading; 3 parameter sphere; c choose a map; o orbit.</p>'));
+  const filter = () => { for (const e of document.querySelectorAll('.card[data-kind="other"]')) e.style.display = now.others ? '' : 'none'; }; filter();
+  $('home').onclick = () => show(0); $('s-special').onchange = e => { now.special = e.target.checked; show(now.card); }; if ($('s-others')) $('s-others').onchange = e => { now.others = e.target.checked; filter(); if (!now.others && now.card && D.cards[now.card - 1].kind === 'other') now.card = 0; show(now.card); };
+  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === 'f') step(1); else if (e.key === 'b') step(-1); }); }
+/* without this the app would ask every visitor who leaves whether to save */
+addEventListener('beforeunload', () => { if (frame) { frame.remove(); frame = null; } }); addEventListener('pageshow', e => { if (e.persisted && D && !frame) show(now.card); });
+/* the app is on another address, so its version cannot be read from here; the date of its engine file can. (?date: with the same address
+   as the app's own request the browser would let the two wait for each other, 20 seconds long) */
+async function check() { const a = A; $('ver').textContent = ', tested with version ' + VERSION; let m; try { const h = (await fetch(a.url + a.probe + '?date', { method: 'HEAD', cache: 'no-store' })).headers.get('last-modified'), d = Date.parse(h); m = !(d > 0) ? 'The version of the app could not be checked.' : d > Date.parse(a.checked) + 36e5 ? 'The app was changed on ' + new Date(d).toISOString().slice(0, 10) + '; these pictures were tested with an earlier version.' : ''; } catch (e) { m = 'The app cannot be reached.'; }
+  $('warn').textContent = m; window.__version = m || 'as checked'; }
+check();
+(async () => { const c = new URLSearchParams(location.search).get('c') || 't4'; try { if (!/^[\w-]+$/.test(c)) throw new Error('no such curve'); const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ': ' + r.status); return r; };
+    D = await (await get('data/' + c + '.json')).json(); TEXT = await (await get(D.script)).text(); build(); await show(0); } catch (e) { $('side').textContent = 'This curve could not be loaded (' + e.message + ').'; } })();
+</script>
+</body>
+</html>

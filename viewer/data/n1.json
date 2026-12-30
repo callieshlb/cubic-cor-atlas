@@ -1,0 +1,1168 @@
+{
+ "short": "N1",
+ "param": "t",
+ "free": "the critical point 1",
+ "title": "N1: odd maps with two double critical points, fixing 0 and ∞",
+ "tab": "symmetric",
+ "portrait": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 139 91\" width=\"139\" height=\"91\" role=\"img\" aria-label=\"reduced portrait of N1: 2 free critical points, c₂ = −c₁\" style=\"font-family:-apple-system,system-ui,sans-serif\"><g transform=\"translate(40.0 0.0)\"><path d=\"M7 27 L50.3 27\" stroke=\"#d55e00\" stroke-width=\"1.8\" fill=\"none\"/><polygon points=\"55.3,27 48.3,23.6 48.3,30.4\" fill=\"#d55e00\"/><text class=\"dg\" x=\"31.0\" y=\"36.0\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#1f4fa3\" font-weight=\"700\">3</text><circle class=\"vx\" cx=\"0\" cy=\"27\" r=\"6\" fill=\"#d55e00\"/><circle class=\"vx\" cx=\"62\" cy=\"27\" r=\"5\" fill=\"#fff\" stroke=\"#d55e00\" stroke-width=\"1.8\"/><path d=\"M71 27 L95 27\" stroke=\"#d55e00\" stroke-width=\"2\" stroke-dasharray=\"0.5 4.5\" stroke-linecap=\"round\" fill=\"none\"/><text class=\"sl\" x=\"0.0\" y=\"11.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">c₁</text><path d=\"M7 71 L50.3 71\" stroke=\"#d55e00\" stroke-width=\"1.8\" fill=\"none\"/><polygon points=\"55.3,71 48.3,67.6 48.3,74.4\" fill=\"#d55e00\"/><text class=\"dg\" x=\"31.0\" y=\"80.0\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#1f4fa3\" font-weight=\"700\">3</text><circle class=\"vx\" cx=\"0\" cy=\"71\" r=\"6\" fill=\"#d55e00\"/><circle class=\"vx\" cx=\"62\" cy=\"71\" r=\"5\" fill=\"#fff\" stroke=\"#d55e00\" stroke-width=\"1.8\"/><path d=\"M71 71 L95 71\" stroke=\"#d55e00\" stroke-width=\"2\" stroke-dasharray=\"0.5 4.5\" stroke-linecap=\"round\" fill=\"none\"/><text class=\"sl\" x=\"0.0\" y=\"55.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">c₂ = −c₁</text></g></svg>",
+ "formula": "<span class=\"m\">f(z) = tz(z² + 3)/(3z² + 1)</span>",
+ "text": "<p>Maps f<sub>t</sub>, t ∈ ℂ minus the punctures. f<sub>t</sub> and f<sub>t′</sub> are conjugate (by z ↦ 1/z) when t′ = 1/t, so t ↦ [f<sub>t</sub>] is 2:1 onto the curve in the moduli space (the picture is symmetric under t ↦ t′; apart from finitely many t, no other identifications).</p><p>The critical points are ±1, both double (local degree 3), and free. σ(z) = −z commutes with f and exchanges them. The color of a parameter is the fate of the critical point 1; the other follows by σ.</p><p>Special maps: the 44 postcritically finite parameters where π(1) = 1² has an orbit of length at most 3 under g (w = z²).</p>",
+ "links": [
+  [
+   "Present page of this curve",
+   "../sym/n1.html"
+  ],
+  [
+   "Quotient by the symmetry: B1-p0007",
+   "../curve.html#m4-B1-p0007/4014"
+  ],
+  [
+   "Symmetric curves",
+   "../symmetric.html"
+  ]
+ ],
+ "raw": "RAW: not yet independently verified. Pictures: numerical illustrations, not theorems.",
+ "legend": {
+  "first": [
+   [
+    "rgb(42,120,214)",
+    "0 attracts"
+   ],
+   [
+    "rgb(235,104,52)",
+    "∞ attracts"
+   ]
+  ],
+  "periods": [
+   [
+    "rgb(224,224,224)",
+    "1"
+   ],
+   [
+    "rgb(240,135,30)",
+    "2"
+   ],
+   [
+    "rgb(50,160,60)",
+    "3"
+   ],
+   [
+    "rgb(205,50,50)",
+    "4"
+   ],
+   [
+    "rgb(140,100,190)",
+    "5"
+   ],
+   [
+    "rgb(140,90,75)",
+    "6"
+   ],
+   [
+    "rgb(225,120,190)",
+    "7"
+   ],
+   [
+    "rgb(30,185,200)",
+    "8"
+   ],
+   [
+    "rgb(185,185,40)",
+    "9"
+   ],
+   [
+    "rgb(90,90,200)",
+    "10"
+   ],
+   [
+    "rgb(20,120,110)",
+    "11"
+   ],
+   [
+    "rgb(170,60,120)",
+    "12"
+   ],
+   [
+    "rgb(150,150,150)",
+    "13 and more"
+   ],
+   [
+    "#000",
+    "none found"
+   ]
+  ]
+ },
+ "id": "n1",
+ "script": "scripts/n1.fs",
+ "start": [
+  -0.027326,
+  0.42321
+ ],
+ "view": [
+  0.0,
+  0.0,
+  4.61538
+ ],
+ "viewers": [
+  "Parameter plane",
+  "Dynamical sphere",
+  "Parameter sphere"
+ ],
+ "counted": "Colors at 900 random points of the start view, against an exact count: 864 right, 36 black although there is a cycle, no wrong color.",
+ "cards": [
+  {
+   "n": 1,
+   "kind": "puncture",
+   "title": "Puncture t = 0",
+   "at": [
+    0.0,
+    0.0
+   ],
+   "view": [
+    0.0,
+    0.0,
+    1.154
+   ],
+   "body": "<p>Honest puncture: the multiplier 3/t of the fixed point ∞ grows without bound, and multipliers do not depend on the coordinate. So in no coordinate do the maps have a limit of degree 3.</p><p>t = 0: v = 0, C = 3, f(z) = 0 (degree below 3). The maps degenerate here in these coordinates.</p><p>RAW.</p>"
+  },
+  {
+   "n": 2,
+   "kind": "puncture",
+   "title": "Puncture t = ∞",
+   "at": null,
+   "view": null,
+   "body": "<p>Honest puncture: the multiplier 3t of the fixed point 0 grows without bound, and multipliers do not depend on the coordinate. So in no coordinate do the maps have a limit of degree 3.</p><p>The end t = ∞ is a degenerate end as well.</p><p>RAW.</p>"
+  },
+  {
+   "n": 3,
+   "kind": "special",
+   "title": "Special map #1, type (0,1)",
+   "at": [
+    1.0,
+    0.0
+   ],
+   "view": [
+    1.0,
+    0.0,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 1 + 0i</p><div class=\"pic\"><i data-pic=\"0\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,1), −1: (0,1). Other critical points: q: (0,1), −q: (0,1).</p><p>v = 1, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,1); exact factor of degree 1</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v0</td><td>+1, q</td></tr><tr><td>v1</td><td>-1 + 0i</td><td>v1</td><td>−1, −q</td></tr></table><p>σ(z) = −z on the vertices: (v0 v1)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 4,
+   "kind": "special",
+   "title": "Special map #2, type (0,2)",
+   "at": [
+    -1.0,
+    0.0
+   ],
+   "view": [
+    -1.0,
+    0.0,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = -1 + 0i</p><div class=\"pic\"><i data-pic=\"1\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,2), −1: (0,2). Other critical points: q: (0,2), −q: (0,2).</p><p>v = -1, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,1); exact factor of degree 1</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-1 + 0i</td><td>v0</td><td>−1, −q</td></tr></table><p>σ(z) = −z on the vertices: (v0 v1)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 5,
+   "kind": "special",
+   "title": "Special map #3, type (0,2)",
+   "at": [
+    0.0,
+    -1.0
+   ],
+   "view": [
+    0.0,
+    -1.0,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 0 − 1i</p><div class=\"pic\"><i data-pic=\"2\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,2), −1: (0,2). Other critical points: q: (0,2), −q: (0,2).</p><p>v = 0 − 1i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,2); exact factor of degree 2</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0 − 1i</td><td>v0</td><td></td></tr><tr><td>v2</td><td>-1 + 0i</td><td>v3</td><td>−1, −q</td></tr><tr><td>v3</td><td>0 + 1i</td><td>v2</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v2)(v1 v3)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 6,
+   "kind": "special",
+   "title": "Special map #4, type (0,2)",
+   "at": [
+    0.0,
+    1.0
+   ],
+   "view": [
+    0.0,
+    1.0,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 0 + 1i</p><div class=\"pic\"><i data-pic=\"2\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,2), −1: (0,2). Other critical points: q: (0,2), −q: (0,2).</p><p>v = 0 + 1i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,2); exact factor of degree 2</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0 + 1i</td><td>v0</td><td></td></tr><tr><td>v2</td><td>-1 + 0i</td><td>v3</td><td>−1, −q</td></tr><tr><td>v3</td><td>0 − 1i</td><td>v2</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v2)(v1 v3)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 7,
+   "kind": "special",
+   "title": "Special map #5, type (0,3)",
+   "at": [
+    -1.3743205751286458,
+    -2.368469860984317
+   ],
+   "view": [
+    -1.3743205751286458,
+    -2.368469860984317,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = -1.37432057513 − 2.36846986098i</p><details><summary>more digits</summary><p class=\"num\">t = -1.37432057512864570799992557907 − 2.36846986098431675172173554292i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = -1.37432057513 − 2.36846986098i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-1.37432 − 2.36847i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.332772 + 2.20584i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>1.37432 + 2.36847i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.332772 − 2.20584i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 8,
+   "kind": "special",
+   "title": "Special map #6, type (0,3)",
+   "at": [
+    -1.3743205751286458,
+    2.368469860984317
+   ],
+   "view": [
+    -1.3743205751286458,
+    2.368469860984317,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = -1.37432057513 + 2.36846986098i</p><details><summary>more digits</summary><p class=\"num\">t = -1.37432057512864570799992557907 + 2.36846986098431675172173554292i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = -1.37432057513 + 2.36846986098i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-1.37432 + 2.36847i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.332772 − 2.20584i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>1.37432 − 2.36847i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.332772 + 2.20584i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 9,
+   "kind": "special",
+   "title": "Special map #7, type (0,3)",
+   "at": [
+    -0.18328168397302172,
+    -0.3158630907638997
+   ],
+   "view": [
+    -0.18328168397302172,
+    -0.3158630907638997,
+    0.5549
+   ],
+   "body": "<p class=\"num\">t = -0.183281683973 − 0.315863090764i</p><details><summary>more digits</summary><p class=\"num\">t = -0.183281683973021720554948379855 − 0.315863090763899681219416729139i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = -0.183281683973 − 0.315863090764i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.183282 − 0.315863i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.066869 + 0.443254i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.183282 + 0.315863i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.066869 − 0.443254i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 10,
+   "kind": "special",
+   "title": "Special map #8, type (0,3)",
+   "at": [
+    -0.18328168397302172,
+    0.3158630907638997
+   ],
+   "view": [
+    -0.18328168397302172,
+    0.3158630907638997,
+    0.5549
+   ],
+   "body": "<p class=\"num\">t = -0.183281683973 + 0.315863090764i</p><details><summary>more digits</summary><p class=\"num\">t = -0.183281683973021720554948379855 + 0.315863090763899681219416729139i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = -0.183281683973 + 0.315863090764i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.183282 + 0.315863i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.066869 − 0.443254i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.183282 − 0.315863i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.066869 + 0.443254i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 11,
+   "kind": "special",
+   "title": "Special map #9, type (0,3)",
+   "at": [
+    -0.13424919952748068,
+    -1.7434856481427023
+   ],
+   "view": [
+    -0.13424919952748068,
+    -1.7434856481427023,
+    0.8084
+   ],
+   "body": "<p class=\"num\">t = -0.134249199527 − 1.74348564814i</p><details><summary>more digits</summary><p class=\"num\">t = -0.134249199527480682696145912766 − 1.74348564814270244957114407617i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = -0.134249199527 − 1.74348564814i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.134249 − 1.74349i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.0113808 + 0.174668i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.134249 + 1.74349i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.0113808 − 0.174668i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 12,
+   "kind": "special",
+   "title": "Special map #10, type (0,3)",
+   "at": [
+    -0.13424919952748068,
+    1.7434856481427023
+   ],
+   "view": [
+    -0.13424919952748068,
+    1.7434856481427023,
+    0.8084
+   ],
+   "body": "<p class=\"num\">t = -0.134249199527 + 1.74348564814i</p><details><summary>more digits</summary><p class=\"num\">t = -0.134249199527480682696145912766 + 1.74348564814270244957114407617i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = -0.134249199527 + 1.74348564814i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.134249 + 1.74349i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.0113808 − 0.174668i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.134249 − 1.74349i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.0113808 + 0.174668i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 13,
+   "kind": "special",
+   "title": "Special map #11, type (0,3)",
+   "at": [
+    -0.04390435406481157,
+    -0.570182999022692
+   ],
+   "view": [
+    -0.04390435406481157,
+    -0.570182999022692,
+    0.2669
+   ],
+   "body": "<p class=\"num\">t = -0.0439043540648 − 0.570182999023i</p><details><summary>more digits</summary><p class=\"num\">t = -0.0439043540648115710682125131616 − 0.570182999022691951163317743108i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = -0.0439043540648 − 0.570182999023i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.0439044 − 0.570183i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.371458 + 5.70096i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.0439044 + 0.570183i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.371458 − 5.70096i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 14,
+   "kind": "special",
+   "title": "Special map #12, type (0,3)",
+   "at": [
+    -0.04390435406481157,
+    0.570182999022692
+   ],
+   "view": [
+    -0.04390435406481157,
+    0.570182999022692,
+    0.2669
+   ],
+   "body": "<p class=\"num\">t = -0.0439043540648 + 0.570182999023i</p><details><summary>more digits</summary><p class=\"num\">t = -0.0439043540648115710682125131616 + 0.570182999022691951163317743108i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = -0.0439043540648 + 0.570182999023i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.0439044 + 0.570183i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.371458 − 5.70096i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.0439044 − 0.570183i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.371458 + 5.70096i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 15,
+   "kind": "special",
+   "title": "Special map #13, type (0,3)",
+   "at": [
+    0.2356578360331333,
+    -0.4243820609349557
+   ],
+   "view": [
+    0.2356578360331333,
+    -0.4243820609349557,
+    0.4719
+   ],
+   "body": "<p class=\"num\">t = 0.235657836033 − 0.424382060935i</p><details><summary>more digits</summary><p class=\"num\">t = 0.235657836033133305943012170426 − 0.424382060934955664126518607435i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = 0.235657836033 − 0.424382060935i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.235658 − 0.424382i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>0.107371 − 0.775654i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-0.235658 + 0.424382i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>-0.107371 + 0.775654i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 16,
+   "kind": "special",
+   "title": "Special map #14, type (0,3)",
+   "at": [
+    0.2356578360331333,
+    0.4243820609349557
+   ],
+   "view": [
+    0.2356578360331333,
+    0.4243820609349557,
+    0.4719
+   ],
+   "body": "<p class=\"num\">t = 0.235657836033 + 0.424382060935i</p><details><summary>more digits</summary><p class=\"num\">t = 0.235657836033133305943012170426 + 0.424382060934955664126518607435i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = 0.235657836033 + 0.424382060935i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.235658 + 0.424382i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>0.107371 + 0.775654i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-0.235658 − 0.424382i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>-0.107371 − 0.775654i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 17,
+   "kind": "special",
+   "title": "Special map #15, type (0,3)",
+   "at": [
+    1.0000979766608264,
+    -1.8010164551138756
+   ],
+   "view": [
+    1.0000979766608264,
+    -1.8010164551138756,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 1.00009797666 − 1.80101645511i</p><details><summary>more digits</summary><p class=\"num\">t = 1.00009797666082637637622021443 − 1.80101645511387560078290294624i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = 1.00009797666 − 1.80101645511i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>1.0001 − 1.80102i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>0.175109 − 1.265i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-1.0001 + 1.80102i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>-0.175109 + 1.265i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 18,
+   "kind": "special",
+   "title": "Special map #16, type (0,3)",
+   "at": [
+    1.0000979766608264,
+    1.8010164551138756
+   ],
+   "view": [
+    1.0000979766608264,
+    1.8010164551138756,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 1.00009797666 + 1.80101645511i</p><details><summary>more digits</summary><p class=\"num\">t = 1.00009797666082637637622021443 + 1.80101645511387560078290294624i</p></details><div class=\"pic\"><i data-pic=\"3\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,3), −1: (0,3). Other critical points: q: (0,3), −q: (0,3).</p><p>v = 1.00009797666 + 1.80101645511i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>1.0001 + 1.80102i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>0.175109 + 1.265i</td><td>v0</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-1.0001 − 1.80102i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>-0.175109 − 1.265i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 19,
+   "kind": "special",
+   "title": "Special map #17, type (2,1)",
+   "at": [
+    -0.8406250193166066,
+    -2.137255282203145
+   ],
+   "view": [
+    -0.8406250193166066,
+    -2.137255282203145,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = -0.840625019317 − 2.1372552822i</p><details><summary>more digits</summary><p class=\"num\">t = -0.840625019316606640194394244038 − 2.13725528220314488589933616177i</p></details><div class=\"pic\"><i data-pic=\"4\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,1), −1: (2,1). Other critical points: q: (2,1), −q: (2,1).</p><p>v = -0.840625019317 − 2.1372552822i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.840625 − 2.13726i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.356959 + 1.23974i</td><td>v2</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.840625 + 2.13726i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.356959 − 1.23974i</td><td>v5</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     -2.25,
+     -1.299
+    ]
+   ]
+  },
+  {
+   "n": 20,
+   "kind": "special",
+   "title": "Special map #18, type (2,1)",
+   "at": [
+    -0.8406250193166066,
+    2.137255282203145
+   ],
+   "view": [
+    -0.8406250193166066,
+    2.137255282203145,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = -0.840625019317 + 2.1372552822i</p><details><summary>more digits</summary><p class=\"num\">t = -0.840625019316606640194394244038 + 2.13725528220314488589933616177i</p></details><div class=\"pic\"><i data-pic=\"4\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,1), −1: (2,1). Other critical points: q: (2,1), −q: (2,1).</p><p>v = -0.840625019317 + 2.1372552822i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.840625 + 2.13726i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.356959 − 1.23974i</td><td>v2</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.840625 − 2.13726i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.356959 + 1.23974i</td><td>v5</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     -2.25,
+     1.299
+    ]
+   ]
+  },
+  {
+   "n": 21,
+   "kind": "special",
+   "title": "Special map #19, type (2,1)",
+   "at": [
+    -0.15937498068339337,
+    -0.4052044746342676
+   ],
+   "view": [
+    -0.15937498068339337,
+    -0.4052044746342676,
+    0.4719
+   ],
+   "body": "<p class=\"num\">t = -0.159374980683 − 0.405204474634i</p><details><summary>more digits</summary><p class=\"num\">t = -0.159374980683393359805605755962 − 0.405204474634267592371889820268i</p></details><div class=\"pic\"><i data-pic=\"4\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,1), −1: (2,1). Other critical points: q: (2,1), −q: (2,1).</p><p>v = -0.159374980683 − 0.405204474634i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.159375 − 0.405204i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.21447 + 0.744868i</td><td>v2</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.159375 + 0.405204i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.21447 − 0.744868i</td><td>v5</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     -2.25,
+     1.299
+    ]
+   ]
+  },
+  {
+   "n": 22,
+   "kind": "special",
+   "title": "Special map #20, type (2,1)",
+   "at": [
+    -0.15937498068339337,
+    0.4052044746342676
+   ],
+   "view": [
+    -0.15937498068339337,
+    0.4052044746342676,
+    0.4719
+   ],
+   "body": "<p class=\"num\">t = -0.159374980683 + 0.405204474634i</p><details><summary>more digits</summary><p class=\"num\">t = -0.159374980683393359805605755962 + 0.405204474634267592371889820268i</p></details><div class=\"pic\"><i data-pic=\"4\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,1), −1: (2,1). Other critical points: q: (2,1), −q: (2,1).</p><p>v = -0.159374980683 + 0.405204474634i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.159375 + 0.405204i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.21447 − 0.744868i</td><td>v2</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.159375 − 0.405204i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.21447 + 0.744868i</td><td>v5</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     -2.25,
+     -1.299
+    ]
+   ]
+  },
+  {
+   "n": 23,
+   "kind": "special",
+   "title": "Special map #21, type (2,1)",
+   "at": [
+    0.0,
+    -1.7320508075688772
+   ],
+   "view": [
+    0.0,
+    -1.7320508075688772,
+    0.8084
+   ],
+   "body": "<p class=\"num\">t = 0 − 1.73205080757i</p><details><summary>more digits</summary><p class=\"num\">t = 0.0 − 1.73205080756887729352744634151i</p></details><div class=\"pic\"><i data-pic=\"5\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,1), −1: (2,1). Other critical points: q: (2,1), −q: (2,1).</p><p>v = 0 − 1.73205080757i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 2</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0 − 1.73205i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>0 + 0i</td><td>v2</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0 + 1.73205i</td><td>v2</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     0.0,
+     -5.1962
+    ]
+   ]
+  },
+  {
+   "n": 24,
+   "kind": "special",
+   "title": "Special map #22, type (2,1)",
+   "at": [
+    0.0,
+    -0.5773502691896257
+   ],
+   "view": [
+    0.0,
+    -0.5773502691896257,
+    0.2669
+   ],
+   "body": "<p class=\"num\">t = 0 − 0.57735026919i</p><details><summary>more digits</summary><p class=\"num\">t = 0.0 − 0.577350269189625764509148780502i</p></details><div class=\"pic\"><i data-pic=\"5\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,1), −1: (2,1). Other critical points: q: (2,1), −q: (2,1).</p><p>v = 0 − 0.57735026919i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 2</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0 − 0.57735i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>∞</td><td>v2</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0 + 0.57735i</td><td>v2</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     0.0,
+     5.1962
+    ]
+   ]
+  },
+  {
+   "n": 25,
+   "kind": "special",
+   "title": "Special map #23, type (2,1)",
+   "at": [
+    0.0,
+    0.5773502691896257
+   ],
+   "view": [
+    0.0,
+    0.5773502691896257,
+    0.2669
+   ],
+   "body": "<p class=\"num\">t = 0 + 0.57735026919i</p><details><summary>more digits</summary><p class=\"num\">t = 0.0 + 0.577350269189625764509148780502i</p></details><div class=\"pic\"><i data-pic=\"5\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,1), −1: (2,1). Other critical points: q: (2,1), −q: (2,1).</p><p>v = 0 + 0.57735026919i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 2</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0 + 0.57735i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>∞</td><td>v2</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0 − 0.57735i</td><td>v2</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     0.0,
+     -5.1962
+    ]
+   ]
+  },
+  {
+   "n": 26,
+   "kind": "special",
+   "title": "Special map #24, type (2,1)",
+   "at": [
+    0.0,
+    1.7320508075688772
+   ],
+   "view": [
+    0.0,
+    1.7320508075688772,
+    0.8084
+   ],
+   "body": "<p class=\"num\">t = 0 + 1.73205080757i</p><details><summary>more digits</summary><p class=\"num\">t = 0.0 + 1.73205080756887729352744634151i</p></details><div class=\"pic\"><i data-pic=\"5\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,1), −1: (2,1). Other critical points: q: (2,1), −q: (2,1).</p><p>v = 0 + 1.73205080757i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 2</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0 + 1.73205i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>0 + 0i</td><td>v2</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0 − 1.73205i</td><td>v2</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     0.0,
+     5.1962
+    ]
+   ]
+  },
+  {
+   "n": 27,
+   "kind": "special",
+   "title": "Special map #25, type (0,4)",
+   "at": [
+    0.0,
+    -2.414213562373095
+   ],
+   "view": [
+    0.0,
+    -2.414213562373095,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 0 − 2.41421356237i</p><details><summary>more digits</summary><p class=\"num\">t = 0.0 − 2.41421356237309504880168872421i</p></details><div class=\"pic\"><i data-pic=\"6\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,4), −1: (0,4). Other critical points: q: (0,4), −q: (0,4).</p><p>v = 0 − 2.41421356237i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,2); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0 − 2.41421i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-1 + 0i</td><td>v3</td><td>−1, −q</td></tr><tr><td>v3</td><td>0 + 2.41421i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v2)(v1 v3)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    4,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 28,
+   "kind": "special",
+   "title": "Special map #26, type (0,4)",
+   "at": [
+    0.0,
+    -0.41421356237309503
+   ],
+   "view": [
+    0.0,
+    -0.41421356237309503,
+    0.9578
+   ],
+   "body": "<p class=\"num\">t = 0 − 0.414213562373i</p><details><summary>more digits</summary><p class=\"num\">t = 0.0 − 0.41421356237309504880168872421i</p></details><div class=\"pic\"><i data-pic=\"6\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,4), −1: (0,4). Other critical points: q: (0,4), −q: (0,4).</p><p>v = 0 − 0.414213562373i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,2); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0 − 0.414214i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-1 + 0i</td><td>v3</td><td>−1, −q</td></tr><tr><td>v3</td><td>0 + 0.414214i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v2)(v1 v3)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    4,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 29,
+   "kind": "special",
+   "title": "Special map #27, type (0,4)",
+   "at": [
+    0.0,
+    0.41421356237309503
+   ],
+   "view": [
+    0.0,
+    0.41421356237309503,
+    0.9578
+   ],
+   "body": "<p class=\"num\">t = 0 + 0.414213562373i</p><details><summary>more digits</summary><p class=\"num\">t = 0.0 + 0.41421356237309504880168872421i</p></details><div class=\"pic\"><i data-pic=\"6\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,4), −1: (0,4). Other critical points: q: (0,4), −q: (0,4).</p><p>v = 0 + 0.414213562373i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,2); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0 + 0.414214i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-1 + 0i</td><td>v3</td><td>−1, −q</td></tr><tr><td>v3</td><td>0 − 0.414214i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v2)(v1 v3)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    4,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 30,
+   "kind": "special",
+   "title": "Special map #28, type (0,4)",
+   "at": [
+    0.0,
+    2.414213562373095
+   ],
+   "view": [
+    0.0,
+    2.414213562373095,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 0 + 2.41421356237i</p><details><summary>more digits</summary><p class=\"num\">t = 0.0 + 2.41421356237309504880168872421i</p></details><div class=\"pic\"><i data-pic=\"6\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,4), −1: (0,4). Other critical points: q: (0,4), −q: (0,4).</p><p>v = 0 + 2.41421356237i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,2); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0 + 2.41421i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-1 + 0i</td><td>v3</td><td>−1, −q</td></tr><tr><td>v3</td><td>0 − 2.41421i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v2)(v1 v3)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    4,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 31,
+   "kind": "special",
+   "title": "Special map #29, type (2,2)",
+   "at": [
+    0.15937498068339337,
+    -0.4052044746342676
+   ],
+   "view": [
+    0.15937498068339337,
+    -0.4052044746342676,
+    0.4719
+   ],
+   "body": "<p class=\"num\">t = 0.159374980683 − 0.405204474634i</p><details><summary>more digits</summary><p class=\"num\">t = 0.159374980683393359805605755962 − 0.405204474634267592371889820268i</p></details><div class=\"pic\"><i data-pic=\"7\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,2), −1: (2,2). Other critical points: q: (2,2), −q: (2,2).</p><p>v = 0.159374980683 − 0.405204474634i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.159375 − 0.405204i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.21447 − 0.744868i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>0.21447 + 0.744868i</td><td>v2</td><td></td></tr><tr><td>v4</td><td>-1 + 0i</td><td>v5</td><td>−1, −q</td></tr><tr><td>v5</td><td>-0.159375 + 0.405204i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v4)(v1 v5)(v2 v3)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    2,
+    [
+     3.375,
+     5.8457
+    ]
+   ]
+  },
+  {
+   "n": 32,
+   "kind": "special",
+   "title": "Special map #30, type (2,2)",
+   "at": [
+    0.15937498068339337,
+    0.4052044746342676
+   ],
+   "view": [
+    0.15937498068339337,
+    0.4052044746342676,
+    0.4719
+   ],
+   "body": "<p class=\"num\">t = 0.159374980683 + 0.405204474634i</p><details><summary>more digits</summary><p class=\"num\">t = 0.159374980683393359805605755962 + 0.405204474634267592371889820268i</p></details><div class=\"pic\"><i data-pic=\"7\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,2), −1: (2,2). Other critical points: q: (2,2), −q: (2,2).</p><p>v = 0.159374980683 + 0.405204474634i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.159375 + 0.405204i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.21447 + 0.744868i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>0.21447 − 0.744868i</td><td>v2</td><td></td></tr><tr><td>v4</td><td>-1 + 0i</td><td>v5</td><td>−1, −q</td></tr><tr><td>v5</td><td>-0.159375 − 0.405204i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v4)(v1 v5)(v2 v3)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    2,
+    [
+     3.375,
+     -5.8457
+    ]
+   ]
+  },
+  {
+   "n": 33,
+   "kind": "special",
+   "title": "Special map #31, type (2,2)",
+   "at": [
+    0.8406250193166066,
+    -2.137255282203145
+   ],
+   "view": [
+    0.8406250193166066,
+    -2.137255282203145,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 0.840625019317 − 2.1372552822i</p><details><summary>more digits</summary><p class=\"num\">t = 0.840625019316606640194394244038 − 2.13725528220314488589933616177i</p></details><div class=\"pic\"><i data-pic=\"7\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,2), −1: (2,2). Other critical points: q: (2,2), −q: (2,2).</p><p>v = 0.840625019317 − 2.1372552822i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.840625 − 2.13726i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.356959 − 1.23974i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>0.356959 + 1.23974i</td><td>v2</td><td></td></tr><tr><td>v4</td><td>-1 + 0i</td><td>v5</td><td>−1, −q</td></tr><tr><td>v5</td><td>-0.840625 + 2.13726i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v4)(v1 v5)(v2 v3)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    2,
+    [
+     3.375,
+     -5.8457
+    ]
+   ]
+  },
+  {
+   "n": 34,
+   "kind": "special",
+   "title": "Special map #32, type (2,2)",
+   "at": [
+    0.8406250193166066,
+    2.137255282203145
+   ],
+   "view": [
+    0.8406250193166066,
+    2.137255282203145,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 0.840625019317 + 2.1372552822i</p><details><summary>more digits</summary><p class=\"num\">t = 0.840625019316606640194394244038 + 2.13725528220314488589933616177i</p></details><div class=\"pic\"><i data-pic=\"7\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (2,2), −1: (2,2). Other critical points: q: (2,2), −q: (2,2).</p><p>v = 0.840625019317 + 2.1372552822i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (2,1); exact factor of degree 4</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.840625 + 2.13726i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.356959 + 1.23974i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>0.356959 − 1.23974i</td><td>v2</td><td></td></tr><tr><td>v4</td><td>-1 + 0i</td><td>v5</td><td>−1, −q</td></tr><tr><td>v5</td><td>-0.840625 − 2.13726i</td><td>v3</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v4)(v1 v5)(v2 v3)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "repelling",
+    2,
+    [
+     3.375,
+     5.8457
+    ]
+   ]
+  },
+  {
+   "n": 35,
+   "kind": "special",
+   "title": "Special map #33, type (0,6)",
+   "at": [
+    -1.0000979766608264,
+    -1.8010164551138756
+   ],
+   "view": [
+    -1.0000979766608264,
+    -1.8010164551138756,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = -1.00009797666 − 1.80101645511i</p><details><summary>more digits</summary><p class=\"num\">t = -1.00009797666082637637622021443 − 1.80101645511387560078290294624i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = -1.00009797666 − 1.80101645511i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-1.0001 − 1.80102i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>0.175109 + 1.265i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>1.0001 + 1.80102i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>-0.175109 − 1.265i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 36,
+   "kind": "special",
+   "title": "Special map #34, type (0,6)",
+   "at": [
+    -1.0000979766608264,
+    1.8010164551138756
+   ],
+   "view": [
+    -1.0000979766608264,
+    1.8010164551138756,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = -1.00009797666 + 1.80101645511i</p><details><summary>more digits</summary><p class=\"num\">t = -1.00009797666082637637622021443 + 1.80101645511387560078290294624i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = -1.00009797666 + 1.80101645511i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-1.0001 + 1.80102i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>0.175109 − 1.265i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>1.0001 − 1.80102i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>-0.175109 + 1.265i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 37,
+   "kind": "special",
+   "title": "Special map #35, type (0,6)",
+   "at": [
+    -0.2356578360331333,
+    -0.4243820609349557
+   ],
+   "view": [
+    -0.2356578360331333,
+    -0.4243820609349557,
+    0.4719
+   ],
+   "body": "<p class=\"num\">t = -0.235657836033 − 0.424382060935i</p><details><summary>more digits</summary><p class=\"num\">t = -0.235657836033133305943012170426 − 0.424382060934955664126518607435i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = -0.235657836033 − 0.424382060935i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.235658 − 0.424382i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>0.107371 + 0.775654i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.235658 + 0.424382i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>-0.107371 − 0.775654i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 38,
+   "kind": "special",
+   "title": "Special map #36, type (0,6)",
+   "at": [
+    -0.2356578360331333,
+    0.4243820609349557
+   ],
+   "view": [
+    -0.2356578360331333,
+    0.4243820609349557,
+    0.4719
+   ],
+   "body": "<p class=\"num\">t = -0.235657836033 + 0.424382060935i</p><details><summary>more digits</summary><p class=\"num\">t = -0.235657836033133305943012170426 + 0.424382060934955664126518607435i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = -0.235657836033 + 0.424382060935i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>-0.235658 + 0.424382i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>0.107371 − 0.775654i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>0.235658 − 0.424382i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>-0.107371 + 0.775654i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 39,
+   "kind": "special",
+   "title": "Special map #37, type (0,6)",
+   "at": [
+    0.04390435406481157,
+    -0.570182999022692
+   ],
+   "view": [
+    0.04390435406481157,
+    -0.570182999022692,
+    0.2669
+   ],
+   "body": "<p class=\"num\">t = 0.0439043540648 − 0.570182999023i</p><details><summary>more digits</summary><p class=\"num\">t = 0.0439043540648115710682125131616 − 0.570182999022691951163317743108i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = 0.0439043540648 − 0.570182999023i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.0439044 − 0.570183i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.371458 − 5.70096i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-0.0439044 + 0.570183i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.371458 + 5.70096i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 40,
+   "kind": "special",
+   "title": "Special map #38, type (0,6)",
+   "at": [
+    0.04390435406481157,
+    0.570182999022692
+   ],
+   "view": [
+    0.04390435406481157,
+    0.570182999022692,
+    0.2669
+   ],
+   "body": "<p class=\"num\">t = 0.0439043540648 + 0.570182999023i</p><details><summary>more digits</summary><p class=\"num\">t = 0.0439043540648115710682125131616 + 0.570182999022691951163317743108i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = 0.0439043540648 + 0.570182999023i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.0439044 + 0.570183i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.371458 + 5.70096i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-0.0439044 − 0.570183i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.371458 − 5.70096i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 41,
+   "kind": "special",
+   "title": "Special map #39, type (0,6)",
+   "at": [
+    0.13424919952748068,
+    -1.7434856481427023
+   ],
+   "view": [
+    0.13424919952748068,
+    -1.7434856481427023,
+    0.8084
+   ],
+   "body": "<p class=\"num\">t = 0.134249199527 − 1.74348564814i</p><details><summary>more digits</summary><p class=\"num\">t = 0.134249199527480682696145912766 − 1.74348564814270244957114407617i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = 0.134249199527 − 1.74348564814i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.134249 − 1.74349i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.0113808 − 0.174668i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-0.134249 + 1.74349i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.0113808 + 0.174668i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 42,
+   "kind": "special",
+   "title": "Special map #40, type (0,6)",
+   "at": [
+    0.13424919952748068,
+    1.7434856481427023
+   ],
+   "view": [
+    0.13424919952748068,
+    1.7434856481427023,
+    0.8084
+   ],
+   "body": "<p class=\"num\">t = 0.134249199527 + 1.74348564814i</p><details><summary>more digits</summary><p class=\"num\">t = 0.134249199527480682696145912766 + 1.74348564814270244957114407617i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = 0.134249199527 + 1.74348564814i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.134249 + 1.74349i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.0113808 + 0.174668i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-0.134249 − 1.74349i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.0113808 − 0.174668i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 43,
+   "kind": "special",
+   "title": "Special map #41, type (0,6)",
+   "at": [
+    0.18328168397302172,
+    -0.3158630907638997
+   ],
+   "view": [
+    0.18328168397302172,
+    -0.3158630907638997,
+    0.5549
+   ],
+   "body": "<p class=\"num\">t = 0.183281683973 − 0.315863090764i</p><details><summary>more digits</summary><p class=\"num\">t = 0.183281683973021720554948379855 − 0.315863090763899681219416729139i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = 0.183281683973 − 0.315863090764i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.183282 − 0.315863i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.066869 − 0.443254i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-0.183282 + 0.315863i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.066869 + 0.443254i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 44,
+   "kind": "special",
+   "title": "Special map #42, type (0,6)",
+   "at": [
+    0.18328168397302172,
+    0.3158630907638997
+   ],
+   "view": [
+    0.18328168397302172,
+    0.3158630907638997,
+    0.5549
+   ],
+   "body": "<p class=\"num\">t = 0.183281683973 + 0.315863090764i</p><details><summary>more digits</summary><p class=\"num\">t = 0.183281683973021720554948379855 + 0.315863090763899681219416729139i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = 0.183281683973 + 0.315863090764i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>0.183282 + 0.315863i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.066869 + 0.443254i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-0.183282 − 0.315863i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.066869 − 0.443254i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 45,
+   "kind": "special",
+   "title": "Special map #43, type (0,6)",
+   "at": [
+    1.3743205751286458,
+    -2.368469860984317
+   ],
+   "view": [
+    1.3743205751286458,
+    -2.368469860984317,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 1.37432057513 − 2.36846986098i</p><details><summary>more digits</summary><p class=\"num\">t = 1.37432057512864570799992557907 − 2.36846986098431675172173554292i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = 1.37432057513 − 2.36846986098i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>1.37432 − 2.36847i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.332772 − 2.20584i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-1.37432 + 2.36847i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.332772 + 2.20584i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 46,
+   "kind": "special",
+   "title": "Special map #44, type (0,6)",
+   "at": [
+    1.3743205751286458,
+    2.368469860984317
+   ],
+   "view": [
+    1.3743205751286458,
+    2.368469860984317,
+    1.154
+   ],
+   "body": "<p class=\"num\">t = 1.37432057513 + 2.36846986098i</p><details><summary>more digits</summary><p class=\"num\">t = 1.37432057512864570799992557907 + 2.36846986098431675172173554292i</p></details><div class=\"pic\"><i data-pic=\"8\"></i></div><p>Orbit types (preperiod, period) of the free critical points: +1: (0,6), −1: (0,6). Other critical points: q: (0,6), −q: (0,6).</p><p>v = 1.37432057513 + 2.36846986098i, C = 3</p><p>type of π(1) = 1² under g (w = z²): (0,3); exact factor of degree 12</p><table><tr><th>vertex</th><th>value</th><th>goes to</th><th>critical</th></tr><tr><td>v0</td><td>1 + 0i</td><td>v1</td><td>+1, q</td></tr><tr><td>v1</td><td>1.37432 + 2.36847i</td><td>v2</td><td></td></tr><tr><td>v2</td><td>-0.332772 + 2.20584i</td><td>v3</td><td></td></tr><tr><td>v3</td><td>-1 + 0i</td><td>v4</td><td>−1, −q</td></tr><tr><td>v4</td><td>-1.37432 − 2.36847i</td><td>v5</td><td></td></tr><tr><td>v5</td><td>0.332772 − 2.20584i</td><td>v0</td><td></td></tr></table><p>σ(z) = −z on the vertices: (v0 v3)(v1 v4)(v2 v5)</p><p class=\"small\">RAW: not yet independently verified. Found by exact factors over ℚ, roots at 60 digits, and a second time by Newton's method on the numerical orbit (seeds 1, 2, 3).</p>",
+   "num": [
+    "attracted",
+    6,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ ],
+ "num": [
+  "attracted",
+  4,
+  [
+   0.021852,
+   -0.018474
+  ]
+ ],
+ "pics": [
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4.0 -40.5 129.2 89.9\" width=\"129\" height=\"90\" role=\"img\" aria-label=\"portrait\"><path class=\"arr\" data-arrow=\"0\" d=\"M19.8 17.1 L16.9 16.8 L14.1 16.0 L11.4 14.8 L9.0 13.1 L6.9 11.0 L5.3 8.7 L4.0 6.0 L3.3 3.2 L3.0 0.3 L3.3 -2.7 L4.0 -5.5 L5.3 -8.1 L6.9 -10.5 L9.0 -12.6 L11.4 -14.3 L14.1 -15.5 L16.9 -16.3 L19.8 -16.6 L22.7 -16.3 L25.5 -15.5 L28.2 -14.3 L30.6 -12.6 L32.7 -10.5 L34.3 -8.2 L35.6 -5.5 L36.3 -2.7 L36.6 0.2 L36.3 3.2 L35.6 6.0 L34.3 8.6 L32.7 11.0 L30.6 13.1 L28.2 14.8 L25.5 16.0 L22.7 16.8 L19.8 17.1\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"0\" points=\"29.8,13.7 33.6,6.9 37.5,12.5\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"1\" d=\"M95.4 17.1 L92.5 16.8 L89.7 16.0 L87.0 14.8 L84.6 13.1 L82.5 11.0 L80.9 8.7 L79.6 6.0 L78.9 3.2 L78.6 0.3 L78.9 -2.7 L79.6 -5.5 L80.9 -8.1 L82.5 -10.5 L84.6 -12.6 L87.0 -14.3 L89.7 -15.5 L92.5 -16.3 L95.4 -16.6 L98.3 -16.3 L101.1 -15.5 L103.8 -14.3 L106.2 -12.6 L108.3 -10.5 L109.9 -8.2 L111.2 -5.5 L111.9 -2.7 L112.2 0.2 L111.9 3.2 L111.2 6.0 L109.9 8.6 L108.3 11.0 L106.2 13.1 L103.8 14.8 L101.1 16.0 L98.3 16.8 L95.4 17.1\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"1\" points=\"105.4,13.7 109.2,6.9 113.1,12.5\" fill=\"#2b2b2b\"/><circle cx=\"19.8\" cy=\"17.1\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"19.8\" cy=\"17.1\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"95.4\" cy=\"17.1\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"95.4\" cy=\"17.1\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><text x=\"36.7\" y=\"32.5\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v0</text><text x=\"112.3\" y=\"32.5\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v1</text><text x=\"20.6\" y=\"-26.1\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"0\" font-weight=\"700\" fill=\"#1f4fa3\">3</text><text x=\"96.2\" y=\"-26.1\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"1\" font-weight=\"700\" fill=\"#1f4fa3\">3</text></svg>",
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4.0 -52.0 103.0 104.0\" width=\"103\" height=\"104\" role=\"img\" aria-label=\"portrait\"><path class=\"arr\" data-arrow=\"0\" d=\"M19.5 0.0 L19.7 -2.9 L20.1 -5.8 L20.9 -8.7 L21.9 -11.4 L23.3 -14.0 L24.8 -16.5 L26.7 -18.7 L28.8 -20.8 L31.0 -22.7 L33.5 -24.3 L36.1 -25.6 L38.9 -26.6 L41.7 -27.4 L44.6 -27.9 L47.5 -28.0 L50.4 -27.9 L53.3 -27.4 L56.2 -26.6 L58.9 -25.6 L61.5 -24.3 L64.0 -22.7 L66.3 -20.8 L68.3 -18.7 L70.2 -16.5 L71.8 -14.0 L73.1 -11.4 L74.2 -8.7 L74.9 -5.8 L75.4 -2.9 L75.5 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"0\" points=\"73.5,-10.4 67.8,-15.8 74.1,-18.2\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"1\" d=\"M75.5 -0.0 L75.4 2.9 L74.9 5.8 L74.2 8.7 L73.1 11.4 L71.8 14.0 L70.2 16.5 L68.3 18.7 L66.3 20.8 L64.0 22.7 L61.5 24.3 L58.9 25.6 L56.2 26.6 L53.3 27.4 L50.4 27.9 L47.5 28.0 L44.6 27.9 L41.7 27.4 L38.9 26.6 L36.1 25.6 L33.5 24.3 L31.0 22.7 L28.8 20.8 L26.7 18.7 L24.8 16.5 L23.3 14.0 L21.9 11.4 L20.9 8.7 L20.1 5.8 L19.7 2.9 L19.5 0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"1\" points=\"21.6,10.4 27.2,15.8 20.9,18.2\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"75.5\" cy=\"-0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"75.5\" cy=\"-0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><text x=\"40.2\" y=\"-10.1\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v0</text><text x=\"84.6\" y=\"-23.5\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v1</text><text x=\"47.0\" y=\"-37.4\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"0\" font-weight=\"700\" fill=\"#1f4fa3\">3</text><text x=\"48.0\" y=\"37.4\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"1\" font-weight=\"700\" fill=\"#1f4fa3\">3</text></svg>",
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4.0 -52.0 233.5 104.0\" width=\"233\" height=\"104\" role=\"img\" aria-label=\"portrait\"><path class=\"arr\" data-arrow=\"0\" d=\"M19.5 0.0 L19.7 -2.9 L20.1 -5.8 L20.9 -8.7 L21.9 -11.4 L23.3 -14.0 L24.8 -16.5 L26.7 -18.7 L28.8 -20.8 L31.0 -22.7 L33.5 -24.3 L36.1 -25.6 L38.9 -26.6 L41.7 -27.4 L44.6 -27.9 L47.5 -28.0 L50.4 -27.9 L53.3 -27.4 L56.2 -26.6 L58.9 -25.6 L61.5 -24.3 L64.0 -22.7 L66.3 -20.8 L68.3 -18.7 L70.2 -16.5 L71.8 -14.0 L73.1 -11.4 L74.2 -8.7 L74.9 -5.8 L75.4 -2.9 L75.5 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"0\" points=\"74.7,-6.6 69.6,-12.5 76.2,-14.3\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"2\" d=\"M75.5 -0.0 L75.4 2.9 L74.9 5.8 L74.2 8.7 L73.1 11.4 L71.8 14.0 L70.2 16.5 L68.3 18.7 L66.3 20.8 L64.0 22.7 L61.5 24.3 L58.9 25.6 L56.2 26.6 L53.3 27.4 L50.4 27.9 L47.5 28.0 L44.6 27.9 L41.7 27.4 L38.9 26.6 L36.1 25.6 L33.5 24.3 L31.0 22.7 L28.8 20.8 L26.7 18.7 L24.8 16.5 L23.3 14.0 L21.9 11.4 L20.9 8.7 L20.1 5.8 L19.7 2.9 L19.5 0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"2\" points=\"21.6,10.4 27.2,15.8 20.9,18.2\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"1\" d=\"M146.5 0.0 L146.7 -2.9 L147.1 -5.8 L147.9 -8.7 L148.9 -11.4 L150.3 -14.0 L151.9 -16.5 L153.7 -18.7 L155.8 -20.8 L158.1 -22.7 L160.5 -24.3 L163.1 -25.6 L165.9 -26.6 L168.7 -27.4 L171.6 -27.9 L174.5 -28.0 L177.5 -27.9 L180.4 -27.4 L183.2 -26.6 L185.9 -25.6 L188.5 -24.3 L191.0 -22.7 L193.3 -20.8 L195.4 -18.7 L197.2 -16.5 L198.8 -14.0 L200.1 -11.4 L201.2 -8.7 L201.9 -5.8 L202.4 -2.9 L202.5 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"1\" points=\"201.7,-6.6 196.6,-12.5 203.2,-14.3\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"3\" d=\"M202.5 -0.0 L202.4 2.9 L201.9 5.8 L201.2 8.7 L200.1 11.4 L198.8 14.0 L197.2 16.5 L195.4 18.7 L193.3 20.8 L191.0 22.7 L188.5 24.3 L185.9 25.6 L183.2 26.6 L180.4 27.4 L177.5 27.9 L174.5 28.0 L171.6 27.9 L168.7 27.4 L165.9 26.6 L163.1 25.6 L160.5 24.3 L158.1 22.7 L155.8 20.8 L153.7 18.7 L151.9 16.5 L150.3 14.0 L148.9 11.4 L147.9 8.7 L147.1 5.8 L146.7 2.9 L146.5 0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"3\" points=\"148.6,10.4 154.3,15.8 147.9,18.2\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"146.5\" cy=\"0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"146.5\" cy=\"0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"75.5\" cy=\"-0.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"202.5\" cy=\"-0.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><text x=\"40.2\" y=\"-10.1\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v0</text><text x=\"167.2\" y=\"-10.1\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v2</text><text x=\"89.6\" y=\"-15.6\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v1</text><text x=\"216.7\" y=\"-15.6\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v3</text><text x=\"47.0\" y=\"-37.4\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"0\" font-weight=\"700\" fill=\"#1f4fa3\">3</text><text x=\"174.0\" y=\"-37.4\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"1\" font-weight=\"700\" fill=\"#1f4fa3\">3</text></svg>",
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4.0 -70.1 291.1 136.0\" width=\"291\" height=\"136\" role=\"img\" aria-label=\"portrait\"><path class=\"arr\" data-arrow=\"0\" d=\"M19.5 -0.0 L19.6 -2.9 L19.9 -5.8 L20.4 -8.7 L21.1 -11.6 L22.0 -14.4 L23.1 -17.1 L24.4 -19.7 L25.9 -22.3 L27.5 -24.7 L29.3 -27.0 L31.3 -29.2 L33.4 -31.2 L35.6 -33.1 L38.0 -34.8 L40.5 -36.4 L43.1 -37.8 L45.8 -39.0 L48.5 -40.0 L51.4 -40.8 L54.2 -41.4 L57.1 -41.8 L60.1 -42.0 L63.0 -42.0 L65.9 -41.8 L68.8 -41.4 L71.7 -40.8 L74.5 -40.0 L77.3 -39.0 L79.9 -37.8 L82.5 -36.4\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"0\" points=\"76.5,-39.2 68.7,-38.4 71.1,-44.8\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"2\" d=\"M82.5 -36.4 L85.0 -34.8 L87.4 -33.1 L89.6 -31.2 L91.7 -29.2 L93.7 -27.0 L95.5 -24.7 L97.1 -22.3 L98.6 -19.7 L99.9 -17.1 L101.0 -14.4 L101.9 -11.6 L102.6 -8.7 L103.1 -5.8 L103.4 -2.9 L103.5 -0.0 L103.4 2.9 L103.1 5.8 L102.6 8.7 L101.9 11.6 L101.0 14.4 L99.9 17.1 L98.6 19.7 L97.1 22.3 L95.5 24.7 L93.7 27.0 L91.7 29.2 L89.6 31.2 L87.4 33.1 L85.0 34.8 L82.5 36.4\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"2\" points=\"88.0,32.6 91.2,25.5 95.6,30.7\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"3\" d=\"M82.5 36.4 L79.9 37.8 L77.3 39.0 L74.5 40.0 L71.7 40.8 L68.8 41.4 L65.9 41.8 L63.0 42.0 L60.1 42.0 L57.1 41.8 L54.2 41.4 L51.4 40.8 L48.5 40.0 L45.8 39.0 L43.1 37.8 L40.5 36.4 L38.0 34.8 L35.6 33.1 L33.4 31.2 L31.3 29.2 L29.3 27.0 L27.5 24.7 L25.9 22.3 L24.4 19.7 L23.1 17.1 L22.0 14.4 L21.1 11.6 L20.4 8.7 L19.9 5.8 L19.6 2.9 L19.5 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"3\" points=\"20.9,10.6 25.9,16.6 19.3,18.2\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"1\" d=\"M179.0 -0.0 L179.1 -2.9 L179.4 -5.8 L180.0 -8.7 L180.7 -11.6 L181.6 -14.4 L182.7 -17.1 L184.0 -19.7 L185.4 -22.3 L187.1 -24.7 L188.9 -27.0 L190.8 -29.2 L192.9 -31.2 L195.2 -33.1 L197.6 -34.8 L200.0 -36.4 L202.6 -37.8 L205.3 -39.0 L208.1 -40.0 L210.9 -40.8 L213.8 -41.4 L216.7 -41.8 L219.6 -42.0 L222.5 -42.0 L225.4 -41.8 L228.3 -41.4 L231.2 -40.8 L234.0 -40.0 L236.8 -39.0 L239.5 -37.8 L242.1 -36.4\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"1\" points=\"236.0,-39.2 228.3,-38.4 230.6,-44.8\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"4\" d=\"M242.1 -36.4 L244.5 -34.8 L246.9 -33.1 L249.2 -31.2 L251.3 -29.2 L253.2 -27.0 L255.0 -24.7 L256.7 -22.3 L258.1 -19.7 L259.4 -17.1 L260.5 -14.4 L261.4 -11.6 L262.1 -8.7 L262.7 -5.8 L263.0 -2.9 L263.1 -0.0 L263.0 2.9 L262.7 5.8 L262.1 8.7 L261.4 11.6 L260.5 14.4 L259.4 17.1 L258.1 19.7 L256.7 22.3 L255.0 24.7 L253.2 27.0 L251.3 29.2 L249.2 31.2 L246.9 33.1 L244.5 34.8 L242.1 36.4\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"4\" points=\"247.6,32.6 250.7,25.5 255.1,30.7\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"5\" d=\"M242.1 36.4 L239.5 37.8 L236.8 39.0 L234.0 40.0 L231.2 40.8 L228.3 41.4 L225.4 41.8 L222.5 42.0 L219.6 42.0 L216.7 41.8 L213.8 41.4 L210.9 40.8 L208.1 40.0 L205.3 39.0 L202.6 37.8 L200.0 36.4 L197.6 34.8 L195.2 33.1 L192.9 31.2 L190.8 29.2 L188.9 27.0 L187.1 24.7 L185.4 22.3 L184.0 19.7 L182.7 17.1 L181.6 14.4 L180.7 11.6 L180.0 8.7 L179.4 5.8 L179.1 2.9 L179.0 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"5\" points=\"180.4,10.6 185.4,16.6 178.8,18.2\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"-0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"-0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"179.0\" cy=\"-0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"179.0\" cy=\"-0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"82.5\" cy=\"-36.4\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"82.5\" cy=\"36.4\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"242.1\" cy=\"-36.4\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"242.1\" cy=\"36.4\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><text x=\"40.2\" y=\"-10.1\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v0</text><text x=\"199.7\" y=\"-10.1\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v3</text><text x=\"90.1\" y=\"-56.2\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v1</text><text x=\"96.6\" y=\"49.0\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v2</text><text x=\"249.6\" y=\"-56.2\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v4</text><text x=\"256.2\" y=\"49.0\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v5</text><text x=\"45.3\" y=\"-27.3\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"0\" font-weight=\"700\" fill=\"#1f4fa3\">3</text><text x=\"204.9\" y=\"-27.3\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"1\" font-weight=\"700\" fill=\"#1f4fa3\">3</text></svg>",
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4.0 -104.6 129.6 209.1\" width=\"130\" height=\"209\" role=\"img\" aria-label=\"portrait\"><path class=\"arr\" data-arrow=\"0\" d=\"M20.0 81.1 L20.0 80.5 L20.0 80.0 L20.0 79.5 L20.0 78.9 L20.0 78.4 L20.0 77.8 L20.0 77.3 L20.0 76.8 L20.0 76.3 L20.0 75.7 L20.0 75.2 L20.0 74.7 L20.0 70.9 L20.0 67.2 L20.0 63.7 L20.0 60.3 L20.0 56.9 L20.0 53.8 L20.0 50.7 L20.0 47.8 L20.0 44.9 L20.0 42.2 L20.0 39.7 L20.0 37.2 L20.0 34.9 L20.0 32.6 L20.0 30.5 L20.0 28.6 L20.0 26.7 L20.0 25.0 L20.0 23.3 L20.0 21.8 L20.0 20.5 L20.0 19.2 L20.0 18.1 L20.0 17.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"0\" points=\"20.0,23.7 23.4,30.7 16.6,30.7\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"2\" d=\"M20.0 17.0 L20.0 16.5 L20.0 16.0 L20.0 15.4 L20.0 14.9 L20.0 14.4 L20.0 13.8 L20.0 13.3 L20.0 12.8 L20.0 12.2 L20.0 11.7 L20.0 11.2 L20.0 10.6 L20.0 6.9 L20.0 3.2 L20.0 -0.3 L20.0 -3.7 L20.0 -7.1 L20.0 -10.2 L20.0 -13.3 L20.0 -16.2 L20.0 -19.1 L20.0 -21.8 L20.0 -24.3 L20.0 -26.8 L20.0 -29.1 L20.0 -31.4 L20.0 -33.5 L20.0 -35.4 L20.0 -37.3 L20.0 -39.0 L20.0 -40.7 L20.0 -42.2 L20.0 -43.5 L20.0 -44.8 L20.0 -45.9 L20.0 -47.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"2\" points=\"20.0,-40.3 23.4,-33.3 16.6,-33.3\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"3\" d=\"M20.0 -47.0 L17.1 -47.2 L14.3 -48.0 L11.6 -49.2 L9.2 -50.9 L7.1 -53.0 L5.5 -55.4 L4.2 -58.0 L3.5 -60.8 L3.2 -63.8 L3.5 -66.7 L4.2 -69.5 L5.5 -72.2 L7.1 -74.5 L9.2 -76.6 L11.6 -78.3 L14.3 -79.5 L17.1 -80.3 L20.0 -80.6 L22.9 -80.3 L25.7 -79.5 L28.4 -78.3 L30.8 -76.6 L32.9 -74.5 L34.5 -72.2 L35.8 -69.5 L36.5 -66.7 L36.8 -63.8 L36.5 -60.8 L35.8 -58.0 L34.5 -55.4 L32.9 -53.0 L30.8 -50.9 L28.4 -49.2 L25.7 -48.0 L22.9 -47.2 L20.0 -47.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"3\" points=\"26.5,-48.3 31.4,-54.4 34.3,-48.2\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"1\" d=\"M95.8 81.1 L95.8 80.5 L95.8 80.0 L95.8 79.5 L95.8 78.9 L95.8 78.4 L95.8 77.8 L95.8 77.3 L95.8 76.8 L95.8 76.3 L95.8 75.7 L95.8 75.2 L95.8 74.7 L95.8 70.9 L95.8 67.2 L95.8 63.7 L95.8 60.3 L95.8 56.9 L95.8 53.8 L95.8 50.7 L95.8 47.8 L95.8 44.9 L95.8 42.2 L95.8 39.7 L95.8 37.2 L95.8 34.9 L95.8 32.6 L95.8 30.5 L95.8 28.6 L95.8 26.7 L95.8 25.0 L95.8 23.3 L95.8 21.8 L95.8 20.5 L95.8 19.2 L95.8 18.1 L95.8 17.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"1\" points=\"95.8,23.7 99.2,30.7 92.4,30.7\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"4\" d=\"M95.8 17.0 L95.8 16.5 L95.8 16.0 L95.8 15.4 L95.8 14.9 L95.8 14.4 L95.8 13.8 L95.8 13.3 L95.8 12.8 L95.8 12.2 L95.8 11.7 L95.8 11.2 L95.8 10.6 L95.8 6.9 L95.8 3.2 L95.8 -0.3 L95.8 -3.7 L95.8 -7.1 L95.8 -10.2 L95.8 -13.3 L95.8 -16.2 L95.8 -19.1 L95.8 -21.8 L95.8 -24.3 L95.8 -26.8 L95.8 -29.1 L95.8 -31.4 L95.8 -33.5 L95.8 -35.4 L95.8 -37.3 L95.8 -39.0 L95.8 -40.7 L95.8 -42.2 L95.8 -43.5 L95.8 -44.8 L95.8 -45.9 L95.8 -47.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"4\" points=\"95.8,-40.3 99.2,-33.3 92.4,-33.3\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"5\" d=\"M95.8 -47.0 L92.9 -47.2 L90.1 -48.0 L87.4 -49.2 L85.0 -50.9 L82.9 -53.0 L81.3 -55.4 L80.0 -58.0 L79.3 -60.8 L79.0 -63.8 L79.3 -66.7 L80.0 -69.5 L81.3 -72.2 L82.9 -74.5 L85.0 -76.6 L87.4 -78.3 L90.1 -79.5 L92.9 -80.3 L95.8 -80.6 L98.7 -80.3 L101.5 -79.5 L104.2 -78.3 L106.6 -76.6 L108.7 -74.5 L110.3 -72.2 L111.6 -69.5 L112.3 -66.7 L112.6 -63.8 L112.3 -60.8 L111.6 -58.0 L110.3 -55.4 L108.7 -53.0 L106.6 -50.9 L104.2 -49.2 L101.5 -48.0 L98.7 -47.2 L95.8 -47.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"5\" points=\"102.3,-48.3 107.2,-54.4 110.1,-48.2\" fill=\"#2b2b2b\"/><circle cx=\"20.0\" cy=\"81.1\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"20.0\" cy=\"81.1\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"95.8\" cy=\"81.1\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"95.8\" cy=\"81.1\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"20.0\" cy=\"17.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"20.0\" cy=\"-47.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"95.8\" cy=\"17.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"95.8\" cy=\"-47.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><text x=\"36.9\" y=\"62.6\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v0</text><text x=\"112.7\" y=\"62.6\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v3</text><text x=\"34.1\" y=\"1.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v1</text><text x=\"20.0\" y=\"-66.3\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v2</text><text x=\"109.9\" y=\"1.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v4</text><text x=\"95.8\" y=\"-66.3\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v5</text><text x=\"13.7\" y=\"49.0\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"0\" font-weight=\"700\" fill=\"#1f4fa3\">3</text><text x=\"89.5\" y=\"49.0\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"1\" font-weight=\"700\" fill=\"#1f4fa3\">3</text></svg>",
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4.0 -104.6 99.8 209.1\" width=\"100\" height=\"209\" role=\"img\" aria-label=\"portrait\"><path class=\"arr\" data-arrow=\"0\" d=\"M66.0 81.1 L66.0 80.5 L66.0 80.0 L66.0 79.5 L66.0 78.9 L66.0 78.4 L66.0 77.8 L66.0 77.3 L66.0 76.8 L66.0 76.3 L66.0 75.7 L66.0 75.2 L66.0 74.7 L66.0 70.9 L66.0 67.2 L66.0 63.7 L66.0 60.3 L66.0 56.9 L66.0 53.8 L66.0 50.7 L66.0 47.8 L66.0 44.9 L66.0 42.2 L66.0 39.7 L66.0 37.2 L66.0 34.9 L66.0 32.6 L66.0 30.5 L66.0 28.6 L66.0 26.7 L66.0 25.0 L66.0 23.3 L66.0 21.8 L66.0 20.5 L66.0 19.2 L66.0 18.1 L66.0 17.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"0\" points=\"66.0,23.7 69.4,30.7 62.6,30.7\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"1\" d=\"M20.0 81.1 L20.0 80.5 L20.0 80.0 L20.0 79.5 L20.0 78.9 L20.0 78.4 L20.0 77.8 L20.0 77.3 L20.0 76.8 L20.0 76.3 L20.0 75.7 L20.0 75.2 L20.0 74.7 L20.0 70.9 L20.0 67.2 L20.0 63.7 L20.0 60.3 L20.0 56.9 L20.0 53.8 L20.0 50.7 L20.0 47.8 L20.0 44.9 L20.0 42.2 L20.0 39.7 L20.0 37.2 L20.0 34.9 L20.0 32.6 L20.0 30.5 L20.0 28.6 L20.0 26.7 L20.0 25.0 L20.0 23.3 L20.0 21.8 L20.0 20.5 L20.0 19.2 L20.0 18.1 L20.0 17.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"1\" points=\"20.0,23.7 23.4,30.7 16.6,30.7\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"2\" d=\"M66.0 17.0 L66.0 16.5 L66.0 16.0 L66.0 15.4 L66.0 14.9 L66.0 14.4 L66.0 13.8 L66.0 13.3 L66.0 12.8 L66.0 12.2 L66.0 11.7 L66.0 11.2 L66.0 10.6 L66.0 6.9 L65.8 3.2 L65.6 -0.3 L65.4 -3.7 L65.0 -7.1 L64.6 -10.2 L64.0 -13.3 L63.4 -16.2 L62.8 -19.1 L62.0 -21.8 L61.2 -24.3 L60.2 -26.8 L59.3 -29.1 L58.2 -31.4 L57.0 -33.5 L55.8 -35.4 L54.5 -37.3 L53.1 -39.0 L51.6 -40.7 L50.0 -42.2 L48.4 -43.5 L46.7 -44.8 L44.9 -45.9 L43.0 -47.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"2\" points=\"48.6,-43.3 56.2,-41.4 51.8,-36.2\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"3\" d=\"M43.0 -47.0 L40.1 -47.2 L37.3 -48.0 L34.6 -49.2 L32.2 -50.9 L30.1 -53.0 L28.5 -55.4 L27.2 -58.0 L26.5 -60.8 L26.2 -63.8 L26.5 -66.7 L27.2 -69.5 L28.5 -72.2 L30.1 -74.5 L32.2 -76.6 L34.6 -78.3 L37.3 -79.5 L40.1 -80.3 L43.0 -80.6 L45.9 -80.3 L48.7 -79.5 L51.4 -78.3 L53.8 -76.6 L55.9 -74.5 L57.5 -72.2 L58.8 -69.5 L59.5 -66.7 L59.8 -63.8 L59.5 -60.8 L58.8 -58.0 L57.5 -55.4 L55.9 -53.0 L53.8 -50.9 L51.4 -49.2 L48.7 -48.0 L45.9 -47.2 L43.0 -47.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"3\" points=\"49.5,-48.3 54.4,-54.4 57.3,-48.2\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"4\" d=\"M20.0 17.0 L20.0 16.5 L20.0 16.0 L20.0 15.4 L20.0 14.9 L20.0 14.4 L20.0 13.8 L20.0 13.3 L20.0 12.8 L20.0 12.2 L20.0 11.7 L20.0 11.2 L20.0 10.6 L20.0 6.9 L20.2 3.2 L20.4 -0.3 L20.6 -3.7 L21.0 -7.1 L21.4 -10.2 L22.0 -13.3 L22.6 -16.2 L23.2 -19.1 L24.0 -21.8 L24.8 -24.3 L25.7 -26.8 L26.7 -29.1 L27.8 -31.4 L29.0 -33.5 L30.2 -35.4 L31.5 -37.3 L32.9 -39.0 L34.4 -40.7 L36.0 -42.2 L37.6 -43.5 L39.3 -44.8 L41.1 -45.9 L43.0 -47.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"4\" points=\"37.4,-43.3 34.2,-36.2 29.8,-41.4\" fill=\"#2b2b2b\"/><circle cx=\"66.0\" cy=\"81.1\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"66.0\" cy=\"81.1\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"20.0\" cy=\"81.1\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"20.0\" cy=\"81.1\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"66.0\" cy=\"17.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"43.0\" cy=\"-47.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"20.0\" cy=\"17.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><text x=\"82.9\" y=\"62.6\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v0</text><text x=\"36.9\" y=\"62.6\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v3</text><text x=\"80.1\" y=\"1.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v1</text><text x=\"43.0\" y=\"-66.3\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v2</text><text x=\"34.1\" y=\"1.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v4</text><text x=\"59.7\" y=\"49.0\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"0\" font-weight=\"700\" fill=\"#1f4fa3\">3</text><text x=\"13.7\" y=\"49.1\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"1\" font-weight=\"700\" fill=\"#1f4fa3\">3</text></svg>",
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4.0 -89.3 165.3 164.8\" width=\"165\" height=\"165\" role=\"img\" aria-label=\"portrait\"><path class=\"arr\" data-arrow=\"0\" d=\"M19.5 0.0 L19.6 -2.9 L19.8 -5.9 L20.2 -8.8 L20.7 -11.6 L21.4 -14.5 L22.2 -17.3 L23.2 -20.1 L24.3 -22.8 L25.6 -25.4 L27.0 -28.0 L28.5 -30.5 L30.2 -32.9 L32.0 -35.3 L33.9 -37.5 L35.9 -39.6 L38.0 -41.6 L40.3 -43.5 L42.6 -45.3 L45.0 -47.0 L47.5 -48.5 L50.1 -49.9 L52.7 -51.2 L55.4 -52.3 L58.2 -53.3 L61.0 -54.1 L63.9 -54.8 L66.8 -55.3 L69.7 -55.7 L72.6 -55.9 L75.5 -56.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"0\" points=\"68.8,-55.6 62.3,-51.3 61.5,-58.1\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"1\" d=\"M131.5 -0.0 L131.5 2.9 L131.2 5.9 L130.9 8.8 L130.3 11.6 L129.6 14.5 L128.8 17.3 L127.8 20.1 L126.7 22.8 L125.4 25.4 L124.0 28.0 L122.5 30.5 L120.8 32.9 L119.1 35.3 L117.2 37.5 L115.1 39.6 L113.0 41.6 L110.8 43.5 L108.5 45.3 L106.0 47.0 L103.5 48.5 L101.0 49.9 L98.3 51.2 L95.6 52.3 L92.8 53.3 L90.0 54.1 L87.2 54.8 L84.3 55.3 L81.4 55.7 L78.5 55.9 L75.5 56.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"1\" points=\"82.2,55.6 88.7,51.3 89.6,58.1\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"2\" d=\"M75.5 -56.0 L78.5 -55.9 L81.4 -55.7 L84.3 -55.3 L87.2 -54.8 L90.0 -54.1 L92.8 -53.3 L95.6 -52.3 L98.3 -51.2 L101.0 -49.9 L103.5 -48.5 L106.0 -47.0 L108.5 -45.3 L110.8 -43.5 L113.0 -41.6 L115.1 -39.6 L117.2 -37.5 L119.1 -35.3 L120.8 -32.9 L122.5 -30.5 L124.0 -28.0 L125.4 -25.4 L126.7 -22.8 L127.8 -20.1 L128.8 -17.3 L129.6 -14.5 L130.3 -11.6 L130.9 -8.8 L131.2 -5.9 L131.5 -2.9 L131.5 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"2\" points=\"130.5,-10.6 125.9,-16.9 132.6,-18.1\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"3\" d=\"M75.5 56.0 L72.6 55.9 L69.7 55.7 L66.8 55.3 L63.9 54.8 L61.0 54.1 L58.2 53.3 L55.4 52.3 L52.7 51.2 L50.1 49.9 L47.5 48.5 L45.0 47.0 L42.6 45.3 L40.3 43.5 L38.0 41.6 L35.9 39.6 L33.9 37.5 L32.0 35.3 L30.2 32.9 L28.5 30.5 L27.0 28.0 L25.6 25.4 L24.3 22.8 L23.2 20.1 L22.2 17.3 L21.4 14.5 L20.7 11.6 L20.2 8.8 L19.8 5.9 L19.6 2.9 L19.5 0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"3\" points=\"20.5,10.6 25.2,16.9 18.5,18.1\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"131.5\" cy=\"-0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"131.5\" cy=\"-0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"75.5\" cy=\"-56.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"75.5\" cy=\"56.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><text x=\"36.4\" y=\"-18.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v0</text><text x=\"148.5\" y=\"-18.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v2</text><text x=\"75.5\" y=\"-75.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v1</text><text x=\"75.5\" y=\"36.6\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v3</text><text x=\"28.7\" y=\"-46.4\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"0\" font-weight=\"700\" fill=\"#1f4fa3\">3</text><text x=\"108.0\" y=\"32.8\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"1\" font-weight=\"700\" fill=\"#1f4fa3\">3</text></svg>",
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4.0 -52.0 359.0 104.0\" width=\"359\" height=\"104\" role=\"img\" aria-label=\"portrait\"><path class=\"arr\" data-arrow=\"0\" d=\"M19.5 0.0 L20.0 0.0 L20.6 0.0 L21.1 0.0 L21.6 0.0 L22.2 0.0 L22.7 0.0 L23.2 0.0 L23.8 0.0 L24.3 0.0 L24.8 0.0 L25.4 0.0 L25.9 0.0 L29.7 0.0 L33.3 0.0 L36.9 0.0 L40.3 0.0 L43.6 0.0 L46.8 0.0 L49.8 0.0 L52.8 0.0 L55.6 0.0 L58.3 0.0 L60.9 0.0 L63.3 0.0 L65.7 0.0 L67.9 0.0 L70.0 0.0 L72.0 0.0 L73.8 0.0 L75.6 0.0 L77.2 0.0 L78.7 0.0 L80.1 0.0 L81.3 0.0 L82.5 0.0 L83.5 0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"0\" points=\"76.8,0.0 69.8,3.4 69.8,-3.4\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"1\" d=\"M331.5 -0.0 L331.0 -0.0 L330.5 -0.0 L329.9 -0.0 L329.4 -0.0 L328.9 -0.0 L328.3 -0.0 L327.8 -0.0 L327.3 -0.0 L326.7 -0.0 L326.2 -0.0 L325.7 -0.0 L325.1 -0.0 L321.3 -0.0 L317.7 -0.0 L314.1 -0.0 L310.7 -0.0 L307.4 -0.0 L304.2 -0.0 L301.2 -0.0 L298.2 -0.0 L295.4 -0.0 L292.7 -0.0 L290.1 -0.0 L287.7 -0.0 L285.3 -0.0 L283.1 -0.0 L281.0 -0.0 L279.0 -0.0 L277.2 -0.0 L275.4 -0.0 L273.8 -0.0 L272.3 -0.0 L270.9 -0.0 L269.7 -0.0 L268.5 -0.0 L267.5 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"1\" points=\"274.2,-0.0 281.2,-3.4 281.2,3.4\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"2\" d=\"M83.5 0.0 L84.0 0.0 L84.6 0.0 L85.1 0.0 L85.6 0.0 L86.2 0.0 L86.7 0.0 L87.2 0.0 L87.8 0.0 L88.3 0.0 L88.8 0.0 L89.4 0.0 L89.9 0.0 L93.7 0.0 L97.3 0.0 L100.9 0.0 L104.3 0.0 L107.6 0.0 L110.8 0.0 L113.8 0.0 L116.8 0.0 L119.6 0.0 L122.3 0.0 L124.9 0.0 L127.3 0.0 L129.7 0.0 L131.9 0.0 L134.0 0.0 L136.0 0.0 L137.8 0.0 L139.6 0.0 L141.2 0.0 L142.7 0.0 L144.1 0.0 L145.3 0.0 L146.5 0.0 L147.5 0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"2\" points=\"140.8,0.0 133.8,3.4 133.8,-3.4\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"3\" d=\"M147.5 0.0 L147.7 -2.9 L148.1 -5.8 L148.9 -8.7 L149.9 -11.4 L151.3 -14.0 L152.8 -16.5 L154.7 -18.7 L156.8 -20.8 L159.0 -22.7 L161.5 -24.3 L164.1 -25.6 L166.9 -26.6 L169.7 -27.4 L172.6 -27.9 L175.5 -28.0 L178.4 -27.9 L181.3 -27.4 L184.2 -26.6 L186.9 -25.6 L189.5 -24.3 L192.0 -22.7 L194.3 -20.8 L196.3 -18.7 L198.2 -16.5 L199.8 -14.0 L201.1 -11.4 L202.2 -8.7 L202.9 -5.8 L203.4 -2.9 L203.5 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"3\" points=\"202.7,-6.6 197.6,-12.5 204.2,-14.3\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"4\" d=\"M203.5 -0.0 L203.4 2.9 L202.9 5.8 L202.2 8.7 L201.1 11.4 L199.8 14.0 L198.2 16.5 L196.3 18.7 L194.3 20.8 L192.0 22.7 L189.5 24.3 L186.9 25.6 L184.2 26.6 L181.3 27.4 L178.4 27.9 L175.5 28.0 L172.6 27.9 L169.7 27.4 L166.9 26.6 L164.1 25.6 L161.5 24.3 L159.0 22.7 L156.8 20.8 L154.7 18.7 L152.8 16.5 L151.3 14.0 L149.9 11.4 L148.9 8.7 L148.1 5.8 L147.7 2.9 L147.5 0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"4\" points=\"148.3,6.6 153.4,12.5 146.9,14.3\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"5\" d=\"M267.5 -0.0 L267.0 -0.0 L266.5 -0.0 L265.9 -0.0 L265.4 -0.0 L264.9 -0.0 L264.3 -0.0 L263.8 -0.0 L263.3 -0.0 L262.7 -0.0 L262.2 -0.0 L261.7 -0.0 L261.1 -0.0 L257.3 -0.0 L253.7 -0.0 L250.1 -0.0 L246.7 -0.0 L243.4 -0.0 L240.2 -0.0 L237.2 -0.0 L234.2 -0.0 L231.4 -0.0 L228.7 -0.0 L226.1 -0.0 L223.7 -0.0 L221.3 -0.0 L219.1 -0.0 L217.0 -0.0 L215.0 -0.0 L213.2 -0.0 L211.4 -0.0 L209.8 -0.0 L208.3 -0.0 L206.9 -0.0 L205.7 -0.0 L204.5 -0.0 L203.5 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"5\" points=\"210.2,-0.0 217.2,-3.4 217.2,3.4\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"331.5\" cy=\"-0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"331.5\" cy=\"-0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"83.5\" cy=\"0.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"147.5\" cy=\"0.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"203.5\" cy=\"-0.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"267.5\" cy=\"-0.0\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><text x=\"19.5\" y=\"-23.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v0</text><text x=\"331.5\" y=\"-23.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v4</text><text x=\"83.5\" y=\"-19.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v1</text><text x=\"164.5\" y=\"-8.5\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v2</text><text x=\"186.5\" y=\"5.5\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v3</text><text x=\"267.5\" y=\"-19.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v5</text><text x=\"51.5\" y=\"9.3\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"0\" font-weight=\"700\" fill=\"#1f4fa3\">3</text><text x=\"299.5\" y=\"-9.3\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"1\" font-weight=\"700\" fill=\"#1f4fa3\">3</text></svg>",
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4.0 -108.0 221.3 216.1\" width=\"221\" height=\"216\" role=\"img\" aria-label=\"portrait\"><path class=\"arr\" data-arrow=\"0\" d=\"M19.5 0.0 L19.6 -2.9 L19.7 -5.9 L20.0 -8.8 L20.3 -11.7 L20.8 -14.6 L21.3 -17.5 L22.0 -20.3 L22.8 -23.2 L23.6 -26.0 L24.6 -28.7 L25.6 -31.5 L26.8 -34.2 L28.0 -36.8 L29.3 -39.5 L30.8 -42.0 L32.3 -44.5 L33.9 -47.0 L35.5 -49.4 L37.3 -51.7 L39.2 -54.0 L41.1 -56.2 L43.1 -58.4 L45.2 -60.4 L47.3 -62.4 L49.5 -64.4 L51.8 -66.2 L54.1 -68.0 L56.5 -69.7 L59.0 -71.3 L61.5 -72.8\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"0\" points=\"55.9,-69.2 52.1,-62.4 48.2,-68.0\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"1\" d=\"M187.6 -0.0 L187.5 2.9 L187.4 5.9 L187.1 8.8 L186.7 11.7 L186.3 14.6 L185.7 17.5 L185.1 20.3 L184.3 23.2 L183.5 26.0 L182.5 28.7 L181.4 31.5 L180.3 34.2 L179.1 36.8 L177.7 39.5 L176.3 42.0 L174.8 44.5 L173.2 47.0 L171.5 49.4 L169.8 51.7 L167.9 54.0 L166.0 56.2 L164.0 58.4 L161.9 60.4 L159.8 62.4 L157.5 64.4 L155.3 66.2 L152.9 68.0 L150.5 69.7 L148.1 71.3 L145.6 72.8\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"1\" points=\"151.2,69.2 155.0,62.4 158.9,68.0\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"2\" d=\"M61.5 -72.8 L64.1 -74.2 L66.7 -75.5 L69.4 -76.8 L72.1 -77.9 L74.8 -79.0 L77.6 -79.9 L80.4 -80.8 L83.2 -81.5 L86.1 -82.2 L88.9 -82.8 L91.8 -83.2 L94.7 -83.6 L97.7 -83.8 L100.6 -84.0 L103.5 -84.0 L106.5 -84.0 L109.4 -83.8 L112.3 -83.6 L115.2 -83.2 L118.1 -82.8 L121.0 -82.2 L123.9 -81.5 L126.7 -80.8 L129.5 -79.9 L132.3 -79.0 L135.0 -77.9 L137.7 -76.8 L140.4 -75.5 L143.0 -74.2 L145.6 -72.8\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"2\" points=\"139.6,-75.9 131.8,-75.8 134.7,-81.9\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"3\" d=\"M145.6 -72.8 L148.1 -71.3 L150.5 -69.7 L152.9 -68.0 L155.3 -66.2 L157.5 -64.4 L159.8 -62.4 L161.9 -60.4 L164.0 -58.4 L166.0 -56.2 L167.9 -54.0 L169.8 -51.7 L171.5 -49.4 L173.2 -47.0 L174.8 -44.5 L176.3 -42.0 L177.7 -39.5 L179.1 -36.8 L180.3 -34.2 L181.4 -31.5 L182.5 -28.7 L183.5 -26.0 L184.3 -23.2 L185.1 -20.3 L185.7 -17.5 L186.3 -14.6 L186.7 -11.7 L187.1 -8.8 L187.4 -5.9 L187.5 -2.9 L187.6 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"3\" points=\"186.9,-10.7 182.6,-17.2 189.4,-18.0\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"4\" d=\"M145.6 72.8 L143.0 74.2 L140.4 75.5 L137.7 76.8 L135.0 77.9 L132.3 79.0 L129.5 79.9 L126.7 80.8 L123.9 81.5 L121.0 82.2 L118.1 82.8 L115.2 83.2 L112.3 83.6 L109.4 83.8 L106.5 84.0 L103.5 84.0 L100.6 84.0 L97.7 83.8 L94.7 83.6 L91.8 83.2 L88.9 82.8 L86.1 82.2 L83.2 81.5 L80.4 80.8 L77.6 79.9 L74.8 79.0 L72.1 77.9 L69.4 76.8 L66.7 75.5 L64.1 74.2 L61.5 72.8\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"4\" points=\"67.5,75.9 75.2,75.8 72.4,81.9\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"5\" d=\"M61.5 72.8 L59.0 71.3 L56.5 69.7 L54.1 68.0 L51.8 66.2 L49.5 64.4 L47.3 62.4 L45.2 60.4 L43.1 58.4 L41.1 56.2 L39.2 54.0 L37.3 51.7 L35.5 49.4 L33.9 47.0 L32.3 44.5 L30.8 42.0 L29.3 39.5 L28.0 36.8 L26.8 34.2 L25.6 31.5 L24.6 28.7 L23.6 26.0 L22.8 23.2 L22.0 20.3 L21.3 17.5 L20.8 14.6 L20.3 11.7 L20.0 8.8 L19.7 5.9 L19.6 2.9 L19.5 0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"5\" points=\"20.2,10.7 24.4,17.2 17.7,18.0\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"187.6\" cy=\"-0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"187.6\" cy=\"-0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"61.5\" cy=\"-72.8\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"145.6\" cy=\"-72.8\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"145.6\" cy=\"72.8\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"61.5\" cy=\"72.8\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><text x=\"36.4\" y=\"-18.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v0</text><text x=\"204.5\" y=\"-18.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v3</text><text x=\"61.5\" y=\"-92.2\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v1</text><text x=\"153.1\" y=\"-92.6\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v2</text><text x=\"159.7\" y=\"85.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v4</text><text x=\"61.5\" y=\"53.4\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">v5</text><text x=\"38.7\" y=\"-37.3\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"0\" font-weight=\"700\" fill=\"#1f4fa3\">3</text><text x=\"168.4\" y=\"37.6\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"1\" font-weight=\"700\" fill=\"#1f4fa3\">3</text></svg>"
+ ]
+}

@@ -1,0 +1,239 @@
+{
+ "short": "T4",
+ "param": "k",
+ "free": "the free critical orbit",
+ "maps": [
+  "f = A∘B",
+  "partner g = B∘A",
+  "U = A∘μ∘B, commutes with f"
+ ],
+ "forced": [
+  "q²",
+  1.6568542494923806
+ ],
+ "title": "T4: a degree 4 curve with a hidden second map",
+ "tab": "degree4",
+ "portrait": "",
+ "formula": "<span class=\"m\">f(w) = β<sub>k</sub>(w + 1/w)²</span><span class=\"m\">(β<sub>k</sub>(X) − p) / (β<sub>k</sub>(X) − q) = k (X + 2) / (X − 6)</span>p = −1 + √2, q = −1 − √2",
+ "text": "<p><b>The family.</b> Put p = −1 + √2 and q = −1 − √2. For a parameter k let β<sub>k</sub> be the Möbius map with <span class=\"m\">(β<sub>k</sub>(X) − p) / (β<sub>k</sub>(X) − q) = k (X + 2) / (X − 6).</span>With A(z) = z² and B(w) = β<sub>k</sub>(w + 1/w) the maps are <span class=\"m\">f = A∘B : w ↦ β<sub>k</sub>(w + 1/w)²&nbsp;&nbsp; and its partner&nbsp;&nbsp; g = B∘A : z ↦ β<sub>k</sub>(z² + 1/z²),</span>both of degree 4, with B∘f = g∘B. The parameter pictures are drawn for f.</p><p><b>Critical orbits of f.</b> Six critical points, four critical values: p², 0, ∞ and β<sub>k</sub>(2)². The value p² lands on the fixed point q², whose multiplier is 4p/k. The values 0 and ∞ have the same image β<sub>k</sub>(∞)². So two critical orbits remain, those of x = β<sub>k</sub>(2)² and y = β<sub>k</sub>(∞)², on a curve with one parameter: they are tied by a relation.</p><p><b>The relation.</b> With μ(z) = (1 − z)/(1 + z) the map <span class=\"m\">U = A∘μ∘B</span> also has degree 4, commutes with f, is different from f, and U∘U = f∘f. It carries each of the two orbits to the other, one step later: U(x) = f(y) and U(y) = f(x). The relation is not a merger of the two orbits and no symmetry of f exchanges them (argument confirmed by the verifier, read by one reader); the tie is a second map commuting with f. Choose U in the box “Selected map”: since U∘U = f∘f it has the same Julia set as f, while the periods, and so the colors, may differ.</p><p><b>What to look at.</b> Outside the circle |k| = 4p ≈ 1.657 the fixed point q² attracts and takes both free orbits (blue). Inside, the small copies belong to other cycles. At k = ±p and k = ±ip the map is postcritically finite. The two punctures k = 0 and k = ∞ are honest: fixed point multipliers grow without bound there (at k = 0 like 1/k; at k = ∞ like √k, measured). The puncture k = ∞ is on the parameter sphere.</p><p class=\"small\">Sources: the factorisation f = A∘B, g = B∘A as a source of such curves is in arXiv:1607.04471 (Conjecture 4.8 there describes relations given by a commuting map). Family, formulas and the statement that the relation is neither a critical orbit merger nor a symmetry: confirmed by one independent verifier of this project. The commuting form with U: this session only, checked at 200 random points per identity in double precision.</p>",
+ "links": [
+  [
+   "Present page of this curve",
+   "../dge4/t4/index.html"
+  ],
+  [
+   "Degree 4 and up",
+   "../dge4/index.html"
+  ]
+ ],
+ "raw": "RAW: one session. Formulas of this family: confirmed by one independent verifier. Pictures: numerical illustrations, not theorems.",
+ "legend": {
+  "first": [
+   [
+    "rgb(42,120,214)",
+    "the forced fixed point q² attracts"
+   ]
+  ],
+  "periods": [
+   [
+    "rgb(224,224,224)",
+    "1"
+   ],
+   [
+    "rgb(240,135,30)",
+    "2"
+   ],
+   [
+    "rgb(50,160,60)",
+    "3"
+   ],
+   [
+    "rgb(205,50,50)",
+    "4"
+   ],
+   [
+    "rgb(140,100,190)",
+    "5"
+   ],
+   [
+    "rgb(140,90,75)",
+    "6"
+   ],
+   [
+    "rgb(225,120,190)",
+    "7"
+   ],
+   [
+    "rgb(30,185,200)",
+    "8"
+   ],
+   [
+    "rgb(185,185,40)",
+    "9"
+   ],
+   [
+    "rgb(90,90,200)",
+    "10"
+   ],
+   [
+    "rgb(20,120,110)",
+    "11"
+   ],
+   [
+    "rgb(170,60,120)",
+    "12"
+   ],
+   [
+    "rgb(150,150,150)",
+    "13 and more"
+   ],
+   [
+    "#000",
+    "none found"
+   ]
+  ]
+ },
+ "id": "t4",
+ "script": "scripts/t4.fs",
+ "start": [
+  -1.05,
+  0.12
+ ],
+ "view": [
+  0.0,
+  0.0,
+  4.61538
+ ],
+ "viewers": [
+  "Parameter plane",
+  "Dynamical sphere",
+  "Parameter sphere"
+ ],
+ "counted": "Colors at 900 random points of the start view, against an exact count: 876 right, 24 black although there is a cycle, no wrong color.",
+ "cards": [
+  {
+   "n": 1,
+   "kind": "puncture",
+   "title": "Puncture k = 0",
+   "at": [
+    0.0,
+    0.0
+   ],
+   "view": [
+    0.0,
+    0.0,
+    1.154
+   ],
+   "body": "<p>k = 0: the map tends to the constant p² away from two points; the multiplier 4p/k of the fixed point q² tends to ∞.</p><p>Honest puncture: the multiplier of a fixed point grows without bound.</p>"
+  },
+  {
+   "n": 2,
+   "kind": "puncture",
+   "title": "Puncture k = ∞",
+   "at": null,
+   "view": null,
+   "body": "<p>k = ∞: the map tends to the constant q² away from two points; the multiplier 4p/k of the fixed point q² tends to 0.</p><p>Honest puncture: fixed point multipliers grow without bound, like √k (measured).</p>"
+  },
+  {
+   "n": 3,
+   "kind": "special",
+   "title": "Special map k = p",
+   "at": [
+    0.41421356237309515,
+    0.0
+   ],
+   "view": [
+    0.41421356237309515,
+    0.0,
+    1.154
+   ],
+   "body": "<p>k = p: postcritically finite</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     4.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 4,
+   "kind": "special",
+   "title": "Special map k = −p",
+   "at": [
+    -0.41421356237309515,
+    0.0
+   ],
+   "view": [
+    -0.41421356237309515,
+    0.0,
+    1.154
+   ],
+   "body": "<p>k = −p: postcritically finite</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     -4.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 5,
+   "kind": "special",
+   "title": "Special map k = ip",
+   "at": [
+    0.0,
+    0.41421356237309515
+   ],
+   "view": [
+    0.0,
+    0.41421356237309515,
+    1.154
+   ],
+   "body": "<p>k = ip: postcritically finite</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     0.0,
+     -4.0
+    ]
+   ]
+  },
+  {
+   "n": 6,
+   "kind": "special",
+   "title": "Special map k = −ip",
+   "at": [
+    0.0,
+    -0.41421356237309515
+   ],
+   "view": [
+    0.0,
+    -0.41421356237309515,
+    1.154
+   ],
+   "body": "<p>k = −ip: postcritically finite</p>",
+   "num": [
+    "repelling",
+    1,
+    [
+     0.0,
+     4.0
+    ]
+   ]
+  }
+ ],
+ "num": [
+  "attracted",
+  2,
+  [
+   -0.038659,
+   -0.050355
+  ]
+ ],
+ "pics": []
+}

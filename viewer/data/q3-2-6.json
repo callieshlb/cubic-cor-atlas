@@ -1,0 +1,1490 @@
+{
+ "short": "(3)/2#6",
+ "param": "t",
+ "free": "the free critical point",
+ "title": "Quartic polynomials: a critical point of local degree 3 of period 3",
+ "tab": "degree4",
+ "portrait": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-4.0 -70.1 131.5 136.0\" width=\"132\" height=\"136\" role=\"img\" aria-label=\"portrait\"><path class=\"arr\" data-arrow=\"0\" d=\"M19.5 -0.0 L19.6 -2.9 L19.9 -5.8 L20.4 -8.7 L21.1 -11.6 L22.0 -14.4 L23.1 -17.1 L24.4 -19.7 L25.9 -22.3 L27.5 -24.7 L29.3 -27.0 L31.3 -29.2 L33.4 -31.2 L35.6 -33.1 L38.0 -34.8 L40.5 -36.4 L43.1 -37.8 L45.8 -39.0 L48.5 -40.0 L51.4 -40.8 L54.2 -41.4 L57.1 -41.8 L60.1 -42.0 L63.0 -42.0 L65.9 -41.8 L68.8 -41.4 L71.7 -40.8 L74.5 -40.0 L77.3 -39.0 L79.9 -37.8 L82.5 -36.4\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"0\" points=\"76.5,-39.2 68.7,-38.4 71.1,-44.8\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"1\" d=\"M82.5 -36.4 L85.0 -34.8 L87.4 -33.1 L89.6 -31.2 L91.7 -29.2 L93.7 -27.0 L95.5 -24.7 L97.1 -22.3 L98.6 -19.7 L99.9 -17.1 L101.0 -14.4 L101.9 -11.6 L102.6 -8.7 L103.1 -5.8 L103.4 -2.9 L103.5 -0.0 L103.4 2.9 L103.1 5.8 L102.6 8.7 L101.9 11.6 L101.0 14.4 L99.9 17.1 L98.6 19.7 L97.1 22.3 L95.5 24.7 L93.7 27.0 L91.7 29.2 L89.6 31.2 L87.4 33.1 L85.0 34.8 L82.5 36.4\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"1\" points=\"88.0,32.6 91.2,25.5 95.6,30.7\" fill=\"#2b2b2b\"/><path class=\"arr\" data-arrow=\"2\" d=\"M82.5 36.4 L79.9 37.8 L77.3 39.0 L74.5 40.0 L71.7 40.8 L68.8 41.4 L65.9 41.8 L63.0 42.0 L60.1 42.0 L57.1 41.8 L54.2 41.4 L51.4 40.8 L48.5 40.0 L45.8 39.0 L43.1 37.8 L40.5 36.4 L38.0 34.8 L35.6 33.1 L33.4 31.2 L31.3 29.2 L29.3 27.0 L27.5 24.7 L25.9 22.3 L24.4 19.7 L23.1 17.1 L22.0 14.4 L21.1 11.6 L20.4 8.7 L19.9 5.8 L19.6 2.9 L19.5 -0.0\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><polygon class=\"arh\" data-arrow=\"2\" points=\"20.9,10.6 25.9,16.6 19.3,18.2\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"-0.0\" r=\"6\" fill=\"#2b2b2b\"/><circle cx=\"19.5\" cy=\"-0.0\" r=\"8.9\" fill=\"none\" stroke=\"#2b2b2b\" stroke-width=\"1.3\"/><circle cx=\"82.5\" cy=\"-36.4\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><circle cx=\"82.5\" cy=\"36.4\" r=\"5.5\" fill=\"#fff\" stroke=\"#2b2b2b\" stroke-width=\"1.5\"/><text x=\"40.2\" y=\"-10.1\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">c</text><text x=\"90.1\" y=\"-56.2\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">x₁</text><text x=\"96.6\" y=\"49.0\" font-size=\"12\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#2b2b2b\">x₂</text><text x=\"45.3\" y=\"-27.3\" font-size=\"10\" text-anchor=\"middle\" dominant-baseline=\"central\" class=\"dg\" data-arrow=\"0\" font-weight=\"700\" fill=\"#1f4fa3\">3</text></svg>",
+ "formula": "c → x<sub>1</sub> → x<sub>2</sub> → c<span class=\"m\">f(z) = 1 + a₃ z³ + a₄ z⁴</span><span class=\"m\">a₄ = (−t⁴ + t³ − 1) / (t³(t − 1))</span><span class=\"m\">a₃ = (t⁵ − t⁴ + 1) / (t³(t − 1))</span>c = 0, x<sub>1</sub> = 1, x<sub>2</sub> = t",
+ "text": "<p>Quartic polynomials with one free critical point: every other critical point follows the pattern above.</p><p>At 7 parameters (∞ counted) the map degenerates. At 15 further parameters two marked points meet or the limit has to be taken, and the limit is still a quartic polynomial: these “other punctures” are behind a switch. 40 special maps were found by Newton's method, not claimed complete.</p>",
+ "links": [
+  [
+   "Quartic polynomials: all 33 curves",
+   "../dge4/quartic.html"
+  ],
+  [
+   "Degree 4 and up",
+   "../dge4/index.html"
+  ]
+ ],
+ "raw": "RAW: a numerical illustration. The formulas and the punctures were checked by two programs, not by a person.",
+ "legend": {
+  "first": [
+   [
+    "rgb(236,222,186)",
+    "the free critical point escapes to ∞"
+   ],
+   [
+    "rgb(42,120,214)",
+    "caught by the marked cycle, phase 1"
+   ],
+   [
+    "rgb(235,104,52)",
+    "phase 2"
+   ],
+   [
+    "rgb(27,175,122)",
+    "phase 3"
+   ]
+  ],
+  "periods": [
+   [
+    "rgb(224,224,224)",
+    "1"
+   ],
+   [
+    "rgb(240,135,30)",
+    "2"
+   ],
+   [
+    "rgb(50,160,60)",
+    "3"
+   ],
+   [
+    "rgb(205,50,50)",
+    "4"
+   ],
+   [
+    "rgb(140,100,190)",
+    "5"
+   ],
+   [
+    "rgb(140,90,75)",
+    "6"
+   ],
+   [
+    "rgb(225,120,190)",
+    "7"
+   ],
+   [
+    "rgb(30,185,200)",
+    "8"
+   ],
+   [
+    "rgb(185,185,40)",
+    "9"
+   ],
+   [
+    "rgb(90,90,200)",
+    "10"
+   ],
+   [
+    "rgb(20,120,110)",
+    "11"
+   ],
+   [
+    "rgb(170,60,120)",
+    "12"
+   ],
+   [
+    "rgb(150,150,150)",
+    "13 and more"
+   ],
+   [
+    "#000",
+    "none found"
+   ]
+  ]
+ },
+ "id": "q3-2-6",
+ "script": "scripts/q3-2-6.fs",
+ "start": [
+  1.5190476822031205,
+  0.5308920320611495
+ ],
+ "view": [
+  0.08020050125313272,
+  0.0,
+  4.0812
+ ],
+ "viewers": [
+  "Parameter plane",
+  "Dynamical plane",
+  "Parameter sphere"
+ ],
+ "counted": "Colors at 900 random points of the start view, against an exact count: 894 right, 6 black although there is a cycle, no wrong color.",
+ "cards": [
+  {
+   "n": 1,
+   "kind": "puncture",
+   "title": "Puncture t = -0.51891 − 0.66661i",
+   "at": [
+    -0.518912794385,
+    -0.666609844932
+   ],
+   "view": [
+    -0.518912794385,
+    -0.666609844932,
+    0.7711
+   ],
+   "body": "<p class=\"num\">t = -0.518912794385 − 0.666609844932i</p><p>The map degenerates here: no quartic polynomial in the limit.</p><p class=\"small\">RAW: not yet independently verified.</p>"
+  },
+  {
+   "n": 2,
+   "kind": "puncture",
+   "title": "Puncture t = -0.51891 + 0.66661i",
+   "at": [
+    -0.518912794385,
+    0.666609844932
+   ],
+   "view": [
+    -0.518912794385,
+    0.666609844932,
+    0.7711
+   ],
+   "body": "<p class=\"num\">t = -0.518912794385 + 0.666609844932i</p><p>The map degenerates here: no quartic polynomial in the limit.</p><p class=\"small\">RAW: not yet independently verified.</p>"
+  },
+  {
+   "n": 3,
+   "kind": "puncture",
+   "title": "Puncture t = 1.0189 − 0.60257i",
+   "at": [
+    1.018912794385,
+    -0.602565419999
+   ],
+   "view": [
+    1.018912794385,
+    -0.602565419999,
+    0.7273
+   ],
+   "body": "<p class=\"num\">t = 1.01891279439 − 0.602565419999i</p><details><summary>more digits</summary><p class=\"num\">t = 1.018912794385 − 0.602565419999i</p></details><p>The map degenerates here: no quartic polynomial in the limit.</p><p class=\"small\">RAW: not yet independently verified.</p>"
+  },
+  {
+   "n": 4,
+   "kind": "puncture",
+   "title": "Puncture t = 1.0189 + 0.60257i",
+   "at": [
+    1.018912794385,
+    0.602565419999
+   ],
+   "view": [
+    1.018912794385,
+    0.602565419999,
+    0.7273
+   ],
+   "body": "<p class=\"num\">t = 1.01891279439 + 0.602565419999i</p><details><summary>more digits</summary><p class=\"num\">t = 1.018912794385 + 0.602565419999i</p></details><p>The map degenerates here: no quartic polynomial in the limit.</p><p class=\"small\">RAW: not yet independently verified.</p>"
+  },
+  {
+   "n": 5,
+   "kind": "puncture",
+   "title": "Puncture t = 1 + 0i",
+   "at": [
+    1.0,
+    0.0
+   ],
+   "view": [
+    1.0,
+    0.0,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 1 + 0i</p><p>The map degenerates here: no quartic polynomial in the limit.</p><p class=\"small\">RAW: not yet independently verified.</p>"
+  },
+  {
+   "n": 6,
+   "kind": "puncture",
+   "title": "Puncture t = 0 + 0i",
+   "at": [
+    0.0,
+    0.0
+   ],
+   "view": [
+    0.0,
+    0.0,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 0 + 0i</p><p>The map degenerates here: no quartic polynomial in the limit.</p><p class=\"small\">RAW: not yet independently verified.</p>"
+  },
+  {
+   "n": 7,
+   "kind": "puncture",
+   "title": "Puncture t = ∞",
+   "at": null,
+   "view": null,
+   "body": "<p>The map degenerates here: no quartic polynomial in the limit.</p><p class=\"small\">RAW: not yet independently verified.</p>"
+  },
+  {
+   "n": 8,
+   "kind": "other",
+   "title": "Other puncture t = -0.85667 + 0i",
+   "at": [
+    -0.856674883855,
+    0.0
+   ],
+   "view": [
+    -0.856674883855,
+    0.0,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -0.856674883855 + 0i</p><p>Here c and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 9,
+   "kind": "other",
+   "title": "Other puncture t = -0.15005 − 0.89746i",
+   "at": [
+    -0.150051490709,
+    -0.897460326373
+   ],
+   "view": [
+    -0.150051490709,
+    -0.897460326373,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -0.150051490709 − 0.897460326373i</p><p>Here c and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 10,
+   "kind": "other",
+   "title": "Other puncture t = -0.15005 + 0.89746i",
+   "at": [
+    -0.150051490709,
+    0.897460326373
+   ],
+   "view": [
+    -0.150051490709,
+    0.897460326373,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -0.150051490709 + 0.897460326373i</p><p>Here c and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 11,
+   "kind": "other",
+   "title": "Other puncture t = 1.0784 − 0.49694i",
+   "at": [
+    1.078388932637,
+    -0.496939665147
+   ],
+   "view": [
+    1.078388932637,
+    -0.496939665147,
+    0.7273
+   ],
+   "body": "<p class=\"num\">t = 1.07838893264 − 0.496939665147i</p><details><summary>more digits</summary><p class=\"num\">t = 1.078388932637 − 0.496939665147i</p></details><p>Here c and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 12,
+   "kind": "other",
+   "title": "Other puncture t = 1.0784 + 0.49694i",
+   "at": [
+    1.078388932637,
+    0.496939665147
+   ],
+   "view": [
+    1.078388932637,
+    0.496939665147,
+    0.7273
+   ],
+   "body": "<p class=\"num\">t = 1.07838893264 + 0.496939665147i</p><details><summary>more digits</summary><p class=\"num\">t = 1.078388932637 + 0.496939665147i</p></details><p>Here c and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 13,
+   "kind": "other",
+   "title": "Other puncture t = 1.5176 + 0i",
+   "at": [
+    1.517591551226,
+    0.0
+   ],
+   "view": [
+    1.517591551226,
+    0.0,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 1.51759155123 + 0i</p><details><summary>more digits</summary><p class=\"num\">t = 1.517591551226 + 0.0i</p></details><p>Here x<sub>1</sub> and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 14,
+   "kind": "other",
+   "title": "Other puncture t = -0.33362 − 0.39753i",
+   "at": [
+    -0.33361562223,
+    -0.397531896069
+   ],
+   "view": [
+    -0.33361562223,
+    -0.397531896069,
+    0.5077
+   ],
+   "body": "<p class=\"num\">t = -0.33361562223 − 0.397531896069i</p><p>Here x<sub>1</sub> and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 15,
+   "kind": "other",
+   "title": "Other puncture t = -0.33362 + 0.39753i",
+   "at": [
+    -0.33361562223,
+    0.397531896069
+   ],
+   "view": [
+    -0.33361562223,
+    0.397531896069,
+    0.5077
+   ],
+   "body": "<p class=\"num\">t = -0.33361562223 + 0.397531896069i</p><p>Here x<sub>1</sub> and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 16,
+   "kind": "other",
+   "title": "Other puncture t = 0.74149 − 0.51548i",
+   "at": [
+    0.741486513284,
+    -0.515483456256
+   ],
+   "view": [
+    0.741486513284,
+    -0.515483456256,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 0.741486513284 − 0.515483456256i</p><p>Here x<sub>1</sub> and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 17,
+   "kind": "other",
+   "title": "Other puncture t = 0.74149 + 0.51548i",
+   "at": [
+    0.741486513284,
+    0.515483456256
+   ],
+   "view": [
+    0.741486513284,
+    0.515483456256,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 0.741486513284 + 0.515483456256i</p><p>Here x<sub>1</sub> and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 18,
+   "kind": "other",
+   "title": "Other puncture t = 0.77022 + 0i",
+   "at": [
+    0.770216696578,
+    0.0
+   ],
+   "view": [
+    0.770216696578,
+    0.0,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 0.770216696578 + 0i</p><p>Here x<sub>2</sub> and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 19,
+   "kind": "other",
+   "title": "Other puncture t = -0.95996 − 0.98771i",
+   "at": [
+    -0.959955445423,
+    -0.987713987498
+   ],
+   "view": [
+    -0.959955445423,
+    -0.987713987498,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -0.959955445423 − 0.987713987498i</p><p>Here x<sub>2</sub> and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 20,
+   "kind": "other",
+   "title": "Other puncture t = -0.95996 + 0.98771i",
+   "at": [
+    -0.959955445423,
+    0.987713987498
+   ],
+   "view": [
+    -0.959955445423,
+    0.987713987498,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -0.959955445423 + 0.987713987498i</p><p>Here x<sub>2</sub> and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 21,
+   "kind": "other",
+   "title": "Other puncture t = 1.0748 − 0.94755i",
+   "at": [
+    1.074847097134,
+    -0.947548784051
+   ],
+   "view": [
+    1.074847097134,
+    -0.947548784051,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 1.07484709713 − 0.947548784051i</p><details><summary>more digits</summary><p class=\"num\">t = 1.074847097134 − 0.947548784051i</p></details><p>Here x<sub>2</sub> and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 22,
+   "kind": "other",
+   "title": "Other puncture t = 1.0748 + 0.94755i",
+   "at": [
+    1.074847097134,
+    0.947548784051
+   ],
+   "view": [
+    1.074847097134,
+    0.947548784051,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 1.07484709713 + 0.947548784051i</p><details><summary>more digits</summary><p class=\"num\">t = 1.074847097134 + 0.947548784051i</p></details><p>Here x<sub>2</sub> and the free critical point meet. Still a quartic polynomial, postcritically finite.</p><p class=\"small\">RAW: not yet independently verified.</p>",
+   "num": [
+    "attracted",
+    3,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 23,
+   "kind": "special",
+   "title": "Special map t = -1.2129 − 1.7351i",
+   "at": [
+    -1.2128782091090051,
+    -1.7351019998987003
+   ],
+   "view": [
+    -1.2128782091090051,
+    -1.7351019998987003,
+    0.2805
+   ],
+   "body": "<p class=\"num\">t = -1.21287820911 − 1.7351019999i</p><details><summary>more digits</summary><p class=\"num\">t = -1.2128782091090051 − 1.7351019998987003i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 24,
+   "kind": "special",
+   "title": "Special map t = -1.2129 + 1.7351i",
+   "at": [
+    -1.2128782091090051,
+    1.7351019998987003
+   ],
+   "view": [
+    -1.2128782091090051,
+    1.7351019998987003,
+    0.2805
+   ],
+   "body": "<p class=\"num\">t = -1.21287820911 + 1.7351019999i</p><details><summary>more digits</summary><p class=\"num\">t = -1.2128782091090051 + 1.7351019998987003i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 25,
+   "kind": "special",
+   "title": "Special map t = -0.73936 − 0.70304i",
+   "at": [
+    -0.739362159892735,
+    -0.7030356504590193
+   ],
+   "view": [
+    -0.739362159892735,
+    -0.7030356504590193,
+    0.0606
+   ],
+   "body": "<p class=\"num\">t = -0.739362159893 − 0.703035650459i</p><details><summary>more digits</summary><p class=\"num\">t = -0.739362159892735 − 0.7030356504590193i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 26,
+   "kind": "special",
+   "title": "Special map t = -0.73936 + 0.70304i",
+   "at": [
+    -0.739362159892735,
+    0.7030356504590193
+   ],
+   "view": [
+    -0.739362159892735,
+    0.7030356504590193,
+    0.0606
+   ],
+   "body": "<p class=\"num\">t = -0.739362159893 + 0.703035650459i</p><details><summary>more digits</summary><p class=\"num\">t = -0.739362159892735 + 0.7030356504590193i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 27,
+   "kind": "special",
+   "title": "Special map t = -0.49665 + 0.2127i",
+   "at": [
+    -0.4966483080775824,
+    0.21270291732552085
+   ],
+   "view": [
+    -0.4966483080775824,
+    0.21270291732552085,
+    0.3694
+   ],
+   "body": "<p class=\"num\">t = -0.496648308078 + 0.212702917326i</p><details><summary>more digits</summary><p class=\"num\">t = -0.4966483080775824 + 0.21270291732552085i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 28,
+   "kind": "special",
+   "title": "Special map t = -0.49665 − 0.2127i",
+   "at": [
+    -0.4966483080775824,
+    -0.2127029173255209
+   ],
+   "view": [
+    -0.4966483080775824,
+    -0.2127029173255209,
+    0.3694
+   ],
+   "body": "<p class=\"num\">t = -0.496648308078 − 0.212702917326i</p><details><summary>more digits</summary><p class=\"num\">t = -0.4966483080775824 − 0.2127029173255209i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 29,
+   "kind": "special",
+   "title": "Special map t = -0.40289 − 0.72188i",
+   "at": [
+    -0.4028900568229626,
+    -0.7218752745011816
+   ],
+   "view": [
+    -0.4028900568229626,
+    -0.7218752745011816,
+    0.2649
+   ],
+   "body": "<p class=\"num\">t = -0.402890056823 − 0.721875274501i</p><details><summary>more digits</summary><p class=\"num\">t = -0.4028900568229626 − 0.7218752745011816i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 30,
+   "kind": "special",
+   "title": "Special map t = -0.40289 + 0.72188i",
+   "at": [
+    -0.4028900568229626,
+    0.7218752745011816
+   ],
+   "view": [
+    -0.4028900568229626,
+    0.7218752745011816,
+    0.2649
+   ],
+   "body": "<p class=\"num\">t = -0.402890056823 + 0.721875274501i</p><details><summary>more digits</summary><p class=\"num\">t = -0.4028900568229626 + 0.7218752745011816i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 31,
+   "kind": "special",
+   "title": "Special map t = -0.12294 − 0.53287i",
+   "at": [
+    -0.12294094983625528,
+    -0.5328702957702532
+   ],
+   "view": [
+    -0.12294094983625528,
+    -0.5328702957702532,
+    0.8327
+   ],
+   "body": "<p class=\"num\">t = -0.122940949836 − 0.53287029577i</p><details><summary>more digits</summary><p class=\"num\">t = -0.12294094983625528 − 0.5328702957702532i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 32,
+   "kind": "special",
+   "title": "Special map t = -0.12294 + 0.53287i",
+   "at": [
+    -0.12294094983625528,
+    0.5328702957702532
+   ],
+   "view": [
+    -0.12294094983625528,
+    0.5328702957702532,
+    0.8327
+   ],
+   "body": "<p class=\"num\">t = -0.122940949836 + 0.53287029577i</p><details><summary>more digits</summary><p class=\"num\">t = -0.12294094983625528 + 0.5328702957702532i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 33,
+   "kind": "special",
+   "title": "Special map t = 0.48797 − 0.73745i",
+   "at": [
+    0.48797372837896785,
+    -0.7374541335887485
+   ],
+   "view": [
+    0.48797372837896785,
+    -0.7374541335887485,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 0.487973728379 − 0.737454133589i</p><details><summary>more digits</summary><p class=\"num\">t = 0.48797372837896785 − 0.7374541335887485i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 34,
+   "kind": "special",
+   "title": "Special map t = 0.48797 + 0.73745i",
+   "at": [
+    0.48797372837896785,
+    0.7374541335887485
+   ],
+   "view": [
+    0.48797372837896785,
+    0.7374541335887485,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 0.487973728379 + 0.737454133589i</p><details><summary>more digits</summary><p class=\"num\">t = 0.48797372837896785 + 0.7374541335887485i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 35,
+   "kind": "special",
+   "title": "Special map t = 0.92931 − 0.27492i",
+   "at": [
+    0.9293128199934687,
+    -0.2749180248286526
+   ],
+   "view": [
+    0.9293128199934687,
+    -0.2749180248286526,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 0.929312819993 − 0.274918024829i</p><details><summary>more digits</summary><p class=\"num\">t = 0.9293128199934687 − 0.2749180248286526i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 36,
+   "kind": "special",
+   "title": "Special map t = 0.92931 + 0.27492i",
+   "at": [
+    0.9293128199934687,
+    0.2749180248286526
+   ],
+   "view": [
+    0.9293128199934687,
+    0.2749180248286526,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 0.929312819993 + 0.274918024829i</p><details><summary>more digits</summary><p class=\"num\">t = 0.9293128199934687 + 0.2749180248286526i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 37,
+   "kind": "special",
+   "title": "Special map t = 1.519 + 0.53089i",
+   "at": [
+    1.5190476822031205,
+    0.5308920320611495
+   ],
+   "view": [
+    1.5190476822031205,
+    0.5308920320611495,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 1.5190476822 + 0.530892032061i</p><details><summary>more digits</summary><p class=\"num\">t = 1.5190476822031205 + 0.5308920320611495i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 38,
+   "kind": "special",
+   "title": "Special map t = 1.519 − 0.53089i",
+   "at": [
+    1.5190476822031203,
+    -0.5308920320611497
+   ],
+   "view": [
+    1.5190476822031203,
+    -0.5308920320611497,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = 1.5190476822 − 0.530892032061i</p><details><summary>more digits</summary><p class=\"num\">t = 1.5190476822031203 − 0.5308920320611497i</p></details><p>The free critical point has period 1.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    1,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 39,
+   "kind": "special",
+   "title": "Special map t = -1.576 − 1.0421i",
+   "at": [
+    -1.5759969741415583,
+    -1.042069478450849
+   ],
+   "view": [
+    -1.5759969741415583,
+    -1.042069478450849,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -1.57599697414 − 1.04206947845i</p><details><summary>more digits</summary><p class=\"num\">t = -1.5759969741415583 − 1.042069478450849i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 40,
+   "kind": "special",
+   "title": "Special map t = -1.576 + 1.0421i",
+   "at": [
+    -1.5759969741415576,
+    1.042069478450849
+   ],
+   "view": [
+    -1.5759969741415576,
+    1.042069478450849,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -1.57599697414 + 1.04206947845i</p><details><summary>more digits</summary><p class=\"num\">t = -1.5759969741415576 + 1.042069478450849i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 41,
+   "kind": "special",
+   "title": "Special map t = -1.2161 − 1.7817i",
+   "at": [
+    -1.2161186952717085,
+    -1.7817423523838232
+   ],
+   "view": [
+    -1.2161186952717085,
+    -1.7817423523838232,
+    0.2805
+   ],
+   "body": "<p class=\"num\">t = -1.21611869527 − 1.78174235238i</p><details><summary>more digits</summary><p class=\"num\">t = -1.2161186952717085 − 1.7817423523838232i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 42,
+   "kind": "special",
+   "title": "Special map t = -1.2161 + 1.7817i",
+   "at": [
+    -1.2161186952717085,
+    1.7817423523838232
+   ],
+   "view": [
+    -1.2161186952717085,
+    1.7817423523838232,
+    0.2805
+   ],
+   "body": "<p class=\"num\">t = -1.21611869527 + 1.78174235238i</p><details><summary>more digits</summary><p class=\"num\">t = -1.2161186952717085 + 1.7817423523838232i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 43,
+   "kind": "special",
+   "title": "Special map t = -1.1192 − 0.31485i",
+   "at": [
+    -1.1191736113978936,
+    -0.3148508340159087
+   ],
+   "view": [
+    -1.1191736113978936,
+    -0.3148508340159087,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -1.1191736114 − 0.314850834016i</p><details><summary>more digits</summary><p class=\"num\">t = -1.1191736113978936 − 0.3148508340159087i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 44,
+   "kind": "special",
+   "title": "Special map t = -1.1192 + 0.31485i",
+   "at": [
+    -1.1191736113978938,
+    0.3148508340159088
+   ],
+   "view": [
+    -1.1191736113978938,
+    0.3148508340159088,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -1.1191736114 + 0.314850834016i</p><details><summary>more digits</summary><p class=\"num\">t = -1.1191736113978938 + 0.3148508340159088i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 45,
+   "kind": "special",
+   "title": "Special map t = -0.73211 − 0.696i",
+   "at": [
+    -0.7321138606503449,
+    -0.6960008237979587
+   ],
+   "view": [
+    -0.7321138606503449,
+    -0.6960008237979587,
+    0.0606
+   ],
+   "body": "<p class=\"num\">t = -0.73211386065 − 0.696000823798i</p><details><summary>more digits</summary><p class=\"num\">t = -0.7321138606503449 − 0.6960008237979587i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 46,
+   "kind": "special",
+   "title": "Special map t = -0.73211 + 0.696i",
+   "at": [
+    -0.7321138606503448,
+    0.6960008237979587
+   ],
+   "view": [
+    -0.7321138606503448,
+    0.6960008237979587,
+    0.0606
+   ],
+   "body": "<p class=\"num\">t = -0.73211386065 + 0.696000823798i</p><details><summary>more digits</summary><p class=\"num\">t = -0.7321138606503448 + 0.6960008237979587i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 47,
+   "kind": "special",
+   "title": "Special map t = -0.66395 + 0.86436i",
+   "at": [
+    -0.6639537007364872,
+    0.8643618926370633
+   ],
+   "view": [
+    -0.6639537007364872,
+    0.8643618926370633,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -0.663953700736 + 0.864361892637i</p><details><summary>more digits</summary><p class=\"num\">t = -0.6639537007364872 + 0.8643618926370633i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 48,
+   "kind": "special",
+   "title": "Special map t = -0.66395 − 0.86436i",
+   "at": [
+    -0.6639537007364872,
+    -0.8643618926370634
+   ],
+   "view": [
+    -0.6639537007364872,
+    -0.8643618926370634,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -0.663953700736 − 0.864361892637i</p><details><summary>more digits</summary><p class=\"num\">t = -0.6639537007364872 − 0.8643618926370634i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 49,
+   "kind": "special",
+   "title": "Special map t = -0.545 + 0.25081i",
+   "at": [
+    -0.5449976902251331,
+    0.25081392909048417
+   ],
+   "view": [
+    -0.5449976902251331,
+    0.25081392909048417,
+    0.3694
+   ],
+   "body": "<p class=\"num\">t = -0.544997690225 + 0.25081392909i</p><details><summary>more digits</summary><p class=\"num\">t = -0.5449976902251331 + 0.25081392909048417i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 50,
+   "kind": "special",
+   "title": "Special map t = -0.545 − 0.25081i",
+   "at": [
+    -0.5449976902251331,
+    -0.2508139290904842
+   ],
+   "view": [
+    -0.5449976902251331,
+    -0.2508139290904842,
+    0.3694
+   ],
+   "body": "<p class=\"num\">t = -0.544997690225 − 0.25081392909i</p><details><summary>more digits</summary><p class=\"num\">t = -0.5449976902251331 − 0.2508139290904842i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 51,
+   "kind": "special",
+   "title": "Special map t = -0.46324 − 0.3984i",
+   "at": [
+    -0.4632429090874886,
+    -0.39839709883460594
+   ],
+   "view": [
+    -0.4632429090874886,
+    -0.39839709883460594,
+    0.5228
+   ],
+   "body": "<p class=\"num\">t = -0.463242909087 − 0.398397098835i</p><details><summary>more digits</summary><p class=\"num\">t = -0.4632429090874886 − 0.39839709883460594i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 52,
+   "kind": "special",
+   "title": "Special map t = -0.46324 + 0.3984i",
+   "at": [
+    -0.4632429090874886,
+    0.39839709883460594
+   ],
+   "view": [
+    -0.4632429090874886,
+    0.39839709883460594,
+    0.5228
+   ],
+   "body": "<p class=\"num\">t = -0.463242909087 + 0.398397098835i</p><details><summary>more digits</summary><p class=\"num\">t = -0.4632429090874886 + 0.39839709883460594i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 53,
+   "kind": "special",
+   "title": "Special map t = -0.42438 − 0.76044i",
+   "at": [
+    -0.42438410373478225,
+    -0.7604397523643931
+   ],
+   "view": [
+    -0.42438410373478225,
+    -0.7604397523643931,
+    0.2649
+   ],
+   "body": "<p class=\"num\">t = -0.424384103735 − 0.760439752364i</p><details><summary>more digits</summary><p class=\"num\">t = -0.42438410373478225 − 0.7604397523643931i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 54,
+   "kind": "special",
+   "title": "Special map t = -0.42438 + 0.76044i",
+   "at": [
+    -0.42438410373478225,
+    0.7604397523643931
+   ],
+   "view": [
+    -0.42438410373478225,
+    0.7604397523643931,
+    0.2649
+   ],
+   "body": "<p class=\"num\">t = -0.424384103735 + 0.760439752364i</p><details><summary>more digits</summary><p class=\"num\">t = -0.42438410373478225 + 0.7604397523643931i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 55,
+   "kind": "special",
+   "title": "Special map t = -0.40033 + 0.33813i",
+   "at": [
+    -0.40032526164813165,
+    0.33812507146299675
+   ],
+   "view": [
+    -0.40032526164813165,
+    0.33812507146299675,
+    0.5228
+   ],
+   "body": "<p class=\"num\">t = -0.400325261648 + 0.338125071463i</p><details><summary>more digits</summary><p class=\"num\">t = -0.40032526164813165 + 0.33812507146299675i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 56,
+   "kind": "special",
+   "title": "Special map t = -0.40033 − 0.33813i",
+   "at": [
+    -0.40032526164813165,
+    -0.3381250714629968
+   ],
+   "view": [
+    -0.40032526164813165,
+    -0.3381250714629968,
+    0.5228
+   ],
+   "body": "<p class=\"num\">t = -0.400325261648 − 0.338125071463i</p><details><summary>more digits</summary><p class=\"num\">t = -0.40032526164813165 − 0.3381250714629968i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 57,
+   "kind": "special",
+   "title": "Special map t = -0.31376 − 1.2414i",
+   "at": [
+    -0.31376469648639405,
+    -1.2414459249885699
+   ],
+   "view": [
+    -0.31376469648639405,
+    -1.2414459249885699,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -0.313764696486 − 1.24144592499i</p><details><summary>more digits</summary><p class=\"num\">t = -0.31376469648639405 − 1.2414459249885699i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 58,
+   "kind": "special",
+   "title": "Special map t = -0.31376 + 1.2414i",
+   "at": [
+    -0.31376469648639416,
+    1.2414459249885699
+   ],
+   "view": [
+    -0.31376469648639416,
+    1.2414459249885699,
+    1.02
+   ],
+   "body": "<p class=\"num\">t = -0.313764696486 + 1.24144592499i</p><details><summary>more digits</summary><p class=\"num\">t = -0.31376469648639416 + 1.2414459249885699i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 59,
+   "kind": "special",
+   "title": "Special map t = -0.25214 + 0.42041i",
+   "at": [
+    -0.25214311793003036,
+    0.42040661836784016
+   ],
+   "view": [
+    -0.25214311793003036,
+    0.42040661836784016,
+    0.3958
+   ],
+   "body": "<p class=\"num\">t = -0.25214311793 + 0.420406618368i</p><details><summary>more digits</summary><p class=\"num\">t = -0.25214311793003036 + 0.42040661836784016i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 60,
+   "kind": "special",
+   "title": "Special map t = -0.25214 − 0.42041i",
+   "at": [
+    -0.2521431179300303,
+    -0.4204066183678402
+   ],
+   "view": [
+    -0.2521431179300303,
+    -0.4204066183678402,
+    0.3958
+   ],
+   "body": "<p class=\"num\">t = -0.25214311793 − 0.420406618368i</p><details><summary>more digits</summary><p class=\"num\">t = -0.2521431179300303 − 0.4204066183678402i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 61,
+   "kind": "special",
+   "title": "Special map t = -0.18704 − 0.40977i",
+   "at": [
+    -0.18703669898371325,
+    -0.40977219693953104
+   ],
+   "view": [
+    -0.18703669898371325,
+    -0.40977219693953104,
+    0.3958
+   ],
+   "body": "<p class=\"num\">t = -0.187036698984 − 0.40977219694i</p><details><summary>more digits</summary><p class=\"num\">t = -0.18703669898371325 − 0.40977219693953104i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "n": 62,
+   "kind": "special",
+   "title": "Special map t = -0.18704 + 0.40977i",
+   "at": [
+    -0.18703669898371322,
+    0.40977219693953104
+   ],
+   "view": [
+    -0.18703669898371322,
+    0.40977219693953104,
+    0.3958
+   ],
+   "body": "<p class=\"num\">t = -0.187036698984 + 0.40977219694i</p><details><summary>more digits</summary><p class=\"num\">t = -0.18703669898371322 + 0.40977219693953104i</p></details><p>The free critical point has period 2.</p><p class=\"small\">RAW: not yet independently verified. Found by Newton's method.</p>",
+   "num": [
+    "attracted",
+    2,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ ],
+ "num": [
+  "attracted",
+  1,
+  [
+   0.0,
+   0.0
+  ]
+ ],
+ "pics": []
+}

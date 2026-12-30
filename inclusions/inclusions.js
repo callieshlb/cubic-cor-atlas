@@ -100,6 +100,16 @@
         [4, 3, 2, 1].map(function (d) { return whole.nodes[d]; }).join(" / ") + " nodes, " + [3, 2, 1].map(function (d) { return whole.inside[d]; }).join(" / ") + " arrows.";
     }
     $("counts").textContent = s;
+    if (CD && $("collcount")) { var cm = CD.meta;
+      $("collcount").textContent = "Collision arrows: " + cm.arrows + " from the exact boundary table, hypersurface to surface with a double critical point (from " + cm.parents +
+        " hypersurfaces to " + cm.children + " surfaces; status of the best supported component: " + cm.best_status["Q + verifier"] + " Q + verifier, " + cm.best_status.Q + " Q, " +
+        cm.best_status["two primes"] + " two primes); " + cm.wall_rows_not_decided + " of " + cm.wall_rows + " wall rows not yet decided; corner components not identified (" +
+        cm.corner_components + "); surfaces to curves and S3 to S2 not computed. Not counted with the arrows above.";
+      if ($("collsent")) $("collsent").textContent = "except the two dashed arrows between the strata themselves (S3 in the closure of S4, S2 in the closure of S3), which are closures of strata, and " +
+        cm.arrows + " dashed arrows from a hypersurface with four simple critical points to a surface with a double critical point found in its closure, taken from the exact boundary table (" +
+        cm.wall_rows_not_decided + " of " + cm.wall_rows + " wall rows not yet decided; corner components not identified; from surfaces to curves and from S3 to S2 nothing is computed); these are a different kind of arrow and are not counted with the others;";
+      if ($("colleg")) $("colleg").textContent = "critical points collide: the 2 closures of strata, and " + cm.arrows + " arrows from the exact boundary table (dotted: two primes only; faint until a variety is chosen or pointed at); not \"drop one relation\", not counted above";
+    }
     $("classnote").textContent = "Shown: " + f.label + " (" + f.rule + "). A variety without relations (a stratum) is in every class. " +
       "The classes are nested: " + FILT.map(function (x) { return x.label + " " + x.t.total; }).join(" < ") + ".";
   }
@@ -125,6 +135,22 @@
   });
 
   /* ---- the picture ---- */
+  /* ---- collision arrows from the exact boundary table (registration, sections 14 and 19) ----
+   * window.COR_INCL_COLL (inclusions/collisions.js): a surface with a double critical point found as a component of the
+   * closure of a hypersurface with four simple critical points, where two critical points collide. A second kind of arrow:
+   * not counted with the others, not followed by "above" and "below". Without the file the page is as before. */
+  var CD = window.COR_INCL_COLL || null, CA = CD ? CD.arrows : [], cUp = {}, cDn = {};
+  CA.forEach(function (a) { (cUp[a[1]] = cUp[a[1]] || []).push(a); (cDn[a[0]] = cDn[a[0]] || []).push(a); });
+  function collPath(a, cls, g) {
+    var A = pos[a[1]], B = pos[a[0]]; if (!A || !B) return null;
+    var mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2 - 22;
+    var e = el("path", { d: "M" + A[0] + " " + A[1] + " Q" + mx + " " + my + " " + B[0] + " " + B[1], "class": "col ca " + (a[2] === "two primes" ? "p2 " : "") + cls,
+      "data-ca": a[0] + ">" + a[1] }, g);
+    if (a[4] > 1 && cls === "on") {   /* multiplicity, written on the curve near the far end, so that the labels of one variety do not fall on each other */
+      var u = a[0] === cur ? 0.25 : 0.8, k0 = (1 - u) * (1 - u), k1 = 2 * u * (1 - u), k2 = u * u;
+      var t = el("text", { x: k0 * A[0] + k1 * mx + k2 * B[0], y: k0 * A[1] + k1 * my + k2 * B[1] - 7, "class": "cam" }, g); t.textContent = "×" + a[4]; }
+    return e;
+  }
   var ov = $("ov"), tip = $("tip"), pos = {}, nEl = {}, gHover = null, W = 0;
   function width() { return Math.max(900, Math.floor($("ovwrap").clientWidth)); }
   function curve(x1, y1, x2, y2) { var my = (y1 + y2) / 2; return "M" + x1 + " " + y1 + " C" + x1 + " " + my + " " + x2 + " " + my + " " + x2 + " " + y2; }
@@ -233,6 +259,11 @@
       var A = pos[c[0]], Bq = pos[c[1]];
       el("path", { d: "M" + A[0] + " " + A[1] + " Q" + (A[0] + Bq[0]) / 2 + " " + (Bq[1] - 34) + " " + Bq[0] + " " + Bq[1], "class": "col" }, gE);
     });
+    var nca = 0, ncs = 0;
+    CA.forEach(function (a) { var on = a[0] === id || a[1] === id; if (collPath(a, on ? "on" : focus ? "faint far" : "faint", gE)) { nca++; if (on) ncs++; } });
+    ov.setAttribute("data-coll", nca); ov.setAttribute("data-collon", ncs);
+    if ($("colldrawn")) $("colldrawn").textContent = !CD ? "" : "Collision arrows drawn: " + nca + " of " + CA.length + (nca < CA.length ? " (those with both ends in the class shown)" : "") +
+      (ncs ? "; " + ncs + " of them at the chosen variety, drawn strong." : focus ? "; none at the chosen variety." : ", faint; choose or point at a hypersurface of S4 or a surface of S3 to see its own.");
     /* nodes */
     var gN = el("g", {}, ov), nout = 0, nsplit = 0;
     gHover = el("g", {}, ov);
@@ -260,6 +291,8 @@
       "class: " + CNAME[n.c] + (split(n) ? "  ·  K = " + n.K : "")];
     if (lev < maxClass && inClass(n)) { var o = n.par.filter(function (p) { return !inClass(N[p]); }).length; if (o) L.push(o + " of " + n.par.length + " parents outside the class shown"); }
     if (!inClass(n)) L.push("outside the class shown");
+    if (cUp[n.id]) L.push("collision arrows: found in the closure of " + cUp[n.id].map(function (a) { return a[0] + " (" + a[2] + (a[4] > 1 ? ", multiplicity " + a[4] : "") + ")"; }).join(", "));
+    if (cDn[n.id]) L.push("collision arrows: in its closure, where critical points collide: " + cDn[n.id].map(function (a) { return a[1] + " (" + a[2] + (a[4] > 1 ? ", multiplicity " + a[4] : "") + ")"; }).join(", "));
     return L;
   }
   ov.addEventListener("mouseover", function (ev) {
@@ -271,6 +304,7 @@
     var tx = r.left - w.left + 12; if (tx + tip.offsetWidth > w.width - 4) tx = r.left - w.left - tip.offsetWidth - 8;
     tip.style.left = Math.max(0, tx) + "px"; tip.style.top = (r.bottom - w.top + 8) + "px";
     n.par.concat(kids[id]).forEach(function (x) { if (pos[x]) el("line", { x1: pos[id][0], y1: pos[id][1], x2: pos[x][0], y2: pos[x][1], "class": "e hov" }, gHover); });
+    (cUp[id] || []).concat(cDn[id] || []).forEach(function (a) { collPath(a, "on", gHover); });
   });
   ov.addEventListener("mouseout", function (ev) {
     if (!(ev.target.getAttribute && ev.target.getAttribute("data-id"))) return;
@@ -325,7 +359,7 @@
     var W = rec[0], nx = rec[1].slice(), ln = rec[2], r = W.length, w = W.slice(), roots = [], i;
     for (i = 0; i < r; i++) if (nx[i] < 0) { roots.push([i, nx.length]); nx[i] = nx.length; nx.push(nx.length); w.push(1); }
     var aug = { id: "fig", weights: w, next: nx, r: nx.length };
-    var svg = PSVG.svgOf(aug, null, { arrowLabels: true, degrees: "crit", aria: "reduced portrait of the chosen variety" });
+    var svg = PSVG.svgOf(aug, null, { arrowLabels: true, degrees: "crit", aria: "portrait of the chosen variety: its reduced portrait with the arrow lengths" });
     var lay = Lay.layout(aug, null), P = {}, ends = [];
     lay.vertices.forEach(function (q) { if (q.v !== null) P[q.v] = q; });
     svg = svg.replace(/(<text [^>]*class="lt" data-arrow="(\d+)"[^>]*>)[^<]*<\/text>/g, function (m, open, a) {
@@ -425,6 +459,19 @@
     });
     var cl = m.collide.filter(function (x) { return x[0] === id || anc[x[0]]; });
     $("upnote").textContent = cl.length ? "Not drawn here: by collision of critical points (dashed arrows in the picture) " + cl.map(function (x) { return x[0] + " lies in the closure of " + x[1]; }).join(", and ") + "." : "";
+    var cb = $("collbox");
+    if (cb) {
+      cb.textContent = "";
+      var mine = (cUp[id] || []).map(function (a) { return [a, a[0], "Found in the closure of "]; }).concat((cDn[id] || []).map(function (a) { return [a, a[1], "Found in its closure, where two critical points collide: "]; }));
+      if (mine.length) {
+        h("div", "ch", "Collision arrows of " + name(n) + " (" + mine.length + "; from the exact boundary table; a different kind of arrow, not counted above or below)", cb);
+        mine.forEach(function (q) {
+          var a = q[0], d = h("div", "cr", q[2], cb), b = document.createElement("a"); b.href = hashFor(N[q[1]], fkey); b.textContent = q[1]; d.appendChild(b);
+          d.appendChild(document.createTextNode("  " + N[q[1]].rel + ".  Status: " + a[3].join(" and ") + (a[4] > 1 ? ".  Multiplicity " + a[4] : "") + ".  Where: " + a[6] + "."));
+        });
+      } else if (CD && n.dim === 3 && n.st === "S4") h("div", "cr", "Collision arrows of " + name(n) + ": none in the exact boundary table.", cb);
+      else if (CD && n.dim === 2 && n.st === "S3") h("div", "cr", "Collision arrows of " + name(n) + ": it was not found in the closure of a hypersurface in the exact boundary table.", cb);
+    }
     $("uph").textContent = n.dim === 4 ? "Above: nothing (this is the whole space)" : "Above: " + Object.keys(anc).length + " varieties" +
       (anc[TOP] ? ", up to the moduli space" : " (no arrow of the first kind leaves this stratum)");
     /* below: every level */

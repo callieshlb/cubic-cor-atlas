@@ -60,6 +60,9 @@ main { max-width:1860px; }
 #tab tr:hover td { background:var(--accent-bg); } #tab tr.sel td { background:#dfe9ff; } #tab tr.split td:first-child { background:#fff1dc; }
 #tab td.mono { font-family:ui-monospace, monospace; font-size:12px; }
 .prose, .warn { max-width:1228px; }
+#raw { padding:5px 12px; margin:6px 0; } #raw summary { cursor:pointer; } #raw[open] summary { margin-bottom:6px; }
+#lead { margin:2px 0 4px; } .prose h2 { margin-bottom:2px; }
+#flt, #starts { margin:6px 0 4px; }
 </style>
 
 </head>
@@ -82,15 +85,12 @@ main { max-width:1860px; }
 <main class="viz">
   <div class="prose">
     <h2 style="margin-top:4px">Inclusions between the special varieties</h2>
-    <p>Each node is a portrait of critical orbit relations of cubic maps, and stands for the variety of maps that have
-    it. An arrow goes from a variety up to each variety obtained by <b>dropping one relation</b>, which contains it.
-    Layers are by dimension: the moduli space (dimension 4), 34 hypersurfaces, 340 surfaces, and below them the curves.
-    The page opens on the whole space, whose graph is the graph of every portrait. Choose any other variety, in the
-    picture or in the table at the foot, to see what lies above it and everything that lies below it.
-    The picture can be restricted to a class of varieties; the classes are nested, from hyperbolic to everything in
-    the list. The earlier front page of the atlas, with its lists of curves and viewers, is the <a href="overview.html">Overview</a>.</p>
+    <p id="lead">Every special variety of cubic maps in this list, drawn by dimension; a variety is joined to each
+    variety that contains it by dropping one relation. Click a variety to choose it.</p>
   </div>
-  <div class="warn"><b>RAW.</b> The edges are combinatorial: a parent is the portrait left after one relation is removed
+  <details class="warn" id="raw"><summary><b>RAW: what this is and is not.</b> The arrows are combinatorial, not computed; several kinds of
+  varieties and inclusions are not here. (Open to read.)</summary>
+  <div id="rawtext"><b>RAW.</b> The edges are combinatorial: a parent is the portrait left after one relation is removed
   (one arrow cut). That the smaller variety really lies in the larger one, with the expected dimension, rests on a cited
   transversality theorem (Levin, Shen and van Strien, arXiv:1702.02582), not on a computation here.
   Not included: maps (dimension 0); inclusions where critical points collide (a double critical point as a limit of two
@@ -104,14 +104,11 @@ main { max-width:1860px; }
   several portraits can be the same curve. Number of components (K) is shown for surfaces and hypersurfaces and for
   curves of the first curve list; it is not on file here for the merge curves.
   Also not included: varieties cut out by a symmetry (maps with a non-trivial automorphism): by the atlas's records two
-  surfaces of odd maps and seven curves, shown on the <a href="symmetric.html">Symmetric curves</a> page; they are not nodes here yet.</div>
-  <p id="counts" class="small"></p>
+  surfaces of odd maps and seven curves, shown on the <a href="symmetric.html">Symmetric curves</a> page; they are not nodes here yet.</div></details>
   <p class="famsel" id="starts"><span class="small" style="align-self:center">Start from:</span></p>
   <p class="famsel" id="flt"><span class="small" style="align-self:center">Show:</span></p>
-  <p id="hdef" class="small"><b>hyperbolic</b>: every critical point of the relations has a critical point in its forward orbit
-  (so a critical point that lands on a cycle containing a critical point counts).</p>
-  <p id="classnote" class="small"></p>
-  <h3>Picture: every variety of the class shown, curves included</h3>
+  <div id="ovwrap"><svg id="ov" width="1228" height="462" role="img" aria-label="picture of the inclusion graph"></svg><div id="tip"></div></div>
+  <p id="mode" class="small"></p>
   <p class="legend2"><span>Columns: strata. Rows: dimension. Inside a stratum the varieties are grouped by class, the smallest class first.</span><br>
   <span><i class="dot c1"></i>hyperbolic</span>
   <span><i class="dot c2"></i>postcritically finite, not hyperbolic</span>
@@ -121,8 +118,20 @@ main { max-width:1860px; }
   <span><i class="dot pick"></i>chosen variety (the varieties not above or below it are faded)</span>
   <span><svg width="34" height="8" style="vertical-align:1px"><line x1="0" y1="4" x2="34" y2="4" class="col"/></svg> critical points collide: closure of a stratum, not "drop one relation" (2 arrows, not counted above)</span>
   <span>Point at a variety for its name, relations and its own arrows. Click to choose it.</span></p>
-  <p id="mode" class="small"></p>
-  <div id="ovwrap"><svg id="ov" width="1228" height="462" role="img" aria-label="picture of the inclusion graph"></svg><div id="tip"></div></div>
+  <p id="hdef" class="small"><b>hyperbolic</b>: every critical point of the relations has a critical point in its forward orbit
+  (so a critical point that lands on a cycle containing a critical point counts).</p>
+  <p id="classnote" class="small"></p>
+  <p id="counts" class="small"></p>
+  <div class="prose" id="about">
+    <h3>What the picture shows</h3>
+    <p>Each node is a portrait of critical orbit relations of cubic maps, and stands for the variety of maps that have
+    it. An arrow goes from a variety up to each variety obtained by <b>dropping one relation</b>, which contains it.
+    Layers are by dimension: the moduli space (dimension 4), 34 hypersurfaces, 340 surfaces, and below them the curves.
+    The page opens on the whole space, whose graph is the graph of every portrait. Choose any other variety, in the
+    picture or in the table at the foot, to see what lies above it and everything that lies below it.
+    The picture can be restricted to a class of varieties; the classes are nested, from hyperbolic to everything in
+    the list. The earlier front page of the atlas, with its lists of curves and viewers, is the <a href="overview.html">Overview</a>.</p>
+  </div>
   <h3>Chosen variety <input id="pick" placeholder="id, e.g. A1-p0132" aria-label="id"></h3>
   <div id="info"></div>
   <h3 id="uph">Above</h3>

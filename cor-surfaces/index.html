@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COR surfaces and hypersurfaces of cubic maps (draft)</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:16px;color:#141414}
+.banner{background:#fde8e8;border:1px solid #c33;padding:8px 12px;margin-bottom:12px}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{border:1px solid #ccc;padding:3px 6px;text-align:left;vertical-align:top}
+th{background:#eee;position:sticky;top:0}
+td.mono{font-family:ui-monospace,monospace;white-space:nowrap}
+tr.split td{background:#fff6d6}
+.small{font-size:12px;color:#444}
+</style>
+</head>
+<body>
+<h1>Critical orbit relation varieties of dimension 2 and 3 in the moduli space of cubic maps (draft)</h1>
+<div class="banner"><b>RAW.</b> Not done: no singular loci; no Hurwitz count except for D2-S4-0106; nothing over Q beyond the one-equation
+cases (the others are counted on random plane sections modulo two primes); the bicritical surface (S2) is not computed
+here, only cited. "Verified" means an independent verifier with its own code confirmed the count.</div>
+<p class="small">Each row is a portrait with at most 5 postcritical points. Stratum: S4 = four simple critical points,
+S3 = one double and two simple, S2 = two double. Portrait: each critical point with a finite orbit as S(k,n) or D(k,n)
+(simple or double; preperiod k, period n), then after | the critical points with an infinite orbit. Components are
+counted with critical points named (K named) and up to the symmetries of the portrait (K moduli).
+Torsion: the group T of the label rule; a label is shown where T is not 0.</p>
+<p id="count" class="small"></p>
+<table id="t"><thead><tr><th>id</th><th>dim</th><th>stratum</th><th>portrait</th><th>relations</th><th>K named</th>
+<th>K moduli</th><th>torsion</th><th>label</th><th>status</th></tr></thead><tbody></tbody></table>
+<script src="data.js"></script>
+<script>
+(function(){
+  var rows = window.COR_TABLE || [], tb = document.querySelector('#t tbody');
+  rows.forEach(function(r){
+    var tr = document.createElement('tr'); if (r.K_named !== '1') tr.className = 'split';
+    [r.id, r.dim, r.stratum, r.portrait, r.relations, r.K_named, r.K_moduli, r.torsion, r.label, r.status].forEach(function(v, i){
+      var td = document.createElement('td'); td.textContent = String(v); if (i === 0 || i === 3) td.className = 'mono'; tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  var h = rows.filter(function(r){return r.dim === 3;}).length, s = rows.filter(function(r){return r.dim === 2;}).length;
+  document.getElementById('count').textContent = h + ' hypersurfaces (dimension 3) and ' + s + ' surfaces (dimension 2).';
+})();
+</script>
+</body>
+</html>

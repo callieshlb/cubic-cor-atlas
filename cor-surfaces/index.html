@@ -12,6 +12,8 @@ th,td{border:1px solid #ccc;padding:3px 6px;text-align:left;vertical-align:top}
 th{background:#eee;position:sticky;top:0}
 td.mono{font-family:ui-monospace,monospace;white-space:nowrap}
 tr.split td{background:#fff6d6}
+tr{scroll-margin-top:64px}
+tr:target td{outline:2px solid #1f4fa3;outline-offset:-2px}
 .small{font-size:12px;color:#444}
 </style>
 </head>
@@ -34,7 +36,7 @@ Torsion: the group T of the label rule; a label is shown where T is not 0.</p>
   var rows = window.COR_TABLE || [], tb = document.querySelector('#t tbody');
   rows.forEach(function(r){
     var tr = document.createElement('tr'); if (r.K_named !== '1') tr.className = 'split';
-    [r.id, r.dim, r.stratum, r.portrait, r.relations, r.K_named, r.K_moduli, r.torsion, r.label, r.status].forEach(function(v, i){
+    tr.id = r.id; [r.id, r.dim, r.stratum, r.portrait, r.relations, r.K_named, r.K_moduli, r.torsion, r.label, r.status].forEach(function(v, i){
       var td = document.createElement('td'); td.textContent = String(v); if (i === 0 || i === 3) td.className = 'mono'; tr.appendChild(td);
     });
     tb.appendChild(tr);

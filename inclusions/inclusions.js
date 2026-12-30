@@ -51,7 +51,7 @@
       L2 = D.nodes.filter(function (n) { return n.dim === 2; });
   L4.forEach(function (n) { pos[n.id] = [W / 2, 34]; });
   L3.forEach(function (n, i) { pos[n.id] = [60 + (W - 90) * (i + 0.5) / L3.length, 128]; });
-  function meanx(n) { if (!n.par.length) return 1e9; var s = 0; n.par.forEach(function (p) { s += pos[p][0]; }); return s / n.par.length; }
+  function meanx(n) { if (!n.par.length) return -1; var s = 0; n.par.forEach(function (p) { s += pos[p][0]; }); return s / n.par.length; }
   L2.sort(function (a, b) { return meanx(a) - meanx(b) || (a.id < b.id ? -1 : 1); });
   var ROWS = 5, per = Math.ceil(L2.length / ROWS);
   L2.forEach(function (n, i) { var col = Math.floor(i / ROWS), row = i % ROWS; pos[n.id] = [60 + (W - 90) * (col + 0.5) / per, 240 + 38 * row]; });
@@ -62,6 +62,10 @@
     n.par.forEach(function (p) {
       eEl.push({ a: n.id, b: p, e: el("line", { x1: pos[n.id][0], y1: pos[n.id][1], x2: pos[p][0], y2: pos[p][1], "class": "e" }, gE) });
     });
+  });
+  m.collide.forEach(function (x) {   /* second kind of arrow: critical points collide (closure of strata) */
+    var A = pos[x[0]], B = pos[x[1]], dx = B[0] - A[0], dy = B[1] - A[1], k = Math.abs(dx) > 300 ? 0.12 : 0.6;
+    el("path", { d: "M" + A[0] + " " + A[1] + " Q" + ((A[0] + B[0]) / 2 + k * dy) + " " + ((A[1] + B[1]) / 2 - k * dx) + " " + B[0] + " " + B[1], "class": "col" }, gE);
   });
   L4.concat(L3, L2).forEach(function (n) {
     var c = el("circle", { cx: pos[n.id][0], cy: pos[n.id][1], r: n.dim === 4 ? 8 : n.dim === 3 ? 6.5 : 5,
@@ -134,7 +138,7 @@
     h("div", "", "components: " + (n.K == null ? "not on file here" : n.K) + (n.status ? ".  Status: " + n.status : "") + ".", info);
     h("div", "", "Above it: " + Object.keys(anc).length + " varieties (" + n.par.length + " directly).  Below it: " + Object.keys(desc).length +
       " (" + kids[id].length + " directly)" + (n.dim === 1 ? "; maps are not included." : ".") +
-      (id === TOP ? "  The other " + (D.nodes.length - 1 - Object.keys(desc).length) + " varieties of the list lie in the strata with a double critical point; they are inside the whole space too, but no arrow is drawn (collisions of critical points are not included)." : ""), info);
+      (id === TOP ? "  The other " + (D.nodes.length - 1 - Object.keys(desc).length) + " varieties of the list lie in the strata with a double critical point; they are reached only through the dashed arrows (critical points collide), which are not counted here." : ""), info);
     var ln = h("div", "", null, info);
     if (n.dim === 2 || n.dim === 3) ln.appendChild(link("../cor-surfaces/index.html#" + n.id, "row " + n.id + " of the surfaces table"));
     if (n.cen && n.t) ln.appendChild(link("../browser.html#" + n.cen, "census entry " + n.t + " (portrait " + n.cen + ")"));
@@ -170,8 +174,10 @@
       el("title", {}, g).textContent = nn.id + "  " + nn.p + "  [" + nn.rel + "]";
       rc.addEventListener("click", function () { go(nn); });
     });
+    var cl = m.collide.filter(function (x) { return x[0] === id || anc[x[0]]; });
+    $("upnote").textContent = cl.length ? "Not drawn here: by collision of critical points (dashed arrows in the overview) " + cl.map(function (x) { return x[0] + " lies in the closure of " + x[1]; }).join(", and ") + "." : "";
     $("uph").textContent = n.dim === 4 ? "Above: nothing (this is the whole space)" : "Above: " + Object.keys(anc).length + " varieties" +
-      (anc[TOP] ? ", up to the moduli space" : " (no arrow leaves this stratum: collisions of critical points are not included)");
+      (anc[TOP] ? ", up to the moduli space" : " (no arrow of the first kind leaves this stratum)");
     /* below: every level */
     var bl = $("below"); bl.textContent = "";
     $("kidh").textContent = "Below: " + Object.keys(desc).length + " varieties" + (n.dim === 1 ? " (maps are not included)" : ", all levels");

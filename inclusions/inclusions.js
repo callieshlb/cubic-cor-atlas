@@ -100,6 +100,20 @@
         [4, 3, 2, 1].map(function (d) { return whole.nodes[d]; }).join(" / ") + " nodes, " + [3, 2, 1].map(function (d) { return whole.inside[d]; }).join(" / ") + " arrows.";
     }
     $("counts").textContent = s;
+    if (KD && $("kolcount")) { var km = KD.meta, ks = km.stated, nf = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ","); };
+      var facts = nf(ks.candidates) + " candidates found; " + nf(ks.testable) + " could be tested; " + km.arrows + " passed over Q and are drawn; " + ks.passed_two_primes_only +
+        " passed only modulo two primes and are not drawn; " + nf(ks.failed) + " failed; " + ks.not_decided + " not decided; " + nf(ks.not_testable) + " could not be tested";
+      $("kolcount").textContent = "Collapse arrows: " + km.arrows + " (" + km.layers["surface to curve"] + " from a surface to a curve, " + km.layers["hypersurface to surface"] +
+        " from a hypersurface to a surface; from " + km.larger + " varieties to " + km.smaller + "), each inside one stratum. " + facts.charAt(0).toUpperCase() + facts.slice(1) +
+        ". Verifier: " + km.sampled_agrees + " of the drawn arrows re-derived at two primes, " + km.not_sampled + " not sampled. Not counted with the arrows above.";
+      if ($("kolsent")) $("kolsent").textContent = "they are drawn where an exact test passed, as a third kind of arrow (dotted green, inside one stratum): the smaller variety lies in the closure of the larger " +
+        "because marked orbit points collide (its portrait is a quotient of the larger portrait), not because a relation is added and not because critical points collide. " +
+        facts.charAt(0).toUpperCase() + facts.slice(1) + ". \"Over Q\" rests on the degree-bound argument of one program; two blind samples agree on " + ks.blind_pairs + " of " + ks.blind_pairs +
+        " pairs (" + km.sampled_agrees + " of the drawn arrows re-derived, at two primes). The list is not claimed complete. " +
+        (km.type_III ? "" : "None of the drawn arrows has collapse type III. ") + "One of them is the curve D1-S3-0007 (B1-p0003) inside the closure of the surface D2-S3-0012, which is not one of its parents here;";
+      if ($("kolleg")) $("kolleg").textContent = "marked orbit points collide, inside one stratum: " + km.arrows + " collapse arrows that passed an exact test (faint until a variety is chosen or pointed at); not \"drop one relation\", not counted above";
+      if ($("kollegw")) $("kollegw").style.display = "block";
+    }
     if (CD && $("collcount")) { var cm = CD.meta, und = cm.wall_rows_not_decided;
       var bs = (cm.best_order || Object.keys(cm.best_status)).filter(function (k) { return cm.best_status[k]; }).map(function (k) { return cm.best_status[k] + " " + k; }).join(", ");
       var rows = und ? und + " of " + cm.wall_rows + " wall rows not yet decided" : "all " + cm.wall_rows + " wall rows decided";
@@ -152,6 +166,17 @@
       var t = el("text", { x: k0 * A[0] + k1 * mx + k2 * B[0], y: k0 * A[1] + k1 * my + k2 * B[1] - 7, "class": "cam" }, g); t.textContent = "×" + a[4]; }
     return e;
   }
+  /* ---- collapse arrows (registration, sections 22 and 23) ----
+   * window.COR_INCL_COLLAPSE (inclusions/collapse.js): inside one stratum, a smaller variety found in the closure of a
+   * larger one because marked orbit points collide. A third kind of arrow: not counted with the others, not followed by
+   * "above" and "below". Without the file the page is as before. */
+  var KD = window.COR_INCL_COLLAPSE || null, KA = KD ? KD.arrows : [], kUp = {}, kDn = {};
+  KA.forEach(function (a) { (kUp[a[1]] = kUp[a[1]] || []).push(a); (kDn[a[0]] = kDn[a[0]] || []).push(a); });
+  function kolLine(a, cls, g) {
+    var A = pos[a[1]], B = pos[a[0]]; if (!A || !B) return null;
+    return el("line", { x1: A[0], y1: A[1], x2: B[0], y2: B[1], "class": "kol " + cls, "data-ka": a[0] + ">" + a[1] }, g);
+  }
+  function kolWhat(a) { return "types " + a[2].join(" + ") + "; test: " + a[3] + "; verifier: " + a[4]; }
   var ov = $("ov"), tip = $("tip"), pos = {}, nEl = {}, gHover = null, W = 0;
   function width() { return Math.max(900, Math.floor($("ovwrap").clientWidth)); }
   function curve(x1, y1, x2, y2) { var my = (y1 + y2) / 2; return "M" + x1 + " " + y1 + " C" + x1 + " " + my + " " + x2 + " " + my + " " + x2 + " " + y2; }
@@ -265,6 +290,11 @@
     ov.setAttribute("data-coll", nca); ov.setAttribute("data-collon", ncs);
     if ($("colldrawn")) $("colldrawn").textContent = !CD ? "" : "Collision arrows drawn: " + nca + " of " + CA.length + (nca < CA.length ? " (those with both ends in the class shown)" : "") +
       (ncs ? "; " + ncs + " of them at the chosen variety, drawn strong." : focus ? "; none at the chosen variety." : ", faint; choose or point at a hypersurface of S4 or a surface of S3 to see its own.");
+    var nka = 0, nks = 0;
+    KA.forEach(function (a) { var on = a[0] === id || a[1] === id; if (kolLine(a, on ? "on" : focus ? "faint far" : "faint", gE)) { nka++; if (on) nks++; } });
+    ov.setAttribute("data-kol", nka); ov.setAttribute("data-kolon", nks);
+    if ($("koldrawn")) $("koldrawn").textContent = !KD ? "" : "Collapse arrows drawn: " + nka + " of " + KA.length + (nka < KA.length ? " (those with both ends in the class shown)" : "") +
+      (nks ? "; " + nks + " of them at the chosen variety, drawn strong." : focus ? "; none at the chosen variety." : ", faint; choose or point at a variety to see its own.");
     /* nodes */
     var gN = el("g", {}, ov), nout = 0, nsplit = 0;
     gHover = el("g", {}, ov);
@@ -294,6 +324,8 @@
     if (!inClass(n)) L.push("outside the class shown");
     if (cUp[n.id]) L.push("collision arrows: found in the closure of " + cUp[n.id].map(function (a) { return a[0] + " (" + a[2] + (a[4] > 1 ? ", multiplicity " + a[4] : "") + ")"; }).join(", "));
     if (cDn[n.id]) L.push("collision arrows: in its closure, where critical points collide: " + cDn[n.id].map(function (a) { return a[1] + " (" + a[2] + (a[4] > 1 ? ", multiplicity " + a[4] : "") + ")"; }).join(", "));
+    if (kUp[n.id]) L.push("collapse arrows: found in the closure of " + kUp[n.id].map(function (a) { return a[0] + " (types " + a[2].join(" + ") + ")"; }).join(", "));
+    if (kDn[n.id]) L.push("collapse arrows: in its closure, where marked orbit points collide: " + kDn[n.id].map(function (a) { return name(N[a[1]]) + " (types " + a[2].join(" + ") + ")"; }).join(", "));
     return L;
   }
   ov.addEventListener("mouseover", function (ev) {
@@ -306,6 +338,7 @@
     tip.style.left = Math.max(0, tx) + "px"; tip.style.top = (r.bottom - w.top + 8) + "px";
     n.par.concat(kids[id]).forEach(function (x) { if (pos[x]) el("line", { x1: pos[id][0], y1: pos[id][1], x2: pos[x][0], y2: pos[x][1], "class": "e hov" }, gHover); });
     (cUp[id] || []).concat(cDn[id] || []).forEach(function (a) { collPath(a, "on", gHover); });
+    (kUp[id] || []).concat(kDn[id] || []).forEach(function (a) { kolLine(a, "on", gHover); });
   });
   ov.addEventListener("mouseout", function (ev) {
     if (!(ev.target.getAttribute && ev.target.getAttribute("data-id"))) return;
@@ -472,6 +505,18 @@
         });
       } else if (CD && n.dim === 3 && n.st === "S4") h("div", "cr", "Collision arrows of " + name(n) + ": none in the exact boundary table.", cb);
       else if (CD && n.dim === 2 && n.st === "S3") h("div", "cr", "Collision arrows of " + name(n) + ": it was not found in the closure of a hypersurface in the exact boundary table.", cb);
+    }
+    var kb = $("kolbox");
+    if (kb) {
+      kb.textContent = "";
+      var km = (kUp[id] || []).map(function (a) { return [a, a[0], "Found in the closure of "]; }).concat((kDn[id] || []).map(function (a) { return [a, a[1], "Found in its closure, where marked orbit points collide: "]; }));
+      if (km.length) {
+        h("div", "ch", "Collapse arrows of " + name(n) + " (" + km.length + "; inside the stratum " + n.st + "; a third kind of arrow, not counted above or below)", kb);
+        km.forEach(function (q) {
+          var a = q[0], d = h("div", "cr", q[2], kb), b = document.createElement("a"); b.href = hashFor(N[q[1]], fkey); b.textContent = name(N[q[1]]); d.appendChild(b);
+          d.appendChild(document.createTextNode("  " + N[q[1]].rel + ".  Passed over Q; " + kolWhat(a) + "."));
+        });
+      }
     }
     $("uph").textContent = n.dim === 4 ? "Above: nothing (this is the whole space)" : "Above: " + Object.keys(anc).length + " varieties" +
       (anc[TOP] ? ", up to the moduli space" : " (no arrow of the first kind leaves this stratum)");

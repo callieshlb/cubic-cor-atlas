@@ -19,24 +19,35 @@ tr:target td{outline:2px solid #1f4fa3;outline-offset:-2px}
 </head>
 <body>
 <h1>Critical orbit relation varieties of dimension 2 and 3 in the moduli space of cubic maps (draft)</h1>
-<div class="banner"><b>RAW.</b> Not done: no singular loci; nothing over Q beyond the one-equation
+<div class="banner"><b>RAW.</b> The Euler characteristic column is conjectural (see below). Not done: no singular loci; nothing over Q beyond the one-equation
 cases (the others are counted on random plane sections modulo two primes); the bicritical surface (S2) is not computed
 here, only cited. "Verified" means an independent verifier with its own code confirmed the count. H is the number of marked covers counted by the rule of the run surfaces_hurwitz.json (30 December 2026); it is 1 on every row, confirmed by an independent verifier; it counts marked covers, not covers that carry the dynamics; the reason given for the value 1 (the marking monodromy contains a product of symmetric groups S_3) is an argument, not a verified proof.</div>
 <p class="small">Each row is a portrait with at most 5 postcritical points. Stratum: S4 = four simple critical points,
 S3 = one double and two simple, S2 = two double. Portrait: each critical point with a finite orbit as S(k,n) or D(k,n)
 (simple or double; preperiod k, period n), then after | the critical points with an infinite orbit. Components are
 counted with critical points named (K named) and up to the symmetries of the portrait (K moduli).
-Torsion: the group T of the label rule; a label is shown where T is not 0.</p>
+Torsion: the group T of the label rule; a label is shown where T is not 0. Rational: filled only where a cheap test decides it (the
+variety with critical points named is an open subset of its chart, or its one equation has degree 1 in a chart
+variable), or where the verifier's chart shows it; an empty cell means not decided, not "not rational".
+Euler characteristic: filled only where the number of points over F_p, with critical points named, is one polynomial
+E(p) at the 14 primes from 11 to 61 (and at 101); the number is E(1). It is conjectural: the theorem behind this step (Katz) needs the same
+polynomial over every finite field, and only these primes were counted. An empty cell means the counts are not such a polynomial;
+no number is given. An independent verifier with its own code (all cubic maps, no normal form) reproduced the
+counts for all rows at the primes 11, 13, 17, 19, and the witnesses of the 45 rows marked rational by the cheap test (40 surfaces and
+5 hypersurfaces); the two rows marked "in the verifier's chart" (D2-S4-0101, D3-S4-0010) rest on the first
+verifier's exact charts alone and were not checked a second time; it did not check the
+other primes or the fit. Both columns are for the variety with critical points named, not for its quotient by the
+symmetries of the portrait.</p>
 <p id="count" class="small"></p>
 <table id="t"><thead><tr><th>id</th><th>dim</th><th>stratum</th><th>portrait</th><th>relations</th><th>K named</th>
-<th>K moduli</th><th>H (Hurwitz count)</th><th>torsion</th><th>label</th><th>status</th></tr></thead><tbody></tbody></table>
+<th>K moduli</th><th>H (Hurwitz count)</th><th>torsion</th><th>label</th><th>rational</th><th>Euler characteristic (conjectural)</th><th>point count E(q)</th><th>status</th></tr></thead><tbody></tbody></table>
 <script src="data.js"></script>
 <script>
 (function(){
   var rows = window.COR_TABLE || [], tb = document.querySelector('#t tbody');
   rows.forEach(function(r){
     var tr = document.createElement('tr'); if (r.K_named !== '1') tr.className = 'split';
-    tr.id = r.id; [r.id, r.dim, r.stratum, r.portrait, r.relations, r.K_named, r.K_moduli, r.H, r.torsion, r.label, r.status].forEach(function(v, i){
+    tr.id = r.id; [r.id, r.dim, r.stratum, r.portrait, r.relations, r.K_named, r.K_moduli, r.H, r.torsion, r.label, r.rational, r.euler, r.E, r.status].forEach(function(v, i){
       var td = document.createElement('td'); td.textContent = String(v); if (i === 0 || i === 3) td.className = 'mono'; tr.appendChild(td);
     });
     tb.appendChild(tr);

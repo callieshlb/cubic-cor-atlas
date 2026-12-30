@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inclusions: Cubic PCF COR atlas (draft)</title>
+<link rel="stylesheet" href="css/atlas.css">
+<style>
+main { max-width:1260px; }
+#ov, #up { background:#fff; border:1px solid var(--faint); border-radius:4px; display:block; }
+#ov circle { cursor:pointer; }
+.e { stroke:#9a9a9a; stroke-width:.6; opacity:.28; }
+.e.on { stroke:var(--accent); stroke-width:1.3; opacity:.95; }
+.e.kid { stroke:#b8860b; stroke-width:1; opacity:.8; }
+.nd { fill:#2b2b2b; stroke:#fff; stroke-width:.8; }
+.nd.s3 { fill:#7a7a7a; } .nd.s2 { fill:#b5b5b5; }
+.nd.split { fill:#d9822b; stroke:#7a3d00; stroke-width:1.4; }
+.nd.anc { stroke:var(--accent); stroke-width:2.2; }
+.nd.kid { stroke:#b8860b; stroke-width:2; }
+.nd.sel { fill:var(--accent); stroke:#000; stroke-width:1.6; }
+.lay { font-size:12px; fill:var(--muted); }
+.box rect { fill:#fff; stroke:#9a9a9a; rx:4; cursor:pointer; }
+.box.split rect { fill:#fff1dc; stroke:#d9822b; stroke-width:1.6; }
+.box.me rect { fill:var(--accent-bg); stroke:var(--accent); stroke-width:2; }
+.box text { font-size:11px; pointer-events:none; }
+.box text.id { font-weight:600; }
+.box text.pt { font-family:ui-monospace, monospace; font-size:10.5px; fill:#444; }
+.ue { stroke:#6b6b6b; stroke-width:1; }
+#kids { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 14px; }
+.chip { font:inherit; font-size:11.5px; line-height:1.25; text-align:left; padding:3px 7px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; color:var(--ink); }
+.chip:hover { background:var(--accent-bg); }
+.chip.split { background:#fff1dc; border-color:#d9822b; }
+.chip .pt { font-family:ui-monospace, monospace; font-size:10.5px; color:#555; display:block; }
+#info { background:#fff; border:1px solid var(--faint); border-radius:4px; padding:8px 12px; margin:10px 0; font-size:13.5px; }
+#info .mono { font-family:ui-monospace, monospace; }
+#pick { font:inherit; font-size:13px; padding:3px 6px; width:150px; }
+.legend2 span { display:inline-block; margin-right:14px; font-size:12.5px; color:var(--muted); }
+.dot { display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:-1px; margin-right:4px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1><a href="../index.html">Cubic PCF COR atlas</a></h1>
+  <a class="tab" href="../portraits.html">Portraits</a>
+  <a class="tab" href="../curves.html">Curves</a>
+  <a class="tab" href="../cor-surfaces/index.html">Surfaces table</a>
+  <a class="tab current" href="index.html" aria-current="page">Inclusions</a>
+  <span class="note">draft</span>
+</div>
+<main>
+  <div class="prose">
+    <h2 style="margin-top:4px">Inclusions between the special varieties</h2>
+    <p>Each node is a portrait of critical orbit relations of cubic maps, and stands for the variety of maps that have
+    it. An arrow goes from a variety up to each variety obtained by <b>dropping one relation</b>, which contains it.
+    Layers are by dimension: the moduli space (dimension 4), 34 hypersurfaces, 340 surfaces, and below them the curves.</p>
+  </div>
+  <div class="warn"><b>RAW.</b> The edges are combinatorial: a parent is the portrait left after one relation is removed
+  (one arrow cut). That the smaller variety really lies in the larger one, with the expected dimension, rests on a cited
+  transversality theorem (Levin, Shen and van Strien, arXiv:1702.02582), not on a computation here.
+  Not included: maps (dimension 0); inclusions where critical points collide (a double critical point as a limit of two
+  simple ones), so the two strata S3 and S2 have no arrow going up; curves outside the two curve lists of the atlas;
+  portraits with more than 5 postcritical points among the surfaces and hypersurfaces. Each node is a portrait:
+  several portraits can be the same curve. Number of components (K) is shown for surfaces and hypersurfaces and for
+  curves of the first curve list; it is not on file here for the merge curves.</div>
+  <p id="counts" class="small"></p>
+  <h3>Overview: dimensions 4, 3 and 2</h3>
+  <p class="legend2"><span><i class="dot" style="background:#2b2b2b"></i>four simple critical points (S4)</span>
+  <span><i class="dot" style="background:#7a7a7a"></i>one double critical point (S3)</span>
+  <span><i class="dot" style="background:#b5b5b5"></i>two double (S2)</span>
+  <span><i class="dot" style="background:#d9822b"></i>more than one component</span>
+  <span>Click a node. Blue: everything above it. Gold: one level below.</span></p>
+  <svg id="ov" width="1228" height="430" viewBox="0 0 1228 430" role="img" aria-label="overview graph"></svg>
+  <h3>Neighbourhood of a variety <input id="pick" placeholder="id, e.g. A1-p0132" aria-label="id"></h3>
+  <div id="info"></div>
+  <h3 id="uph">Above</h3>
+  <svg id="up" width="1228" height="60" role="img" aria-label="varieties above"></svg>
+  <h3 id="kidh">One level below</h3>
+  <div id="kids"></div>
+  <footer id="footer"></footer>
+</main>
+<script src="data.js"></script>
+<script src="inclusions.js"></script>
+</body>
+</html>

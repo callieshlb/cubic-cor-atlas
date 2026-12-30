@@ -7,7 +7,7 @@
   var D = window.COR_INCL, NS = "http://www.w3.org/2000/svg";
   var $ = function (id) { return document.getElementById(id); };
   if (!D) { $("info").textContent = "(the data file did not load)"; return; }
-  var N = {}, kids = {}, alias = {}, m = D.meta, TOP = m.starts[0].id, CHIPMAX = 400, EXACTMAX = 400;
+  var N = {}, kids = {}, alias = {}, m = D.meta, TOP = m.starts[0].id, CHIPMAX = 400, EXACTMAX = 450;
   D.nodes.forEach(function (n) { N[n.id] = n; kids[n.id] = []; alias[n.id] = n.id; });
   D.nodes.forEach(function (n) {
     n.par.forEach(function (p) { kids[p].push(n.id); });
@@ -16,20 +16,26 @@
     if (n.t && !alias[n.t]) alias[n.t] = n.id;
   });
   /* ---- the class rule (registration, section 1). Smallest class of a node: 1 hyperbolic (every relation says a critical
-   * point is periodic), 2 PCF (periodic or preperiodic), 3 PCF + merge (some relation f^a(c) = f^b(c')). A node without
+   * point with a finite orbit has a critical point in its forward image), 2 PCF (periodic or preperiodic), 3 PCF + merge (some relation f^a(c) = f^b(c')). A node without
    * relations (the three strata) is in every class. A relation of any other form would be class 4 (none in the file). ---- */
+  /* "Hyperbolic" (the owner's rule, registration section 7): every critical point has a critical point in its forward
+   * image; on a variety it is applied to the critical points with a finite orbit, inside the class PCF. It needs the
+   * portrait itself, not only the relation strings, so the list of ids comes from classes.js (window.COR_INCL_HB). */
+  var HBD = window.COR_INCL_HB, HB = {};
+  if (!HBD) { $("info").textContent = "(the class file did not load)"; return; }
+  HBD.hb.forEach(function (id) { HB[id] = 1; });
   function classOf(n) {
-    if (n.rel === "none") return 1;
-    var c = 1;
+    if (n.rel === "none" || HB[n.id]) return 1;
+    var c = 2;
     n.rel.split("; ").forEach(function (r) {
       var a = /^c\d: preperiod (\d+), period \d+$/.exec(r);
-      c = Math.max(c, a ? (a[1] === "0" ? 1 : 2) : /^f\^\d+\(c\d\) = f\^\d+\(c\d\)$/.test(r) ? 3 : 4);
+      c = Math.max(c, a ? 2 : /^f\^\d+\(c\d\) = f\^\d+\(c\d\)$/.test(r) ? 3 : 4);
     });
     return c;
   }
   D.nodes.forEach(function (n) { n.c = classOf(n); });
   var FILT = [
-    { key: "H", lev: 1, label: "hyperbolic", rule: "every relation says that a critical point is periodic (preperiod 0)" },
+    { key: "H", lev: 1, label: "hyperbolic", rule: "every critical point with a finite orbit has a critical point in its forward image" },
     { key: "P", lev: 2, label: "postcritically finite", rule: "every relation says that a critical point is periodic or preperiodic; no relation between two different critical orbits" },
     { key: "PM", lev: 3, label: "postcritically finite + merge", rule: "as before, and merge relations f^a(c) = f^b(c') between two different critical points" },
     { key: "all", lev: 4, label: "all special in this list", rule: "every variety of the list" }
@@ -131,7 +137,7 @@
     pos = {}; nEl = {};
     var id = cur, anc = curAnc, desc = curDesc, focus = id !== TOP;
     function inCone(x) { return x === id || anc[x] || desc[x]; }
-    var shown = D.nodes.filter(inClass), small = shown.length <= 150;
+    var shown = D.nodes.filter(inClass), small = shown.length <= 400;
     /* outside the class, still drawn: the chosen variety and what is above it */
     var outs = D.nodes.filter(function (n) { return !inClass(n) && (n.id === id || anc[n.id]); });
     var zk = Math.max(1, Math.min(1.45, W / 1228));   /* marks grow with the page width */

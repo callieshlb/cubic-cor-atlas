@@ -100,14 +100,15 @@
         [4, 3, 2, 1].map(function (d) { return whole.nodes[d]; }).join(" / ") + " nodes, " + [3, 2, 1].map(function (d) { return whole.inside[d]; }).join(" / ") + " arrows.";
     }
     $("counts").textContent = s;
-    if (CD && $("collcount")) { var cm = CD.meta;
+    if (CD && $("collcount")) { var cm = CD.meta, und = cm.wall_rows_not_decided;
+      var bs = (cm.best_order || Object.keys(cm.best_status)).filter(function (k) { return cm.best_status[k]; }).map(function (k) { return cm.best_status[k] + " " + k; }).join(", ");
+      var rows = und ? und + " of " + cm.wall_rows + " wall rows not yet decided" : "all " + cm.wall_rows + " wall rows decided";
       $("collcount").textContent = "Collision arrows: " + cm.arrows + " from the exact boundary table, hypersurface to surface with a double critical point (from " + cm.parents +
-        " hypersurfaces to " + cm.children + " surfaces; status of the best supported component: " + cm.best_status["Q + verifier"] + " Q + verifier, " + cm.best_status.Q + " Q, " +
-        cm.best_status["two primes"] + " two primes); " + cm.wall_rows_not_decided + " of " + cm.wall_rows + " wall rows not yet decided; corner components not identified (" +
+        " hypersurfaces to " + cm.children + " surfaces; status of the best supported component: " + bs + "); " + rows + "; corner components not identified (" +
         cm.corner_components + "); surfaces to curves and S3 to S2 not computed. Not counted with the arrows above.";
       if ($("collsent")) $("collsent").textContent = "except the two dashed arrows between the strata themselves (S3 in the closure of S4, S2 in the closure of S3), which are closures of strata, and " +
         cm.arrows + " dashed arrows from a hypersurface with four simple critical points to a surface with a double critical point found in its closure, taken from the exact boundary table (" +
-        cm.wall_rows_not_decided + " of " + cm.wall_rows + " wall rows not yet decided; corner components not identified; from surfaces to curves and from S3 to S2 nothing is computed); these are a different kind of arrow and are not counted with the others;";
+        rows + "; corner components not identified; from surfaces to curves and from S3 to S2 nothing is computed); these are a different kind of arrow and are not counted with the others;";
       if ($("colleg")) $("colleg").textContent = "critical points collide: the 2 closures of strata, and " + cm.arrows + " arrows from the exact boundary table (dotted: two primes only; faint until a variety is chosen or pointed at); not \"drop one relation\", not counted above";
     }
     $("classnote").textContent = "Shown: " + f.label + " (" + f.rule + "). A variety without relations (a stratum) is in every class. " +
